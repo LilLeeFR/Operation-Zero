@@ -1141,8 +1141,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function updatePrompts() {
     const gamepadActive = controller.connected && controller.inputSource === 'controller';
     $('control-prompts').innerHTML = gamepadActive
-      ? '<span>LEFT STICK <em>MOVE</em></span><span>RIGHT STICK <em>LOOK</em></span><span>RT <em>FIRE</em></span><span>LT <em>AIM</em></span><span>X <em>RELOAD / INTERACT</em></span><span>Y <em>SWITCH</em></span><span>MENU <em>PAUSE</em></span>'
-      : '<span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>LEFT CLICK <em>FIRE</em></span><span>RIGHT CLICK <em>AIM</em></span><span>R / E <em>RELOAD / INTERACT</em></span><span>Q <em>SWITCH</em></span><span>ESC <em>PAUSE</em></span>';
+      ? '<span>LEFT STICK <em>MOVE</em></span><span>RIGHT STICK <em>LOOK</em></span><span>RT <em>FIRE</em></span><span>LT <em>AIM</em></span><span>X <em>RELOAD / INTERACT</em></span><span>Y <em>SWITCH</em></span><span>LB <em>TACTICAL</em></span><span>RB <em>LETHAL</em></span><span>MENU <em>PAUSE</em></span>'
+      : '<span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>LEFT CLICK <em>FIRE</em></span><span>RIGHT CLICK <em>AIM</em></span><span>R / E <em>RELOAD / INTERACT</em></span><span>Q <em>SWITCH</em></span><span>G <em>TACTICAL</em></span><span>F <em>LETHAL</em></span><span>ESC <em>PAUSE</em></span>';
   }
   controller.on('connection', updatePrompts);
   controller.on('inputsource', updatePrompts);
