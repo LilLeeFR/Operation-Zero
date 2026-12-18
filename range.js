@@ -703,6 +703,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         }
       }
     }
+    if (searchDestroy) updateSearchDestroyObjectives(dt, gameplayInput);
+    if (gunGame) {
+      renderGunGameHud();
+      if (matchRemaining <= 0) finishMatch();
+    }
     if (objectiveSystem) {
       const objectiveState = objectiveSystem.update(dt, {
         playerPosition: player.position,
@@ -731,9 +736,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const objectiveSeconds = Math.ceil(objectiveState.remaining);
       $('objective-time').textContent = `${Math.floor(objectiveSeconds / 60)}:${String(objectiveSeconds % 60).padStart(2, '0')}`;
       if (objectiveState.finished) finishMatch();
-    } else if ((activeMode === 'tdm' && (blueTeamScore >= 30 || redTeamScore >= 30)) ||
+    } else if (!searchDestroy && ((activeMode === 'tdm' && (blueTeamScore >= 30 || redTeamScore >= 30)) ||
         (activeMode === 'ffa' && (playerKills >= 20 || Math.max(0, ...[...botRecords.values()].map(record => record.kills)) >= 20)) ||
-        matchRemaining <= 0) finishMatch();
+        (activeMode !== 'gun-game' && matchRemaining <= 0))) finishMatch();
     hudClockFfa += dt;
     if (hudClockFfa >= 0.12) { hudClockFfa = 0; renderFfaHud(); }
   }
