@@ -419,6 +419,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     aiSystem.update(dt, playerAlive ? player.position : null);
     for (const [id, zombie] of [...zombies]) {
+      if (!zombies.has(id)) continue;
       zombie.group.position.set(zombie.agent.position.x, zombie.agent.position.y, zombie.agent.position.z);
       zombie.group.rotation.y = Math.atan2(zombie.agent.forward.x, zombie.agent.forward.z);
       zombie.attackCooldown = Math.max(0, zombie.attackCooldown - dt);
@@ -459,6 +460,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear(); respawnTimers.clear(); botRecords.clear();
     clearZombies();
+    objectiveMarkerGroup.visible = false;
+    for (const child of [...objectiveMarkerGroup.children]) {
+      objectiveMarkerGroup.remove(child);
+      child.traverse(object => { object.geometry?.dispose(); if (object.material && !Array.isArray(object.material)) object.material.dispose(); });
+    }
+    objectiveMarkers.clear();
+    for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
+    objectiveTagMeshes.clear();
+    pendingPlayerShot = null; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     aiSystem = new AISystem({ colliders: world.colliders });
     zombieWaves = new ZombieWaveSystem();
     zombieWaves.start();
@@ -1174,7 +1184,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         for (const zombie of zombies.values()) { zombie.reconRemaining = 6; zombie.reconMarker.visible = true; }
         $('aim-status').textContent = 'RECON PULSE · HOSTILES MARKED';
       } else {
-        for (const zombie of zombies.values()) zombie.stunnedRemaining = Math.max(zombie.stunnedRemaining, 3.5);
+        for (const zombie of zombies.values()) if (zombie.agent.position.distanceTo(player.position) <= 18) zombie.stunnedRemaining = Math.max(zombie.stunnedRemaining, 3.5);
         $('aim-status').textContent = 'SIGNAL DISRUPTOR · HOSTILES STAGGERED';
       }
     } else if (equippedLoadout.tactical === 'recon-pulse') {
