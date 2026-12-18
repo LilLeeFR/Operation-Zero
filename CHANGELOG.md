@@ -1,3 +1,9 @@
+## 0.9.0 — Stage 9 Objective Modes
+- Added Domination, Hardpoint, Kill Confirmed and King of the Hill deployments.
+- Added solo 3v3 BLUE-vs-RED matches, objective-specific scoring, timers, capture/hold rules, rotating hardpoint and visible collectible/deniable tags.
+- Added AI patrol routing toward objectives and tags, 3D objective markers, objective HUD, results/rematch and persistent objective match statistics.
+- Added objective mode and game-mode status documentation. Browser runtime verification remains deferred to Stage 22.
+
 # Changelog
 
 ## 0.8.0 — Stage 8 Team Deathmatch
