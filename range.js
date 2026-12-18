@@ -495,7 +495,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-count').textContent = String(state.pending + state.active).padStart(2, '0');
     $('zombies-kills').textContent = String(zombieMatchKills).padStart(3, '0');
     $('zombies-points').textContent = String(zombieProgression?.points || 0).padStart(5, '0');
-    const nearby = zombieProgression?.nearestInteractable(player.position);
+    const nearby = zombieProgression?.nearestInteractable(player.position, 5.8);
     $('zombies-interaction').textContent = nearby
       ? 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  INTERACT WITH STATIONS, GATES OR BARRICADES';
@@ -546,7 +546,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const distance = zombie.agent.position.distanceTo(player.position);
       if (playerAlive && zombie.stunnedRemaining <= 0 && zombie.barricadeAttackCooldown <= 0 && zombieProgression) {
         for (const barricade of ZOMBIE_BARRICADES) {
-          const boards = zombieProgression.snapshot().barricades[barricade.id];
+          const boards = zombieProgression.barricadeBoards.get(barricade.id) || 0;
           if (boards > 0 && player.position.distanceTo(new THREE.Vector3(barricade.position.x, .08, barricade.position.z)) <= 7 && zombie.agent.position.distanceTo(new THREE.Vector3(barricade.position.x, .08, barricade.position.z)) <= 1.9) {
             const damaged = zombieProgression.damageBarricade(barricade.id);
             if (damaged) { refreshZombieBarricadeVisual(barricade.id, damaged.boards); zombie.barricadeAttackCooldown = 1.6; $('aim-status').textContent = barricade.name + ' BARRICADE UNDER ATTACK'; }
@@ -573,6 +573,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function startZombiesMatch() {
+    buildZombieArena();
     resetEquipmentCharges();
     objectiveSystem = null; searchDestroy = null; gunGame = null;
     aiSystem?.dispose();
@@ -593,6 +594,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0;
+    for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
     playerSpawn.set(0, .08, 18);
@@ -602,6 +604,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('objective-hud').classList.remove('visible');
     $('zombies-hud').classList.add('visible');
     $('ffa-result').classList.remove('visible');
+    $('zombies-interaction').textContent = 'E / X  ·  INTERACT WITH STATIONS, GATES OR BARRICADES';
     $('aim-status').textContent = 'QUARANTINE YARD · WAVE 01';
     renderZombiesHud();
   }
@@ -1435,7 +1438,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const effectivePressed = { ...gameplayInput.pressed };
     const effectiveActions = { ...gameplayInput.actions, fire: Boolean(gameplayInput.actions.fire && playerAlive) };
     const nearSearchSite = Boolean(searchDestroy && playerAlive && searchSites.some(site => Math.hypot(player.position.x - site.x, player.position.z - site.z) <= 3.6));
-    const controllerInteracting = activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload;
+    const nearestZombieInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
+    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
     if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
@@ -1451,6 +1455,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     keyboardSwitch = false;
     if (playerAlive && (effectivePressed.tactical || keyboardTactical)) useTacticalEquipment();
     if (playerAlive && (effectivePressed.lethal || keyboardLethal)) useLethalEquipment();
+    if (playerAlive && activeMode === 'zombies' && (keyboardInteract || controllerInteracting)) interactZombieProgression(nearestZombieInteraction);
+    keyboardInteract = false;
     keyboardTactical = false;
     keyboardLethal = false;
     world.advance(dt);
@@ -1476,7 +1482,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const requestedMode = mode === 'zombies' ? 'zombies' : mode;
     const nextMap = getMapDefinition(mapId);
     if (requestedMode === 'zombies') {
-      if (!zombieArenaBuilt) buildZombieArena();
       playerSpawn.set(0, .08, 18);
     } else {
       if (zombieArenaBuilt || nextMap.id !== activeMap.id) {
