@@ -176,6 +176,7 @@ export class GamepadController {
       lookX: this.state.lookX,
       lookY: this.state.lookY,
       actions: { ...this.state.actions },
+      pressed: { ...this.state.pressed },
     };
   }
 
