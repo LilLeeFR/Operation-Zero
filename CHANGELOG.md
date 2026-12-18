@@ -1,3 +1,10 @@
+## 1.0.0 — Stage 10 Search and Destroy + Gun Game
+- Added round-based Search and Destroy with alternating attacker/defender sides, one-life rounds, two plant sites, hold-to-plant/defuse, bomb countdown, elimination and round-timer outcomes, and first-to-four match victory.
+- Added AI objective routing and planted-site response, round transitions, round score HUD, results and persistent mode statistics.
+- Added Gun Game with eight distinct fictional weapon profiles, five AI rivals, elimination-based tier advancement, AI progression, final-tier melee, tier lockout, timed fallback and results.
+- Extended save migration and player profile counters; added both modes to the PLAY menu.
+- Added `round-modes.js` and `ROUND_MODES.md`. Isolated rule tests passed; browser and controller runtime verification remains deferred to Stage 22.
+
 ## 0.9.0 — Stage 9 Objective Modes
 - Added Domination, Hardpoint, Kill Confirmed and King of the Hill deployments.
 - Added solo 3v3 BLUE-vs-RED matches, objective-specific scoring, timers, capture/hold rules, rotating hardpoint and visible collectible/deniable tags.
