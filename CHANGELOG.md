@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0 — Stage 8 Team Deathmatch
+- Added Team Deathmatch deployment alongside Training and Free-For-All.
+- Added a 3v3 local match with two BLUE AI teammates and three RED opponents.
+- Added team-aware AI target selection, same-team target exclusion and player friendly-fire protection.
+- Added team-colored character identifiers, BLUE/RED scoring, player/AI kill attribution, respawns and 30-point/four-minute/draw match rules.
+- Added team HUD, results, same-mode rematch, controller navigation and saved team match/win/loss/draw statistics.
+- Added Player Profile team stats and `TEAM_DEATHMATCH.md`. Browser runtime verification is deferred to Stage 22.
+
 ## 0.7.0 — Stage 7 Free-For-All
 - Added Training and Free-For-All deployment selection.
 - Integrated four AI rivals with patrol, perception, target selection, rival-vs-rival engagements, health and respawns.
@@ -10,7 +18,3 @@
 ## 0.6.0 — Stage 6 AI architecture
 - Added modular AI state, perception, A* navigation and agent management.
 - Added LOS occlusion, patrol/investigate/engage/disabled states, bounded investigation, target resolver, lifecycle events and snapshots.
-
-## 0.5.0 — Stage 5 Gunsmith
-- Replaced the WEAPONS placeholder with saved fictional builds and stat-changing module options.
-- Added save schema v1-to-v2 migration preserving existing profile data.
