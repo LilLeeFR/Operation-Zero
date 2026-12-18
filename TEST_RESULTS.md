@@ -48,6 +48,9 @@
 ## Stage 10 — Search and Destroy / Gun Game source and isolated-rules tests
 - V8 syntax compilation passed for `range.js`, `round-modes.js`, `weapon-system.js`, `menu.js`, `saves.js`, `ai-system.js`, `objective-modes.js`, `checkpoint.js` and `main.js` after removing module import/export declarations for parser validation.
 - Isolated tests against the actual `round-modes.js` passed: first-round attacker assignment, plant completion, bomb detonation, alternating attack/defend roles, second-round plant, defender defuse, round timeout, last-team-eliminated round win, eight distinct Gun Game weapon tiers, seventh advancement reaching the final tier and capped progression.
+- `weapon-system.js` isolated state tests passed for all eight unique catalog entries, direct tier selection, magazine consumption and repeated final-melee firing without ammunition depletion.
+- `saves.js` migration tests passed: existing level/XP/kills/equipped weapon remained intact, new mode counters initialized, and both counters persisted after writing the updated profile.
+- Additional match-rule checks passed for first-to-four Search and Destroy victory and AI Gun Game tier advancement.
 - Reviewed mode deployment wiring, round update gate, interaction inputs, single-life round elimination, AI site routing, round reset, tier weapon selection, final melee ammo behavior, result tracking and save migration.
 - Static HTML has no duplicate IDs; every literal DOM ID referenced by `range.js` is present; all nine game-mode deployment choices are exposed.
 - No browser runtime, actual controller hardware, live-host, balance or performance test was run. Those remain deferred to Stage 22.
