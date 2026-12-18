@@ -1,5 +1,6 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
-import { loadSave, resetSave } from './saves.js';
+import { loadSave, resetSave, writeSave } from './saves.js';
+import { PROGRESSION_REWARDS, getProgressionSnapshot, getUpcomingRewards, normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
@@ -39,18 +40,32 @@ function stageNotice(stage, what) {
 
 function profileHtml() {
   const save = loadSave();
+  const normalized = normalizeProgression(save);
+  if (normalized.changed) writeSave(save);
   const profile = save.profile;
+  const progression = getProgressionSnapshot(save);
   const accuracy = profile.shots ? Math.round((profile.hits / profile.shots) * 100) : 0;
-  const rows = [['Level', profile.level], ['Eliminations', profile.kills], ['Deaths', profile.deaths || 0], ['Matches', profile.matches], ['Wins', profile.wins], ['Losses', profile.losses], ['Team Matches', profile.teamMatches || 0], ['Team Wins', profile.teamWins || 0], ['Team Losses', profile.teamLosses || 0], ['Team Draws', profile.teamDraws || 0], ['Objective Matches', profile.objectiveMatches || 0], ['Objective Wins', profile.objectiveWins || 0], ['Objective Losses', profile.objectiveLosses || 0], ['Objective Draws', profile.objectiveDraws || 0], ['Search & Destroy Matches', profile.searchDestroyMatches || 0], ['Search & Destroy Wins', profile.searchDestroyWins || 0], ['Gun Game Matches', profile.gunGameMatches || 0], ['Gun Game Wins', profile.gunGameWins || 0], ['Accuracy', `${accuracy}%`], ['Headshots', profile.headshots], ['Zombies eliminated', profile.zombieKills], ['Highest zombie wave', profile.highestWave], ['Zombies matches', profile.zombieMatches || 0], ['Zombies deaths', profile.zombieDeaths || 0], ['Zombies points earned', profile.zombiePointsEarned || 0], ['Zombies weapons purchased', profile.zombieWeaponsPurchased || 0], ['Zombies routes unlocked', profile.zombieDoorsUnlocked || 0], ['Zombies barricade repairs', profile.zombieBarricadesRepaired || 0], ['Special Zombies eliminated', profile.zombieSpecialKills || 0], ['Warden bosses defeated', profile.zombieBossesDefeated || 0], ['Unlocked weapons', save.unlockedWeapons.length], ['Achievements', save.achievements.length]];
-  return `<table>${rows.map(row => `<tr><td>${row[0]}</td><td><b>${row[1]}</b></td></tr>`).join('')}</table><br><button class="btn" id="reset-save" type="button">RESET SAVE DATA</button>`;
+  const upcoming = getUpcomingRewards(save, 5);
+  const rewardRows = upcoming.map(item => `<div class="progression-reward"><span>LV ${item.level}</span><b>${item.name}</b><small>${item.type.toUpperCase()} · ${item.description}</small></div>`).join('');
+  const weapons = save.unlockedWeapons.map(id => WEAPON_CATALOG.find(item => item.id === id)?.name || id.toUpperCase()).join(' · ');
+  const attachments = save.unlockedAttachments.map(id => ({flux:'FLUX OPTIC',expanded:'EXPANDED CELL',pulse:'PULSE CAPACITOR',cycle:'QUICK-CYCLE MODULE'}[id] || id.toUpperCase())).join(' · ');
+  const rows = [['Eliminations', profile.kills], ['Deaths', profile.deaths || 0], ['Matches', profile.matches], ['Wins', profile.wins], ['Losses', profile.losses], ['Team Matches', profile.teamMatches || 0], ['Team Wins', profile.teamWins || 0], ['Team Losses', profile.teamLosses || 0], ['Team Draws', profile.teamDraws || 0], ['Objective Matches', profile.objectiveMatches || 0], ['Objective Wins', profile.objectiveWins || 0], ['Objective Losses', profile.objectiveLosses || 0], ['Objective Draws', profile.objectiveDraws || 0], ['Search & Destroy Matches', profile.searchDestroyMatches || 0], ['Search & Destroy Wins', profile.searchDestroyWins || 0], ['Gun Game Matches', profile.gunGameMatches || 0], ['Gun Game Wins', profile.gunGameWins || 0], ['Accuracy', `${accuracy}%`], ['Headshots', profile.headshots], ['Zombies eliminated', profile.zombieKills], ['Highest zombie wave', profile.highestWave], ['Zombies matches', profile.zombieMatches || 0], ['Zombies deaths', profile.zombieDeaths || 0], ['Zombies points earned', profile.zombiePointsEarned || 0], ['Zombies weapons purchased', profile.zombieWeaponsPurchased || 0], ['Zombies routes unlocked', profile.zombieDoorsUnlocked || 0], ['Zombies barricade repairs', profile.zombieBarricadesRepaired || 0], ['Special Zombies eliminated', profile.zombieSpecialKills || 0], ['Warden bosses defeated', profile.zombieBossesDefeated || 0], ['Achievements', save.achievements.length]];
+  return `<section class="progression-card">
+    <div class="progression-heading"><div><span>OPERATOR RANK</span><strong>${progression.rank}</strong></div><div class="progression-level"><span>LEVEL</span><strong>${progression.level}<small> / 50</small></strong></div></div>
+    <div class="progression-xp-label"><span>${progression.maxLevel ? 'MAXIMUM RANK REACHED' : progression.levelXP.toLocaleString() + ' / ' + progression.nextLevelXP.toLocaleString() + ' XP'}</span><b>${progression.maxLevel ? 'MAX' : progression.remainingXP.toLocaleString() + ' XP TO NEXT LEVEL'}</b></div>
+    <div class="progression-track" role="progressbar" aria-label="Player level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression.progress*100)}"><i style="width:${Math.round(progression.progress*100)}%"></i></div>
+    <p class="range-note">TOTAL XP: ${progression.xp.toLocaleString()} · NEXT RANK: ${progression.level >= 50 ? 'MAXIMUM' : (['FIELD OPERATIVE','SPECIALIST','VETERAN','ELITE','VANGUARD','COMMANDER','APEX'].find((rank,i)=>[5,10,15,20,30,40,50][i]>progression.level) || 'MAXIMUM')}</p>
+  </section>
+  <section class="progression-reward-list"><h3>NEXT UNLOCKS</h3>${rewardRows || '<p class="range-note">All progression rewards have been earned.</p>'}</section>
+  <section class="progression-inventory"><h3>UNLOCKED ARSENAL</h3><p>${weapons || 'No weapons unlocked'}</p><h3>GUNSMITH OPTIONS</h3><p>${attachments || 'Standard configurations available'}</p><h3>ACHIEVEMENTS</h3><p>${save.achievements.length ? save.achievements.map(id=>PROGRESSION_REWARDS.find(item=>item.id===id)?.name || id.toUpperCase()).join(' · ') : 'No milestone achievements yet'}</p></section>
+  <h3>COMBAT RECORD</h3><table>${rows.map(row => `<tr><td>${row[0]}</td><td><b>${row[1]}</b></td></tr>`).join('')}</table><br><button class="btn" id="reset-save" type="button">RESET SAVE DATA</button>`;
 }
-
 const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space jump · Esc pause. Xbox-compatible Gamepad API input is available in this build.<br><br>
 <b>MODES:</b> Free-for-All, Team Deathmatch, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game, Zombies.<br><br>
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
-<b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 14 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 16 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -81,7 +96,10 @@ function settingsHtml() {
 function loadoutEditorHtml() {
   const active = getActiveLoadout();
   const loadouts = getLoadouts();
-  const weaponOptions = ids => ids.map(id => {
+  const save = loadSave();
+  const progression = normalizeProgression(save);
+  if (progression.changed) writeSave(save);
+  const weaponOptions = ids => ids.filter(id => isWeaponUnlocked(save, id)).map(id => {
     const weapon = WEAPON_CATALOG.find(item=>item.id===id);
     return `<option value="${id}">${weapon?.name || id.toUpperCase()}</option>`;
   }).join('');
@@ -154,7 +172,10 @@ function bindLoadoutEditor() {
 
 function weaponsHtml() {
   const equipped = getEquippedWeapon();
-  const options = WEAPON_CATALOG.map(item => `<option value="${item.id}" ${item.id === equipped ? 'selected' : ''}>${item.name}</option>`).join('');
+  const save = loadSave();
+  const progression = normalizeProgression(save);
+  if (progression.changed) writeSave(save);
+  const options = WEAPON_CATALOG.filter(item => isWeaponUnlocked(save, item.id)).map(item => `<option value="${item.id}" ${item.id === equipped ? 'selected' : ''}>${item.name}</option>`).join('');
   return `<div class="gunsmith">
     ${loadoutEditorHtml()}
     <p class="note">STAGE 05 · GUNSMITH WORKBENCH</p>
@@ -181,7 +202,8 @@ function bindGunsmith() {
     const build = getWeaponBuild(weaponId);
     for (const slot of slots) {
       const select = $(`gunsmith-${slot}`);
-      select.innerHTML = GUNSMITH_OPTIONS[slot].map(option =>
+      const save = loadSave();
+      select.innerHTML = GUNSMITH_OPTIONS[slot].filter(option => isAttachmentUnlocked(save, option.id)).map(option =>
         `<option value="${option.id}" ${option.id === build[slot] ? 'selected' : ''}>${option.name}</option>`
       ).join('');
       $(`gunsmith-${slot}-effect`).textContent = getBuildEffect(slot, build[slot]).description + ' · ' + getBuildEffect(slot, build[slot]).effect;
