@@ -9,7 +9,7 @@ import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
 import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES } from './zombie-progression.js';
-import { getZombieSpawnProfile, ZombieBossController } from './zombie-specials.js';
+import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 
 const $ = id => document.getElementById(id);
 
@@ -613,13 +613,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         if (zombie.auraRemaining <= 0) zombie.auraRing.visible = false;
       }
       if (zombie.archetype === 'boss' && zombie.bossController) {
-        const phase = zombie.bossController.snapshot().phase;
-        const phaseData = zombie.bossController.update(0, zombie.health, zombie.agent.position.distanceTo(player.position));
-        const currentPhase = zombie.bossController.snapshot().phase;
-        const phaseSpeed = currentPhase === 3 ? 1.32 : currentPhase === 2 ? 1.18 : 1;
-        zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * phaseSpeed;
-        if (phase !== currentPhase) $('aim-status').textContent = 'WARDEN ' + zombie.bossController.snapshot().label;
-        for (const event of phaseData) if (event.type === 'phase-change') $('aim-status').textContent = 'WARDEN ' + event.label;
+        const phase = getZombieBossPhase(zombie.health, zombie.maxHealth);
+        zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * phase.speed;
       }
     }
     aiSystem.update(dt, playerAlive ? player.position : null);
