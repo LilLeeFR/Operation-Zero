@@ -286,6 +286,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function beginNextSearchDestroyRound() {
     if (!searchDestroy || searchDestroy.finished) return;
     searchDestroy.startRound();
+    matchRemaining = searchDestroy.remaining;
     for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear();
     respawnTimers.clear();
@@ -347,6 +348,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     const beforePhase = searchDestroy.phase;
     const state = searchDestroy.update(dt, { interactionTeam, site: siteId });
+    matchRemaining = state.bombState === 'planted' ? state.bombRemaining : state.remaining;
     if (state.bombState === 'planted' && lastObjectiveTargetId !== `bomb-${state.site}`) {
       lastObjectiveTargetId = `bomb-${state.site}`;
       for (const enemy of enemies.values()) {
@@ -891,7 +893,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     activeMode = ['ffa', 'tdm', 'search-destroy', 'gun-game'].includes(mode) || OBJECTIVE_DEFINITIONS[mode] ? mode : 'training';
     weaponSystem.syncSavedConfiguration(true);
     if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
-    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; playerAlive = true; playerHealth = 100; playerSpawn.set(0, 0.08, 22); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     running = true;
     document.body.classList.add('playing');
