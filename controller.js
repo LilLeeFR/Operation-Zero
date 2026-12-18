@@ -1,0 +1,288 @@
+const STORAGE_KEY = 'operation-zero-controller-settings';
+
+const DEFAULT_MAPPING = {
+  fire: 7,
+  aim: 6,
+  jump: 0,
+  crouch: 1,
+  reload: 2,
+  switchWeapon: 3,
+  tactical: 4,
+  lethal: 5,
+  sprint: 10,
+  melee: 11,
+  pause: 9,
+};
+
+const ACTIONS = Object.keys(DEFAULT_MAPPING);
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function safeSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!saved || typeof saved !== 'object') throw new Error('invalid controller settings');
+    const mapping = { ...DEFAULT_MAPPING };
+    for (const action of ACTIONS) {
+      const value = Number(saved.mapping?.[action]);
+      if (Number.isInteger(value) && value >= 0 && value <= 31) mapping[action] = value;
+    }
+    return {
+      mapping,
+      deadZone: clamp(Number(saved.deadZone) || 0.16, 0.05, 0.4),
+      sensitivity: clamp(Number(saved.sensitivity) || 1, 0.35, 2.5),
+      vibration: saved.vibration !== false,
+    };
+  } catch {
+    return { mapping: { ...DEFAULT_MAPPING }, deadZone: 0.16, sensitivity: 1, vibration: true };
+  }
+}
+
+function applyDeadZone(x, y, deadZone) {
+  const magnitude = Math.hypot(x, y);
+  if (magnitude <= deadZone || magnitude === 0) return { x: 0, y: 0 };
+  const scaled = Math.min(1, (magnitude - deadZone) / (1 - deadZone));
+  return { x: (x / magnitude) * scaled, y: (y / magnitude) * scaled };
+}
+
+export class GamepadController {
+  constructor() {
+    this.settings = safeSettings();
+    this.gamepad = null;
+    this.running = false;
+    this.frameId = 0;
+    this.lastNav = { x: 0, y: 0, at: 0 };
+    this.remappingAction = null;
+    this.inputSource = 'keyboard';
+    this.listeners = new Map();
+    this.previousButtons = [];
+    this.state = this.emptyState();
+    this._onKeyboardInput = () => this.setInputSource('keyboard');
+    this._onPointerInput = () => this.setInputSource('keyboard');
+    this._onConnected = event => {
+      this.gamepad = event.gamepad;
+      this.emit('connection', { connected: true, id: event.gamepad.id });
+    };
+    this._onDisconnected = event => {
+      if (!this.gamepad || event.gamepad.index === this.gamepad.index) {
+        this.gamepad = null;
+        this.state = this.emptyState();
+        this.previousButtons = [];
+        this.setInputSource('keyboard');
+        this.emit('connection', { connected: false, id: event.gamepad.id });
+      }
+    };
+  }
+
+  emptyState() {
+    return {
+      connected: false,
+      id: '',
+      moveX: 0,
+      moveY: 0,
+      lookX: 0,
+      lookY: 0,
+      actions: Object.fromEntries(ACTIONS.map(action => [action, false])),
+      pressed: Object.fromEntries(ACTIONS.map(action => [action, false])),
+      buttonValues: [],
+    };
+  }
+
+  start() {
+    if (this.running) return;
+    this.running = true;
+    addEventListener('gamepadconnected', this._onConnected);
+    addEventListener('gamepaddisconnected', this._onDisconnected);
+    addEventListener('keydown', this._onKeyboardInput, true);
+    addEventListener('pointerdown', this._onPointerInput, true);
+    addEventListener('mousemove', this._onPointerInput, true);
+    this.frameId = requestAnimationFrame(() => this.poll());
+  }
+
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.frameId);
+    removeEventListener('gamepadconnected', this._onConnected);
+    removeEventListener('gamepaddisconnected', this._onDisconnected);
+    removeEventListener('keydown', this._onKeyboardInput, true);
+    removeEventListener('pointerdown', this._onPointerInput, true);
+    removeEventListener('mousemove', this._onPointerInput, true);
+  }
+
+  setInputSource(source) {
+    if (this.inputSource === source) return;
+    this.inputSource = source;
+    this.emit('inputsource', source);
+  }
+
+  on(name, callback) {
+    if (!this.listeners.has(name)) this.listeners.set(name, new Set());
+    this.listeners.get(name).add(callback);
+    return () => this.listeners.get(name)?.delete(callback);
+  }
+
+  emit(name, detail) {
+    for (const callback of this.listeners.get(name) || []) callback(detail);
+  }
+
+  getStatus() {
+    return this.gamepad ? `CONNECTED · ${this.gamepad.id || 'STANDARD GAMEPAD'}` : 'NO CONTROLLER DETECTED';
+  }
+
+  getSettings() {
+    return {
+      mapping: { ...this.settings.mapping },
+      deadZone: this.settings.deadZone,
+      sensitivity: this.settings.sensitivity,
+      vibration: this.settings.vibration,
+    };
+  }
+
+  saveSettings() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+    } catch (error) {
+      console.warn('Controller settings could not be saved.', error);
+    }
+    this.emit('settings', this.getSettings());
+  }
+
+  setSetting(name, value) {
+    if (name === 'deadZone') this.settings.deadZone = clamp(Number(value) || 0.16, 0.05, 0.4);
+    if (name === 'sensitivity') this.settings.sensitivity = clamp(Number(value) || 1, 0.35, 2.5);
+    if (name === 'vibration') this.settings.vibration = Boolean(value);
+    this.saveSettings();
+  }
+
+  beginRemap(action) {
+    if (!ACTIONS.includes(action)) return false;
+    this.remappingAction = action;
+    this.emit('remapping', { action });
+    return true;
+  }
+
+  cancelRemap() {
+    const action = this.remappingAction;
+    this.remappingAction = null;
+    if (action) this.emit('remapped', { action, cancelled: true });
+  }
+
+  getGameplayInput() {
+    return {
+      moveX: this.state.moveX,
+      moveY: this.state.moveY,
+      lookX: this.state.lookX,
+      lookY: this.state.lookY,
+      actions: { ...this.state.actions },
+    };
+  }
+
+  get connected() {
+    return Boolean(this.gamepad);
+  }
+
+  poll() {
+    if (!this.running) return;
+    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    let pad = this.gamepad && pads[this.gamepad.index] && pads[this.gamepad.index].connected
+      ? pads[this.gamepad.index]
+      : null;
+    if (!pad) pad = Array.from(pads).find(candidate => candidate?.connected) || null;
+    if (pad && (!this.gamepad || this.gamepad.index !== pad.index)) {
+      this.gamepad = pad;
+      this.emit('connection', { connected: true, id: pad.id });
+    } else if (!pad && this.gamepad) {
+      const oldId = this.gamepad.id;
+      this.gamepad = null;
+      this.state = this.emptyState();
+      this.previousButtons = [];
+      this.emit('connection', { connected: false, id: oldId });
+    }
+
+    if (pad) this.readPad(pad);
+    this.frameId = requestAnimationFrame(() => this.poll());
+  }
+
+  readPad(pad) {
+    const buttonValues = pad.buttons.map(button => button.value ?? (button.pressed ? 1 : 0));
+    const rawPressed = pad.buttons.map(button => Boolean(button.pressed || button.value > 0.55));
+    const rising = rawPressed.map((pressed, index) => pressed && !this.previousButtons[index]);
+    const isRemapping = Boolean(this.remappingAction);
+    if (rawPressed.some(Boolean) || pad.axes.some(axis => Math.abs(axis) > 0.18)) this.setInputSource('controller');
+    this.previousButtons = rawPressed;
+
+    if (this.remappingAction) {
+      const index = rising.findIndex(Boolean);
+      if (index >= 0) {
+        const action = this.remappingAction;
+        this.settings.mapping[action] = index;
+        this.remappingAction = null;
+        this.saveSettings();
+        this.emit('remapped', { action, index });
+      }
+    }
+
+    const left = applyDeadZone(pad.axes[0] || 0, pad.axes[1] || 0, this.settings.deadZone);
+    const right = applyDeadZone(pad.axes[2] || 0, pad.axes[3] || 0, this.settings.deadZone);
+    const actions = {};
+    const pressed = {};
+    for (const action of ACTIONS) {
+      const buttonIndex = this.settings.mapping[action];
+      const value = buttonValues[buttonIndex] || 0;
+      actions[action] = value > 0.45;
+      pressed[action] = Boolean(rising[buttonIndex]);
+      if (pressed[action] && !isRemapping) this.emit('buttonpress', { action, index: buttonIndex });
+      if (pressed[action] && action === 'pause' && !isRemapping) this.emit('pausepress', { action });
+    }
+
+    this.state = {
+      connected: true,
+      id: pad.id || 'STANDARD GAMEPAD',
+      moveX: left.x,
+      moveY: -left.y,
+      lookX: right.x * this.settings.sensitivity,
+      lookY: right.y * this.settings.sensitivity,
+      actions,
+      pressed,
+      buttonValues,
+    };
+
+    if (isRemapping) {
+      this.lastNav = { x: 0, y: 0, at: 0 };
+      return;
+    }
+
+    const now = performance.now();
+    const dpadX = (rawPressed[15] ? 1 : 0) - (rawPressed[14] ? 1 : 0);
+    const dpadY = (rawPressed[13] ? 1 : 0) - (rawPressed[12] ? 1 : 0);
+    const navX = dpadX || (Math.abs(left.x) > 0.58 ? Math.sign(left.x) : 0);
+    const navY = dpadY || (Math.abs(left.y) > 0.58 ? -Math.sign(left.y) : 0);
+    const navChanged = navX !== this.lastNav.x || navY !== this.lastNav.y;
+    if ((navX || navY) && (navChanged || now >= this.lastNav.at)) {
+      if (navY) this.emit('navigate', navY);
+      if (navX) this.emit('navigateHorizontal', navX);
+      this.lastNav = { x: navX, y: navY, at: now + (navChanged ? 280 : 115) };
+    } else if (!navX && !navY) {
+      this.lastNav = { x: 0, y: 0, at: 0 };
+    }
+  }
+
+  async rumble(intensity = 0.5, duration = 120) {
+    if (!this.settings.vibration || !this.gamepad) return false;
+    const actuator = this.gamepad.vibrationActuator;
+    if (!actuator || typeof actuator.playEffect !== 'function') return false;
+    const strength = clamp(Number(intensity) || 0, 0, 1);
+    try {
+      await actuator.playEffect('dual-rumble', {
+        duration: clamp(Number(duration) || 120, 0, 1000),
+        strongMagnitude: strength,
+        weakMagnitude: strength * 0.65,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+}
