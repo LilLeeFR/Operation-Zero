@@ -182,3 +182,33 @@ Verify first-match and repeated-match XP awards, old-save XP-to-level normalizat
 
 ## Next task
 Stage 17 — Graphics and realism.
+
+## Stage 17 — Graphics and realism (source integration complete; browser/GPU verification deferred)
+- Added `visual-system.js` with reusable procedural Three.js operator/Zombie models, speed-aware gait animation and procedural material texture generation.
+- Multiplayer operators now have layered armor and chest rig, shoulder team markings, backpack, helmet/visor, segmented limbs, knee protection, boots and a fictional compact energy-rifle visual.
+- Head meshes retain `userData.isHead`; every model mesh retains its enemy ID so the existing raycast/headshot system can continue to identify targets.
+- Zombie models now use layered cloth, torso straps, segmented arms/legs and archetype-specific materials while retaining distinct Runner, Brute, Screamer and Warden visual cues.
+- AI operator and Zombie update loops now animate opposing arm/leg swing from movement speed; stunned/stationary characters settle.
+- Existing concrete, dark concrete, olive, steel and sandbag materials now use procedural surface maps with grain, panel seams and subtle wear.
+- Added decorative trim bands, support ribs, light housings and emissive panels to every multiplayer arena and Quarantine Yard. All decoration is visual-only and is not added to collision or A* navigation.
+- Renderer now uses ACES filmic tone mapping, sRGB output and soft PCF shadows. Directional shadow bias/camera bounds are tuned to reduce artifacts without increasing shadow-map resolution.
+- HUD status and position text receives a dark translucent backing and stronger contrast.
+- Added per-character material ownership tracking; enemy cleanup disposes owned materials and geometry on removal/respawn.
+- Added `VISUAL_UPGRADES.md`; checkpoint manifest includes `visual-system.js` and the new document.
+
+## Stage 17 isolated verification
+- V8 syntax parsing passed for `visual-system.js`, `range.js`, `scene.js`, `main.js`, `menu.js`, `saves.js` and `checkpoint.js`.
+- Mock-Three construction checks passed for both operator teams and all five Zombie model variants (regular, Runner, Brute, Screamer and Warden).
+- Every operator mesh retained its enemy ID; headshot meshes retained `userData.isHead`; 35 visible operator meshes were generated in the isolated model test.
+- All five Zombie variants generated their segmented limb structures and retained enemy/head identifiers.
+- Gait test confirmed opposing limb pivots change with movement and settle at zero movement.
+- Per-character material ownership test passed: operator materials and Zombie-specific materials are returned for cleanup.
+- Static integration checks passed for model-builder imports, animated operator/Zombie updates, existing health bars/recon markers/Warden telegraph, map-specific geometry rebuild, non-colliding decoration, procedural texture assignments, renderer tone mapping/sRGB/soft shadows, tuned directional shadow settings and checkpoint manifest.
+- Static HTML ID uniqueness and literal range DOM references were rechecked.
+- No browser rendering, GPU frame-time, visual inspection, collision playthrough, actual controller, browser storage, live-host or performance benchmark was run. These remain deferred to Stage 22.
+
+## Stage 22 visual verification backlog
+Inspect all operator silhouettes/team colors and Zombie archetypes in motion; verify headshot hitboxes and weapon raycast visibility; inspect every arena and Quarantine Yard for trim/fixture placement; check texture color balance, shadow artifacts, HUD legibility on bright/dark backgrounds, browser GPU usage, frame time and material cleanup through repeated respawns.
+
+## Next task
+Stage 18 — Audio.
