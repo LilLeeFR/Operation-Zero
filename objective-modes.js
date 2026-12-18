@@ -117,11 +117,14 @@ export class ObjectiveModeSystem {
       if (blue && red) continue;
       const team = blue ? 'blue' : red ? 'red' : null;
       if (!team) {
-        if (this.zoneOwners.get(zone.id)) this.addScore(this.zoneOwners.get(zone.id), dt * 1.15, 'zone-control');
+        const owner = this.zoneOwners.get(zone.id);
+        if (owner) this.addScore(owner, dt * 1.15, 'zone-control');
+        this.zoneProgress.set(zone.id, 0);
         continue;
       }
       const currentOwner = this.zoneOwners.get(zone.id);
       if (currentOwner === team) {
+        this.zoneProgress.set(zone.id, 0);
         this.addScore(team, dt * 1.15, 'zone-control');
         continue;
       }
@@ -129,9 +132,14 @@ export class ObjectiveModeSystem {
       const next = clamp(this.zoneProgress.get(zone.id) + direction * dt / 9, -1, 1);
       this.zoneProgress.set(zone.id, next);
       if (Math.abs(next) >= 1) {
-        this.zoneOwners.set(zone.id, team);
         this.zoneProgress.set(zone.id, 0);
-        this.onEvent({ type: 'zone-captured', zone: zone.id, team });
+        if (currentOwner && currentOwner !== team) {
+          this.zoneOwners.set(zone.id, null);
+          this.onEvent({ type: 'zone-neutralized', zone: zone.id, team });
+        } else {
+          this.zoneOwners.set(zone.id, team);
+          this.onEvent({ type: 'zone-captured', zone: zone.id, team });
+        }
       }
     }
   }
