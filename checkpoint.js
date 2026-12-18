@@ -75,7 +75,7 @@ export const CHECKPOINT = {
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
     'Ten multiplayer maps retain procedural geometry; Stage 17 adds materials, trim, lighting and model detail. Further LOD, occlusion, draw-call and frame-time optimization remains for Stage 21. AI difficulty selection is not implemented. Equipment and perk balance, browser input and rendered effects remain deferred to Stage 22.',
     'AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
-    'The supplied menu music file was not included; Stage 18 replaces the missing-file dependency with original synthesized ambient audio. No recorded dialogue or licensed audio assets are included.',
+    'The supplied menu backdrop and music files were not included; the menu uses its CSS/Three.js visual fallback and Stage 18 synthesized ambient audio. No recorded dialogue or licensed audio assets are included.',
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement must be runtime-verified in Stage 22.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad.',
   ],
