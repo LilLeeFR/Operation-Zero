@@ -139,7 +139,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     new THREE.MeshStandardMaterial({ color: 0x5d6258, roughness: 0.8, metalness: 0.25, emissive: 0x0c100a }),
   ];
   const enemyAccent = new THREE.MeshStandardMaterial({ color: 0xff813d, emissive: 0x8b2d08, emissiveIntensity: 1.4, metalness: 0.35, roughness: 0.4 });
-  const enemyHealth = new THREE.MeshStandardMaterial({ color: 0x9e4938, emissive: 0x36100b, emissiveIntensity: 0.5 });
+  const enemyHealthBack = enemyHealthBack;
+  const enemyHealthFill = enemyHealthFill;
   const raycaster = new THREE.Raycaster();
   const screenCenter = new THREE.Vector2(0, 0);
   let pendingPlayerShot = null;
@@ -156,6 +157,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let matchHeadshots = 0;
   let hudClockFfa = 0;
   let resultFocus = 0;
+
+  function disposeEnemyModel(group) {
+    scene.remove(group);
+    group.traverse(object => object.geometry?.dispose());
+  }
 
   function makeEnemyModel(id, spawn) {
     const group = new THREE.Group();
@@ -215,10 +221,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     else if (botRecords.has(attackerId)) botRecords.get(attackerId).kills++;
     if (botRecords.has(id)) botRecords.get(id).deaths++;
     aiSystem?.removeAgent(id);
-    scene.remove(enemy.group);
-    enemy.group.traverse(object => {
-      if (object.geometry && object.geometry !== undefined) object.geometry.dispose();
-    });
+    disposeEnemyModel(enemy.group);
     enemies.delete(id);
     respawnTimers.set(id, 4.5);
     renderFfaHud();
@@ -226,7 +229,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function startFreeForAll() {
     aiSystem?.dispose();
-    for (const enemy of enemies.values()) scene.remove(enemy.group);
+    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear();
     respawnTimers.clear();
     botRecords.clear();
@@ -248,6 +251,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = true;
     matchOver = false;
     matchRecorded = false;
+    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
+    pendingPlayerShot = null;
     for (const definition of enemySpawns) spawnEnemy(definition);
     $('ffa-result').classList.remove('visible');
     $('ffa-hud').classList.add('visible');
@@ -510,7 +515,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     activeMode = mode === 'ffa' ? 'ffa' : 'training';
     weaponSystem.syncSavedConfiguration(true);
     if (activeMode === 'ffa') startFreeForAll();
-    else { matchActive = false; $('ffa-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    else { matchActive = false; matchOver = false; $('ffa-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     running = true;
     document.body.classList.add('playing');
@@ -526,9 +531,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function returnToMenu() {
     running = false;
     matchActive = false;
+    matchOver = false;
     aiSystem?.dispose();
     aiSystem = null;
-    for (const enemy of enemies.values()) scene.remove(enemy.group);
+    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear();
     respawnTimers.clear();
     $('ffa-hud').classList.remove('visible');
