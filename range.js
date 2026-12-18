@@ -107,7 +107,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ];
       const mats={concrete,darkConcrete,olive,steel,sandbag};
       for(const [x,y,z,w,h,d,m] of pieces) block([x,y,z],[w,h,d],mats[m]);
-      for(const x of [-12,-4,4,12]) block([x,1.9,-29.8],[1.4,3.4,.22],steel,{collision:false});
+      for(const x of [-12,-4,4,12]) {
+        block([x,1.9,-29.8],[1.4,3.4,.22],steel,{collision:false});
+        block([x,2.15,-29.65],[.72,.72,.12],orange,{collision:false});
+      }
+      for(const z of [13,10,7,4,1,-2,-5,-8,-11,-14,-17,-20]) {
+        const stripe=new THREE.Mesh(new THREE.BoxGeometry(.055,.018,.72),orange);
+        stripe.position.set(0,.012,z);stripe.receiveShadow=true;addMapObject(stripe);
+      }
     } else {
       const mats={concrete,darkConcrete,olive,steel,sandbag};
       for(const [x,z,w,d,h,m] of activeMap.cover) block([x,h/2,z],[w,h,d],mats[m]||concrete);
