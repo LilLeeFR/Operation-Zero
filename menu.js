@@ -5,25 +5,15 @@ import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
+import { audioSystem } from './audio-system.js';
 
 const $ = id => document.getElementById(id);
-let audioCtx = null;
 let playHandler = null;
 let controllerInput = null;
 
 function blip(freq) {
-  try {
-    audioCtx = audioCtx || new AudioContext();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.075);
-    osc.connect(gain).connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.09);
-  } catch {}
+  audioSystem.unlock();
+  audioSystem.play(freq < 400 ? 'ui-back' : freq < 600 ? 'ui-move' : 'ui-select');
 }
 
 function toast(text) {
@@ -76,12 +66,21 @@ const BUTTON_NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'
 
 function settingsHtml() {
   const settings = controllerInput.getSettings();
+  const audio = audioSystem.getSettings();
   const mappings = Object.entries(REMAP_LABELS).map(([action, label]) => {
     const index = settings.mapping[action];
     return `<button class="remap-btn" type="button" data-remap="${action}">${label}: ${BUTTON_NAMES[index] || `BUTTON ${index}`} · REMAP</button>`;
   }).join('');
   return `<div class="controller-settings">
-    <p class="note">STAGE 03 · CONTROLLER CONFIGURATION</p>
+    <p class="note">STAGE 18 · AUDIO AND CONTROLLER CONFIGURATION</p>
+    <h3>AUDIO MIXER</h3>
+    <p>Procedural gameplay sounds and low-level environmental ambience. Audio begins after your first click or key press.</p>
+    <div class="setting-row"><label for="audio-master">MASTER VOLUME</label><input id="audio-master" type="range" min="0" max="1" step="0.05" value="${audio.master}"><output id="audio-master-value" class="setting-value">${Math.round(audio.master * 100)}%</output></div>
+    <div class="setting-row"><label for="audio-effects">SOUND EFFECTS</label><input id="audio-effects" type="range" min="0" max="1" step="0.05" value="${audio.effects}"><output id="audio-effects-value" class="setting-value">${Math.round(audio.effects * 100)}%</output></div>
+    <div class="setting-row"><label for="audio-ambience">ENVIRONMENT AMBIENCE</label><input id="audio-ambience" type="range" min="0" max="1" step="0.05" value="${audio.ambience}"><output id="audio-ambience-value" class="setting-value">${Math.round(audio.ambience * 100)}%</output></div>
+    <div class="setting-row"><label for="audio-muted">MUTE ALL AUDIO</label><input id="audio-muted" type="checkbox" ${audio.muted ? 'checked' : ''}><span class="setting-value">${audio.muted ? 'ON' : 'OFF'}</span></div>
+    <button class="remap-btn" id="audio-preview" type="button">PREVIEW WEAPON SOUND</button>
+    <h3>CONTROLLER CONFIGURATION</h3>
     <p id="controller-settings-status">${controllerInput.getStatus()}</p>
     <p>Connect an Xbox-compatible controller by USB or Bluetooth. Menu focus remains available with keyboard and mouse.</p>
     <div class="setting-row"><label for="controller-sensitivity">LOOK SENSITIVITY</label><input id="controller-sensitivity" type="range" min="0.35" max="2.5" step="0.05" value="${settings.sensitivity}"><output id="controller-sensitivity-value" class="setting-value">${settings.sensitivity.toFixed(2)}×</output></div>
@@ -260,6 +259,7 @@ export function setPlayHandler(handler) {
 }
 
 export function returnToMainMenu() {
+  audioSystem.setScene('menu');
   $('panel').classList.remove('active');
   $('menu').classList.add('active');
   $('range-pause').classList.remove('visible');
@@ -390,7 +390,28 @@ function bindSettings() {
   const sensitivity = $('controller-sensitivity');
   const deadZone = $('controller-deadzone');
   const vibration = $('controller-vibration');
+  const audioControls = ['master', 'effects', 'ambience'].map(name => ({
+    name,
+    input: $('audio-' + name),
+    output: $('audio-' + name + '-value'),
+  }));
+  const muted = $('audio-muted');
   if (!sensitivity) return;
+  for (const control of audioControls) {
+    control.input?.addEventListener('input', () => {
+      const value = Number(control.input.value);
+      audioSystem.setSetting(control.name, value);
+      if (control.output) control.output.textContent = Math.round(value * 100) + '%';
+    });
+  }
+  muted?.addEventListener('change', () => {
+    audioSystem.setSetting('muted', muted.checked);
+    muted.nextElementSibling.textContent = muted.checked ? 'ON' : 'OFF';
+  });
+  $('audio-preview')?.addEventListener('click', () => {
+    audioSystem.unlock();
+    audioSystem.play('weapon-fire', { weaponId: 'arc-carbine', intensity: .8 });
+  });
   sensitivity.addEventListener('input', () => {
     const value = Number(sensitivity.value);
     controllerInput.setSetting('sensitivity', value);
@@ -481,6 +502,7 @@ function back() {
 
 export function initMenu(controller) {
   controllerInput = controller;
+  audioSystem.setScene('menu');
   menuButtons = ITEMS.map(([label], i) => {
     const button = document.createElement('button');
     button.className = 'btn';
