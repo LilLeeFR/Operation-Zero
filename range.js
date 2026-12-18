@@ -230,7 +230,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (objectiveSystem && activeMode !== 'kill-confirmed') {
       const zones = OBJECTIVE_DEFINITIONS[activeMode].zones;
       if (zones.length) {
-        const zone = zones[Number(definition.id.slice(-2)) % zones.length];
+        const zone = activeMode === 'hardpoint' || activeMode === 'king-of-hill'
+          ? objectiveSystem.activeZone
+          : zones[Number(definition.id.slice(-2)) % zones.length];
         patrolPoints.splice(0, patrolPoints.length, { x: zone.x, y: 0.08, z: zone.z });
       }
     }
