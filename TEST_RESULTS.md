@@ -63,6 +63,7 @@
 - Spawn checks passed: map player deployment, opposing-side spawn metadata and the five active AI roster positions are within bounds, do not overlap one another and do not intersect authored collidable cover.
 - Objective/site checks passed: each selected point resolves to open ground rather than a collidable cover footprint.
 - A separate four-neighbor grid reachability check passed from each map's player spawn to all authored/resolved objective and bomb-site points on all ten maps. This is a data-level approximation, not a browser execution of the production Three.js A* navigation.
+- An isolated `ObjectiveModeSystem` test with a stub vector implementation passed: the selected map's Domination zone overrides were retained and capture progress scored at the map-specific location.
 - Integration checks passed for map selection in PLAY, controller horizontal selector adjustment, map ID forwarding, map geometry/collider rebuild, map-specific spawn updates and objective-zone overrides.
 - No browser rendering, actual controller hardware, live-host, full A* runtime, gameplay balance or performance test was run. Those remain deferred to Stage 22.
 
