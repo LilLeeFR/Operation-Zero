@@ -134,7 +134,7 @@ export function createSurfaceTexture(THREE, kind = 'concrete') {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 512;
   const ctx = canvas.getContext('2d');
-  const palette = kind === 'metal' ? [49, 59, 62] : kind === 'fabric' ? [67, 72, 61] : [91, 96, 88];
+  const palette = kind === 'metal' ? [178, 186, 188] : kind === 'fabric' ? [184, 188, 178] : [190, 194, 186];
   ctx.fillStyle = `rgb(${palette.join(',')})`;
   ctx.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 7200; i++) {
