@@ -471,8 +471,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         objectiveMarkerGroup.add(group); objectiveMarkers.set(site.id, { group, ring, beacon });
       }
     }
-    if (searchDestroy?.attackerTeam !== 'blue') playerSpawn.set(0, 0.08, -26);
-    else playerSpawn.set(0, 0.08, 22);
+    playerSpawn.set(0, 0.08, searchDestroy && searchDestroy.attackerTeam !== 'blue' ? -26 : 22);
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear();
     playerHealth = 100;
@@ -495,15 +494,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = true;
     matchOver = false;
     matchRecorded = false;
-    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardInteract = false; keyboardInteract = false;
+    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardInteract = false;
     pendingPlayerShot = null;
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
     if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
     $('ffa-result').classList.remove('visible');
     $('ffa-hud').classList.add('visible');
     $('ffa-hud').classList.toggle('team-mode', activeMode === 'tdm' || Boolean(objectiveSystem) || Boolean(searchDestroy));
-    $('ffa-kills').previousElementSibling.textContent = activeMode === 'ffa' ? 'ELIMINATIONS' : 'BLUE TEAM';
-    $('ffa-leader').previousElementSibling.textContent = activeMode === 'ffa' ? 'RIVAL LEAD' : 'RED TEAM';
+    $('ffa-kills').previousElementSibling.textContent = activeMode === 'ffa' || activeMode === 'gun-game' ? 'ELIMINATIONS' : 'BLUE TEAM';
+    $('ffa-leader').previousElementSibling.textContent = activeMode === 'ffa' || activeMode === 'gun-game' ? 'RIVAL LEAD' : 'RED TEAM';
     $('ffa-deaths').previousElementSibling.textContent = 'PLAYER DEATHS';
     $('objective-hud').classList.toggle('visible', Boolean(objectiveSystem || searchDestroy || gunGame));
     renderFfaHud();
