@@ -66,7 +66,8 @@ export class ZombieWaveSystem {
     const events = [];
     if (this.phase === 'intermission') {
       this.intermissionRemaining = Math.max(0, this.intermissionRemaining - dt);
-      if (this.intermissionRemaining <= 0) {
+      if (this.intermissionRemaining <= 1e-6) {
+        this.intermissionRemaining = 0;
         this.wave++;
         this.phase = 'spawning';
         this.pending = this.countForWave(this.wave);
