@@ -30,7 +30,7 @@
         <div class="tag">SOLO COMBAT EXPERIENCE</div>
         <nav id="menu-list" aria-label="Main menu options"></nav>
         <div id="menu-controller" class="controller-badge">CONTROLLER: SEARCHING</div>
-        <div id="foot">v1.2.0 · STAGE 12 · ↑↓ / LEFT STICK · A / ENTER SELECT · B / ESC BACK</div>
+        <div id="foot">v1.3.0 · STAGE 13 · ↑↓ / LEFT STICK · A / ENTER SELECT · B / ESC BACK</div>
       </section>
       <section id="panel" class="screen" aria-label="Menu section">
         <h2 id="panel-title"></h2>
@@ -53,6 +53,15 @@
         <div class="ffa-stat"><span>LOSSES</span><strong id="ffa-deaths">00</strong></div>
         <div class="ffa-health"><div><span>PLAYER CONDITION</span><strong id="ffa-health-value">100%</strong></div><div class="ffa-health-track"><i id="ffa-health-fill"></i></div></div>
       </section>
+      <section id="zombies-hud" aria-label="Zombies survival status">
+        <div class="zombies-title"><span>OPERATION ZERO</span><strong>QUARANTINE PROTOCOL</strong></div>
+        <div class="zombies-stat"><span>WAVE</span><strong id="zombies-wave">01</strong></div>
+        <div class="zombies-stat"><span>HOSTILES REMAINING</span><strong id="zombies-count">06</strong></div>
+        <div class="zombies-stat"><span>NEUTRALIZED</span><strong id="zombies-kills">000</strong></div>
+        <div class="zombies-stat"><span>ELAPSED</span><strong id="zombies-time">0:00</strong></div>
+        <div class="zombies-condition"><div><span>OPERATOR CONDITION</span><strong id="zombies-health">100%</strong></div><div class="zombies-health-track"><i id="zombies-health-fill"></i></div></div>
+        <small id="zombies-phase">HOSTILE SIGNALS DETECTED</small>
+      </section>
       <section id="objective-hud" aria-label="Objective match status">
         <strong id="objective-title">OBJECTIVE MODE</strong>
         <span id="objective-score">BLUE 0 — RED 0</span>
@@ -71,7 +80,7 @@
       </section>
       <section id="range-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
         <div class="pause-card">
-          <div class="tag">OPERATION ZERO // STAGE 12</div>
+          <div class="tag">OPERATION ZERO // STAGE 13</div>
           <h2 id="pause-title">RANGE PAUSED</h2>
           <p>Movement is suspended. Resume when ready.</p>
           <button class="btn" id="resume-range" type="button">RESUME FIELD TEST&nbsp; ►</button>
