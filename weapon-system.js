@@ -1,4 +1,5 @@
 // Fictional game-only weapon state and action architecture.
+import { getWeaponBuild, getEquippedWeapon } from './gunsmith.js';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export const WEAPON_CATALOG = Object.freeze([
@@ -10,18 +11,36 @@ export class WeaponSystem {
   constructor({ catalog = WEAPON_CATALOG, onEvent = () => {} } = {}) {
     if (!Array.isArray(catalog) || !catalog.length) throw new Error('WeaponSystem requires at least one weapon definition.');
     this.catalog = catalog.map(item => ({ ...item }));
-    this.states = new Map(this.catalog.map(item => [item.id, { magazine: item.magazineSize, reserve: item.startingReserve }]));
-    this.index = 0; this.cooldown = 0; this.reloadRemaining = 0; this.aiming = false;
+    this.states = new Map(this.catalog.map(item => {
+      const build = getWeaponBuild(item.id);
+      const stats = this.getConfiguredStats(item, build);
+      return [item.id, { magazine: stats.magazineSize, reserve: stats.startingReserve }];
+    }));
+    const equippedId = getEquippedWeapon();
+    const equippedIndex = this.catalog.findIndex(item => item.id === equippedId);
+    this.index = equippedIndex >= 0 ? equippedIndex : 0; this.cooldown = 0; this.reloadRemaining = 0; this.aiming = false;
     this.onEvent = onEvent; this.disposed = false;
   }
   get definition() { return this.catalog[this.index]; }
+  get build() { return getWeaponBuild(this.definition.id); }
+  getConfiguredStats(definition, build = getWeaponBuild(definition.id)) {
+    return {
+      magazineSize: definition.magazineSize + (build.cell === 'expanded' ? 6 : 0),
+      startingReserve: definition.startingReserve,
+      fireInterval: definition.fireInterval * (build.module === 'pulse' ? 0.92 : 1),
+      reloadDuration: definition.reloadDuration * (build.module === 'cycle' ? 0.85 : 1),
+      aimFov: build.optic === 'flux' ? definition.aimFov - 4 : definition.aimFov,
+    };
+  }
+  get configured() { return this.getConfiguredStats(this.definition); }
   get state() { return this.states.get(this.definition.id); }
   get busy() { return this.reloadRemaining > 0; }
   snapshot() {
+    const stats = this.configured;
     return { id: this.definition.id, name: this.definition.name, className: this.definition.className,
-      magazine: this.state.magazine, magazineSize: this.definition.magazineSize, reserve: this.state.reserve,
+      build: this.build, magazine: this.state.magazine, magazineSize: stats.magazineSize, reserve: this.state.reserve,
       aiming: this.aiming, reloading: this.busy,
-      reloadProgress: this.busy ? 1 - this.reloadRemaining / this.definition.reloadDuration : 0 };
+      reloadProgress: this.busy ? 1 - this.reloadRemaining / stats.reloadDuration : 0 };
   }
   emit(type, detail = {}) { this.onEvent({ type, ...detail, weapon: this.snapshot() }); }
   switchWeapon(direction = 1) {
@@ -31,7 +50,7 @@ export class WeaponSystem {
   }
   startReload() {
     if (this.busy || this.state.magazine >= this.definition.magazineSize || this.state.reserve <= 0) return false;
-    this.reloadRemaining = this.definition.reloadDuration; this.aiming = false; this.emit('reload-start'); return true;
+    this.reloadRemaining = this.configured.reloadDuration; this.aiming = false; this.emit('reload-start'); return true;
   }
   fire() {
     if (this.busy || this.cooldown > 0) return false;
@@ -45,7 +64,7 @@ export class WeaponSystem {
     if (this.reloadRemaining > 0) {
       this.reloadRemaining = Math.max(0, this.reloadRemaining - dt);
       if (this.reloadRemaining === 0) {
-        const loaded = Math.min(this.definition.magazineSize - this.state.magazine, this.state.reserve);
+        const loaded = Math.min(this.configured.magazineSize - this.state.magazine, this.state.reserve);
         this.state.magazine += loaded; this.state.reserve -= loaded; this.emit('reload-complete', { loaded });
       }
     }
