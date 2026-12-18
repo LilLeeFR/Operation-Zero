@@ -141,7 +141,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     weaponReadout.textContent = snapshot.name;
     ammoReadout.textContent = String(snapshot.magazine).padStart(2, '0') + ' / ' + String(snapshot.reserve).padStart(3, '0');
     reloadReadout.textContent = snapshot.reloading ? 'RELOADING ' + Math.round(snapshot.reloadProgress * 100) + '%' : snapshot.className;
-    const targetFov = snapshot.aiming ? weaponSystem.definition.aimFov : 76;
+    const targetFov = snapshot.aiming ? snapshot.aimFov : 76;
     if (camera.fov !== targetFov) {
       camera.fov = targetFov;
       camera.updateProjectionMatrix();
