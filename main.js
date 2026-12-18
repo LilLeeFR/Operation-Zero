@@ -71,7 +71,7 @@ async function boot() {
     ['SAVE DATA', () => loadSave()],
     ['OPTIONAL AUDIO', () => loadOptionalMusic()],
     ['INTERFACE', () => {
-      setPlayHandler(() => range?.enter());
+      setPlayHandler(mode => range?.enter(mode));
       initMenu(controller);
     }],
   ];
