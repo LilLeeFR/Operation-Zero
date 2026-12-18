@@ -513,9 +513,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!healthFill) return;
     healthFill.style.width = playerHealth + '%';
     $('ffa-health-value').textContent = Math.ceil(playerHealth) + '%';
-    $('ffa-kills').textContent = String(activeMode === 'tdm' || objectiveSystem ? (objectiveSystem?.scores.blue ?? blueTeamScore) : playerKills).padStart(2, '0');
+    $('ffa-kills').textContent = String(activeMode === 'tdm' || objectiveSystem || searchDestroy ? (searchDestroy?.roundWins.blue ?? objectiveSystem?.scores.blue ?? blueTeamScore) : playerKills).padStart(2, '0');
     $('ffa-deaths').textContent = String(playerDeaths).padStart(2, '0');
-    const leader = activeMode === 'tdm' || objectiveSystem ? (objectiveSystem?.scores.red ?? redTeamScore) : Math.max(0, ...[...botRecords.values()].map(record => record.kills));
+    const leader = activeMode === 'tdm' || objectiveSystem || searchDestroy ? (searchDestroy?.roundWins.red ?? objectiveSystem?.scores.red ?? redTeamScore) : Math.max(0, ...[...botRecords.values()].map(record => record.kills));
     $('ffa-leader').textContent = String(leader).padStart(2, '0');
     const seconds = Math.ceil(matchRemaining);
     $('ffa-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
