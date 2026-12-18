@@ -1,4 +1,5 @@
 import { loadSave, writeSave } from './saves.js';
+import { normalizeProgression, isWeaponUnlocked } from './progression-system.js';
 
 export const PRIMARY_WEAPON_IDS = Object.freeze([
   'arc-carbine','vanguard-burst','vector-pulse','breaker-shot','longwatch-dmr','sentinel-rail'
@@ -58,10 +59,11 @@ export function getActiveLoadout() {
 export function saveLoadout(id, changes = {}) {
   if(!LOADOUT_SLOTS.some(slot=>slot.id===id))return false;
   const save=loadSave();
+  normalizeProgression(save);
   save.loadouts ||= {};
   const current=normalizeLoadout(save.loadouts[id] || (id==='alpha'?{...DEFAULT_LOADOUT,primary:save.equippedWeapon||DEFAULT_LOADOUT.primary}:DEFAULT_LOADOUT));
   const next=normalizeLoadout({...current,...changes,perks:changes.perks||current.perks});
-  if(next.perks.length!==3)return false;
+  if(next.perks.length!==3||!isWeaponUnlocked(save,next.primary)||!isWeaponUnlocked(save,next.secondary))return false;
   save.loadouts[id]=next;
   if((save.activeLoadoutId||'alpha')===id)save.equippedWeapon=next.primary;
   writeSave(save);
