@@ -271,6 +271,105 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (team === 'red') redTeamScore = Math.min(30, redTeamScore + 1);
   }
 
+  function resolveSearchDestroyRound(result) {
+    if (!result) return;
+    $('aim-status').textContent = `${result.team.toUpperCase()} TEAM WON ROUND ${searchDestroy.round}`;
+    if (searchDestroy.finished) finishMatch();
+    else {
+      roundIntermission = 3.5;
+      player.enabled = false;
+      player.active = false;
+      player.keys.clear();
+      player.velocity.set(0, 0, 0);
+    }
+  }
+
+  function beginNextSearchDestroyRound() {
+    if (!searchDestroy || searchDestroy.finished) return;
+    searchDestroy.startRound();
+    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
+    enemies.clear();
+    respawnTimers.clear();
+    aiSystem?.dispose();
+    aiSystem = new AISystem({ colliders: world.colliders });
+    playerAlive = true;
+    playerHealth = 100;
+    playerSpawn.set(0, 0.08, searchDestroy.attackerTeam === 'blue' ? 22 : -26);
+    player.position.copy(playerSpawn);
+    player.velocity.set(0, 0, 0);
+    player.grounded = true;
+    player.yaw = searchDestroy.attackerTeam === 'blue' ? 0 : Math.PI;
+    player.pitch = 0;
+    camera.rotation.set(0, player.yaw, 0);
+    player.start();
+    for (const definition of enemySpawns) spawnEnemy(definition);
+    $('aim-status').textContent = `ROUND ${searchDestroy.round} · ${searchDestroy.attackerTeam.toUpperCase()} ATTACK`;
+  }
+
+  function renderGunGameHud() {
+    if (!gunGame) return;
+    const playerState = gunGame.snapshot('player');
+    const leaders = gunGame.standings();
+    $('objective-title').textContent = 'GUN GAME';
+    $('objective-score').textContent = `YOU ${playerState.tier + 1}/${playerState.total} · LEADER ${leaders[0].tier + 1}/${playerState.total}`;
+    $('objective-state').textContent = `CURRENT WEAPON: ${weaponSystem.definition.name} · ELIMINATE TO ADVANCE`;
+    const seconds = Math.ceil(matchRemaining);
+    $('objective-time').textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  }
+
+  function updateSearchDestroyObjectives(dt, gameplayInput) {
+    if (!searchDestroy || searchDestroy.phase !== 'active') return;
+    const nearestSite = position => searchSites
+      .map(site => ({ site, distance: Math.hypot(position.x - site.x, position.z - site.z) }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    let interactionTeam = null;
+    let siteId = null;
+    if (playerAlive && (gameplayInput?.actions?.reload || keyboardInteract)) {
+      const nearest = nearestSite(player.position);
+      if (nearest && nearest.distance <= 3.6) {
+        interactionTeam = 'blue';
+        siteId = nearest.site.id;
+      }
+    }
+    if (!interactionTeam) {
+      let bestDistance = Infinity;
+      for (const enemy of enemies.values()) {
+        const nearest = nearestSite(enemy.agent.position);
+        if (!nearest || nearest.distance > 3.2) continue;
+        const canInteract = searchDestroy.bombState === 'carried'
+          ? enemy.team === searchDestroy.attackerTeam
+          : enemy.team === searchDestroy.defenderTeam && nearest.site.id === searchDestroy.site;
+        if (canInteract && nearest.distance < bestDistance) {
+          bestDistance = nearest.distance;
+          interactionTeam = enemy.team;
+          siteId = nearest.site.id;
+        }
+      }
+    }
+    const beforePhase = searchDestroy.phase;
+    const state = searchDestroy.update(dt, { interactionTeam, site: siteId });
+    if (beforePhase === 'active' && state.phase === 'intermission') resolveSearchDestroyRound({
+      team: state.lastRoundWinner,
+      reason: state.bombState === 'defused' ? 'defuse' : state.bombState === 'planted' ? 'plant' : 'round',
+    });
+    for (const [id, marker] of objectiveMarkers) {
+      const planted = state.bombState === 'planted' && state.site === id;
+      marker.ring.material.color.setHex(planted ? 0xff5d4f : id === 'A' ? 0xffbd65 : 0x65c5ff);
+      marker.beacon.material.color.copy(marker.ring.material.color);
+      marker.group.scale.setScalar(planted ? 1.22 : 1);
+    }
+    $('objective-hud').classList.add('visible');
+    $('objective-title').textContent = `SEARCH & DESTROY · ROUND ${state.round}/7`;
+    $('objective-score').textContent = `BLUE ${state.roundWins.blue} — RED ${state.roundWins.red} · ALIVE ${state.alive.blue}v${state.alive.red}`;
+    const time = Math.ceil(state.bombState === 'planted' ? state.bombRemaining : state.remaining);
+    $('objective-time').textContent = `${Math.floor(time / 60)}:${String(time % 60).padStart(2, '0')}`;
+    $('objective-state').textContent = state.bombState === 'planted'
+      ? `BOMB AT SITE ${state.site} · ${state.defenderTeam.toUpperCase()} DEFUSE / ${state.attackerTeam.toUpperCase()} DEFEND`
+      : state.interaction.progress > 0
+        ? `${state.interaction.team.toUpperCase()} ${state.interaction.team === state.attackerTeam ? 'PLANTING' : 'DEFUSING'} · ${Math.floor(state.interaction.progress / 3.5 * 100)}%`
+        : `${state.attackerTeam.toUpperCase()} ATTACK · ${state.defenderTeam.toUpperCase()} DEFEND · HOLD X / R AT A OR B`;
+  }
+
   function removeEnemy(id, attackerId = 'player') {
     const enemy = enemies.get(id);
     if (!enemy) return;
