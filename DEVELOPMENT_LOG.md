@@ -122,3 +122,31 @@ Verify wall-buy and ammo station proximity/purchase, active weapon swap and refi
 
 ## Next task
 Stage 15 — Special zombies and bosses.
+
+## Stage 15 — Special Zombies and Warden boss (source integration complete; browser verification deferred)
+- Added `zombie-specials.js` with deterministic wave-slot archetype selection, wave-scaled stat multipliers and a reusable Warden phase/telegraph controller.
+- Runner appears from Wave 3 in selected later spawn slots: 72% health, 148% speed (capped), 82% contact damage, periodic 1.15-second speed surge and +75-point special reward.
+- Brute appears from Wave 4 in selected spawn slots: 235% health, 66% speed, 170% contact damage, stronger impact cadence, larger armored model and +150-point reward.
+- Screamer appears from Wave 6 in selected spawn slots: 135% health, 88% speed, 90% contact damage; every 8.5 seconds it pulses nearby hostiles within 12 metres, granting +20% movement speed for 3.2 seconds. Distinct illuminated core and visible pulse ring communicate the support role. +125-point reward.
+- Special enemies occupy existing wave slots and preserve the Stage 13 spawn count, intermission, active cap, AI navigation and wave accounting. They reuse the existing A* agent, weapon raycast, head-hit damage, equipment and barricade interactions.
+- Added THE WARDEN to the final scheduled spawn slot of every fifth wave, beginning at Wave 5. First appearance has 960 health and grants +1,000 bonus points.
+- Warden has three health-driven phases: Pursuit above 66%, Overload at/below 66%, Critical at/below 33%. Movement speed increases by phase; each phase changes shockwave warning time, radius and damage.
+- Added a boss ground ring with timed warning, matching HUD warning text, and shockwave damage only when the operator remains within the indicated radius at impact. Fortified applies its existing damage reduction. Warning ring size updates with phase transitions.
+- Added dedicated Warden health/phase panel, special-hostile status messages, bonus score and XP, and saved lifetime special-kill/boss-defeat profile counters. Results include run totals.
+- Save schema remains v3; old profiles receive zero defaults for `zombieSpecialKills` and `zombieBossesDefeated`.
+- Added `ZOMBIE_SPECIALS.md` and included the module/docs in the checkpoint export manifest.
+
+## Stage 15 isolated verification
+- V8 syntax checks passed for `range.js`, `zombie-specials.js`, `zombie-system.js`, `zombie-progression.js`, `saves.js`, `menu.js`, `main.js` and `checkpoint.js`.
+- Isolated archetype tests passed for baseline Wave 1 infected, Wave 3 Runner, Wave 4 Brute, Wave 6 Screamer and Wave 5 final-slot Warden selection, including expected stat multipliers and 960-health first boss.
+- Warden controller tests passed for initial warning, warning duration, shockwave hit inside radius, miss outside radius, phase transitions at 66% and 33%, and phase-dependent attack data.
+- Existing Wave 1 six-spawn/clear and Wave 2 eight-spawn escalation regression passed.
+- Save migration test loaded an existing schema-v3 profile without new special/boss counters, defaulted both to zero, saved updated totals and preserved existing level/XP.
+- Static integration checks passed for special spawn profile use, runner surge, brute impact, Screamer support pulse, Warden controller/phase/slam logic, boss HUD, special bonus points, lifetime profile stats, result summary, and HTML ID/range references.
+- No browser runtime, actual enemy AI movement, rendered warning visibility, boss health-bar behavior, damage balance, controller hardware, browser localStorage, live-host or performance test was run. These remain deferred to Stage 22.
+
+## Stage 22 special enemy/boss verification backlog
+Verify special spawn frequency and alive-cap behavior, Runner surges, Brute damage/cadence, Screamer aura radius and duration, Warden spawn every fifth wave, boss health bar and phase thresholds, warning ring alignment and readability, shockwave evasion and damage, rewards, saved counters, rematch reset and performance with multiple special agents active.
+
+## Next task
+Stage 16 — Player progression.
