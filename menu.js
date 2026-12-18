@@ -180,8 +180,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v0.3.0 · STAGE 03 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v0.3.0 · STAGE 03 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v0.5.0 · STAGE 05 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v0.5.0 · STAGE 05 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
