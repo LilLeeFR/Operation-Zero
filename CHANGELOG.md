@@ -1,3 +1,14 @@
+## 1.8.0 — Stage 18 Audio
+- Added `audio-system.js`, a shared browser-native Web Audio engine with gesture-based unlock, AudioContext/WebKit fallback, safe silent degradation and no external audio-file dependency.
+- Added 31 original synthesized sound presets and eight weapon-specific firing tones.
+- Integrated menu navigation, firing, empty magazine, reload, weapon switching, footsteps, sprint cadence, jump, landing, AI fire/hit, player damage and elimination cues.
+- Added Zombie growl/contact, Runner surge, Brute impact, Screamer pulse, Warden arrival/phase/warning/shockwave/defeat, wave start/clear, equipment, purchase, barricade and match-result audio.
+- Added smoothed procedural ambience for menu, combat, Zombies and paused scenes, with stereo panning for opponent fire/damage cues.
+- Added persistent Master Volume, Sound Effects, Environment Ambience and Mute controls plus a weapon-sound preview in Settings.
+- Replaced the missing optional menu MP3 lookup with local synthesized ambience; no audio download is needed.
+- Added `AUDIO_SYSTEM.md` and updated `sound_direction.md`.
+- V8 syntax and mocked-Web-Audio tests passed for all 31 presets, all eight weapon profiles, settings persistence/clamping, mute/unmute and scene transitions. Browser speaker output and autoplay behavior remain deferred to Stage 22.
+
 ## 1.7.0 — Stage 17 Graphics and Realism
 - Added detailed procedural multiplayer operator models with helmets/visors, layered armor, team identifiers, load-bearing equipment, segmented limbs, boots and a fictional energy-rifle prop.
 - Added richer regular and special Zombie models with layered clothing, torso straps, segmented limbs and preserved Runner/Brute/Screamer/Warden silhouettes.
