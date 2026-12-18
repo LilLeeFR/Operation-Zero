@@ -10,7 +10,7 @@
 | King of the Hill | 9 | Implemented; runtime QA deferred | Central uncontested hill score, 100 points |
 | Search and Destroy | 10 | Implemented; runtime QA deferred | Alternating 3v3 attack/defend rounds, one life per round, two plant sites, timed plant/defuse, bomb detonation and first to four round wins |
 | Gun Game | 10 | Implemented; runtime QA deferred | Solo FFA against five AI rivals, eight weapon tiers, elimination advancement and final-tier victory |
-| Zombies Survival | 13–15 | Planned | Waves, survival maps, special enemies and bosses |
+| Zombies Survival | 13 | Base implemented; progression and special enemy content planned for Stages 14–15; runtime QA deferred | Dedicated Quarantine Yard, endless escalating waves, A* pursuing hostiles, weapon damage, contact-damage survival, equipment interactions and saved run statistics |
 
 ## Shared implementation
 - One human player; all other combatants are AI.
@@ -18,8 +18,8 @@
 - Shared weapon/ammunition, health, AI perception, collision and result UI; respawns are disabled within Search and Destroy rounds and resume between rounds.
 - Search and Destroy and Gun Game use the existing solo AI combat simulation; no online multiplayer is represented.
 - No online multiplayer is represented.
-- All eight combat modes can deploy on any of the ten Stage 11 multiplayer maps; Training Compound remains a separate practice environment.
+- All eight multiplayer combat modes can deploy on any of the ten Stage 11 multiplayer maps; Training Compound remains a separate practice environment.
 - Map-specific objective/site coordinates, spawns and AI patrols are supplied by `map-system.js`.
 
 ## Verification
-Stage completion means source integration/review, not end-to-end browser QA. Stage 11 adds ten original multiplayer arenas with per-map collision, landmarks, spawns and objective locations. Stage 10 has isolated rule tests for planting, detonation, alternating sides, defusing, round timeout, elimination victory and Gun Game tier advancement. All runtime, hardware-controller, balance and performance verification is reserved for Stage 22.
+Stage completion means source integration/review, not end-to-end browser QA. Stage 11 adds ten original multiplayer arenas with per-map collision, landmarks, spawns and objective locations. Stage 13 has isolated wave-state tests for first-wave spawning/clear, Wave 2 escalation, simultaneous-hostile cap and end-state transition. Stage 10 has isolated rule tests for planting, detonation, alternating sides, defusing, round timeout, elimination victory and Gun Game tier advancement. All runtime, hardware-controller, balance and performance verification is reserved for Stage 22.
