@@ -1,6 +1,6 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 03 (implementation complete; controller hardware playtest pending)
+CURRENT_STAGE: 03 (implementation refined; controller hardware playtest pending)
 LAST_COMPLETED_STAGE: 02 (exported Stage 2 baseline restored; runtime verification unavailable)
 NEXT_STAGE: 03 verification, then 04 — Weapon architecture
 
@@ -13,6 +13,7 @@ NEXT_STAGE: 03 verification, then 04 — Weapon architecture
 
 ## Stage 3 implementation
 - Standard Gamepad API controller detection, connection/disconnection and automatic reconnection
+- Corrected polling-detected disconnect fallback so input mode and control prompts return to keyboard/mouse when the browser misses a disconnect event
 - Controller-only navigation from loading screen through main menu, settings, menu panels, range and pause overlay
 - Default Xbox-compatible gameplay mapping, including sticks, triggers, face buttons, shoulders, stick clicks and Menu
 - Configurable button mapping, look sensitivity, stick dead zone and vibration toggle; settings persist locally
@@ -26,8 +27,9 @@ NEXT_STAGE: 03 verification, then 04 — Weapon architecture
 - Stages 4–23 remain incomplete.
 
 ## Tests
-- Static project validation: pass with 0 blocking diagnostics; 20 low-confidence advisory type-inference diagnostics.
-- Browser preview and real gamepad: not run; not available to this authoring environment.
+- Reviewed the controller polling/disconnect path and patched the fallback input-source reset.
+- Browser runtime and physical gamepad: not run; not available to this authoring environment.
+- No build command is configured for this static project.
 
 ## Next action
 Run the game preview with an Xbox-compatible controller and verify connection, menu navigation, settings/remapping persistence, movement/look/jump/sprint, pause/resume, and disconnect/reconnect. Fix any runtime issues before marking Stage 3 fully verified.
