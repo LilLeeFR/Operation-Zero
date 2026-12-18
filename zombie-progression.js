@@ -1,0 +1,126 @@
+export const ZOMBIE_WALL_BUYS = Object.freeze([
+  Object.freeze({ id: 'vector-pulse', name: 'VECTOR PULSE', cost: 900, weaponId: 'vector-pulse', position: Object.freeze({ x: -9, z: 4 }) }),
+  Object.freeze({ id: 'breaker-shot', name: 'BREAKER SHOT', cost: 1100, weaponId: 'breaker-shot', position: Object.freeze({ x: 9, z: 4 }) }),
+  Object.freeze({ id: 'longwatch-dmr', name: 'LONGWATCH DMR', cost: 1400, weaponId: 'longwatch-dmr', position: Object.freeze({ x: -9, z: -11 }) }),
+  Object.freeze({ id: 'sentinel-rail', name: 'SENTINEL RAIL', cost: 1800, weaponId: 'sentinel-rail', position: Object.freeze({ x: 9, z: -11 }) }),
+]);
+
+export const ZOMBIE_AMMO_STATION = Object.freeze({ id: 'ammo-resupply', name: 'AMMUNITION RESUPPLY', cost: 450, position: Object.freeze({ x: 0, z: 24 }) });
+export const ZOMBIE_ROUTE_GATES = Object.freeze([
+  Object.freeze({ id: 'south-gate', name: 'CENTRAL ACCESS GATE', cost: 1200, position: Object.freeze({ x: 0, z: 13 }) }),
+  Object.freeze({ id: 'north-gate', name: 'RESEARCH WING GATE', cost: 1800, position: Object.freeze({ x: 0, z: -20 }) }),
+]);
+export const ZOMBIE_BARRICADES = Object.freeze([
+  Object.freeze({ id: 'west-window', name: 'WEST WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: -25, z: 0 }) }),
+  Object.freeze({ id: 'east-window', name: 'EAST WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: 25, z: 0 }) }),
+  Object.freeze({ id: 'south-window', name: 'SOUTH WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: 0, z: 27 }) }),
+]);
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export class ZombieProgressionSystem {
+  constructor({ startingPoints = 750, wallBuys = ZOMBIE_WALL_BUYS, ammoStation = ZOMBIE_AMMO_STATION, routeGates = ZOMBIE_ROUTE_GATES, barricades = ZOMBIE_BARRICADES } = {}) {
+    this.points = Math.max(0, Math.floor(startingPoints));
+    this.totalEarned = 0;
+    this.totalSpent = 0;
+    this.kills = 0;
+    this.headshots = 0;
+    this.wallBuys = wallBuys;
+    this.ammoStation = ammoStation;
+    this.routeGates = routeGates;
+    this.barricadeDefinitions = barricades;
+    this.purchasedWeapons = new Set();
+    this.unlockedDoors = new Set();
+    this.barricadeBoards = new Map(barricades.map(item => [item.id, 2]));
+    this.barricadeRepairs = 0;
+    this.waveBonuses = 0;
+  }
+
+  award(amount, reason = 'gameplay') {
+    const value = Math.max(0, Math.floor(Number(amount) || 0));
+    this.points += value;
+    this.totalEarned += value;
+    return { amount: value, reason, points: this.points };
+  }
+
+  awardKill({ headshot = false } = {}) {
+    this.kills++;
+    if (headshot) this.headshots++;
+    return this.award(100 + (headshot ? 25 : 0), headshot ? 'headshot' : 'elimination');
+  }
+
+  awardWaveClear(wave) {
+    const bonus = 200 + Math.max(1, Math.floor(wave)) * 25;
+    this.waveBonuses += bonus;
+    return this.award(bonus, 'wave-clear');
+  }
+
+  spend(cost) {
+    const value = Math.max(0, Math.floor(Number(cost) || 0));
+    if (this.points < value) return false;
+    this.points -= value;
+    this.totalSpent += value;
+    return true;
+  }
+
+  purchaseWeapon(id) {
+    const item = this.wallBuys.find(entry => entry.id === id);
+    if (!item || this.purchasedWeapons.has(id) || !this.spend(item.cost)) return false;
+    this.purchasedWeapons.add(id);
+    return { ...item, points: this.points };
+  }
+
+  purchaseAmmo() {
+    if (!this.spend(this.ammoStation.cost)) return false;
+    return { ...this.ammoStation, points: this.points };
+  }
+
+  unlockRoute(id) {
+    const item = this.routeGates.find(entry => entry.id === id);
+    if (!item || this.unlockedDoors.has(id) || !this.spend(item.cost)) return false;
+    this.unlockedDoors.add(id);
+    return { ...item, points: this.points };
+  }
+
+  repairBarricade(id) {
+    const item = this.barricadeDefinitions.find(entry => entry.id === id);
+    const boards = this.barricadeBoards.get(id);
+    if (!item || boards >= item.maxBoards || !this.spend(item.costPerBoard)) return false;
+    this.barricadeBoards.set(id, clamp(boards + 1, 0, item.maxBoards));
+    this.barricadeRepairs++;
+    return { id, boards: this.barricadeBoards.get(id), maxBoards: item.maxBoards, points: this.points };
+  }
+
+  damageBarricade(id, amount = 1) {
+    const item = this.barricadeDefinitions.find(entry => entry.id === id);
+    if (!item) return false;
+    const before = this.barricadeBoards.get(id) || 0;
+    const after = clamp(before - Math.max(1, Math.floor(amount)), 0, item.maxBoards);
+    this.barricadeBoards.set(id, after);
+    return before !== after ? { id, boards: after, maxBoards: item.maxBoards } : false;
+  }
+
+  nearestInteractable(position, maxDistance = 3.8) {
+    const candidates = [
+      ...this.wallBuys.filter(item => !this.purchasedWeapons.has(item.id)).map(item => ({ ...item, type: 'weapon', cost: item.cost })),
+      { ...this.ammoStation, type: 'ammo' },
+      ...this.routeGates.filter(item => !this.unlockedDoors.has(item.id)).map(item => ({ ...item, type: 'route', cost: item.cost })),
+      ...this.barricadeDefinitions.filter(item => (this.barricadeBoards.get(item.id) || 0) < item.maxBoards).map(item => ({ ...item, type: 'barricade', cost: item.costPerBoard, boards: this.barricadeBoards.get(item.id) || 0, maxBoards: item.maxBoards })),
+    ];
+    let nearest = null;
+    for (const item of candidates) {
+      const distance = Math.hypot(position.x - item.position.x, position.z - item.position.z);
+      if (distance <= maxDistance && (!nearest || distance < nearest.distance)) nearest = { ...item, distance };
+    }
+    return nearest;
+  }
+
+  snapshot() {
+    return {
+      points: this.points, totalEarned: this.totalEarned, totalSpent: this.totalSpent,
+      kills: this.kills, headshots: this.headshots, waveBonuses: this.waveBonuses,
+      purchasedWeapons: [...this.purchasedWeapons], unlockedDoors: [...this.unlockedDoors],
+      barricades: Object.fromEntries(this.barricadeBoards), barricadeRepairs: this.barricadeRepairs,
+    };
+  }
+}
