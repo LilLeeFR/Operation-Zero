@@ -1,3 +1,17 @@
+## 1.6.0 — Stage 16 Player Progression
+- Added shared cumulative XP progression across multiplayer modes and Zombies.
+- Added derived player levels from 1 to 50, with a rising XP curve and carryover when one match crosses multiple levels.
+- Added eight operator ranks: Recruit, Field Operative, Specialist, Veteran, Elite, Vanguard, Commander and Apex.
+- Added weapon milestone unlocks: VECTOR PULSE at Level 3, BREAKER SHOT at Level 5 and SENTINEL RAIL at Level 8.
+- Added Gunsmith milestone unlocks: Flux Optic at Level 2, Expanded Cell at Level 4, Pulse Capacitor at Level 6 and Quick-Cycle Module at Level 7.
+- Added rank milestone achievements from Level 5 through Level 50.
+- Locked weapons and attachments are filtered from Gunsmith/loadout selection and rejected by save actions; starter equipment and existing customized configurations are preserved.
+- Player Profile now displays rank, level, XP progress, upcoming unlocks, unlocked arsenal, Gunsmith options and achievements.
+- Match results now report XP earned, resulting rank/level, level-up status and newly earned rewards.
+- Save schema remains v3; old XP and existing saved loadouts/builds are preserved.
+- Added `progression-system.js` and `PLAYER_PROGRESSION.md`.
+- Isolated progression, migration, unlock and integration tests passed. Browser UI, localStorage, controller and live-host verification remain deferred to Stage 22.
+
 ## 1.5.0 — Stage 15 Special Zombies and Warden Boss
 - Added Runner from Wave 3: lower durability, faster pursuit and periodic speed surges.
 - Added Brute from Wave 4: high durability, slower movement, stronger impact and armored silhouette.
