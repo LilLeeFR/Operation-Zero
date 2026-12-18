@@ -42,6 +42,8 @@ export function setEquippedWeapon(weaponId, validIds) {
   if (!validIds.includes(weaponId)) return false;
   const save = loadSave();
   save.equippedWeapon = weaponId;
+  const activeId = save.activeLoadoutId || 'alpha';
+  if (save.loadouts?.[activeId]) save.loadouts[activeId].primary = weaponId;
   writeSave(save);
   return true;
 }
