@@ -48,7 +48,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
 <b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 07 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 08 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -180,8 +180,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v0.7.0 · STAGE 07 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v0.7.0 · STAGE 07 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v0.8.0 · STAGE 08 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v0.8.0 · STAGE 08 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
