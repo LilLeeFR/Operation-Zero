@@ -28,7 +28,7 @@ export const MAPS = Object.freeze({
     searchSites:[{id:'A',x:-13,z:-12},{id:'B',x:14,z:12}],
     objectives:{domination:[{id:'A',name:'WEST CISTERN',x:-18,z:0},{id:'B',name:'MARKET',x:0,z:0},{id:'C',name:'EAST DEPOT',x:18,z:0}],hardpoint:[{id:'01',name:'WEST YARD',x:-20,z:-15},{id:'02',name:'NORTH TENT',x:12,z:-18},{id:'03',name:'EAST DEPOT',x:19,z:12},{id:'04',name:'SOUTH WELL',x:-12,z:18}],'king-of-hill':[{id:'HILL',name:'CENTRAL MARKET',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-22,[[-20,-18],[-10,-8]]),rival('RIVAL-02','red',25,-22,[[20,-18],[10,-8]]),rival('RIVAL-03','blue',-25,22,[[-20,18],[-10,8]]),rival('RIVAL-04','red',25,22,[[20,18],[10,8]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
-    cover:[[-18,-17,9,7,3,'olive'],[-5,-18,7,5,2,'sandbag'],[13,-16,9,8,3,'steel'],[-18,0,7,10,3,'concrete'],[0,0,8,7,2,'sandbag'],[18,1,7,10,3,'olive'],[-13,17,9,7,3,'steel'],[5,18,8,6,2,'sandbag'],[21,19,5,6,2,'concrete'],[-4,10,3,8,2,'olive'],[8,-5,3,9,2,'sandbag'],[-26,2,4,4,2,'steel']],
+    cover:[[-18,-17,9,7,3,'olive'],[-5,-18,7,5,2,'sandbag'],[13,-16,9,8,3,'steel'],[-18,0,7,10,3,'concrete'],[0,-8,8,7,2,'sandbag'],[18,1,7,10,3,'olive'],[-13,17,9,7,3,'steel'],[5,18,8,6,2,'sandbag'],[21,19,5,6,2,'concrete'],[-4,10,3,8,2,'olive'],[8,-5,3,9,2,'sandbag'],[-26,2,4,4,2,'steel']],
   }),
   floodgate:Object.freeze({
     id:'floodgate',name:'FLOODGATE',theme:'CANAL CONTROL WORKS',groundColor:0x596f70,fogColor:0x31484a,fogDensity:0.012,
@@ -76,7 +76,7 @@ export const MAPS = Object.freeze({
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST CRANE',x:-18,z:0},{id:'B',name:'CONTAINER ROW',x:0,z:0},{id:'C',name:'EAST PIER',x:18,z:0}],hardpoint:[{id:'01',name:'WEST PIER',x:-18,z:-16},{id:'02',name:'NORTH CRANE',x:0,z:-18},{id:'03',name:'EAST PIER',x:18,z:16},{id:'04',name:'SOUTH STACK',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'CONTAINER ROW',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-25,24,[[-20,18],[-10,10]]),rival('RIVAL-04','red',25,24,[[20,18],[10,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
-    cover:[[-20,-17,10,4,4,'steel'],[-6,-17,10,4,4,'olive'],[14,-17,10,4,4,'steel'],[-20,0,10,4,4,'olive'],[0,0,10,4,4,'steel'],[20,0,10,4,4,'olive'],[-14,17,10,4,4,'steel'],[6,17,10,4,4,'olive'],[24,17,4,4,2,'concrete'],[-27,-7,3,7,2,'sandbag'],[27,7,3,7,2,'sandbag']],
+    cover:[[-20,-17,10,4,4,'steel'],[-6,-17,10,4,4,'olive'],[14,-17,10,4,4,'steel'],[-20,0,10,4,4,'olive'],[0,-7,10,4,4,'steel'],[20,0,10,4,4,'olive'],[-14,17,10,4,4,'steel'],[6,17,10,4,4,'olive'],[24,17,4,4,2,'concrete'],[-27,-7,3,7,2,'sandbag'],[27,7,3,7,2,'sandbag']],
   }),
   relay:Object.freeze({
     id:'relay',name:'SKYLINE RELAY',theme:'REMOTE COMMUNICATIONS ARRAY',groundColor:0x5d6761,fogColor:0x293b43,fogDensity:0.01,
