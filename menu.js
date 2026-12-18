@@ -3,6 +3,7 @@ import { loadSave, resetSave } from './saves.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
+import { LOADOUT_SLOTS, PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 
 const $ = id => document.getElementById(id);
 let audioCtx = null;
@@ -49,7 +50,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
 <b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 10 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 12 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -77,10 +78,84 @@ function settingsHtml() {
   </div>`;
 }
 
+function loadoutEditorHtml() {
+  const active = getActiveLoadout();
+  const loadouts = getLoadouts();
+  const weaponOptions = ids => ids.map(id => {
+    const weapon = WEAPON_CATALOG.find(item=>item.id===id);
+    return `<option value="${id}">${weapon?.name || id.toUpperCase()}</option>`;
+  }).join('');
+  const equipmentOptions = items => items.map(item=>`<option value="${item.id}">${item.name}</option>`).join('');
+  const perkOptions = PERKS.map(perk=>`<option value="${perk.id}">${perk.name}</option>`).join('');
+  return `<section class="loadout-editor">
+    <p class="note">STAGE 12 · OPERATOR LOADOUTS</p>
+    <p>Build three saved combat configurations. Select one as active before deploying. Changes save automatically to this browser profile.</p>
+    <div class="loadout-grid">
+      <div class="gunsmith-field"><label for="loadout-profile">LOADOUT PROFILE</label><select id="loadout-profile">${loadouts.map(item=>`<option value="${item.id}" ${item.id===active.id?'selected':''}>${item.name} LOADOUT${item.id===active.id?' · ACTIVE':''}</option>`).join('')}</select></div>
+      <div class="gunsmith-field"><label for="loadout-primary">PRIMARY WEAPON</label><select id="loadout-primary">${weaponOptions(PRIMARY_WEAPON_IDS)}</select><small>Primary weapon slot · Y / Q switches to secondary.</small></div>
+      <div class="gunsmith-field"><label for="loadout-secondary">SECONDARY WEAPON</label><select id="loadout-secondary">${weaponOptions(SECONDARY_WEAPON_IDS)}</select><small>Sidearm or close-range backup slot.</small></div>
+      <div class="gunsmith-field"><label for="loadout-tactical">TACTICAL EQUIPMENT</label><select id="loadout-tactical">${equipmentOptions(TACTICAL_EQUIPMENT)}</select><small>LB on controller · G on keyboard.</small></div>
+      <div class="gunsmith-field"><label for="loadout-lethal">LETHAL EQUIPMENT</label><select id="loadout-lethal">${equipmentOptions(LETHAL_EQUIPMENT)}</select><small>RB on controller · F on keyboard.</small></div>
+      <div class="gunsmith-field"><label for="loadout-perk-0">PERK SLOT 1</label><select id="loadout-perk-0">${perkOptions}</select><small id="loadout-perk-0-effect"></small></div>
+      <div class="gunsmith-field"><label for="loadout-perk-1">PERK SLOT 2</label><select id="loadout-perk-1">${perkOptions}</select><small id="loadout-perk-1-effect"></small></div>
+      <div class="gunsmith-field"><label for="loadout-perk-2">PERK SLOT 3</label><select id="loadout-perk-2">${perkOptions}</select><small id="loadout-perk-2-effect"></small></div>
+    </div>
+    <div class="gunsmith-summary" id="loadout-summary" aria-live="polite"></div>
+    <button class="btn" id="loadout-activate" type="button">SET THIS LOADOUT ACTIVE</button>
+    <p class="range-note" id="loadout-status">Three independent configurations are saved locally.</p>
+  </section>`;
+}
+
+function bindLoadoutEditor() {
+  const profile = $('loadout-profile');
+  if (!profile) return;
+  const fields = ['primary','secondary','tactical','lethal'];
+  function refresh() {
+    const current = getLoadouts().find(item=>item.id===profile.value) || getLoadouts()[0];
+    const active = getActiveLoadout();
+    for(const field of fields) $(`loadout-${field}`).value=current[field];
+    for(let index=0;index<3;index++){
+      const id=current.perks[index];
+      $(`loadout-perk-${index}`).value=id;
+      $(`loadout-perk-${index}-effect`).textContent=PERKS.find(perk=>perk.id===id)?.description || '';
+    }
+    $('loadout-summary').innerHTML=`<b>${current.name} LOADOUT</b><span>PRIMARY ${WEAPON_CATALOG.find(item=>item.id===current.primary)?.name}</span><span>SECONDARY ${WEAPON_CATALOG.find(item=>item.id===current.secondary)?.name}</span><span>TACTICAL ${TACTICAL_EQUIPMENT.find(item=>item.id===current.tactical)?.name}</span><span>LETHAL ${LETHAL_EQUIPMENT.find(item=>item.id===current.lethal)?.name}</span><span>PERKS ${current.perks.map(id=>PERKS.find(perk=>perk.id===id)?.name).join(' · ')}</span>`;
+    $('loadout-status').textContent=current.id===active.id?'ACTIVE LOADOUT · CHANGES APPLY ON NEXT DEPLOYMENT':'EDITING SAVED PROFILE · ACTIVATE TO USE IT';
+    $('loadout-activate').textContent=current.id===active.id?'LOADOUT ALREADY ACTIVE':'SET THIS LOADOUT ACTIVE';
+    $('loadout-activate').disabled=current.id===active.id;
+  }
+  profile.addEventListener('change',refresh);
+  for(const field of fields){
+    $(`loadout-${field}`).addEventListener('change',()=>{
+      saveLoadout(profile.value,{[field]:$(`loadout-${field}`).value});
+      refresh();
+      toast('Loadout configuration saved');
+    });
+  }
+  for(let index=0;index<3;index++){
+    $(`loadout-perk-${index}`).addEventListener('change',()=>{
+      const current=getLoadouts().find(item=>item.id===profile.value);
+      const perks=[...current.perks];
+      perks[index]=$(`loadout-perk-${index}`).value;
+      saveLoadout(profile.value,{perks});
+      refresh();
+      toast('Perk configuration saved');
+    });
+  }
+  $('loadout-activate').addEventListener('click',()=>{
+    if(setActiveLoadout(profile.value)){
+      refresh();
+      toast('Active combat loadout updated');
+    }
+  });
+  refresh();
+}
+
 function weaponsHtml() {
   const equipped = getEquippedWeapon();
   const options = WEAPON_CATALOG.map(item => `<option value="${item.id}" ${item.id === equipped ? 'selected' : ''}>${item.name}</option>`).join('');
   return `<div class="gunsmith">
+    ${loadoutEditorHtml()}
     <p class="note">STAGE 05 · GUNSMITH WORKBENCH</p>
     <p>Configure original fictional energy equipment. Builds are saved to this browser profile and applied in the training range.</p>
     <div class="gunsmith-field"><label for="gunsmith-weapon">WEAPON PLATFORM</label><select id="gunsmith-weapon">${options}</select></div>
@@ -182,8 +257,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v1.1.0 · STAGE 11 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v1.1.0 · STAGE 11 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v1.2.0 · STAGE 12 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v1.2.0 · STAGE 12 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
@@ -345,7 +420,7 @@ function select(i) {
   $('panel-title').textContent = label;
   $('panel-body').innerHTML = html();
   if (label === 'SETTINGS') bindSettings();
-  if (label === 'WEAPONS') bindGunsmith();
+  if (label === 'WEAPONS') { bindLoadoutEditor(); bindGunsmith(); }
   const deployButtons = [...$('panel-body').querySelectorAll('[data-deploy-mode]')];
   for (const deployButton of deployButtons) deployButton.onclick = () => {
     if (!playHandler) {
