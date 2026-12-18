@@ -33,3 +33,20 @@
 - The original `rosie/roseblox.js` was absent from the supplied export; its lightweight Three.js AABB replacement is not the original Rapier backend and remains runtime-unverified.
 - Menu backdrop/music assets were absent; CSS/Three.js fallback remains and music is optional.
 - No tests are claimed as passed unless actually executed. Stage 22 owns end-to-end verification.
+
+
+## Stage 9 — Objective modes source review
+- Reviewed `objective-modes.js` for supported-mode validation, score caps, timers, capture/contested-zone behavior, rotating hardpoint, static hill, Kill Confirmed tag drops/collection/denial and snapshot output.
+- Reviewed range integration for all four deployment IDs, full 3v3 roster, team assignment, friendly-fire prevention, AI objective patrol targets, dynamic hardpoint retargeting, tag-seeking behavior, HUD, match results/rematch and save counters.
+- Reviewed index HUD IDs, menu deployment controls, profile statistics and save defaults/migration.
+- No browser runtime, real rendered match, physical controller, live-host or performance test was executed. This is source-level review only.
+
+## Deferred to Stage 22 — objective modes
+1. Verify all four objective modes can be entered from mouse/keyboard and controller-only menu navigation.
+2. Verify Domination zone capture, neutralization, contested states and passive scoring.
+3. Verify Hardpoint rotation and AI/player scoring on the active location.
+4. Verify King of the Hill scoring, contest behavior and score cap.
+5. Verify Kill Confirmed tag drops for AI and player eliminations, enemy confirmation, teammate denial and AI tag-seeking.
+6. Verify 3v3 team targeting, teammate protection, respawns, score/timer endings, result screens and rematches.
+7. Verify objective profile counters persist and appear in Player Profile.
+
