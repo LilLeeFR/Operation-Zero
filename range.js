@@ -440,7 +440,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (playerAlive && zombie.stunnedRemaining <= 0 && distance <= 1.75 && zombie.attackCooldown <= 0 && zombieAttackGrace <= 0) {
         zombie.attackCooldown = 1.15;
         zombieAttackGrace = .48;
-        playerHealth = Math.max(0, playerHealth - zombie.attackDamage);
+        const incomingDamage = hasPerk('fortified', equippedLoadout) ? Math.ceil(zombie.attackDamage * 0.8) : zombie.attackDamage;
+        playerHealth = Math.max(0, playerHealth - incomingDamage);
         $('aim-status').textContent = 'CONTAINMENT BREACH · OPERATOR UNDER ATTACK';
         if (playerHealth <= 0) {
           playerAlive = false;
