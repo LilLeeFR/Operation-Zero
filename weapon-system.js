@@ -1,5 +1,6 @@
 // Fictional game-only weapon state and action architecture.
-import { getWeaponBuild, getEquippedWeapon } from './gunsmith.js';
+import { getWeaponBuild } from './gunsmith.js';
+import { getActiveLoadout, hasPerk } from './loadout-system.js';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export const WEAPON_CATALOG = Object.freeze([
@@ -23,8 +24,9 @@ export class WeaponSystem {
       return [item.id, { magazine: stats.magazineSize, reserve: stats.startingReserve }];
     }));
     this.buildSignatures = new Map(this.catalog.map(item => [item.id, JSON.stringify(getWeaponBuild(item.id))]));
-    const equippedId = getEquippedWeapon();
-    const equippedIndex = this.catalog.findIndex(item => item.id === equippedId);
+    const loadout = getActiveLoadout();
+    this.loadoutWeaponIds = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
+    const equippedIndex = this.catalog.findIndex(item => item.id === (loadout.primary || 'arc-carbine'));
     this.index = equippedIndex >= 0 ? equippedIndex : 0; this.cooldown = 0; this.reloadRemaining = 0; this.aiming = false;
     this.onEvent = onEvent; this.disposed = false;
   }
@@ -35,7 +37,7 @@ export class WeaponSystem {
       magazineSize: definition.magazineSize + (build.cell === 'expanded' ? 6 : 0),
       startingReserve: definition.startingReserve,
       fireInterval: definition.fireInterval * (build.module === 'pulse' ? 0.92 : 1),
-      reloadDuration: definition.reloadDuration * (build.module === 'cycle' ? 0.85 : 1),
+      reloadDuration: definition.reloadDuration * (build.module === 'cycle' ? 0.85 : 1) * (hasPerk('quick-hands') ? 0.8 : 1),
       aimFov: build.optic === 'flux' ? definition.aimFov - 4 : definition.aimFov,
     };
   }
@@ -52,7 +54,9 @@ export class WeaponSystem {
   emit(type, detail = {}) { this.onEvent({ type, ...detail, weapon: this.snapshot() }); }
   syncSavedConfiguration(force = false) {
     if (force) { this.reloadRemaining = 0; this.cooldown = 0; this.aiming = false; }
-    const equippedId = getEquippedWeapon();
+    const loadout = getActiveLoadout();
+    this.loadoutWeaponIds = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
+    const equippedId = loadout.primary;
     const equippedIndex = this.catalog.findIndex(item => item.id === equippedId);
     if (equippedIndex >= 0 && equippedIndex !== this.index && (force || !this.busy)) this.index = equippedIndex;
     const id = this.definition.id;
@@ -64,9 +68,26 @@ export class WeaponSystem {
     }
   }
   switchWeapon(direction = 1) {
-    if (this.busy || this.catalog.length < 2) return false;
-    this.index = (this.index + (direction < 0 ? -1 : 1) + this.catalog.length) % this.catalog.length;
-    this.cooldown = 0; this.aiming = false; this.emit('switch'); return true;
+    if (this.busy || this.loadoutWeaponIds.length < 2) return false;
+    const currentId = this.definition.id;
+    const currentSlot = this.loadoutWeaponIds.indexOf(currentId);
+    const nextSlot = currentSlot < 0 ? 0 : (currentSlot + (direction < 0 ? -1 : 1) + this.loadoutWeaponIds.length) % this.loadoutWeaponIds.length;
+    return this.selectWeapon(this.loadoutWeaponIds[nextSlot]);
+  }
+  setLoadout(loadout = getActiveLoadout()) {
+    const ids = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
+    if (!ids.length) return false;
+    this.loadoutWeaponIds = ids;
+    return this.selectWeapon(ids[0]);
+  }
+  addReserve(amount = 8) {
+    const stats = this.configured;
+    const cap = Math.max(stats.startingReserve, 1) * 2;
+    const before = this.state.reserve;
+    this.state.reserve = Math.min(cap, this.state.reserve + Math.max(0, Math.floor(amount)));
+    const gained = this.state.reserve - before;
+    if (gained) this.emit('ammo-pickup', { gained });
+    return gained;
   }
   selectWeapon(weaponId, { resetAmmo = false } = {}) {
     const index = this.catalog.findIndex(item => item.id === weaponId);
