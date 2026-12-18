@@ -5,7 +5,7 @@
 - Seven-round maximum; first team to four round wins takes the match.
 - Attack and defense roles alternate each round.
 - Each side has one life per operator per round. Eliminated operators remain out until the next round.
-- Attackers can plant at Site A or Site B by holding X on controller or E on keyboard while in the marked site area. Defenders can defuse a planted objective using the same interaction.
+- Attackers can plant at Site A or Site B by holding X on controller or E on keyboard while in the marked site area. R remains available for reloading; controller X reloads outside the interaction radius. Defenders can defuse a planted objective using the same interaction.
 - Planting and defusing each require a sustained interaction. Once planted, the bomb countdown awards the attacking side if it expires; a successful defuse awards the defenders.
 - If the round clock expires before a plant, defenders win. Eliminating the entire opposing side also ends the round.
 - AI patrol goals direct operators toward their assigned site; after planting, both teams move toward the active site so defenders can contest the objective and attackers can protect it.
