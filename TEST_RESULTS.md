@@ -68,6 +68,15 @@
 - No browser rendering, actual controller hardware, live-host, full A* runtime, gameplay balance or performance test was run. Those remain deferred to Stage 22.
 
 
+## Stage 14 — Zombies progression economy and interaction checks
+- V8 syntax parsing passed for `range.js`, `zombie-progression.js`, `zombie-system.js`, `ai-system.js`, `saves.js`, `menu.js`, `main.js` and `checkpoint.js`.
+- Isolated economy tests passed for 750 starting points; 100-point eliminations; +25 headshot reward; 225-point Wave 1 clear bonus; wall weapon purchase and duplicate-purchase prevention; 450-point ammo resupply; route unlock and duplicate prevention; insufficient-funds rejection; barricade repair limit; hostile board damage and repair after damage.
+- A save migration test loaded an existing schema-v3 profile without Stage 14 counters, added lifetime progression totals and saved it without changing existing level/XP.
+- Static integration checks passed for run-scoped progression initialization, wall-buy primary loadout update, primary/secondary ammo refill, physical route gate collider removal, A* navigation rebuild and agent goal invalidation, physical barricade collider refresh, contextual keyboard/controller interaction, points HUD, results summary and Player Profile lifetime counters.
+- Static HTML ID uniqueness and range DOM references passed.
+- No browser runtime, player collision, AI route behavior, actual barricade attacks, physical controller, browser localStorage, economy balance, live-host or performance test was run. These remain deferred to Stage 22.
+
+
 ## Stage 13 — Zombies foundation syntax, wave and integration checks
 - V8 syntax parsing passed for `range.js`, `menu.js`, `zombie-system.js`, `ai-system.js`, `saves.js`, `main.js` and `checkpoint.js` after stripping module import/export declarations for parser validation.
 - Isolated `ZombieWaveSystem` tests passed: starts in ready state; Wave 1 emits six unique spawns; all six eliminations complete the wave; an eight-second intermission advances to Wave 2; Wave 2 has eight pending hostiles and scaled health (115), speed (1.925) and damage (13.35); simultaneous active-hostile count remains capped at six in the tested early waves; end transitions to complete.
