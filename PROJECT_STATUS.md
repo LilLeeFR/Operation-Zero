@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 09 — Objective modes
-LAST_COMPLETED_STAGE: 08 — Team Deathmatch (source review complete; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 10 — Search and Destroy / Gun Game
+LAST_COMPLETED_STAGE: 09 — Objective modes (source review complete; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -47,13 +47,24 @@ LAST_COMPLETED_STAGE: 08 — Team Deathmatch (source review complete; runtime ve
 - Added backward-compatible saved team match/win/loss/draw counters and displayed them in the Player Profile.
 - Detailed rules and controls documented in `TEAM_DEATHMATCH.md`.
 
+## Stage 9 — Objective modes
+- Added four PLAY deployments: Domination, Hardpoint, Kill Confirmed and King of the Hill. Each runs as a solo 3v3 match (player + two BLUE AI teammates versus three RED AI opponents).
+- Added `objective-modes.js` with independent rules, team scoring, a four-minute match clock, score limits, capture progress, hardpoint rotation and Kill Confirmed tag lifecycle.
+- Domination: three separately capturable zones; teams capture uncontested zones over time and score while holding controlled territory. Contested zones stop progress and scoring.
+- Hardpoint: one active hill rotates among four positions every 45 seconds; uncontested presence scores for the controlling team.
+- King of the Hill: one central hill; uncontested presence scores until a team reaches the limit or time expires.
+- Kill Confirmed: eliminations drop visible team-colored tags; opponents collect tags to score and teammates can deny their own tags. AI can route toward nearby tags.
+- Added 3D objective rings/beacons, floating tag pickups, objective scoreboard/status/time HUD, team-aware combat, match results and rematch flow.
+- Added objective match/win/loss/draw profile counters with backward-compatible save defaults.
+- Added `OBJECTIVE_MODES.md` and `GAME_MODE_STATUS.md`.
+
 ## Verification policy
-- Stage 3–8 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–9 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
 - Current combat modes are local solo play with computer-controlled participants, not online multiplayer.
-- FFA and Team Deathmatch reuse the training compound; dedicated maps, difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet.
+- FFA, Team Deathmatch and objective modes reuse the training compound; dedicated maps, difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet. Objective AI uses patrol goals toward capture areas or tags; coordinated tactical roles and advanced contest decisions remain future work.
 - AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.
 - The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision rather than the original Rapier backend. Runtime comparison remains in Stage 22.
 - Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
@@ -67,3 +78,6 @@ LAST_COMPLETED_STAGE: 08 — Team Deathmatch (source review complete; runtime ve
 
 ## Next action
 Stage 9 — objective modes.
+
+## Next action
+Stage 10 — Search and Destroy and Gun Game.
