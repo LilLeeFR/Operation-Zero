@@ -383,6 +383,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       else if (draw) save.profile.teamDraws = (save.profile.teamDraws || 0) + 1;
       else save.profile.teamLosses = (save.profile.teamLosses || 0) + 1;
     }
+    if (objectiveSystem) {
+      save.profile.objectiveMatches = (save.profile.objectiveMatches || 0) + 1;
+      if (won) save.profile.objectiveWins = (save.profile.objectiveWins || 0) + 1;
+      else if (draw) save.profile.objectiveDraws = (save.profile.objectiveDraws || 0) + 1;
+      else save.profile.objectiveLosses = (save.profile.objectiveLosses || 0) + 1;
+    }
     if (won) {
       save.profile.wins = (save.profile.wins || 0) + 1;
       save.profile.xp = (save.profile.xp || 0) + playerKills * 100 + 250;
