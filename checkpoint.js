@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
-  version: '1.6.0',
-  currentStage: '17 — Graphics and realism',
-  lastCompletedStage: '16 — Player progression (global XP, derived Level 1–50, eight operator ranks, persistent weapon/Gunsmith unlocks, milestone achievements, result rewards and profile progress UI; isolated progression tests passed; browser verification deferred to Stage 22)',
-  nextStage: '17 — Graphics and realism',
-  lastCompletedTask: 'Stage 16: shared XP progression across multiplayer and Zombies, cumulative XP-based Level 1–50, eight ranks, weapon and Gunsmith milestone unlocks, rank/XP profile panel, unlock list and match-result reward summaries',
-  nextRequiredTask: 'Stage 17: improve graphics and realism across all arenas, operator/enemy models, environment materials, lighting, effects, animation and visual performance while preserving readability and existing gameplay.',
+  version: '1.7.0',
+  currentStage: '18 — Audio',
+  lastCompletedStage: '17 — Graphics and realism (detailed procedural operator and Zombie models, animated limbs, textured surfaces, industrial arena trim/lighting, filmic color and readable HUD; isolated model checks passed; browser/GPU QA deferred to Stage 22)',
+  nextStage: '18 — Audio',
+  lastCompletedTask: 'Stage 17: procedural detailed operator/Zombie models, animated character gait, material textures, arena industrial detail, improved filmic lighting and HUD contrast',
+  nextRequiredTask: 'Stage 18: implement original, integrated gameplay audio including weapon reports, impacts, movement, ambience, UI feedback, enemy cues and Zombies boss signals with user-controlled mix and reliable fallbacks.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -53,16 +53,22 @@ export const CHECKPOINT = {
     'Stage 16: Recruit through Apex rank ladder and level milestone achievements',
     'Stage 16: persistent weapon and Gunsmith attachment unlocks with menu/action-level lock enforcement',
     'Stage 16: Player Profile XP progress, rank, upcoming reward track and unlocked inventory; match results show XP and newly earned rewards',
-    'Stage 16: progression-system.js and PLAYER_PROGRESSION.md source manifest entries'
+    'Stage 16: progression-system.js and PLAYER_PROGRESSION.md source manifest entries',
+    'Stage 17: detailed procedural operator models with helmet/visor, layered armor, team identification, load-bearing equipment, segmented limbs and fictional energy-rifle prop',
+    'Stage 17: detailed regular and special Zombie silhouettes with layered clothing, archetype accents and preserved headshot/agent identifiers',
+    'Stage 17: speed-aware limb gait animation for AI operators and Zombies, with stationary/stunned settling',
+    'Stage 17: procedural concrete, metal and fabric surface textures plus industrial arena trim, supports and emissive fixtures on all multiplayer maps and Quarantine Yard',
+    'Stage 17: ACES filmic tone mapping, sRGB output, soft shadows, tuned shadow bias and improved HUD contrast',
+    'Stage 17: visual-system.js and VISUAL_UPGRADES.md source manifest entries'
   ],
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, performance and release verification',
-    'Stages 17–21 and 23: graphics, audio, UI polish, saving/settings, performance and release',
+    'Stages 18–21 and 23: audio, UI polish, saving/settings, performance and release',
     'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, audio/impact effects, kill feed and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
-    'Ten multiplayer maps use procedural blockout geometry; final detailed environmental art, textures, set dressing, LOD and lighting polish remain for Stage 17/21. AI difficulty selection is not implemented. Equipment and perk balance, browser input and rendered effects remain deferred to Stage 22.',
+    'Ten multiplayer maps retain procedural geometry; Stage 17 adds materials, trim, lighting and model detail. Further LOD, occlusion, draw-call and frame-time optimization remains for Stage 21. AI difficulty selection is not implemented. Equipment and perk balance, browser input and rendered effects remain deferred to Stage 22.',
     'AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
     'The supplied export references menu-backdrop.webp and menu-music.mp3, but those assets were not included; the restored menu uses a CSS fallback and music is optional.',
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement must be runtime-verified in Stage 22.',
@@ -72,9 +78,9 @@ export const CHECKPOINT = {
 };
 
 export const PROJECT_FILES = [
-  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js', 'zombie-system.js', 'zombie-progression.js', 'zombie-specials.js', 'progression-system.js',
+  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'visual-system.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js', 'zombie-system.js', 'zombie-progression.js', 'zombie-specials.js', 'progression-system.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'VISUAL_UPGRADES.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md',
 ];
