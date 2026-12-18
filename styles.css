@@ -101,3 +101,26 @@ body.playing #toast { display: none; }
   .gunsmith-summary { gap: 7px 12px; }
   .controller-settings .setting-row input[type="range"] { grid-column: 1 / -1; grid-row: 2; }
 }
+
+
+/* Stage 7 — solo Free-For-All HUD and match results */
+#ffa-hud { display: none; position: absolute; z-index: 4; top: 112px; left: 32px; gap: 12px; align-items: stretch; pointer-events: none; }
+#ffa-hud.visible { display: flex; }
+.ffa-stat { min-width: 86px; padding: 9px 12px; border-left: 2px solid #ff7a1a; background: rgba(5,9,10,.78); display: flex; flex-direction: column; gap: 2px; }
+.ffa-stat span, .ffa-health span { color: #b7bcae; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+.ffa-stat strong { color: #f3ead5; font: 700 25px 'Rajdhani', sans-serif; font-variant-numeric: tabular-nums; }
+.ffa-health { min-width: 180px; padding: 9px 12px; background: rgba(5,9,10,.78); display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+.ffa-health > div:first-child { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ffa-health strong { color: #c5d7a2; font: 700 17px 'Rajdhani', sans-serif; }
+.ffa-health-track { height: 7px; overflow: hidden; background: #252d2a; border: 1px solid #52604d; }
+.ffa-health-track i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #759c5b, #b6ca7d); transition: width .12s linear; }
+#ffa-result { display: none; position: absolute; z-index: 8; inset: 0; align-items: center; justify-content: center; background: rgba(5,8,9,.84); backdrop-filter: blur(7px); pointer-events: auto; }
+#ffa-result.visible { display: flex; }
+#ffa-result .btn:focus-visible { outline: 2px solid #ff7a1a; outline-offset: 2px; }
+@media (max-width: 760px) {
+  #ffa-hud { top: 92px; left: 12px; right: 12px; flex-wrap: wrap; gap: 6px; }
+  .ffa-stat { min-width: 60px; padding: 7px 8px; }
+  .ffa-stat span, .ffa-health span { font-size: 9px; letter-spacing: 1px; }
+  .ffa-stat strong { font-size: 20px; }
+  .ffa-health { min-width: 130px; flex: 1; padding: 7px 9px; }
+}
