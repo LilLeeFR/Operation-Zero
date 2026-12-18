@@ -136,7 +136,7 @@ function bindGunsmith() {
   refresh();
 }
 
-const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><p>Choose a solo training session or enter Free-For-All against four computer-controlled rivals. Matches end at 20 eliminations or when the four-minute clock expires.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><p class="range-note">WASD / LEFT STICK move · Mouse / RIGHT STICK look · Left Click / RT fire · Right Click / LT aim · R / X reload · Q / Y switch · Esc / MENU pause</p>`;
+const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><p>Choose solo training, Free-For-All, or Team Deathmatch. Team Deathmatch puts you and two AI teammates against three rival operators. First team to 30 eliminations wins, or lead when four minutes expire.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><p class="range-note">WASD / LEFT STICK move · Mouse / RIGHT STICK look · Left Click / RT fire · Right Click / LT aim · R / X reload · Q / Y switch · Esc / MENU pause</p>`;
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
