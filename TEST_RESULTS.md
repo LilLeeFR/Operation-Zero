@@ -1,3 +1,16 @@
+## Stage 16 — Player progression
+- V8 syntax parsing passed for `progression-system.js`, `range.js`, `menu.js`, `gunsmith.js`, `loadout-system.js`, `saves.js`, `main.js` and `checkpoint.js`.
+- XP threshold boundary tests passed for every level from 2 through 50, including the 500 XP first-level requirement and the Level 50 threshold.
+- Rank mapping passed for Recruit (1), Field Operative (5), Specialist (10), Veteran (15), Elite (20), Vanguard (30), Commander (40) and Apex (50).
+- Fresh-profile reward tests passed for Flux Optic (2), Vector Pulse (3), Expanded Cell (4), Breaker Shot and Field Operative achievement (5), Pulse Capacitor (6), Quick-Cycle Module (7), Sentinel Rail (8), Specialist achievement (10) and all remaining rank achievements through Apex (50).
+- Multi-level XP carryover passed; duplicate rewards are not re-awarded; Level 50 cap and maximum-rank behavior passed.
+- Legacy normalization preserved previously equipped weapons, saved Alpha/Bravo/Charlie weapon choices and Gunsmith attachments already used in saved builds. Previously owned legacy rewards are excluded from the upcoming unlock list.
+- Isolated action tests passed: locked weapon assignment, locked weapon equip and locked Gunsmith attachment configuration are rejected; each becomes available after its unlock level is reached.
+- Save migration tests passed against schema v1, v2 and v3 profile shapes, preserving cumulative XP, kills, wins, equipped weapon and saved weapon build while initializing missing inventory/achievement arrays.
+- Static integration checks passed for standard multiplayer and Zombies XP awards, result XP/level/reward summaries, Player Profile progress/rank/reward track, weapon and attachment filtering, action guards and checkpoint export manifest.
+- Static HTML ID uniqueness and all literal range DOM references passed.
+- No browser runtime, visual profile layout, actual browser localStorage, physical controller navigation, gameplay reward balance, live-host deployment or performance test was run. These remain deferred to Stage 22.
+
 ## Stage 15 — Special Zombies and Warden boss
 - V8 syntax parsing passed for `range.js`, `zombie-specials.js`, `zombie-system.js`, `zombie-progression.js`, `saves.js`, `menu.js`, `main.js` and `checkpoint.js`.
 - Archetype selection tests passed: regular baseline at Wave 1; Runner at Wave 3; Brute at Wave 4; Warden in the final spawn slot at Wave 5; Screamer at Wave 6.
