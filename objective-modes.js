@@ -43,10 +43,10 @@ export const OBJECTIVE_DEFINITIONS = Object.freeze({
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export class ObjectiveModeSystem {
-  constructor({ mode, duration = 240, onEvent = () => {} } = {}) {
+  constructor({ mode, duration = 240, zoneOverrides = null, onEvent = () => {} } = {}) {
     if (!OBJECTIVE_DEFINITIONS[mode]) throw new Error('Unsupported objective mode: ' + mode);
     this.mode = mode;
-    this.definition = OBJECTIVE_DEFINITIONS[mode];
+    this.definition = zoneOverrides?.length ? { ...OBJECTIVE_DEFINITIONS[mode], zones: zoneOverrides.map(zone => ({ ...zone })) } : OBJECTIVE_DEFINITIONS[mode];
     this.duration = duration;
     this.remaining = duration;
     this.scores = { blue: 0, red: 0 };
