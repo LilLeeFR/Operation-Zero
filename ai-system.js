@@ -178,7 +178,6 @@ export class AIAgent {
     }
     if (this.state === AI_STATES.ENGAGE) this.state = AI_STATES.INVESTIGATE;
     if (this.state === AI_STATES.INVESTIGATE) {
-      this.investigationRemaining -= 0.25;
       if (this.lastKnownTarget && this.investigationRemaining > 0.05) {
         this.setGoal(this.lastKnownTarget, navigation);
         return;
@@ -200,6 +199,7 @@ export class AIAgent {
   update(deltaSeconds, target, navigation, colliders = []) {
     if (this.disposed || this.state === AI_STATES.DISABLED) return;
     const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
+    if (this.state === AI_STATES.INVESTIGATE) this.investigationRemaining = Math.max(0, this.investigationRemaining - dt);
     this.think(dt, target, navigation, colliders);
     const waypoint = this.path[this.pathIndex];
     if (!waypoint) { this.velocity.set(0, 0, 0); return; }
