@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 10 — Search and Destroy / Gun Game
-LAST_COMPLETED_STAGE: 09 — Objective modes (source review complete; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 11 — Map development
+LAST_COMPLETED_STAGE: 10 — Search and Destroy / Gun Game (source integration and isolated rules tests complete; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -58,13 +58,21 @@ LAST_COMPLETED_STAGE: 09 — Objective modes (source review complete; runtime ve
 - Added objective match/win/loss/draw profile counters with backward-compatible save defaults.
 - Added `OBJECTIVE_MODES.md` and `GAME_MODE_STATUS.md`.
 
+## Stage 10 — Search and Destroy + Gun Game
+- Added `round-modes.js` with independent Search and Destroy round state and Gun Game tier progression.
+- Search and Destroy: solo 3v3, alternating BLUE/RED attack and defense roles, seven-round maximum / first to four wins, one life per operator per round, two marked sites, sustained plant/defuse interaction, bomb countdown/detonation, defender time expiry and full-team elimination outcomes.
+- AI operators route toward assigned sites and converge on the planted objective. A player can plant or defuse by holding X on controller or E on keyboard within a site.
+- Gun Game: solo FFA against five AI rivals, eight distinct weapon profiles, player and AI elimination-based tier progression, automatic tier weapon selection, manual weapon-switch lockout, final close-range melee tier and timed fallback.
+- Added round/progression HUD, match results, rematch integration, profile counters and backward-compatible save defaults.
+- Added both deployments to PLAY, exposed new weapon profiles in the existing Gunsmith and documented the rules in `ROUND_MODES.md`.
+
 ## Verification policy
-- Stage 3–9 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–10 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
 - Current combat modes are local solo play with computer-controlled participants, not online multiplayer.
-- FFA, Team Deathmatch and objective modes reuse the training compound; dedicated maps, difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet. Objective AI uses patrol goals toward capture areas or tags; coordinated tactical roles and advanced contest decisions remain future work.
+- FFA, Team Deathmatch, objective modes, Search and Destroy and Gun Game reuse the training compound; dedicated maps, difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet. Gun Game's eight profiles are progression variants within the existing weapon system, not the final 45+ weapon library or finished weapon models. Objective AI uses patrol goals toward capture areas or tags; coordinated tactical roles and advanced contest decisions remain future work.
 - AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.
 - The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision rather than the original Rapier backend. Runtime comparison remains in Stage 22.
 - Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
@@ -77,6 +85,8 @@ LAST_COMPLETED_STAGE: 09 — Objective modes (source review complete; runtime ve
 - Stage 9 modules passed JavaScript syntax compilation after import/export stripping. No duplicate static HTML IDs or missing range DOM IDs were found; all seven deployment choices were present.
 - Isolated objective-system tests passed for Domination capture, separate enemy-zone neutralization and recapture, contested capture pause, Hardpoint scoring/rotation, Kill Confirmed enemy-tag confirmation/friendly-tag denial, and King of the Hill scoring/contesting.
 - No browser runtime, physical controller, live-host or performance test was run.
+- Stage 10 JavaScript syntax compilation passed for nine modules. Static HTML ID uniqueness, all range DOM references and all nine combat-mode menu choices were checked.
+- Isolated Search and Destroy tests passed for attacker assignment, planting, detonation, side alternation, defusing, time expiry and elimination victory. Gun Game tests passed for eight distinct tiers, final-tier victory and capped progression.
 
 ## Next action
-Stage 10 — Search and Destroy and Gun Game.
+Stage 11 — Map development.
