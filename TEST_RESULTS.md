@@ -13,25 +13,29 @@
 - Browser runtime, automated build, physical-controller and live-host tests were not run; deferred to Stage 22.
 
 ## Stage 6 source review
-- Reviewed exported AI state definitions and agent lifecycle APIs.
-- Reviewed navigation-grid occupancy generation from static world colliders, world/grid conversion and four-neighbor A* path reconstruction.
-- Reviewed target perception distance/FOV/line-of-sight checks against AABB colliders.
-- Reviewed patrol, engage, investigate and disabled state behavior, last-known target tracking and simulation-time investigation countdown.
-- Reviewed AISystem unique-ID enforcement, lifecycle/state-change events, snapshots and disposal.
-- These are source-review observations only. No browser runtime, pathfinding visualization, automated build or performance test was executed.
+- Reviewed AI state definitions, navigation-grid occupancy, A* path reconstruction, LOS/FOV perception, patrol/investigate/engage/disabled behavior, target resolver, lifecycle events and snapshots.
+- Browser runtime, pathfinding visualization and performance tests were not run; deferred to Stage 22.
+
+## Stage 7 source and syntax review
+- JavaScript syntax parsing passed for `range.js`, `ai-system.js`, `menu.js`, `main.js`, `weapon-system.js` and `saves.js` after removing module import/export syntax for parser validation.
+- Reviewed literal DOM IDs used by `range.js` and `main.js`; all were present in `index.html`. Menu IDs not found in static HTML are generated dynamically inside menu panels.
+- Reviewed Training/FFA button wiring and selected-mode forwarding from menu to range.
+- Reviewed four-rival creation, per-agent target resolver, visible-target engagement, line-of-sight/range-gated attacks, rival health/elimination/respawn and rival score tracking.
+- Reviewed player camera raycast, nearest scene intersection obstruction, weapon-dependent damage, health/death/respawn and protection window.
+- Reviewed four-minute/20-elimination end conditions, result UI, controller result navigation, rematch, return cleanup and completed-match save update.
+- These are source-level checks only. No browser runtime, gameplay, physical-controller, live-host or performance test was executed.
 
 ## Deferred to Stage 22 — do not require user testing between stages
 1. Load preview; verify loading screen, menu scene and transition.
-2. Navigate menu panels using controller only; test Gunsmith controls.
-3. Verify save v1 migration preserves profile progress and adds v2 defaults.
-4. Verify weapon selection, all Gunsmith options, automatic save and actual in-game effects.
-5. Test AI grid walkability around all cover and wall colliders.
-6. Test A* paths, unreachable goals, line-of-sight occlusion, FOV and perception distance.
-7. Test patrol, target acquisition, lost-target investigation timeout and return to patrol.
-8. Test multiple agents, duplicate ID rejection, removal, event ordering and disposal.
-9. Integrate FFA and verify opponent movement/combat/score flow in Stage 7.
-10. Verify weapon input/HUD, controller disconnect/reconnect, pause flow and performance.
-11. Fix all defects discovered, repeat affected tests and record actual outcomes.
+2. Navigate menu panels and choose Training or FFA using keyboard/mouse and controller only.
+3. Verify four rivals spawn at safe locations, move through the compound and do not pass through static cover.
+4. Verify FOV/distance/occlusion perception and rival-vs-rival/player target selection.
+5. Verify player shots register on visible rivals and are blocked by intervening map geometry.
+6. Verify rival attacks, player health, rival/player respawns and temporary respawn protection.
+7. Verify kill counts, rival leader, timer, 20-elimination cap, victory/loss logic and results overlay.
+8. Verify rematch, return-to-menu cleanup and completed-match profile statistics persistence.
+9. Verify keyboard/mouse and controller fire/aim/reload/switch, pause/resume and controller-only results navigation.
+10. Measure performance with four active agents; fix issues and repeat affected tests.
 
 ## Preservation notes
 - The original `rosie/roseblox.js` was absent from the supplied export; its lightweight Three.js AABB replacement is not the original Rapier backend and remains runtime-unverified.
