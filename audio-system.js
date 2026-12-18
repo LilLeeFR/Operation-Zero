@@ -1,0 +1,249 @@
+const STORAGE_KEY = 'operation-zero-audio-settings';
+const DEFAULT_SETTINGS = Object.freeze({ master: 0.8, effects: 0.85, ambience: 0.55, muted: false });
+const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, Number(value) || 0));
+
+const SOUND_BANK = {
+  'ui-move': { frequency: 520, end: 760, duration: .045, gain: .022, wave: 'sine' },
+  'ui-select': { frequency: 680, end: 980, duration: .095, gain: .04, wave: 'sine', noise: .04 },
+  'ui-back': { frequency: 390, end: 245, duration: .085, gain: .032, wave: 'triangle' },
+  'weapon-fire': { frequency: 112, end: 42, duration: .145, gain: .15, wave: 'sawtooth', noise: .62 },
+  'reload-start': { frequency: 205, end: 145, duration: .13, gain: .055, wave: 'triangle', noise: .28 },
+  'reload-complete': { frequency: 560, end: 880, duration: .11, gain: .045, wave: 'sine', noise: .12 },
+  empty: { frequency: 170, end: 92, duration: .15, gain: .045, wave: 'square' },
+  'weapon-switch': { frequency: 390, end: 640, duration: .075, gain: .035, wave: 'triangle' },
+  footstep: { frequency: 82, end: 48, duration: .075, gain: .06, wave: 'triangle', noise: .38 },
+  jump: { frequency: 165, end: 285, duration: .13, gain: .045, wave: 'sine' },
+  landing: { frequency: 95, end: 42, duration: .13, gain: .075, wave: 'triangle', noise: .5 },
+  'enemy-fire': { frequency: 96, end: 48, duration: .13, gain: .085, wave: 'sawtooth', noise: .52 },
+  'enemy-hit': { frequency: 290, end: 130, duration: .085, gain: .045, wave: 'triangle', noise: .16 },
+  elimination: { frequency: 480, end: 225, duration: .15, gain: .045, wave: 'sine' },
+  'player-damage': { frequency: 135, end: 58, duration: .19, gain: .085, wave: 'sawtooth', noise: .32 },
+  'zombie-growl': { frequency: 74, end: 39, duration: .38, gain: .07, wave: 'sawtooth', noise: .62 },
+  'zombie-attack': { frequency: 118, end: 54, duration: .18, gain: .08, wave: 'triangle', noise: .58 },
+  'runner-surge': { frequency: 165, end: 390, duration: .2, gain: .055, wave: 'sawtooth', noise: .18 },
+  'screamer-pulse': { frequency: 330, end: 1040, duration: .42, gain: .065, wave: 'sine', noise: .12 },
+  'brute-impact': { frequency: 86, end: 36, duration: .24, gain: .09, wave: 'triangle', noise: .68 },
+  'boss-spawn': { frequency: 48, end: 29, duration: .8, gain: .1, wave: 'sawtooth', noise: .4 },
+  'boss-warning': { frequency: 68, end: 38, duration: .48, gain: .09, wave: 'sawtooth', noise: .22 },
+  'boss-slam': { frequency: 56, end: 27, duration: .32, gain: .11, wave: 'triangle', noise: .78 },
+  'phase-change': { frequency: 92, end: 250, duration: .48, gain: .075, wave: 'sawtooth', noise: .2 },
+  'wave-start': { frequency: 210, end: 460, duration: .24, gain: .05, wave: 'sine' },
+  'wave-clear': { frequency: 480, end: 820, duration: .32, gain: .05, wave: 'sine' },
+  'equipment-pulse': { frequency: 300, end: 920, duration: .24, gain: .055, wave: 'sine', noise: .12 },
+  'purchase-confirm': { frequency: 440, end: 760, duration: .16, gain: .045, wave: 'sine' },
+  'barricade-hit': { frequency: 108, end: 62, duration: .11, gain: .05, wave: 'triangle', noise: .4 },
+  'victory-sting': { frequency: 390, end: 920, duration: .42, gain: .06, wave: 'sine' },
+  'defeat-sting': { frequency: 220, end: 72, duration: .48, gain: .065, wave: 'triangle' },
+};
+
+const WEAPON_TONES = {
+  'arc-carbine': [118, 48],
+  'ion-sidearm': [510, 190],
+  'vanguard-burst': [165, 62],
+  'vector-pulse': [235, 95],
+  'breaker-shot': [78, 31],
+  'longwatch-dmr': [285, 90],
+  'sentinel-rail': [345, 75],
+  'closeout-blade': [720, 240],
+};
+
+export class AudioSystem {
+  constructor() {
+    this.settings = this.readSettings();
+    this.context = null;
+    this.masterGain = null;
+    this.effectsGain = null;
+    this.ambienceGain = null;
+    this.ambientNodes = [];
+    this.scene = 'off';
+    this.unlocked = false;
+    this.disposed = false;
+  }
+
+  readSettings() {
+    try {
+      const stored = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) || 'null');
+      return {
+        master: clamp(stored?.master ?? DEFAULT_SETTINGS.master),
+        effects: clamp(stored?.effects ?? DEFAULT_SETTINGS.effects),
+        ambience: clamp(stored?.ambience ?? DEFAULT_SETTINGS.ambience),
+        muted: Boolean(stored?.muted ?? DEFAULT_SETTINGS.muted),
+      };
+    } catch {
+      return { ...DEFAULT_SETTINGS };
+    }
+  }
+
+  getSettings() {
+    return { ...this.settings };
+  }
+
+  saveSettings() {
+    try {
+      globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+    } catch {}
+    this.applyVolumes();
+    return this.getSettings();
+  }
+
+  setSetting(name, value) {
+    if (name === 'master' || name === 'effects' || name === 'ambience') {
+      this.settings[name] = clamp(value);
+    } else if (name === 'muted') {
+      this.settings.muted = Boolean(value);
+    } else {
+      return this.getSettings();
+    }
+    return this.saveSettings();
+  }
+
+  unlock() {
+    if (this.disposed) return false;
+    try {
+      const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!AudioContextClass) return false;
+      if (!this.context) {
+        this.context = new AudioContextClass();
+        this.masterGain = this.context.createGain();
+        this.effectsGain = this.context.createGain();
+        this.ambienceGain = this.context.createGain();
+        this.effectsGain.connect(this.masterGain);
+        this.ambienceGain.connect(this.masterGain);
+        this.masterGain.connect(this.context.destination);
+        this.applyVolumes();
+        this.createAmbience();
+      }
+      const resumed = this.context.state === 'suspended' ? this.context.resume() : Promise.resolve();
+      resumed.then(() => {
+        this.unlocked = true;
+        this.applyScene();
+      }).catch(() => {});
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  applyVolumes() {
+    if (!this.context || !this.masterGain) return;
+    const now = this.context.currentTime;
+    this.masterGain.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.master, now, .035);
+    this.effectsGain.gain.setTargetAtTime(this.settings.effects, now, .035);
+    this.applyScene();
+  }
+
+  createAmbience() {
+    const context = this.context;
+    const low = context.createOscillator();
+    const high = context.createOscillator();
+    const lowGain = context.createGain();
+    const highGain = context.createGain();
+    const lowFilter = context.createBiquadFilter();
+    const highFilter = context.createBiquadFilter();
+    low.type = 'sine';
+    low.frequency.value = 43;
+    high.type = 'triangle';
+    high.frequency.value = 57;
+    lowFilter.type = 'lowpass';
+    lowFilter.frequency.value = 120;
+    highFilter.type = 'lowpass';
+    highFilter.frequency.value = 190;
+    lowGain.gain.value = .42;
+    highGain.gain.value = .12;
+    low.connect(lowFilter).connect(lowGain).connect(this.ambienceGain);
+    high.connect(highFilter).connect(highGain).connect(this.ambienceGain);
+    low.start();
+    high.start();
+    this.ambientNodes.push(low, high);
+  }
+
+  setScene(scene) {
+    this.scene = ['menu', 'combat', 'zombies', 'paused'].includes(scene) ? scene : 'off';
+    this.applyScene();
+  }
+
+  applyScene() {
+    if (!this.context || !this.ambienceGain) return;
+    const factors = { menu: .16, combat: .1, zombies: .18, paused: .035, off: 0 };
+    const target = this.unlocked && !this.settings.muted ? this.settings.ambience * factors[this.scene] : 0;
+    this.ambienceGain.gain.setTargetAtTime(target, this.context.currentTime, .5);
+    const low = this.ambientNodes[0];
+    const high = this.ambientNodes[1];
+    if (low && high) {
+      const base = this.scene === 'zombies' ? 37 : this.scene === 'combat' ? 49 : 43;
+      low.frequency.setTargetAtTime(base, this.context.currentTime, .8);
+      high.frequency.setTargetAtTime(base * (this.scene === 'zombies' ? 1.31 : 1.33), this.context.currentTime, .8);
+    }
+  }
+
+  play(name, options = {}) {
+    if (!this.context || !this.unlocked || this.settings.muted || this.settings.effects <= 0) return false;
+    const context = this.context;
+    const preset = SOUND_BANK[name];
+    if (!preset) return false;
+    try {
+      const now = context.currentTime;
+      const intensity = clamp(options.intensity ?? 1, .15, 1.5);
+      const weaponTone = name === 'weapon-fire' && WEAPON_TONES[options.weaponId];
+      const frequency = weaponTone?.[0] ?? preset.frequency;
+      const endFrequency = weaponTone?.[1] ?? preset.end;
+      const duration = preset.duration;
+      const pan = Math.max(-1, Math.min(1, Number(options.pan) || 0));
+      const output = context.createGain();
+      const panner = context.createStereoPanner ? context.createStereoPanner() : null;
+      const envelope = context.createGain();
+      output.gain.value = 1;
+      envelope.gain.setValueAtTime(0.0001, now);
+      envelope.gain.exponentialRampToValueAtTime(Math.max(.0001, preset.gain * intensity), now + .008);
+      envelope.gain.exponentialRampToValueAtTime(.0001, now + duration);
+      output.connect(envelope);
+      if (panner) {
+        panner.pan.value = pan;
+        envelope.connect(panner).connect(this.effectsGain);
+      } else envelope.connect(this.effectsGain);
+
+      const oscillator = context.createOscillator();
+      const toneFilter = context.createBiquadFilter();
+      oscillator.type = preset.wave || 'sine';
+      oscillator.frequency.setValueAtTime(Math.max(1, frequency), now);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, endFrequency), now + duration);
+      toneFilter.type = 'lowpass';
+      toneFilter.frequency.value = name.includes('ui-') ? 2600 : 1500;
+      oscillator.connect(toneFilter).connect(output);
+      oscillator.start(now);
+      oscillator.stop(now + duration + .015);
+
+      if (preset.noise) {
+        const length = Math.max(1, Math.floor(context.sampleRate * duration));
+        const buffer = context.createBuffer(1, length, context.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+        const source = context.createBufferSource();
+        const filter = context.createBiquadFilter();
+        const noiseGain = context.createGain();
+        source.buffer = buffer;
+        filter.type = name.includes('zombie') || name.includes('boss') ? 'lowpass' : 'bandpass';
+        filter.frequency.value = name.includes('zombie') || name.includes('boss') ? 520 : 1150;
+        noiseGain.gain.value = preset.noise * intensity;
+        source.connect(filter).connect(noiseGain).connect(output);
+        source.start(now);
+        source.stop(now + duration);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  dispose() {
+    this.disposed = true;
+    for (const node of this.ambientNodes) {
+      try { node.stop(); } catch {}
+    }
+    this.ambientNodes.length = 0;
+    try { this.context?.close(); } catch {}
+    this.unlocked = false;
+  }
+}
+
+export const audioSystem = new AudioSystem();
