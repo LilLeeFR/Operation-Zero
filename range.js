@@ -127,10 +127,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const respawnTimers = new Map();
   const playerSpawn = new THREE.Vector3(0, 0.08, 22);
   const enemySpawns = [
-    { id: 'RIVAL-01', position: { x: -26, y: 0.08, z: -24 }, patrol: [{ x: -26, z: -18 }, { x: -10, z: -24 }] },
-    { id: 'RIVAL-02', position: { x: 26, y: 0.08, z: -24 }, patrol: [{ x: 26, z: -18 }, { x: 10, z: -24 }] },
-    { id: 'RIVAL-03', position: { x: -26, y: 0.08, z: 22 }, patrol: [{ x: -26, z: 16 }, { x: -10, z: 22 }] },
-    { id: 'RIVAL-04', position: { x: 26, y: 0.08, z: 22 }, patrol: [{ x: 26, z: 16 }, { x: 10, z: 22 }] },
+    { id: 'RIVAL-01', team: 'blue', position: { x: -26, y: 0.08, z: -24 }, patrol: [{ x: -26, z: -18 }, { x: -10, z: -24 }] },
+    { id: 'RIVAL-02', team: 'red', position: { x: 26, y: 0.08, z: -24 }, patrol: [{ x: 26, z: -18 }, { x: 10, z: -24 }] },
+    { id: 'RIVAL-03', team: 'blue', position: { x: -26, y: 0.08, z: 22 }, patrol: [{ x: -26, z: 16 }, { x: -10, z: 22 }] },
+    { id: 'RIVAL-04', team: 'red', position: { x: 26, y: 0.08, z: 22 }, patrol: [{ x: 26, z: 16 }, { x: 10, z: 22 }] },
+    { id: 'RIVAL-05', team: 'red', position: { x: 0, y: 0.08, z: -26 }, patrol: [{ x: -8, z: -23 }, { x: 8, z: -23 }] },
   ];
   const enemyMaterials = [
     new THREE.MeshStandardMaterial({ color: 0x8c4b3c, roughness: 0.7, metalness: 0.28, emissive: 0x210804 }),
@@ -139,6 +140,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     new THREE.MeshStandardMaterial({ color: 0x5d6258, roughness: 0.8, metalness: 0.25, emissive: 0x0c100a }),
   ];
   const enemyAccent = new THREE.MeshStandardMaterial({ color: 0xff813d, emissive: 0x8b2d08, emissiveIntensity: 1.4, metalness: 0.35, roughness: 0.4 });
+  const blueTeamAccent = new THREE.MeshStandardMaterial({ color: 0x55aaff, emissive: 0x123e78, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
+  const redTeamAccent = new THREE.MeshStandardMaterial({ color: 0xff6659, emissive: 0x761b19, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
+  const playerTeam = 'blue';
   const enemyHealthBack = new THREE.MeshBasicMaterial({ color: 0x151a18, side: THREE.DoubleSide });
   const enemyHealthFill = new THREE.MeshBasicMaterial({ color: 0x9ac078, side: THREE.DoubleSide });
   const raycaster = new THREE.Raycaster();
@@ -151,6 +155,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let playerHealth = 100;
   let playerKills = 0;
   let playerDeaths = 0;
+  let blueTeamScore = 0;
+  let redTeamScore = 0;
   let playerInvulnerable = 0;
   let matchShots = 0;
   let matchHits = 0;
@@ -163,7 +169,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     group.traverse(object => object.geometry?.dispose());
   }
 
-  function makeEnemyModel(id, spawn) {
+  function makeEnemyModel(id, spawn, team = 'red') {
     const group = new THREE.Group();
     const palette = enemyMaterials[Number(id.slice(-2)) % enemyMaterials.length];
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.72, 4, 8), palette);
@@ -177,12 +183,21 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     head.userData.enemyId = id;
     head.userData.isHead = true;
     group.add(head);
+    const teamAccent = team === 'blue' ? blueTeamAccent : redTeamAccent;
+    const shoulderGeometry = new THREE.BoxGeometry(0.22, 0.2, 0.34);
+    for (const side of [-1, 1]) {
+      const shoulder = new THREE.Mesh(shoulderGeometry, teamAccent);
+      shoulder.position.set(side * 0.36, 1.3, 0);
+      shoulder.castShadow = true;
+      shoulder.userData.enemyId = id;
+      group.add(shoulder);
+    }
     const pack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.54, 0.2), steel);
     pack.position.set(0, 1.05, -0.27);
     pack.castShadow = true;
     pack.userData.enemyId = id;
     group.add(pack);
-    const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.12), enemyAccent);
+    const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.12), teamAccent);
     beacon.position.set(0, 1.52, 0.25);
     beacon.userData.enemyId = id;
     group.add(beacon);
@@ -203,9 +218,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function spawnEnemy(definition) {
     if (!aiSystem || enemies.has(definition.id)) return;
+    const team = activeMode === 'tdm' ? definition.team : definition.id;
     const agent = aiSystem.addAgent({
       id: definition.id,
-      team: definition.id,
+      team,
       position: definition.position,
       patrolPoints: definition.patrol,
       speed: 2.55 + (Number(definition.id.slice(-2)) % 3) * 0.22,
@@ -213,17 +229,30 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       viewAngle: Math.PI * 0.68,
     });
     agent.forward.set(playerSpawn.x - agent.position.x, 0, playerSpawn.z - agent.position.z).normalize();
-    const visual = makeEnemyModel(definition.id, definition.position);
-    enemies.set(definition.id, { agent, ...visual });
-    if (!botRecords.has(definition.id)) botRecords.set(definition.id, { kills: 0, deaths: 0 });
+    const visual = makeEnemyModel(definition.id, definition.position, team);
+    enemies.set(definition.id, { agent, team, ...visual });
+    if (!botRecords.has(definition.id)) botRecords.set(definition.id, { kills: 0, deaths: 0, team });
   }
 
   function removeEnemy(id, attackerId = 'player') {
     const enemy = enemies.get(id);
     if (!enemy) return;
-    if (attackerId === 'player') playerKills++;
-    else if (botRecords.has(attackerId)) botRecords.get(attackerId).kills++;
+    const defeatedTeam = enemy.team;
+    if (attackerId === 'player') {
+      playerKills++;
+      if (activeMode === 'tdm') blueTeamScore++;
+    } else if (botRecords.has(attackerId)) {
+      botRecords.get(attackerId).kills++;
+      if (activeMode === 'tdm') {
+        const attacker = enemies.get(attackerId);
+        if (attacker?.team === 'blue') blueTeamScore++;
+        else if (attacker?.team === 'red') redTeamScore++;
+      }
+    }
     if (botRecords.has(id)) botRecords.get(id).deaths++;
+    if (activeMode === 'tdm' && attackerId === 'player' && defeatedTeam === playerTeam) {
+      $('aim-status').textContent = 'FRIENDLY FIRE DISABLED';
+    }
     aiSystem?.removeAgent(id);
     disposeEnemyModel(enemy.group);
     enemies.delete(id);
@@ -231,7 +260,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     renderFfaHud();
   }
 
-  function startFreeForAll() {
+  function startCombatMatch() {
     aiSystem?.dispose();
     for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear();
@@ -247,6 +276,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     camera.rotation.set(0, 0, 0);
     playerKills = 0;
     playerDeaths = 0;
+    blueTeamScore = 0;
+    redTeamScore = 0;
     playerInvulnerable = 0;
     matchRemaining = 240;
     matchShots = 0;
@@ -257,9 +288,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchRecorded = false;
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
     pendingPlayerShot = null;
-    for (const definition of enemySpawns) spawnEnemy(definition);
+    for (const definition of (activeMode === 'tdm' ? enemySpawns : enemySpawns.slice(0, 4))) spawnEnemy(definition);
     $('ffa-result').classList.remove('visible');
     $('ffa-hud').classList.add('visible');
+    $('ffa-hud').classList.toggle('team-mode', activeMode === 'tdm');
+    $('ffa-kills').previousElementSibling.textContent = activeMode === 'tdm' ? 'BLUE TEAM' : 'ELIMINATIONS';
+    $('ffa-leader').previousElementSibling.textContent = activeMode === 'tdm' ? 'RED TEAM' : 'RIVAL LEAD';
+    $('ffa-deaths').previousElementSibling.textContent = activeMode === 'tdm' ? 'PLAYER DEATHS' : 'LOSSES';
     renderFfaHud();
   }
 
@@ -268,9 +303,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!healthFill) return;
     healthFill.style.width = playerHealth + '%';
     $('ffa-health-value').textContent = Math.ceil(playerHealth) + '%';
-    $('ffa-kills').textContent = String(playerKills).padStart(2, '0');
+    $('ffa-kills').textContent = String(activeMode === 'tdm' ? blueTeamScore : playerKills).padStart(2, '0');
     $('ffa-deaths').textContent = String(playerDeaths).padStart(2, '0');
-    const leader = Math.max(0, ...[...botRecords.values()].map(record => record.kills));
+    const leader = activeMode === 'tdm' ? redTeamScore : Math.max(0, ...[...botRecords.values()].map(record => record.kills));
     $('ffa-leader').textContent = String(leader).padStart(2, '0');
     const seconds = Math.ceil(matchRemaining);
     $('ffa-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -281,8 +316,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchOver = true;
     matchActive = false;
     player.stop();
-    const leader = Math.max(0, ...[...botRecords.values()].map(record => record.kills));
-    const won = playerKills > leader;
+    const leader = activeMode === 'tdm' ? redTeamScore : Math.max(0, ...[...botRecords.values()].map(record => record.kills));
+    const draw = activeMode === 'tdm' && blueTeamScore === redTeamScore;
+    const won = activeMode === 'tdm' ? blueTeamScore > redTeamScore : playerKills > leader;
     const save = loadSave();
     save.profile.matches = (save.profile.matches || 0) + 1;
     save.profile.kills = (save.profile.kills || 0) + playerKills;
@@ -290,6 +326,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.shots = (save.profile.shots || 0) + matchShots;
     save.profile.hits = (save.profile.hits || 0) + matchHits;
     save.profile.headshots = (save.profile.headshots || 0) + matchHeadshots;
+    if (activeMode === 'tdm') {
+      save.profile.teamMatches = (save.profile.teamMatches || 0) + 1;
+      if (won) save.profile.teamWins = (save.profile.teamWins || 0) + 1;
+      else if (draw) save.profile.teamDraws = (save.profile.teamDraws || 0) + 1;
+      else save.profile.teamLosses = (save.profile.teamLosses || 0) + 1;
+    }
     if (won) {
       save.profile.wins = (save.profile.wins || 0) + 1;
       save.profile.xp = (save.profile.xp || 0) + playerKills * 100 + 250;
@@ -299,8 +341,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     writeSave(save);
     matchRecorded = true;
-    $('ffa-result-title').textContent = won ? 'VICTORY' : 'MATCH COMPLETE';
-    $('ffa-result-summary').textContent = `ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · RIVAL LEAD ${leader} · ${won ? 'WIN' : 'LOSS'}`;
+    $('ffa-result-title').textContent = draw ? 'DRAW' : won ? 'VICTORY' : 'MATCH COMPLETE';
+    $('ffa-result-summary').textContent = activeMode === 'tdm'
+      ? `BLUE TEAM ${blueTeamScore} · RED TEAM ${redTeamScore} · YOUR ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · ${draw ? 'DRAW' : won ? 'TEAM WIN' : 'TEAM LOSS'}`
+      : `ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · RIVAL LEAD ${leader} · ${won ? 'WIN' : 'LOSS'}`;
     $('ffa-result').classList.add('visible');
     $('ffa-hud').classList.remove('visible');
     resultFocus = 0;
@@ -319,6 +363,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!hit?.object.userData.enemyId) return;
     const enemy = enemies.get(hit.object.userData.enemyId);
     if (!enemy) return;
+    if (activeMode === 'tdm' && enemy.team === playerTeam) {
+      $('aim-status').textContent = 'FRIENDLY FIRE DISABLED';
+      return;
+    }
     matchHits++;
     const headshot = Boolean(hit.object.userData.isHead);
     if (headshot) matchHeadshots++;
@@ -332,7 +380,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (enemy.health <= 0) removeEnemy(hit.object.userData.enemyId, 'player');
   }
 
-  function updateFfa(dt) {
+  function updateCombatMode(dt) {
     if (!matchActive || !aiSystem) return;
     matchRemaining = Math.max(0, matchRemaining - dt);
     playerInvulnerable = Math.max(0, playerInvulnerable - dt);
@@ -347,9 +395,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const targetForAgent = agent => {
       let best = null;
       let bestDistance = 26;
-      const candidates = [{ id: 'player', position: player.position }, ...[...enemies.entries()].map(([id, enemy]) => ({ id, position: enemy.agent.position }))];
+      const candidates = [{ id: 'player', team: playerTeam, position: player.position }, ...[...enemies.entries()].map(([id, enemy]) => ({ id, team: enemy.team, position: enemy.agent.position }))];
       for (const candidate of candidates) {
-        if (candidate.id === agent.id) continue;
+        if (candidate.id === agent.id || (activeMode === 'tdm' && candidate.team === agent.team)) continue;
         const distance = agent.position.distanceTo(candidate.position);
         if (distance < bestDistance && agent.canSee(candidate.position, world.colliders)) {
           best = candidate;
@@ -382,6 +430,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           if (playerHealth <= 0) {
             playerDeaths++;
             if (botRecords.has(id)) botRecords.get(id).kills++;
+            if (activeMode === 'tdm') redTeamScore++;
             playerHealth = 100;
             player.position.copy(playerSpawn);
             player.velocity.set(0, 0, 0);
@@ -402,7 +451,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         }
       }
     }
-    if (playerKills >= 20 || Math.max(0, ...[...botRecords.values()].map(record => record.kills)) >= 20 || matchRemaining <= 0) finishMatch();
+    if ((activeMode === 'tdm' && (blueTeamScore >= 30 || redTeamScore >= 30)) ||
+        (activeMode === 'ffa' && (playerKills >= 20 || Math.max(0, ...[...botRecords.values()].map(record => record.kills)) >= 20)) ||
+        matchRemaining <= 0) finishMatch();
     hudClockFfa += dt;
     if (hudClockFfa >= 0.12) { hudClockFfa = 0; renderFfaHud(); }
   }
@@ -422,7 +473,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let keyboardReload = false;
   let keyboardSwitch = false;
   const weaponSystem = new WeaponSystem({ onEvent: event => {
-    if (event.type === 'fire' && activeMode === 'ffa') pendingPlayerShot = { id: event.weapon.id };
+    if (event.type === 'fire' && (activeMode === 'ffa' || activeMode === 'tdm')) pendingPlayerShot = { id: event.weapon.id };
     if (event.type === 'fire') $('aim-status').textContent = event.weapon.aiming ? 'AIMING' : 'SYSTEMS NOMINAL';
     if (event.type === 'empty') $('aim-status').textContent = 'MAGAZINE EMPTY · RELOAD';
     if (event.type === 'reload-start') $('aim-status').textContent = 'RELOADING';
@@ -506,9 +557,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     keyboardReload = false;
     keyboardSwitch = false;
     world.advance(dt);
-    if (activeMode === 'ffa' && matchActive) {
+    if ((activeMode === 'ffa' || activeMode === 'tdm') && matchActive) {
       resolvePlayerShot();
-      updateFfa(dt);
+      updateCombatMode(dt);
     }
     hudClock += dt;
     if (hudClock > 0.12) {
@@ -521,10 +572,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function enter(mode = 'training') {
-    activeMode = mode === 'ffa' ? 'ffa' : 'training';
+    activeMode = mode === 'ffa' || mode === 'tdm' ? mode : 'training';
     weaponSystem.syncSavedConfiguration(true);
-    if (activeMode === 'ffa') startFreeForAll();
-    else { matchActive = false; matchOver = false; $('ffa-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    if (activeMode === 'ffa' || activeMode === 'tdm') startCombatMatch();
+    else { matchActive = false; matchOver = false; $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     running = true;
     document.body.classList.add('playing');
@@ -596,7 +647,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   $('resume-range').onclick = resume;
   $('exit-range').onclick = returnToMenu;
-  $('ffa-rematch').onclick = () => enter('ffa');
+  $('ffa-rematch').onclick = () => enter(activeMode);
   $('ffa-menu').onclick = returnToMenu;
   controller.on('navigate', delta => {
     if (!$('ffa-result').classList.contains('visible')) return;
