@@ -225,7 +225,7 @@ Stage 19 — UI polish.
 
 ## Stage 18 isolated verification
 - V8 syntax parsing passed for `audio-system.js`, `main.js`, `menu.js`, `range.js`, `scene.js`, `saves.js` and `checkpoint.js`.
-- Mock-Web-Audio test constructed the engine, unlocked a suspended context, created ambient oscillators, and successfully invoked all 31 sound presets.
+- Mock-Web-Audio test constructed the engine, unlocked a suspended context, created ambient oscillators, and successfully invoked all 31 sound presets. A no-AudioContext fallback test confirmed unlock/play safely return false without throwing.
 - All eight weapon-specific fire profiles returned successful playback.
 - Settings tests passed for default values, clamping above 100%, persistence of master/effects/ambience values, mute blocking playback, unmute restoring playback and scene changes.
 - Static integration checks passed for pointer/keyboard gesture unlock, removal of missing MP3 fetch, mixer controls and event bindings, menu navigation sounds, weapon/reload/empty/switch cues, grounded footstep/jump/landing logic, AI fire/hit/damage, Zombie/Warden/wave cues, equipment/purchase/barricade cues, pause/result cues and menu/combat/Zombies/paused ambience routing.
