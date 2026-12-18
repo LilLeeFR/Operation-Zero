@@ -6,6 +6,7 @@ import { loadSave, writeSave } from './saves.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
+import { getActiveLoadout, hasPerk } from './loadout-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -168,6 +169,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     view: 'first', speed: 5.2, runSpeed: 8, jumpSpeed: 6.25,
     sensitivity: 0.0022, touch: false, lockPointer: true,
   });
+  const basePlayerSpeed = player.speed;
+  const basePlayerRunSpeed = player.runSpeed;
 
 
   // Free-For-All runtime state. AI is instantiated only for an FFA deployment.
@@ -202,6 +205,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const playerTeam = 'blue';
   const enemyHealthBack = new THREE.MeshBasicMaterial({ color: 0x151a18, side: THREE.DoubleSide });
   const enemyHealthFill = new THREE.MeshBasicMaterial({ color: 0x9ac078, side: THREE.DoubleSide });
+  const reconMarkerMaterial = new THREE.MeshBasicMaterial({ color: 0x62d8ff, transparent: true, opacity: 0.95 });
   const raycaster = new THREE.Raycaster();
   const screenCenter = new THREE.Vector2(0, 0);
   let pendingPlayerShot = null;
@@ -268,9 +272,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     healthBar.visible = false;
     healthBar.userData.enemyId = id;
     group.add(healthBar);
+    const reconMarker = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 6, 18), reconMarkerMaterial);
+    reconMarker.position.y = 2.55;
+    reconMarker.rotation.x = Math.PI / 2;
+    reconMarker.visible = false;
+    group.add(reconMarker);
     group.position.set(spawn.x, spawn.y ?? 0.08, spawn.z);
     scene.add(group);
-    return { group, healthBack, healthBar, health: 100, fireCooldown: 0.8 + (Number(id.slice(-2)) % 3) * 0.3, deaths: 0, kills: 0 };
+    return { group, healthBack, healthBar, reconMarker, reconRemaining: 0, disruptedRemaining: 0, health: 100, fireCooldown: 0.8 + (Number(id.slice(-2)) % 3) * 0.3, deaths: 0, kills: 0 };
   }
 
   function spawnEnemy(definition) {
@@ -337,6 +346,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     aiSystem = new AISystem({ colliders: world.colliders });
     playerAlive = true;
     playerHealth = 100;
+    resetEquipmentCharges();
     playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
     player.position.copy(playerSpawn);
     player.velocity.set(0, 0, 0);
@@ -429,6 +439,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (attackerId === 'player') {
       playerKills++;
       awardTeamPoint('blue');
+      if (hasPerk('scavenger', equippedLoadout)) weaponSystem.addReserve(8);
     } else if (botRecords.has(attackerId)) {
       botRecords.get(attackerId).kills++;
       const attacker = enemies.get(attackerId);
@@ -465,6 +476,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function startCombatMatch() {
+    resetEquipmentCharges();
     searchDestroy = activeMode === 'search-destroy' ? new SearchDestroyMatch() : null;
     gunGame = activeMode === 'gun-game' ? new GunGameProgression({ players: ['player', ...enemySpawns.map(item => item.id)] }) : null;
     playerAlive = true;
@@ -721,16 +733,26 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       enemy.group.position.set(snapshot.position.x, snapshot.position.y, snapshot.position.z);
       enemy.group.rotation.y = Math.atan2(enemy.agent.forward.x, enemy.agent.forward.z);
       enemy.fireCooldown = Math.max(0, enemy.fireCooldown - dt);
+      enemy.reconRemaining = Math.max(0, enemy.reconRemaining - dt);
+      enemy.disruptedRemaining = Math.max(0, enemy.disruptedRemaining - dt);
+      enemy.reconMarker.visible = enemy.reconRemaining > 0;
       enemy.healthBack.visible = enemy.health < 100;
       enemy.healthBar.visible = enemy.health < 100;
+      if (activeMine && enemy.team !== playerTeam && enemy.agent.position.distanceTo(activeMine.position) <= 2.8) {
+        const minePosition = activeMine.position.clone();
+        scene.remove(activeMine.mesh); activeMine.mesh.geometry.dispose(); activeMine.mesh.material.dispose(); activeMine = null;
+        applyAreaDamage(minePosition, 2.8, 76);
+        $('aim-status').textContent = 'PULSE MINE TRIGGERED';
+      }
       const target = visibleTargets.get(id);
-      if (enemy.agent.state !== AI_STATES.ENGAGE || !target || enemy.fireCooldown > 0) continue;
+      if (enemy.disruptedRemaining > 0 || enemy.agent.state !== AI_STATES.ENGAGE || !target || enemy.fireCooldown > 0) continue;
       if (enemy.agent.position.distanceTo(target.position) > 18 || !enemy.agent.canSee(target.position, world.colliders)) continue;
       enemy.fireCooldown = 1.15 + (Number(id.slice(-2)) % 3) * 0.18;
       if (target.id === 'player') {
         if (playerAlive && playerInvulnerable <= 0) {
           const tierDamage = gunGame ? 9 + (gunGame.tier(id) * 2) : 10;
-          playerHealth = Math.max(0, playerHealth - tierDamage);
+          const incomingDamage = hasPerk('fortified', equippedLoadout) ? Math.ceil(tierDamage * 0.8) : tierDamage;
+          playerHealth = Math.max(0, playerHealth - incomingDamage);
           $('aim-status').textContent = 'UNDER FIRE';
           if (playerHealth <= 0) {
             playerDeaths++;
@@ -757,6 +779,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
               player.velocity.set(0, 0, 0);
               player.grounded = true;
               playerInvulnerable = 2.5;
+              resetEquipmentCharges();
               $('aim-status').textContent = 'RESPAWNED';
             }
           }
@@ -948,6 +971,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     activeMode = ['ffa', 'tdm', 'search-destroy', 'gun-game'].includes(mode) || OBJECTIVE_DEFINITIONS[mode] ? mode : 'training';
     weaponSystem.syncSavedConfiguration(true);
+    equippedLoadout = getActiveLoadout();
+    weaponSystem.setLoadout(equippedLoadout);
+    player.speed = basePlayerSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
+    player.runSpeed = basePlayerRunSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
     if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
     else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
