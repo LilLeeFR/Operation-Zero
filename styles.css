@@ -177,11 +177,20 @@ body.playing #toast { display: none; }
 .zombies-health-track i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#759c5b,#b6ca7d); transition:width .12s linear; }
 #zombies-phase { grid-column:1/-1; color:#ffae8c; font-size:10px; font-weight:700; letter-spacing:1.3px; }
 #zombies-interaction { grid-column:1/-1; color:#e5d7ad; font-size:10px; font-weight:700; letter-spacing:.7px; line-height:1.35; }
+#zombies-warning { grid-column:1/-1; color:#ff765f; font-size:11px; font-weight:800; letter-spacing:1.15px; text-shadow:0 0 12px rgba(255,76,49,.45); }
+#zombies-boss-panel { display:none; grid-column:1/-1; gap:6px; padding:8px 10px; background:rgba(45,10,10,.68); border:1px solid rgba(255,94,65,.65); }
+#zombies-boss-panel.visible { display:grid; }
+#zombies-boss-panel > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+#zombies-boss-panel strong { color:#ff9b80; font-size:11px; letter-spacing:1.6px; }
+#zombies-boss-phase { color:#f1d6bb; font-size:9px; font-weight:800; letter-spacing:.8px; text-align:right; }
+.zombies-boss-track { height:9px; overflow:hidden; background:#261313; border:1px solid #7e3a30; }
+.zombies-boss-track i { display:block; width:100%; height:100%; background:linear-gradient(90deg,#8d2c24,#f06a4c); transition:width .14s linear; }
 @media(max-width:760px) {
   #zombies-hud { top:92px; left:12px; width:min(340px,calc(100vw - 24px)); padding:9px 11px; gap:6px; }
   #zombies-hud.visible { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .zombies-stat strong { font-size:19px; }
   #zombies-interaction { font-size:9px; }
+  #zombies-boss-phase { font-size:8px; }
   .zombies-stat span,.zombies-condition span { font-size:8px; letter-spacing:.6px; }
   .zombies-title strong { font-size:13px; }
 }
