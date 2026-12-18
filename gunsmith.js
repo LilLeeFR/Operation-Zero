@@ -43,7 +43,13 @@ export function setEquippedWeapon(weaponId, validIds) {
   const save = loadSave();
   save.equippedWeapon = weaponId;
   const activeId = save.activeLoadoutId || 'alpha';
-  if (save.loadouts?.[activeId]) save.loadouts[activeId].primary = weaponId;
+  if (save.loadouts?.[activeId]) {
+    if (['ion-sidearm','closeout-blade'].includes(weaponId)) save.loadouts[activeId].secondary = weaponId;
+    else {
+      save.loadouts[activeId].primary = weaponId;
+      if (save.loadouts[activeId].secondary === weaponId) save.loadouts[activeId].secondary = 'ion-sidearm';
+    }
+  }
   writeSave(save);
   return true;
 }
