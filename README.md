@@ -3,8 +3,8 @@
 A solo first-person action game built with Three.js and browser-native JavaScript modules.
 
 ## Current build
-- Source version: 1.1.0
-- Current stage: Stage 11 map development complete at source/data-review level; Stage 12 loadouts, equipment and perks is next.
+- Source version: 1.2.0
+- Current stage: Stage 12 loadouts, equipment and perks complete at source/isolated-test level; Stage 13 Zombies foundation is next.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -15,6 +15,9 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Browser Gamepad API detection, Xbox-compatible mappings, menu navigation, remapping and saved controller settings
 - Fictional weapon architecture with switching, firing state, magazine/reserve tracking, reload timing, aim state and HUD
 - Gunsmith workbench with per-weapon saved builds and fictional module effects
+- Three persistent Alpha/Bravo/Charlie loadouts with primary/secondary weapons, tactical and lethal equipment, and three perk slots
+- Tactical Recon Pulse and Signal Disruptor; lethal Arc Charge and proximity Pulse Mine; Mobility, Fortified, Quick Hands and Scavenger gameplay perks
+- Save schema v3 with migrations from v1/v2; active loadout selection and controller-compatible equipment actions
 - AI foundation with binary-heap A* navigation, LOS/FOV perception, patrol/investigate/engage states and team-aware visible-opponent selection
 - Solo Free-For-All against four computer-controlled rivals, including rival-vs-rival combat, hit detection, health, respawns, score, match clock, results and profile statistics
 - Solo Team Deathmatch: player plus two BLUE AI teammates versus three RED AI opponents, with team-aware targeting, friendly-fire prevention, team scoring, respawns, results and saved team statistics
@@ -27,7 +30,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 Zombies, loadouts, progression, detailed final art/audio polish, performance optimization and release verification are listed in `MASTER_ROADMAP.md`.
 
 ## Verification
-JavaScript syntax compilation and source integration checks passed for Stages 8–11. Stage 11 map-data tests verified ten unique multiplayer arenas, eleven selectable environments including Training, unobstructed spawn/objective/site positions and grid-route reachability. Isolated tests passed for team targeting, Stage 9 objective rules, Stage 10 round/plant/defuse/timeout/elimination rules, Gun Game progression, weapon selection and save migration. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `MAP_DATABASE.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
+JavaScript syntax compilation and source integration checks passed for Stages 8–12. Stage 11 map-data tests verified ten unique multiplayer arenas, eleven selectable environments including Training, unobstructed spawn/objective/site positions and grid-route reachability. Stage 12 isolated tests verified v1/v2 save migration, preserved profile progress, three loadout profiles, active selection, primary/secondary switching, Quick Hands reload timing and reserve restoration. Isolated tests passed for team targeting, Stage 9 objective rules, Stage 10 round/plant/defuse/timeout/elimination rules, Gun Game progression, weapon selection and save migration. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `MAP_DATABASE.md`, `LOADOUTS_AND_EQUIPMENT.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
 
 ## Static hosting
 No framework build command is configured. Publish the repository root with `index.html` as the entry page. Menu music is optional and is not included in this export.
