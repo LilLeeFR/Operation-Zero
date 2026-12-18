@@ -256,6 +256,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieMatchKills = 0;
   let zombieElapsed = 0;
   let zombieAttackGrace = 0;
+  let zombieBarricadeDamageGrace = 0;
   const botRecords = new Map();
   const respawnTimers = new Map();
   const playerSpawn = new THREE.Vector3(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
@@ -523,6 +524,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!matchActive || !zombieWaves || !aiSystem) return;
     zombieElapsed += dt;
     zombieAttackGrace = Math.max(0, zombieAttackGrace - dt);
+    zombieBarricadeDamageGrace = Math.max(0, zombieBarricadeDamageGrace - dt);
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie(event);
       if (event.type === 'wave-start') $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
@@ -556,12 +558,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         $('aim-status').textContent = 'PULSE MINE TRIGGERED';
       }
       const distance = zombie.agent.position.distanceTo(player.position);
-      if (playerAlive && zombie.stunnedRemaining <= 0 && zombie.barricadeAttackCooldown <= 0 && zombieProgression) {
+      if (playerAlive && zombie.stunnedRemaining <= 0 && zombie.barricadeAttackCooldown <= 0 && zombieBarricadeDamageGrace <= 0 && zombieProgression) {
         for (const barricade of ZOMBIE_BARRICADES) {
           const boards = zombieProgression.barricadeBoards.get(barricade.id) || 0;
-          if (boards > 0 && player.position.distanceTo(new THREE.Vector3(barricade.position.x, .08, barricade.position.z)) <= 7 && zombie.agent.position.distanceTo(new THREE.Vector3(barricade.position.x, .08, barricade.position.z)) <= 1.9) {
+          if (boards > 0 && Math.hypot(player.position.x - barricade.position.x, player.position.z - barricade.position.z) <= 7 && Math.hypot(zombie.agent.position.x - barricade.position.x, zombie.agent.position.z - barricade.position.z) <= 1.9) {
             const damaged = zombieProgression.damageBarricade(barricade.id);
-            if (damaged) { refreshZombieBarricadeVisual(barricade.id, damaged.boards); zombie.barricadeAttackCooldown = 1.6; $('aim-status').textContent = barricade.name + ' BARRICADE UNDER ATTACK'; }
+            if (damaged) { refreshZombieBarricadeVisual(barricade.id, damaged.boards); zombie.barricadeAttackCooldown = 1.6; zombieBarricadeDamageGrace = .75; $('aim-status').textContent = barricade.name + ' BARRICADE UNDER ATTACK'; }
             break;
           }
         }
@@ -605,7 +607,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieWaves = new ZombieWaveSystem();
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
-    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0;
+    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
