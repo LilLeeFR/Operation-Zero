@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 15 — Special zombies and bosses
-LAST_COMPLETED_STAGE: 14 — Zombie progression (points economy, wall buys, ammo resupply, optional route gates, destructible/rebuildable barricades and saved run progression; source and isolated economy tests passed; browser QA deferred to Stage 22)
+CURRENT_STAGE: 16 — Player progression
+LAST_COMPLETED_STAGE: 15 — Special zombies and bosses (Runner, Brute, Screamer and three-phase Warden boss; telegraphed shockwaves, boss HUD, rewards and saved lifetime counters; isolated behavior tests passed; browser QA deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -110,6 +110,16 @@ LAST_COMPLETED_STAGE: 14 — Zombie progression (points economy, wall buys, ammo
 - Expanded Player Profile and Zombies run results with economy/progression statistics. Save schema remains v3 with defaults for older profiles.
 - Added `ZOMBIE_PROGRESSION.md` and `zombie-progression.js` to the source manifest.
 
+## Stage 15 — Special Zombies and bosses
+- Added `zombie-specials.js` with data-driven special enemy profiles and a standalone multi-phase Warden boss controller.
+- Regular infected remain the baseline. Runner appears from Wave 3 in selected spawn slots: lower durability and damage, faster pursuit and periodic surge movement. Brute appears from Wave 4: substantially higher health and impact damage, reduced movement speed and a larger armored visual silhouette. Screamer appears from Wave 6: support unit with a visible pulse ring that increases nearby hostile movement speed by 20% for 3.2 seconds on an 8.5-second cycle.
+- Special enemies occupy normal scheduled wave slots and continue to use the existing wave pacing, active-hostile cap, A* navigation, weapon raycast/head-hit damage, equipment effects and wave accounting.
+- Added THE WARDEN on the final scheduled spawn slot of every fifth wave. First encounter has 960 health. The boss has three health-driven phases: Pursuit, Overload and Critical, each with distinct movement speed and shockwave radius/damage.
+- Added a telegraphed Warden ground shockwave with a visible floor warning ring and HUD warning. The warning duration shortens as the boss phases advance; the player can evade by leaving the displayed radius. Fortified continues to reduce incoming damage.
+- Added a boss-specific health/phase HUD, special enemy status warnings, bonus point rewards and additional XP for special/boss defeats.
+- Added lifetime Player Profile counters for special enemies eliminated and Warden bosses defeated. Run results include special/boss totals. Save schema remains v3; older profiles receive zero defaults.
+- Added `ZOMBIE_SPECIALS.md` and `zombie-specials.js` to the project source manifest.
+
 ## Verification policy
 - Stage 3–14 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
@@ -142,6 +152,7 @@ LAST_COMPLETED_STAGE: 14 — Zombie progression (points economy, wall buys, ammo
 - Stage 13 V8 syntax and static integration checks passed for the changed range, menu, wave, save and main modules. Isolated wave tests passed for Wave 1 spawn/clear, Wave 2 escalation, simultaneous-spawn cap and completion. HTML IDs and range references were checked. Browser gameplay, collision, actual AI pathing, weapon balance, controller input, persistence in-browser, live-host and performance remain deferred to Stage 22.
 
 - Stage 14 V8 syntax checks passed for range, progression, wave, AI, save, menu, main and checkpoint modules. Isolated economy tests passed for elimination/headshot/wave rewards, purchases, duplicate-purchase prevention, insufficient funds, ammo purchase, barricade repair/damage/repair and saved lifetime statistics. Static checks passed for route collider removal/A* rebuild, barricade collider refresh, keyboard/controller interactions, HUD IDs and profile wiring. No browser gameplay, rendered collision, AI route behavior, controller hardware, browser storage, live-host or performance test was run; these remain deferred to Stage 22.
+- Stage 15 V8 syntax checks passed for range, special-archetype, wave, progression, save, menu, main and checkpoint modules. Isolated tests passed for Runner/Brute/Screamer/Warden wave selection, stat scaling, Warden warning timing, shockwave hit/miss resolution, three boss phases, Stage 13 Wave 1/2 regression and backward-compatible lifetime counters. Static integration checks passed for special spawns, A* reuse, combat, boss warning/health HUD, rewards, results and profile wiring. No browser runtime, rendered telegraph visibility, actual AI behavior, controller hardware, browser persistence, boss balance, live-host or performance test was run; these remain deferred to Stage 22.
 
 ## Next action
-Stage 15 — Special zombies and bosses.
+Stage 16 — Player progression.
