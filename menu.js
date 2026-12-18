@@ -240,7 +240,7 @@ const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-p
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
-  ['OPERATORS', () => stageNotice('16', 'Operator selection and appearance customization.')],
+  ['OPERATORS', () => stageNotice('17', 'Operator selection and appearance customization.')],
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
   ['GAME INFORMATION', () => INFO],
@@ -280,8 +280,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v1.5.0 · STAGE 15 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v1.2.0 · STAGE 12 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v1.6.0 · STAGE 16 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v1.6.0 · STAGE 16 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
