@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
-  version: '1.3.0',
-  currentStage: '14 — Zombie progression',
-  lastCompletedStage: '13 — Zombies base (Quarantine Yard, escalating AI waves, weapon combat, survival HUD and saved survival statistics; isolated wave tests passed; browser verification deferred to Stage 22)',
-  nextStage: '14 — Zombie progression',
-  lastCompletedTask: 'Stage 13: dedicated Quarantine Yard Zombies arena; six-hostile first wave with +2 per wave; A* pursuing zombie AI; weapon damage and head-hit bonus; player survival/contact damage; Zombies HUD, results, saved eliminations/highest wave/matches/deaths/XP',
-  nextRequiredTask: 'Stage 14: build Zombies progression systems including currency/points earned during play, purchasable weapon stations and ammo resupply, arena unlock routes, barricade repairs and persistent run progression while preserving Stage 13 wave/combat behavior.',
+  version: '1.4.0',
+  currentStage: '15 — Special zombies and bosses',
+  lastCompletedStage: '14 — Zombie progression (points economy, weapon wall buys, ammo resupply, optional route gates, AI navigation refresh, destructible/rebuildable barricades and saved progression statistics; isolated economy tests passed; browser verification deferred to Stage 22)',
+  nextStage: '15 — Special zombies and bosses',
+  lastCompletedTask: 'Stage 14: Zombies points (750 start, elimination/headshot/wave-clear rewards), four purchasable wall weapons, full primary/secondary ammo station, two unlockable route gates with A* rebuild, three destructible four-board barricades with repairs, keyboard E/controller X interaction, lifetime profile stats',
+  nextRequiredTask: 'Stage 15: add distinct special Zombie enemy archetypes, readable telegraphs and balanced behavior variants, then build a boss encounter with a clear multi-phase fight, arena cues and survival-mode integration while preserving all existing Zombies progression.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -38,11 +38,17 @@ export const CHECKPOINT = {
     'Stage 13: independent ZombieWaveSystem with escalating endless waves, eight-second intermissions, paced spawning, active-hostile caps and wave-scaled health/speed/contact damage',
     'Stage 13: stylized Zombie models, A* player pursuit around blocked sight lines, weapon raycast/head-hit damage, hostile health, contact damage and survival-run defeat flow',
     'Stage 13: Zombies-specific equipment effects, dedicated survival HUD, deployment option, rematch/results and saved Zombies eliminations/highest wave/matches/deaths/XP',
-    'Stage 13: ZOMBIES_BASE.md and zombie-system.js source manifest entries'
+    'Stage 13: ZOMBIES_BASE.md and zombie-system.js source manifest entries',
+    'Stage 14: Zombies points economy, headshot/elimination/wave-clear rewards and run-scoped point ledger',
+    'Stage 14: four one-time wall-buy weapon stations and a 450-point full primary/secondary ammo resupply station',
+    'Stage 14: two optional physical route gates with points purchases and live A* navigation rebuild after unlock',
+    'Stage 14: three physical four-board barricades, hostile damage while operator defends nearby, and 100-point per-board repair interaction',
+    'Stage 14: keyboard E/controller X contextual interaction, points HUD, run results and lifetime saved progression statistics',
+    'Stage 14: ZOMBIE_PROGRESSION.md and zombie-progression.js source manifest entries'
   ],
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, performance and release verification',
-    'Stages 14–21 and 23: Zombies progression, special zombies/bosses, player progression, graphics, audio, UI polish, saving/settings, performance and release',
+    'Stages 15–21 and 23: special zombies/bosses, player progression, graphics, audio, UI polish, saving/settings, performance and release',
     'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, audio/impact effects, kill feed and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
@@ -57,9 +63,9 @@ export const CHECKPOINT = {
 };
 
 export const PROJECT_FILES = [
-  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js', 'zombie-system.js',
+  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js', 'zombie-system.js', 'zombie-progression.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md',
 ];
