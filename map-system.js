@@ -110,6 +110,22 @@ export const MAP_SELECT_OPTIONS = Object.freeze([
   ...Object.values(MAPS).filter(map => map.id !== 'training').map(map => ({id:map.id,name:map.name,type:map.theme})),
 ]);
 
+function findOpenPoint(map, point, clearance = 2.1) {
+  const blocked = (x,z) => map.cover.some(([cx,cz,w,d,height]) =>
+    height > 1.8 && Math.abs(x-cx) < w/2+clearance && Math.abs(z-cz) < d/2+clearance);
+  if (!blocked(point.x,point.z)) return { ...point };
+  const candidates=[];
+  for(let x=-24;x<=24;x+=2) for(let z=-24;z<=24;z+=2) {
+    if(!blocked(x,z)) candidates.push({x,z,distance:(x-point.x)**2+(z-point.z)**2});
+  }
+  candidates.sort((a,b)=>a.distance-b.distance);
+  return candidates.length ? { ...point,x:candidates[0].x,z:candidates[0].z } : { ...point };
+}
+
 export function getMapDefinition(id = 'training') {
-  return MAPS[id] || MAPS.training;
+  const map = MAPS[id] || MAPS.training;
+  const searchSites = map.searchSites.map(site => findOpenPoint(map,site,2.5));
+  const objectives = Object.fromEntries(Object.entries(map.objectives).map(([mode,zones]) =>
+    [mode,zones.map(zone=>findOpenPoint(map,zone,2.4))]));
+  return { ...map, searchSites, objectives };
 }
