@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 17 — Graphics and realism
-LAST_COMPLETED_STAGE: 16 — Player progression (shared XP, Level 1–50, eight operator ranks, persistent weapon/Gunsmith unlocks, milestone achievements and profile progress UI; isolated tests passed; browser QA deferred to Stage 22)
+CURRENT_STAGE: 18 — Audio
+LAST_COMPLETED_STAGE: 17 — Graphics and realism (detailed procedural operator/Zombie models, animated limbs, textured surfaces, industrial arena detail, filmic lighting and readable HUD; isolated model checks passed; browser/GPU QA deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -134,8 +134,21 @@ LAST_COMPLETED_STAGE: 16 — Player progression (shared XP, Level 1–50, eight 
 - Save schema remains v3. Existing cumulative XP is preserved and normalized into the corresponding level whenever the save is loaded; existing equipment/loadouts/builds remain accessible.
 - Added `PLAYER_PROGRESSION.md` and included `progression-system.js` in the checkpoint export manifest.
 
+## Stage 17 — Graphics and realism
+- Added `visual-system.js` with reusable Three.js character builders, procedural surface textures and a lightweight gait animator.
+- Multiplayer operators now have a helmet/visor, layered torso armor, shoulder team identifiers, chest rig/pouches, backpack, segmented arms/legs, knee protection, boots and a fictional energy-rifle visual.
+- Operator head meshes retain the existing headshot marker and every visible mesh retains its enemy ID for the existing raycast hit/damage system.
+- Regular and special Zombies now have layered clothing, torso straps, segmented limbs and distinct archetype materials. Runner, Brute, Screamer and Warden identities remain differentiated.
+- Speed-aware arm/leg gait animation is integrated into AI operator and Zombie updates; stationary and stunned agents settle instead of continuing a full stride.
+- Procedural concrete, metal and fabric maps add subtle grain, panel seams and wear to existing arena materials. Ground texture and map color palettes remain intact.
+- All ten multiplayer maps and Quarantine Yard receive industrial wall trim, support ribs, lamp housings and emissive fixtures. Decorative meshes are visual-only and are not added to collision/navigation.
+- Renderer now uses ACES filmic tone mapping, sRGB output and soft PCF shadows. Directional shadow bias and camera range were tuned without increasing shadow-map resolution.
+- Status and position readouts use a restrained dark backing and stronger contrast for legibility over detailed scenes.
+- Character-owned materials are tracked and disposed with removed enemy models to prevent per-respawn material accumulation.
+- Added `VISUAL_UPGRADES.md`; added `visual-system.js` and the visual-upgrade document to the checkpoint manifest.
+
 ## Verification policy
-- Stage 3–16 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–17 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
@@ -169,4 +182,4 @@ LAST_COMPLETED_STAGE: 16 — Player progression (shared XP, Level 1–50, eight 
 - Stage 15 V8 syntax checks passed for range, special-archetype, wave, progression, save, menu, main and checkpoint modules. Isolated tests passed for Runner/Brute/Screamer/Warden wave selection, stat scaling, Warden warning timing, shockwave hit/miss resolution, three boss phases, Stage 13 Wave 1/2 regression and backward-compatible lifetime counters. Static integration checks passed for special spawns, A* reuse, combat, boss warning/health HUD, rewards, results and profile wiring. No browser runtime, rendered telegraph visibility, actual AI behavior, controller hardware, browser persistence, boss balance, live-host or performance test was run; these remain deferred to Stage 22.
 
 ## Next action
-Stage 17 — Graphics and realism.
+Stage 18 — Audio.
