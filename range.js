@@ -234,20 +234,23 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!botRecords.has(definition.id)) botRecords.set(definition.id, { kills: 0, deaths: 0, team });
   }
 
+  function awardTeamPoint(team) {
+    if (activeMode !== 'tdm') return;
+    if (team === 'blue') blueTeamScore = Math.min(30, blueTeamScore + 1);
+    if (team === 'red') redTeamScore = Math.min(30, redTeamScore + 1);
+  }
+
   function removeEnemy(id, attackerId = 'player') {
     const enemy = enemies.get(id);
     if (!enemy) return;
     const defeatedTeam = enemy.team;
     if (attackerId === 'player') {
       playerKills++;
-      if (activeMode === 'tdm') blueTeamScore++;
+      awardTeamPoint('blue');
     } else if (botRecords.has(attackerId)) {
       botRecords.get(attackerId).kills++;
-      if (activeMode === 'tdm') {
-        const attacker = enemies.get(attackerId);
-        if (attacker?.team === 'blue') blueTeamScore++;
-        else if (attacker?.team === 'red') redTeamScore++;
-      }
+      const attacker = enemies.get(attackerId);
+      if (attacker) awardTeamPoint(attacker.team);
     }
     if (botRecords.has(id)) botRecords.get(id).deaths++;
     if (activeMode === 'tdm' && attackerId === 'player' && defeatedTeam === playerTeam) {
@@ -420,7 +423,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           if (playerHealth <= 0) {
             playerDeaths++;
             if (botRecords.has(id)) botRecords.get(id).kills++;
-            if (activeMode === 'tdm') redTeamScore++;
+            awardTeamPoint('red');
             playerHealth = 100;
             player.position.copy(playerSpawn);
             player.velocity.set(0, 0, 0);
