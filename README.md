@@ -19,12 +19,14 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Solo Free-For-All against four computer-controlled rivals, including rival-vs-rival combat, hit detection, health, respawns, score, match clock, results and profile statistics
 - Solo Team Deathmatch: player plus two BLUE AI teammates versus three RED AI opponents, with team-aware targeting, friendly-fire prevention, team scoring, respawns, results and saved team statistics
 - Solo Domination, Hardpoint, Kill Confirmed and King of the Hill: 3v3 team matches with capture/hold scoring, hardpoint rotation, visible dog tags, AI objective routing, objective HUD, match results and saved statistics
+- Solo Search and Destroy: alternating 3v3 attack/defend rounds, one life per operator per round, two plant sites, hold-to-plant/defuse, bomb countdown and first-to-four round wins
+- Solo Gun Game: five AI rivals, eight weapon tiers, player/AI advancement on eliminations, final melee tier, timer fallback and saved statistics
 
 ## Planned
 Additional maps, zombies, loadouts, progression, full audio/visual polish, performance optimization and release verification are listed in `MASTER_ROADMAP.md`.
 
 ## Verification
-JavaScript syntax parsing, source integration checks and focused team-targeting helper tests were performed for Stage 8. Stage 9 objective rules and Stage 10 round/weapon progression logic passed isolated source tests. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
+JavaScript syntax compilation and source integration checks passed for Stages 8–10. Isolated tests passed for team targeting, Stage 9 objective rules, Stage 10 round/plant/defuse/timeout/elimination rules, Gun Game progression, weapon selection and save migration. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
 
 ## Static hosting
 No framework build command is configured. Publish the repository root with `index.html` as the entry page. Menu music is optional and is not included in this export.
