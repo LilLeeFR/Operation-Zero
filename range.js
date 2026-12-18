@@ -1583,6 +1583,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function showPause(show) {
     pauseShown = show;
+    audioSystem.play(show ? 'ui-back' : 'ui-select', { intensity: .55 });
     audioSystem.setScene(show ? 'paused' : activeMode === 'zombies' ? 'zombies' : 'combat');
     pauseScreen.classList.toggle('visible', show);
     $('aim-status').textContent = show ? 'INPUT SUSPENDED' : 'SYSTEMS NOMINAL';
