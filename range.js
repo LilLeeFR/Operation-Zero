@@ -263,7 +263,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-deaths').textContent = String(playerDeaths).padStart(2, '0');
     const leader = Math.max(0, ...[...botRecords.values()].map(record => record.kills));
     $('ffa-leader').textContent = String(leader).padStart(2, '0');
-    $('ffa-time').textContent = Math.floor(matchRemaining / 60) + ':' + String(Math.ceil(matchRemaining % 60)).padStart(2, '0');
+    const seconds = Math.ceil(matchRemaining);
+    $('ffa-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   }
 
   function finishMatch() {
@@ -544,8 +545,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function updatePrompts() {
     const gamepadActive = controller.connected && controller.inputSource === 'controller';
     $('control-prompts').innerHTML = gamepadActive
-      ? '<span>LEFT STICK <em>MOVE</em></span><span>RIGHT STICK <em>LOOK</em></span><span>L3 <em>SPRINT</em></span><span>A <em>JUMP</em></span><span>MENU <em>PAUSE</em></span>'
-      : '<span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>SHIFT <em>SPRINT</em></span><span>SPACE <em>JUMP</em></span><span>ESC <em>PAUSE</em></span>';
+      ? '<span>LEFT STICK <em>MOVE</em></span><span>RIGHT STICK <em>LOOK</em></span><span>RT <em>FIRE</em></span><span>LT <em>AIM</em></span><span>X <em>RELOAD</em></span><span>Y <em>SWITCH</em></span><span>MENU <em>PAUSE</em></span>'
+      : '<span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>LEFT CLICK <em>FIRE</em></span><span>RIGHT CLICK <em>AIM</em></span><span>R <em>RELOAD</em></span><span>Q <em>SWITCH</em></span><span>ESC <em>PAUSE</em></span>';
   }
   controller.on('connection', updatePrompts);
   controller.on('inputsource', updatePrompts);
@@ -567,7 +568,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
   });
   controller.on('pausepress', () => {
-    if (!running) return;
+    if (!running || matchOver) return;
     if (pauseShown) resume();
     else showPause(true);
   });
