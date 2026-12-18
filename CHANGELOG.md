@@ -1,3 +1,10 @@
+## 1.1.0 — Stage 11 Map Development
+- Added ten original multiplayer arenas: Dustline Outpost, Floodgate, Blacksite 09, Iron Foundry, North Overpass, Redstone Quarry, Grey Harbor, Skyline Relay, Coldwatch Observatory and Echo Scrapyard; preserved Training Compound as a separate environment.
+- Added map selection to PLAY with controller navigation, map-specific collision, cover, landmarks, spawns and AI patrol routes.
+- Integrated per-map Search and Destroy sites and Domination, Hardpoint and King of the Hill objective locations.
+- Added map rebuild cleanup and clear-ground placement for objective/site points.
+- Added `map-system.js` and `MAP_DATABASE.md`. Source/data verification passed; browser/controller runtime verification remains deferred to Stage 22.
+
 ## 1.0.0 — Stage 10 Search and Destroy + Gun Game
 - Added round-based Search and Destroy with alternating attacker/defender sides, one-life rounds, two plant sites, hold-to-plant/defuse, bomb countdown, elimination and round-timer outcomes, and first-to-four match victory.
 - Added AI objective routing and planted-site response, round transitions, round score HUD, results and persistent mode statistics.
