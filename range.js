@@ -376,6 +376,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           $('aim-status').textContent = 'UNDER FIRE';
           if (playerHealth <= 0) {
             playerDeaths++;
+            if (botRecords.has(id)) botRecords.get(id).kills++;
             playerHealth = 100;
             player.position.copy(playerSpawn);
             player.velocity.set(0, 0, 0);
