@@ -211,4 +211,28 @@ Stage 17 — Graphics and realism.
 Inspect all operator silhouettes/team colors and Zombie archetypes in motion; verify headshot hitboxes and weapon raycast visibility; inspect every arena and Quarantine Yard for trim/fixture placement; check texture color balance, shadow artifacts, HUD legibility on bright/dark backgrounds, browser GPU usage, frame time and material cleanup through repeated respawns.
 
 ## Next task
-Stage 18 — Audio.
+Stage 19 — UI polish.
+
+## Stage 18 — Audio (source integration complete; browser audio verification deferred)
+- Added `audio-system.js`, exporting a shared AudioSystem and class. The engine lazily creates AudioContext after a pointer/keyboard gesture, supports `webkitAudioContext`, and silently degrades if Web Audio is unavailable or browser resume is refused.
+- Added separate master/effects/ambience gain stages and a synthesized low-level ambience bed. Scene changes crossfade between menu, combat, Zombies and paused mixes.
+- Added 31 procedural one-shot presets using oscillator envelopes, pitch sweeps and filtered noise; eight distinct fictional weapon firing profiles are supported.
+- Integrated UI move/select/back; firing/empty/reload/switch; footsteps/sprint cadence/jump/landing; AI fire/hit/player damage/elimination; Zombie growl/contact, Runner, Brute and Screamer cues; Warden arrival/phase/warning/shockwave/defeat; wave start/clear; tactical/lethal pulses; purchases; barricade impact; pause/resume and match results.
+- Added stereo panning to opponent fire/hit/damage cues based on opponent position.
+- Added Settings controls for Master Volume, Sound Effects, Environment Ambience, Mute All Audio and Preview Weapon Sound. Values clamp to 0–1 and persist separately under `operation-zero-audio-settings`, leaving save schema v3 untouched.
+- Removed the optional missing MP3 HEAD request from startup; no external audio assets or network download are needed.
+- Updated `sound_direction.md`; added `AUDIO_SYSTEM.md`; checkpoint manifest includes `audio-system.js` and the audio documentation.
+
+## Stage 18 isolated verification
+- V8 syntax parsing passed for `audio-system.js`, `main.js`, `menu.js`, `range.js`, `scene.js`, `saves.js` and `checkpoint.js`.
+- Mock-Web-Audio test constructed the engine, unlocked a suspended context, created ambient oscillators, and successfully invoked all 31 sound presets.
+- All eight weapon-specific fire profiles returned successful playback.
+- Settings tests passed for default values, clamping above 100%, persistence of master/effects/ambience values, mute blocking playback, unmute restoring playback and scene changes.
+- Static integration checks passed for pointer/keyboard gesture unlock, removal of missing MP3 fetch, mixer controls and event bindings, menu navigation sounds, weapon/reload/empty/switch cues, grounded footstep/jump/landing logic, AI fire/hit/damage, Zombie/Warden/wave cues, equipment/purchase/barricade cues, pause/result cues and menu/combat/Zombies/paused ambience routing.
+- No actual browser speaker output, cross-browser autoplay-policy test, headphone/desktop speaker balance, long-session stability, physical controller or live-host test was run. These remain deferred to Stage 22.
+
+## Stage 22 audio verification backlog
+Test first-gesture unlock in supported desktop browsers; verify Safari/WebKit behavior; compare mute and all three volume controls; check weapon profiles at all weapon fire rates; listen to footstep cadence during walking/sprinting/jump/landing; inspect panning and mix balance; test Zombie/Runner/Brute/Screamer/Warden cues, repeated waves, pause/resume and return-to-menu; check for clipping, excessive low-frequency output, audio-node buildup and long-session stability.
+
+## Next task
+Stage 19 — UI polish.
