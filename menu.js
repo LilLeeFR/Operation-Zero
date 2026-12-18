@@ -3,7 +3,7 @@ import { loadSave, resetSave } from './saves.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
-import { LOADOUT_SLOTS, PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
+import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 
 const $ = id => document.getElementById(id);
 let audioCtx = null;
@@ -111,7 +111,8 @@ function bindLoadoutEditor() {
   if (!profile) return;
   const fields = ['primary','secondary','tactical','lethal'];
   function refresh() {
-    const current = getLoadouts().find(item=>item.id===profile.value) || getLoadouts()[0];
+    const loadouts = getLoadouts();
+    const current = loadouts.find(item=>item.id===profile.value) || loadouts[0];
     const active = getActiveLoadout();
     for(const field of fields) $(`loadout-${field}`).value=current[field];
     for(let index=0;index<3;index++){
