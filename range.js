@@ -196,7 +196,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     group.add(healthBar);
     group.position.set(spawn.x, spawn.y ?? 0.08, spawn.z);
     scene.add(group);
-    return { group, healthBar, health: 100, fireCooldown: 0.8 + (Number(id.slice(-2)) % 3) * 0.3, deaths: 0, kills: 0 };
+    return { group, healthBack, healthBar, health: 100, fireCooldown: 0.8 + (Number(id.slice(-2)) % 3) * 0.3, deaths: 0, kills: 0 };
   }
 
   function spawnEnemy(definition) {
@@ -322,6 +322,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (headshot) matchHeadshots++;
     const damage = headshot ? 58 : (shot.id === 'ion-sidearm' ? 44 : 34);
     enemy.health = Math.max(0, enemy.health - damage);
+    enemy.healthBack.visible = true;
+    enemy.healthBar.visible = true;
     enemy.healthBar.scale.x = Math.max(0.02, enemy.health / 100);
     enemy.healthBar.position.x = -(1 - enemy.health / 100) * 0.43;
     $('aim-status').textContent = headshot ? 'CRITICAL HIT' : 'TARGET HIT';
@@ -365,6 +367,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       enemy.group.position.set(snapshot.position.x, snapshot.position.y, snapshot.position.z);
       enemy.group.rotation.y = Math.atan2(enemy.agent.forward.x, enemy.agent.forward.z);
       enemy.fireCooldown = Math.max(0, enemy.fireCooldown - dt);
+      enemy.healthBack.visible = enemy.health < 100;
       enemy.healthBar.visible = enemy.health < 100;
       const target = visibleTargets.get(id);
       if (enemy.agent.state !== AI_STATES.ENGAGE || !target || enemy.fireCooldown > 0) continue;
@@ -389,6 +392,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         const targetEnemy = enemies.get(target.id);
         if (targetEnemy) {
           targetEnemy.health = Math.max(0, targetEnemy.health - 18);
+          targetEnemy.healthBack.visible = true;
           targetEnemy.healthBar.visible = true;
           targetEnemy.healthBar.scale.x = Math.max(0.02, targetEnemy.health / 100);
           targetEnemy.healthBar.position.x = -(1 - targetEnemy.health / 100) * 0.43;
