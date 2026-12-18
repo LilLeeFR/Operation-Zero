@@ -12,6 +12,7 @@ import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
+import { audioSystem } from './audio-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -342,6 +343,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let matchHeadshots = 0;
   let hudClockFfa = 0;
   let visualClock = 0;
+  let footstepTimer = 0;
+  let wasGrounded = Boolean(player.grounded);
   let resultFocus = 0;
 
   function disposeEnemyModel(group) {
@@ -430,6 +433,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const station = zombieStationObjects.find(entry => entry.id === item.id);
       if (station) station.ring.material.color.setHex(0x394342);
       $('aim-status').textContent = purchase.name + ' ACQUIRED · LOADOUT UPDATED';
+      audioSystem.play('purchase-confirm');
       renderWeaponHud();
     } else if (item.type === 'ammo') {
       if (!zombieProgression.purchaseAmmo()) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
@@ -437,16 +441,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       for (const id of [...new Set([equippedLoadout.primary, equippedLoadout.secondary])]) weaponSystem.selectWeapon(id, { resetAmmo: true });
       weaponSystem.selectWeapon([equippedLoadout.primary, equippedLoadout.secondary].includes(activeId) ? activeId : equippedLoadout.primary);
       $('aim-status').textContent = 'AMMUNITION RESUPPLIED · PRIMARY AND SECONDARY';
+      audioSystem.play('purchase-confirm');
       renderWeaponHud();
     } else if (item.type === 'route') {
       if (!zombieProgression.unlockRoute(item.id)) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
       openZombieRoute(item.id);
       $('aim-status').textContent = item.name + ' UNLOCKED · NEW SECTOR ACCESSIBLE';
+      audioSystem.play('purchase-confirm');
     } else if (item.type === 'barricade') {
       const repaired = zombieProgression.repairBarricade(item.id);
       if (!repaired) { $('aim-status').textContent = 'INSUFFICIENT POINTS OR BARRICADE AT FULL STRENGTH'; return false; }
       refreshZombieBarricadeVisual(item.id, repaired.boards);
       $('aim-status').textContent = item.name + ' REINFORCED · ' + repaired.boards + '/' + repaired.maxBoards + ' BOARDS';
+      audioSystem.play('purchase-confirm');
     }
     renderZombiesHud();
     return true;
@@ -510,10 +517,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const zombie = { agent, ...visual, archetype: profile.id, archetypeName: profile.name, bonusPoints: profile.bonusPoints, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown, bossController, runnerCooldown: 2.2, runnerBurstRemaining: 0, screamerCooldown: 3.5, buffRemaining: 0 };
     zombies.set(event.id, zombie);
     if (profile.id === 'boss') {
+      audioSystem.play('boss-spawn', { intensity: 1.2 });
       zombieBossWarning = 'WARDEN BREACH · BOSS UNIT DETECTED';
       zombieBossWarningRemaining = 3;
       $('aim-status').textContent = 'WARDEN BREACH · HEAVY CONTAINMENT UNIT';
-    } else if (profile.id !== 'regular') $('aim-status').textContent = profile.name + ' DETECTED · PRIORITIZE TARGET';
+    } else if (profile.id !== 'regular') {
+      audioSystem.play(profile.id === 'screamer' ? 'screamer-pulse' : profile.id === 'brute' ? 'brute-impact' : 'runner-surge', { intensity: .62 });
+      $('aim-status').textContent = profile.name + ' DETECTED · PRIORITIZE TARGET';
+    }
   }
 
   function removeZombie(id, { headshot = false } = {}) {
@@ -528,7 +539,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       zombieSpecialKills++;
       if (zombie.bonusPoints) zombieProgression?.award(zombie.bonusPoints, 'special-elimination');
     }
+    audioSystem.play('elimination', { intensity: zombie.archetype === 'boss' ? 1.1 : .5 });
     if (zombie.archetype === 'boss') {
+      audioSystem.play('victory-sting');
       zombieBossesDefeated++;
       zombieBossWarning = '';
       zombieBossWarningRemaining = 0;
@@ -573,10 +586,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (zombieBossWarningRemaining <= 0 && zombieBossWarning && ![...zombies.values()].some(item => item.bossController?.snapshot().warningRemaining > 0)) zombieBossWarning = '';
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
-      if (event.type === 'wave-start') $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
+      if (event.type === 'wave-start') { audioSystem.play('wave-start'); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
+        audioSystem.play('wave-clear');
       }
     }
     for (const zombie of zombies.values()) {
@@ -592,6 +606,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           zombie.runnerBurstRemaining = 1.15;
           zombie.runnerCooldown = 6.2;
           $('aim-status').textContent = 'RUNNER SURGE · FAST HOSTILE APPROACHING';
+          audioSystem.play('runner-surge');
         }
         if (zombie.runnerBurstRemaining > 0 && zombie.stunnedRemaining <= 0) zombie.agent.speed = Math.min(4.8, zombie.baseSpeed * 1.42);
       }
@@ -605,6 +620,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
             if (nearby !== zombie && nearby.agent.position.distanceTo(zombie.agent.position) <= 12) nearby.buffRemaining = Math.max(nearby.buffRemaining, 3.2);
           }
           $('aim-status').textContent = 'SCREAMER PULSE · NEARBY HOSTILES ENERGIZED';
+          audioSystem.play('screamer-pulse');
         }
         zombie.auraRemaining = Math.max(0, (zombie.auraRemaining || 0) - dt);
         if (zombie.auraRemaining <= 0) zombie.auraRing.visible = false;
@@ -643,9 +659,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           zombie.telegraphRing.material.opacity = warning.warningRemaining > 0 ? .42 + .45 * (1 - warning.warningRemaining / Math.max(.01, warning.warningDuration)) : .0;
         }
         for (const event of bossEvents) {
-          if (event.type === 'phase-change') { $('aim-status').textContent = 'WARDEN ' + event.label; zombieBossWarning = event.label; zombieBossWarningRemaining = 2.5; }
-          if (event.type === 'warning') { zombieBossWarning = 'WARDEN SLAM · MOVE OUT OF THE WARNING RING'; zombieBossWarningRemaining = event.duration; $('aim-status').textContent = zombieBossWarning; }
+          if (event.type === 'phase-change') { audioSystem.play('phase-change'); $('aim-status').textContent = 'WARDEN ' + event.label; zombieBossWarning = event.label; zombieBossWarningRemaining = 2.5; }
+          if (event.type === 'warning') { audioSystem.play('boss-warning', { intensity: 1.1 }); zombieBossWarning = 'WARDEN SLAM · MOVE OUT OF THE WARNING RING'; zombieBossWarningRemaining = event.duration; $('aim-status').textContent = zombieBossWarning; }
           if (event.type === 'slam') {
+            audioSystem.play('boss-slam', { intensity: event.hit ? 1.25 : .9 });
             zombieBossWarning = '';
             zombieBossWarningRemaining = 0;
             if (zombie.telegraphRing) zombie.telegraphRing.visible = false;
@@ -669,7 +686,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           const boards = zombieProgression.barricadeBoards.get(barricade.id) || 0;
           if (boards > 0 && Math.hypot(player.position.x - barricade.position.x, player.position.z - barricade.position.z) <= 7 && Math.hypot(zombie.agent.position.x - barricade.position.x, zombie.agent.position.z - barricade.position.z) <= 1.9) {
             const damaged = zombieProgression.damageBarricade(barricade.id);
-            if (damaged) { refreshZombieBarricadeVisual(barricade.id, damaged.boards); zombie.barricadeAttackCooldown = 1.6; zombieBarricadeDamageGrace = .75; $('aim-status').textContent = barricade.name + ' BARRICADE UNDER ATTACK'; }
+            if (damaged) { audioSystem.play('barricade-hit', { intensity: .85 }); refreshZombieBarricadeVisual(barricade.id, damaged.boards); zombie.barricadeAttackCooldown = 1.6; zombieBarricadeDamageGrace = .75; $('aim-status').textContent = barricade.name + ' BARRICADE UNDER ATTACK'; }
             break;
           }
         }
@@ -678,6 +695,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (playerAlive && zombie.stunnedRemaining <= 0 && zombie.archetype !== 'boss' && distance <= attackRange && zombie.attackCooldown <= 0 && zombieAttackGrace <= 0) {
         zombie.attackCooldown = zombie.archetype === 'brute' ? 1.8 : zombie.attackCooldown;
         zombieAttackGrace = .48;
+        audioSystem.play(zombie.archetype === 'brute' ? 'brute-impact' : 'zombie-attack', { intensity: .9 });
+        audioSystem.play('player-damage', { intensity: .62 });
         const incomingDamage = hasPerk('fortified', equippedLoadout) ? Math.ceil(zombie.attackDamage * 0.8) : zombie.attackDamage;
         playerHealth = Math.max(0, playerHealth - incomingDamage);
         $('aim-status').textContent = zombie.archetype === 'brute' ? 'BRUTE IMPACT · OPERATOR UNDER ATTACK' : 'CONTAINMENT BREACH · OPERATOR UNDER ATTACK';
@@ -886,6 +905,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const defeatedTeam = enemy.team;
     if (objectiveSystem?.mode === 'kill-confirmed') objectiveSystem.addEliminationTag(defeatedTeam, enemy.agent.position);
     if (attackerId === 'player') {
+      audioSystem.play('elimination');
       playerKills++;
       awardTeamPoint('blue');
       if (hasPerk('scavenger', equippedLoadout)) weaponSystem.addReserve(8);
@@ -1065,6 +1085,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchOver = true;
     matchActive = false;
     player.stop();
+    audioSystem.setScene('paused');
     const teamScores = searchDestroy?.roundWins || objectiveSystem?.scores || { blue: blueTeamScore, red: redTeamScore };
     const teamMode = activeMode === 'tdm' || Boolean(objectiveSystem) || Boolean(searchDestroy);
     const gunLeader = gunGame ? Math.max(0, ...gunGame.standings().filter(item => item.id !== 'player').map(item => item.tier)) : 0;
@@ -1073,6 +1094,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const draw = gunGame ? !gunGame.winner && playerTier === gunLeader : teamMode && teamScores.blue === teamScores.red;
     const won = gunGame ? gunGame.winner === 'player' || (!gunGame.winner && playerTier > gunLeader)
       : teamMode ? teamScores.blue > teamScores.red : playerKills > leader;
+    audioSystem.play(draw ? 'ui-select' : won ? 'victory-sting' : 'defeat-sting');
     const save = loadSave();
     save.profile.matches = (save.profile.matches || 0) + 1;
     save.profile.kills = (save.profile.kills || 0) + playerKills;
@@ -1149,6 +1171,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       matchHits++;
       const headshot = Boolean(hit.object.userData.isHead);
       if (headshot) matchHeadshots++;
+      audioSystem.play('enemy-hit', { intensity: .72 });
       const baseDamage = ({ 'ion-sidearm': 44, 'vanguard-burst': 38, 'vector-pulse': 27, 'breaker-shot': 52, 'longwatch-dmr': 58, 'sentinel-rail': 76, 'closeout-blade': 100 })[shot.id] || 34;
       if (shot.id === 'closeout-blade' && hit.distance > 3.5) return;
       zombie.health = Math.max(0, zombie.health - (headshot ? Math.min(zombie.maxHealth, baseDamage + 20) : baseDamage));
@@ -1168,6 +1191,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const baseDamage = ({ 'ion-sidearm': 44, 'vanguard-burst': 38, 'vector-pulse': 27, 'breaker-shot': 52, 'longwatch-dmr': 58, 'sentinel-rail': 76, 'closeout-blade': 100 })[shot.id] || 34;
     if (shot.id === 'closeout-blade' && hit.distance > 3.5) return;
     const damage = headshot ? Math.min(100, baseDamage + 20) : baseDamage;
+    audioSystem.play('enemy-hit', { intensity: .72 });
     enemy.health = Math.max(0, enemy.health - damage);
     enemy.healthBack.visible = true;
     enemy.healthBar.visible = true;
@@ -1249,7 +1273,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (enemy.disruptedRemaining > 0 || enemy.agent.state !== AI_STATES.ENGAGE || !target || enemy.fireCooldown > 0) continue;
       if (enemy.agent.position.distanceTo(target.position) > 18 || !enemy.agent.canSee(target.position, world.colliders)) continue;
       enemy.fireCooldown = 1.15 + (Number(id.slice(-2)) % 3) * 0.18;
+      const soundPan = Math.max(-1, Math.min(1, (enemy.agent.position.x - player.position.x) / 24));
+      audioSystem.play('enemy-fire', { pan: soundPan, intensity: .72 });
       if (target.id === 'player') {
+        audioSystem.play('player-damage', { pan: soundPan, intensity: .68 });
         if (playerAlive && playerInvulnerable <= 0) {
           const tierDamage = gunGame ? 9 + (gunGame.tier(id) * 2) : 10;
           const incomingDamage = hasPerk('fortified', equippedLoadout) ? Math.ceil(tierDamage * 0.8) : tierDamage;
@@ -1288,6 +1315,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       } else {
         const targetEnemy = enemies.get(target.id);
         if (targetEnemy) {
+          audioSystem.play('enemy-hit', { pan: soundPan, intensity: .5 });
           targetEnemy.health = Math.max(0, targetEnemy.health - (gunGame ? 16 + gunGame.tier(id) * 2 : 18));
           targetEnemy.healthBack.visible = true;
           targetEnemy.healthBar.visible = true;
@@ -1360,10 +1388,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const equipmentEffects = [];
   const weaponSystem = new WeaponSystem({ onEvent: event => {
     if (event.type === 'fire' && (activeMode === 'zombies' || activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'gun-game' || activeMode === 'search-destroy' || OBJECTIVE_DEFINITIONS[activeMode])) pendingPlayerShot = { id: event.weapon.id };
-    if (event.type === 'fire') $('aim-status').textContent = event.weapon.aiming ? 'AIMING' : 'SYSTEMS NOMINAL';
-    if (event.type === 'empty') $('aim-status').textContent = 'MAGAZINE EMPTY · RELOAD';
-    if (event.type === 'reload-start') $('aim-status').textContent = 'RELOADING';
-    if (event.type === 'reload-complete' || event.type === 'switch') $('aim-status').textContent = 'SYSTEMS NOMINAL';
+    if (event.type === 'fire') {
+      audioSystem.play('weapon-fire', { weaponId: event.weapon.id, intensity: event.weapon.aiming ? .78 : 1 });
+      $('aim-status').textContent = event.weapon.aiming ? 'AIMING' : 'SYSTEMS NOMINAL';
+    }
+    if (event.type === 'empty') { audioSystem.play('empty'); $('aim-status').textContent = 'MAGAZINE EMPTY · RELOAD'; }
+    if (event.type === 'reload-start') { audioSystem.play('reload-start'); $('aim-status').textContent = 'RELOADING'; }
+    if (event.type === 'reload-complete') { audioSystem.play('reload-complete'); $('aim-status').textContent = 'SYSTEMS NOMINAL'; }
+    if (event.type === 'switch') { audioSystem.play('weapon-switch'); $('aim-status').textContent = 'SYSTEMS NOMINAL'; }
   }});
 
   function renderEquipmentHud() {
@@ -1441,6 +1473,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function useTacticalEquipment() {
     if (!matchActive || !playerAlive || equipmentState.tacticalCharges <= 0) return false;
     equipmentState.tacticalCharges--;
+    audioSystem.play('equipment-pulse');
     if (activeMode === 'zombies') {
       if (equippedLoadout.tactical === 'recon-pulse') {
         for (const zombie of zombies.values()) { zombie.reconRemaining = 6; zombie.reconMarker.visible = true; }
@@ -1473,6 +1506,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function useLethalEquipment() {
     if (!matchActive || !playerAlive || equipmentState.lethalCharges <= 0) return false;
     equipmentState.lethalCharges--;
+    audioSystem.play('equipment-pulse', { intensity: 1.15 });
     if (equippedLoadout.lethal === 'arc-charge') {
       applyAreaDamage(player.position, 7, 56);
       $('aim-status').textContent = 'ARC CHARGE · AREA PULSE';
@@ -1546,6 +1580,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function showPause(show) {
     pauseShown = show;
+    audioSystem.setScene(show ? 'paused' : activeMode === 'zombies' ? 'zombies' : 'combat');
     pauseScreen.classList.toggle('visible', show);
     $('aim-status').textContent = show ? 'INPUT SUSPENDED' : 'SYSTEMS NOMINAL';
     if (show && player.active) player.stop();
@@ -1594,6 +1629,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     keyboardTactical = false;
     keyboardLethal = false;
     world.advance(dt);
+    const groundedNow = Boolean(player.grounded);
+    const horizontalSpeed = Math.hypot(player.velocity.x, player.velocity.z);
+    if (playerAlive && wasGrounded && !groundedNow && player.velocity.y > .8) audioSystem.play('jump', { intensity: .78 });
+    if (playerAlive && !wasGrounded && groundedNow && horizontalSpeed > .5) audioSystem.play('landing', { intensity: Math.min(1.25, .65 + horizontalSpeed / 12) });
+    if (playerAlive && groundedNow && horizontalSpeed > 1.15) {
+      footstepTimer -= dt;
+      if (footstepTimer <= 0) {
+        audioSystem.play('footstep', { intensity: Math.min(1.25, .65 + horizontalSpeed / 10) });
+        footstepTimer = horizontalSpeed > 6 ? .29 : .43;
+      }
+    } else footstepTimer = 0;
+    wasGrounded = groundedNow;
     updateEquipmentEffects(dt);
     if (activeMode === 'zombies' && matchActive) {
       resolvePlayerShot();
@@ -1628,6 +1675,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
+    audioSystem.setScene(activeMode === 'zombies' ? 'zombies' : 'combat');
+    footstepTimer = 0;
+    wasGrounded = Boolean(player.grounded);
     weaponSystem.syncSavedConfiguration(true);
     equippedLoadout = getActiveLoadout();
     weaponSystem.setLoadout(equippedLoadout);
@@ -1673,6 +1723,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     hud.classList.remove('visible');
     document.body.classList.remove('playing');
     viewport.showMenu();
+    audioSystem.setScene('menu');
     onReturn?.();
   }
 
