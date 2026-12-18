@@ -72,7 +72,6 @@ export class WeaponSystem {
   }
   update(deltaSeconds, input = {}) {
     if (this.disposed) return this.snapshot();
-    this.syncSavedConfiguration();
     const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
     this.cooldown = Math.max(0, this.cooldown - dt);
     if (this.reloadRemaining > 0) {
