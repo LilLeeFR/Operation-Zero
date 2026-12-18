@@ -78,7 +78,7 @@ export function createOperatorModel({ id, team, palette, steel, accent }) {
   group.add(rifle);
 
   group.traverse(object => { if (object.isMesh) object.userData.enemyId = id; });
-  return { group, animation, healthBack: null, healthBar: null, reconMarker: null, head };
+  return { group, animation, ownedMaterials: [dark, fabric, armor, visor, teamMaterial], healthBack: null, healthBar: null, reconMarker: null, head };
 }
 
 export function createZombieModel({ id, type, torsoMaterial, skinMaterial, bruteMaterial, eyesMaterial, screamerMaterial, bossMaterial, scale = 1 }) {
@@ -117,7 +117,7 @@ export function createZombieModel({ id, type, torsoMaterial, skinMaterial, brute
   }
   group.scale.setScalar(scale);
   group.position.set(0, 0.08, 0);
-  return { group, animation, head };
+  return { group, animation, ownedMaterials: [tornCloth, strap, jointMaterial], head };
 }
 
 export function animateCharacter(animation, elapsed, speed = 1, stride = 1) {
