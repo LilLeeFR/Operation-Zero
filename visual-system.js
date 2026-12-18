@@ -109,8 +109,7 @@ export function createZombieModel({ id, type, torsoMaterial, skinMaterial, brute
     for (const side of [-1, 1]) addPart(group, new THREE.BoxGeometry(type === 'boss' ? 0.52 : 0.36, 0.42, 0.48), bruteMaterial, [side * 0.39, 1.38, -0.035], id);
   }
   if (type === 'screamer' || type === 'boss') {
-    const core = addPart(group, new THREE.SphereGeometry(type === 'boss' ? 0.3 : 0.19, 14, 10), type === 'boss' ? bossMaterial : screamerMaterial, [0, 1.2, 0.31], id);
-    core.material = core.material;
+    addPart(group, new THREE.SphereGeometry(type === 'boss' ? 0.3 : 0.19, 14, 10), type === 'boss' ? bossMaterial : screamerMaterial, [0, 1.2, 0.31], id);
   }
   if (type === 'runner') {
     addPart(group, new THREE.BoxGeometry(0.08, 0.46, 0.1), tornCloth, [-0.27, 1.13, -0.1], id, false, [0, 0, 0.25]);
