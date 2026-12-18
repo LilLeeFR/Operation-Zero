@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 08 — Team modes
-LAST_COMPLETED_STAGE: 07 — Free-For-All integration (source review complete; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 09 — Objective modes
+LAST_COMPLETED_STAGE: 08 — Team Deathmatch (source review complete; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -22,35 +22,48 @@ LAST_COMPLETED_STAGE: 07 — Free-For-All integration (source review complete; r
 - Automatic build saving, equip selection, live stat preview and save schema v1-to-v2 migration.
 
 ## Stage 6 — AI architecture
-- `ai-system.js` provides binary-heap A* navigation over a grid generated from world AABB colliders, per-agent target resolution, line-of-sight/FOV perception, patrol/investigate/engage/disabled states, per-agent target resolution, lifecycle events and snapshots.
+- `ai-system.js` provides binary-heap A* navigation over a grid generated from world AABB colliders, per-agent target resolution, line-of-sight/FOV perception, patrol/investigate/engage/disabled states, lifecycle events and snapshots.
+- Added reusable team-aware `selectEnemyTarget` helper.
 - Integration contract documented in `AI_ARCHITECTURE.md`.
 
 ## Stage 7 — Free-For-All
 - Added Training and Free-For-All deployment choices to the PLAY menu; selected mode is forwarded into the range.
 - Integrated four visible computer-controlled rivals into the original training compound, each with a distinct model palette, patrol routes, health and respawn behavior.
-- Rivals can target the player or other rivals based on line-of-sight, range and field of view. AI engage state and navigation are reused from Stage 6.
+- Rivals can target the player or other rivals based on line-of-sight, range and field of view.
 - Added fictional game-only combat: player center-screen raycast with nearest-scene-intersection obstruction, weapon-profile damage, separate head-hit balance, rival attacks, player health and respawns.
 - Added rival elimination/respawn, player elimination/death tracking, per-rival score, four-minute clock and 20-elimination match cap.
-- Added FFA HUD for player eliminations, rival lead, clock, losses and player condition; added match result, rematch and return-to-menu flow with controller navigation.
-- Completed matches persist matches, wins/losses, eliminations, deaths, shots, hits, headshots and XP. Save version remains backward-compatible; existing profiles default missing death count to zero.
-- Detailed rules and controls documented in `FFA_MODE.md`.
+- Added FFA HUD, match result, rematch and return-to-menu flow with controller navigation.
+- Completed matches persist profile statistics and XP. Save version remains backward-compatible.
+
+## Stage 8 — Team Deathmatch
+- Added a Team Deathmatch deployment choice alongside Training and FFA.
+- Added a 3v3 local match: player plus two BLUE AI teammates versus three RED AI opponents.
+- AI agents receive explicit team IDs. A shared visible-opponent selector excludes same-team agents and the agent itself.
+- BLUE agents target RED opponents, RED agents target BLUE agents and the player. Teammates do not deliberately target or attack their own team.
+- Added team-colored shoulder markers and beacons, team-aware player hit resolution and friendly-fire prevention.
+- Added BLUE/RED team scoring for player eliminations, AI eliminations and player deaths; first to 30 team points wins, otherwise the four-minute clock determines the result or a draw.
+- Reused existing health, respawn and temporary player protection systems.
+- Added a team scoreboard, result summary, same-mode rematch and controller-compatible result navigation.
+- Added backward-compatible saved team match/win/loss/draw counters and displayed them in the Player Profile.
+- Detailed rules and controls documented in `TEAM_DEATHMATCH.md`.
 
 ## Verification policy
-- Stage 3–7 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
-- Source parsing and integration review are not a substitute for browser execution. No live-host test is claimed.
+- Stage 3–8 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
-- Stage 7 is solo play against AI, not online multiplayer.
-- FFA reuses the training compound; no dedicated multiplayer map, difficulty selector, kill feed, weapon animations, sound effects or advanced bot tactics are included yet.
+- Current combat modes are local solo play with computer-controlled participants, not online multiplayer.
+- FFA and Team Deathmatch reuse the training compound; dedicated maps, difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet.
 - AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.
-- Weapon hit detection currently exists only for FFA player-vs-rival interactions; broader match modes will reuse/refine it.
 - The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision rather than the original Rapier backend. Runtime comparison remains in Stage 22.
 - Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
 
 ## Tests and evidence
-- JavaScript source syntax parsing passed for range, AI, menu, main, weapon and save modules after stripping module import/export declarations for parser validation. A mock-vector AI navigation check verified a route around a partial wall, walkable path cells, blocked/open line of sight, duplicate-ID rejection and agent removal.
-- Reviewed required FFA DOM IDs, mode forwarding, AI target resolver, nearest-hit obstruction, match-save path, result actions and cleanup paths.
+- JavaScript source syntax parsing passed for range, AI, menu, main, weapon, save and checkpoint modules after stripping module import/export declarations for parser validation.
+- No duplicate static HTML IDs; all literal range DOM IDs were present in `index.html`.
+- Team target selector helper checks verified that same-team candidates are excluded, hidden opponents are ignored, no-target returns null, and FFA agents can still target the player.
+- Reviewed 3v3 roster, team assignment, friendly-fire guard, team scoring, 30-point/four-minute end conditions, respawns, result actions, profile persistence and controller navigation wiring.
 - No browser runtime, physical controller, live-host or performance test was run.
 
 ## Next action
-Stage 8 — implement team modes, including team assignment, team-aware AI targeting, team score and match rules.
+Stage 9 — objective modes.
