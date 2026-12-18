@@ -59,7 +59,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   sun.shadow.camera.right = 38;
   sun.shadow.camera.top = 38;
   sun.shadow.camera.bottom = -38;
-  sun.shadow.bias = -0.00035;
+  sun.shadow.bias = -0.00025;
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.radius = 2;
+  sun.shadow.camera.near = 0.5;
+  sun.shadow.camera.far = 90;
+  sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun);
   sun.target.position.set(0, 0, -5);
   scene.add(sun.target);
