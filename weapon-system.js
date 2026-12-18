@@ -1,6 +1,6 @@
 // Fictional game-only weapon state and action architecture.
 import { getWeaponBuild } from './gunsmith.js';
-import { getActiveLoadout, hasPerk } from './loadout-system.js';
+import { getActiveLoadout } from './loadout-system.js';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export const WEAPON_CATALOG = Object.freeze([
@@ -18,14 +18,15 @@ export class WeaponSystem {
   constructor({ catalog = WEAPON_CATALOG, onEvent = () => {} } = {}) {
     if (!Array.isArray(catalog) || !catalog.length) throw new Error('WeaponSystem requires at least one weapon definition.');
     this.catalog = catalog.map(item => ({ ...item }));
+    const loadout = getActiveLoadout();
+    this.activePerks = [...(loadout.perks || [])];
+    this.loadoutWeaponIds = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
     this.states = new Map(this.catalog.map(item => {
       const build = getWeaponBuild(item.id);
       const stats = this.getConfiguredStats(item, build);
       return [item.id, { magazine: stats.magazineSize, reserve: stats.startingReserve }];
     }));
     this.buildSignatures = new Map(this.catalog.map(item => [item.id, JSON.stringify(getWeaponBuild(item.id))]));
-    const loadout = getActiveLoadout();
-    this.loadoutWeaponIds = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
     const equippedIndex = this.catalog.findIndex(item => item.id === (loadout.primary || 'arc-carbine'));
     this.index = equippedIndex >= 0 ? equippedIndex : 0; this.cooldown = 0; this.reloadRemaining = 0; this.aiming = false;
     this.onEvent = onEvent; this.disposed = false;
@@ -37,7 +38,7 @@ export class WeaponSystem {
       magazineSize: definition.magazineSize + (build.cell === 'expanded' ? 6 : 0),
       startingReserve: definition.startingReserve,
       fireInterval: definition.fireInterval * (build.module === 'pulse' ? 0.92 : 1),
-      reloadDuration: definition.reloadDuration * (build.module === 'cycle' ? 0.85 : 1) * (hasPerk('quick-hands') ? 0.8 : 1),
+      reloadDuration: definition.reloadDuration * (build.module === 'cycle' ? 0.85 : 1) * (this.activePerks.includes('quick-hands') ? 0.8 : 1),
       aimFov: build.optic === 'flux' ? definition.aimFov - 4 : definition.aimFov,
     };
   }
@@ -55,6 +56,7 @@ export class WeaponSystem {
   syncSavedConfiguration(force = false) {
     if (force) { this.reloadRemaining = 0; this.cooldown = 0; this.aiming = false; }
     const loadout = getActiveLoadout();
+    this.activePerks = [...(loadout.perks || [])];
     this.loadoutWeaponIds = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
     const equippedId = loadout.primary;
     const equippedIndex = this.catalog.findIndex(item => item.id === equippedId);
@@ -78,6 +80,7 @@ export class WeaponSystem {
     const ids = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
     if (!ids.length) return false;
     this.loadoutWeaponIds = ids;
+    this.activePerks = [...(loadout.perks || [])];
     return this.selectWeapon(ids[0]);
   }
   addReserve(amount = 8) {
