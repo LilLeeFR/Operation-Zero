@@ -48,7 +48,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
 <b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 03 implementation · <b>VERIFICATION:</b> controller hardware playtest pending`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 05 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -202,6 +202,14 @@ function focusPanel() {
 function adjustPanelFocus(delta) {
   const items = panelFocusables();
   const active = items[panelFocus];
+  if (active?.tagName === 'SELECT') {
+    const count = active.options.length;
+    if (count) {
+      active.selectedIndex = (active.selectedIndex + delta + count) % count;
+      active.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    return;
+  }
   if (active?.type === 'range') {
     const step = Number(active.step) || 1;
     active.value = String(Number(active.value) + delta * step);
