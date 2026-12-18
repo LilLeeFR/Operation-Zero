@@ -1,3 +1,14 @@
+## 1.7.0 — Stage 17 Graphics and Realism
+- Added detailed procedural multiplayer operator models with helmets/visors, layered armor, team identifiers, load-bearing equipment, segmented limbs, boots and a fictional energy-rifle prop.
+- Added richer regular and special Zombie models with layered clothing, torso straps, segmented limbs and preserved Runner/Brute/Screamer/Warden silhouettes.
+- Added speed-aware limb gait animation for AI operators and Zombies; stationary and stunned characters settle.
+- Added subtle procedural concrete, metal and fabric textures, industrial arena trim, support ribs, lamp housings and emissive fixtures across all multiplayer maps and Quarantine Yard.
+- Upgraded renderer color handling to ACES filmic tone mapping, sRGB output and soft PCF shadows; tuned directional shadow bias/camera range.
+- Improved gameplay status/position HUD contrast.
+- Added explicit per-character material ownership and disposal to avoid material accumulation during respawns.
+- Added `visual-system.js` and `VISUAL_UPGRADES.md`.
+- Isolated model-construction and gait tests passed; JavaScript syntax and static integration checks passed. Browser rendering, GPU performance, collision playthrough, controller hardware and live-host verification remain deferred to Stage 22.
+
 ## 1.6.0 — Stage 16 Player Progression
 - Added shared cumulative XP progression across multiplayer modes and Zombies.
 - Added derived player levels from 1 to 50, with a rising XP curve and carryover when one match crosses multiple levels.
