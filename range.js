@@ -139,8 +139,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     new THREE.MeshStandardMaterial({ color: 0x5d6258, roughness: 0.8, metalness: 0.25, emissive: 0x0c100a }),
   ];
   const enemyAccent = new THREE.MeshStandardMaterial({ color: 0xff813d, emissive: 0x8b2d08, emissiveIntensity: 1.4, metalness: 0.35, roughness: 0.4 });
-  const enemyHealthBack = enemyHealthBack;
-  const enemyHealthFill = enemyHealthFill;
+  const enemyHealthBack = new THREE.MeshBasicMaterial({ color: 0x151a18, side: THREE.DoubleSide });
+  const enemyHealthFill = new THREE.MeshBasicMaterial({ color: 0x9ac078, side: THREE.DoubleSide });
   const raycaster = new THREE.Raycaster();
   const screenCenter = new THREE.Vector2(0, 0);
   let pendingPlayerShot = null;
