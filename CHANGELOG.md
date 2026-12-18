@@ -1,3 +1,15 @@
+## 1.5.0 — Stage 15 Special Zombies and Warden Boss
+- Added Runner from Wave 3: lower durability, faster pursuit and periodic speed surges.
+- Added Brute from Wave 4: high durability, slower movement, stronger impact and armored silhouette.
+- Added Screamer from Wave 6: visible support pulse that increases nearby hostile movement speed temporarily.
+- Added THE WARDEN as the final scheduled spawn every fifth wave, beginning in Wave 5.
+- Added three health-driven boss phases with increasing pursuit speed and phase-specific shockwave radius/damage.
+- Added visible ground warning ring and HUD telegraph before Warden shockwaves; attacks can be evaded by moving outside the displayed radius.
+- Added Warden health/phase panel, special-hostile alerts, bonus point rewards, additional XP and lifetime profile counters for special kills/boss defeats.
+- Save schema v3 remains compatible; new profile counters default to zero for older saves.
+- Added `zombie-specials.js` and `ZOMBIE_SPECIALS.md`.
+- Isolated archetype, boss phase, telegraph, hit/miss, wave regression and save tests passed. Browser gameplay, actual AI behavior, boss balance, controller hardware, live deployment and performance remain deferred to Stage 22.
+
 ## 1.4.0 — Stage 14 Zombies Progression
 - Added run-scoped points economy: 750 starting points, 100 per elimination, +25 headshot bonus and 200 + 25 per cleared wave.
 - Added physical wall-buy stations for VECTOR PULSE (900), BREAKER SHOT (1,100), LONGWATCH DMR (1,400) and SENTINEL RAIL (1,800). Purchases change the active run's primary weapon and can be bought once per station each run.
