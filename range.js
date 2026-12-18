@@ -479,6 +479,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     resetEquipmentCharges();
     searchDestroy = activeMode === 'search-destroy' ? new SearchDestroyMatch() : null;
     gunGame = activeMode === 'gun-game' ? new GunGameProgression({ players: ['player', ...enemySpawns.map(item => item.id)] }) : null;
+    if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
     playerAlive = true;
     roundIntermission = 0;
     aiSystem?.dispose();
