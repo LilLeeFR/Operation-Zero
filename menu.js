@@ -183,7 +183,7 @@ function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
     ? 'v1.1.0 · STAGE 11 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v1.0.0 · STAGE 10 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    : 'v1.1.0 · STAGE 11 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
