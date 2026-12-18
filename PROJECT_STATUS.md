@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 11 — Map development
-LAST_COMPLETED_STAGE: 10 — Search and Destroy / Gun Game (source integration and isolated rules tests complete; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 12 — Loadouts, equipment and perks
+LAST_COMPLETED_STAGE: 11 — Map development (ten multiplayer maps integrated; source/data verification complete; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -66,13 +66,22 @@ LAST_COMPLETED_STAGE: 10 — Search and Destroy / Gun Game (source integration a
 - Added round/progression HUD, match results, rematch integration, profile counters and backward-compatible save defaults.
 - Added both deployments to PLAY, exposed new weapon profiles in the existing Gunsmith and documented the rules in `ROUND_MODES.md`.
 
+## Stage 11 — Map development
+- Added `map-system.js` with ten original multiplayer arenas: Dustline Outpost, Floodgate, Blacksite 09, Iron Foundry, North Overpass, Redstone Quarry, Grey Harbor, Skyline Relay, Coldwatch Observatory and Echo Scrapyard. The Training Compound remains available separately.
+- Added a PLAY map selector with eleven total choices. Map selection works through the existing panel focus and controller horizontal adjustment.
+- Added per-map ground/fog palettes, original landmark geometry, distinct cover layouts, boundary collision, player deployment positions, AI spawn rosters and patrol routes.
+- Search and Destroy receives each map's two authored plant sites. Domination, Hardpoint and King of the Hill receive map-specific objective positions; Kill Confirmed retains its tag rules.
+- Map switching removes previous map geometry, rebuilds static collision bounds, disposes map-owned geometry/materials and repositions the player before starting the selected match.
+- Added clear-ground resolution for objective/site points, avoiding direct placement inside blocking cover.
+- Added `MAP_DATABASE.md` and included `map-system.js` and the map database in the project code manifest.
+
 ## Verification policy
 - Stage 3–10 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
 - Current combat modes are local solo play with computer-controlled participants, not online multiplayer.
-- FFA, Team Deathmatch, objective modes, Search and Destroy and Gun Game reuse the training compound; dedicated maps, difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet. Gun Game's eight profiles are progression variants within the existing weapon system, not the final 45+ weapon library or finished weapon models. Objective AI uses patrol goals toward capture areas or tags; coordinated tactical roles and advanced contest decisions remain future work.
+- The ten maps use original procedural arena geometry and cover blockouts, not finished photorealistic environmental art or licensed/rigged asset packs. Detailed set dressing, final textures, LOD and lighting polish remain in Stage 17/21. Difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet. Gun Game's eight profiles are progression variants within the existing weapon system, not the final 45+ weapon library or finished weapon models. Objective AI uses patrol goals toward capture areas or tags; coordinated tactical roles and advanced contest decisions remain future work.
 - AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.
 - The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision rather than the original Rapier backend. Runtime comparison remains in Stage 22.
 - Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
@@ -89,5 +98,9 @@ LAST_COMPLETED_STAGE: 10 — Search and Destroy / Gun Game (source integration a
 - Isolated Search and Destroy tests passed for attacker assignment, planting, detonation, side alternation, defusing, time expiry, elimination victory and first-to-four completion. Gun Game tests passed for eight distinct tiers, human/AI advancement, final-tier victory and capped progression.
 - Weapon state tests passed for tier selection, ammunition use and repeatable final melee; save migration tests preserved existing profile data and persisted new mode counters.
 
+- Stage 11 JavaScript syntax compilation passed for the range, map database, objective system, menu, main entry and checkpoint modules. Ten unique multiplayer map definitions and eleven total selectable environments were verified.
+- All map player/AI spawns were checked for overlap and obstruction by authored cover. Objective and bomb-site centers were resolved to open ground; grid-route checks from player spawn to each objective/site passed for all ten arenas.
+- No browser runtime, physical controller, live-host or performance test was run.
+
 ## Next action
-Stage 11 — Map development.
+Stage 12 — Loadouts, equipment and perks.
