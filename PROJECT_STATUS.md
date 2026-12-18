@@ -1,8 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 03 (implementation refined; controller hardware playtest pending)
-LAST_COMPLETED_STAGE: 02 (exported Stage 2 baseline restored; runtime verification unavailable)
-NEXT_STAGE: 03 verification, then 04 — Weapon architecture
+CURRENT_STAGE: 04 — Weapon architecture
+LAST_COMPLETED_STAGE: 03 — controller implementation (runtime/hardware verification deferred to Stage 22)
 
 ## Completed / restored from the supplied Stage 2 export
 - Cinematic loading screen, Operation Zero main menu, menu panels, profile and code-export entry
@@ -13,23 +12,26 @@ NEXT_STAGE: 03 verification, then 04 — Weapon architecture
 
 ## Stage 3 implementation
 - Standard Gamepad API controller detection, connection/disconnection and automatic reconnection
-- Corrected polling-detected disconnect fallback so input mode and control prompts return to keyboard/mouse when the browser misses a disconnect event
-- Controller-only navigation from loading screen through main menu, settings, menu panels, range and pause overlay
-- Default Xbox-compatible gameplay mapping, including sticks, triggers, face buttons, shoulders, stick clicks and Menu
-- Configurable button mapping, look sensitivity, stick dead zone and vibration toggle; settings persist locally
-- Controller/keyboard prompts change according to the active input device
+- Polling-detected disconnect fallback resets input mode and prompts to keyboard/mouse
+- Controller navigation across loading screen, main menu, settings, menu panels, range and pause overlay
+- Xbox-compatible default mapping for sticks, triggers, face buttons, shoulders, stick clicks and Menu
+- Configurable button mapping, look sensitivity, stick dead zone and vibration preference with local persistence
+- Keyboard/controller prompts switch according to the active input device
 
-## Incomplete / limitations
-- Runtime and physical-controller test not possible in the authoring environment; Stage 3 remains hardware-verification pending.
-- The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision (not the original Rapier backend) and requires preview testing.
+## Verification policy
+- Stage 3 implementation is complete to the current code-review level. Browser runtime and physical-controller checks are intentionally deferred until Stage 22 so development does not depend on user testing between stages.
+- Stage 22 must test controller connection/reconnection, controller-only navigation, settings persistence/remapping, gameplay movement/look/actions, pause/resume and keyboard fallback. Any defects found must be fixed before release.
+
+## Known limitations
+- The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision, not the original Rapier backend. Runtime comparison remains part of final QA.
 - The export references menu artwork and music that were not included. The restored menu has a procedural/gradient visual fallback; no music asset is bundled.
-- Weapon firing/aiming actions are mapped and exposed to the player controller; there are no weapon systems until Stages 4–5.
-- Stages 4–23 remain incomplete.
+- Weapon firing/aiming actions are mapped and exposed to the player controller; weapon systems begin in Stages 4–5.
+- Stages 4–23 are not yet complete.
 
-## Tests
-- Reviewed the controller polling/disconnect path and patched the fallback input-source reset.
-- Browser runtime and physical gamepad: not run; not available to this authoring environment.
-- No build command is configured for this static project.
+## Tests and evidence
+- Source review completed for controller polling and disconnect fallback; fallback patch is committed.
+- No browser runtime, physical gamepad or build test was run in this authoring environment.
+- This repository is static and has no configured build command.
 
 ## Next action
-Run the game preview with an Xbox-compatible controller and verify connection, menu navigation, settings/remapping persistence, movement/look/jump/sprint, pause/resume, and disconnect/reconnect. Fix any runtime issues before marking Stage 3 fully verified.
+Begin Stage 4: design a modular fictional weapon architecture that integrates with the existing player controller, input actions, HUD and save model. Preserve the controller action interface and defer end-to-end verification to Stage 22.
