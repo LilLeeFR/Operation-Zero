@@ -1,3 +1,14 @@
+## Stage 15 — Special Zombies and Warden boss
+- V8 syntax parsing passed for `range.js`, `zombie-specials.js`, `zombie-system.js`, `zombie-progression.js`, `saves.js`, `menu.js`, `main.js` and `checkpoint.js`.
+- Archetype selection tests passed: regular baseline at Wave 1; Runner at Wave 3; Brute at Wave 4; Warden in the final spawn slot at Wave 5; Screamer at Wave 6.
+- Stat tests passed for archetype health/speed/damage scaling, including 960 health for the first Warden encounter.
+- Warden controller tests passed for warning event timing, phase-specific warning duration/radius/damage, shockwave hit within the warning radius, miss outside the radius, and transitions to Overload/Critical at 66%/33% health.
+- Existing Stage 13 Wave 1 six-hostile spawn/clear and Wave 2 eight-hostile escalation regression passed.
+- Save compatibility test loaded an existing schema-v3 profile without the new counters, defaulted both to zero, saved special/boss totals and preserved level/XP.
+- Static integration checks passed for special archetype spawn selection, Runner surge, Brute impact, Screamer support pulse, Warden phase/attack logic, warning/health HUD, bonus rewards, lifetime counters, results summary and checkpoint manifest.
+- Static HTML ID uniqueness and all literal range DOM references passed.
+- No browser runtime, rendered telegraph visibility, actual AI pathing, boss balance, physical controller, browser localStorage, live-host or performance test was run. These remain deferred to Stage 22.
+
 # Test Results — Operation Zero
 
 ## Stage 3–6 source reviews
