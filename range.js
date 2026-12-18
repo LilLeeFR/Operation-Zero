@@ -335,7 +335,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchRecorded = false;
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
     pendingPlayerShot = null;
-    for (const definition of (activeMode === 'tdm' ? enemySpawns : enemySpawns.slice(0, 4))) spawnEnemy(definition);
+    for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
     $('ffa-result').classList.remove('visible');
     $('ffa-hud').classList.add('visible');
     $('ffa-hud').classList.toggle('team-mode', activeMode === 'tdm' || Boolean(objectiveSystem));
