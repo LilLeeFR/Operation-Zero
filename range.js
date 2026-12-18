@@ -376,7 +376,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const colliders = [];
     for (let index = 0; index < boards; index++) {
       const horizontal = id === 'south-window';
-      const geometry = new THREE.BoxGeometry(horizontal ? 2.8 : .18, .18, horizontal ? .18 : 2.8);
+      const geometry = new THREE.BoxGeometry(horizontal ? 7 : .18, .18, horizontal ? .18 : 10.8);
       const mesh = new THREE.Mesh(geometry, zombieBoardMaterial);
       mesh.position.set(definition.position.x, .55 + index * .43, definition.position.z);
       mesh.castShadow = true; mesh.receiveShadow = true;
