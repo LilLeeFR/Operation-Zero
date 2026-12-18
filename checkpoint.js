@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
-  version: '0.9.0',
-  currentStage: '10 — Search and Destroy / Gun Game',
-  lastCompletedStage: '09 — Objective modes (source review complete; runtime verification deferred to Stage 22)',
-  nextStage: '10 — Search and Destroy / Gun Game',
-  lastCompletedTask: 'Stage 9: Domination, Hardpoint, Kill Confirmed and King of the Hill with team objectives, scoring, timers, AI routing, HUD, results and saved profile statistics',
-  nextRequiredTask: 'Stage 10: implement Search and Destroy round-based objective play and Gun Game weapon progression matches.',
+  version: '1.0.0',
+  currentStage: '11 — Map development',
+  lastCompletedStage: '10 — Search and Destroy / Gun Game (source integration and isolated rules tests complete; runtime verification deferred to Stage 22)',
+  nextStage: '11 — Map development',
+  lastCompletedTask: 'Stage 10: Search and Destroy alternating 3v3 attack/defend rounds, plant/defuse/bomb outcomes and first-to-four wins; Gun Game eight-tier human/AI elimination progression, profile tracking and results',
+  nextRequiredTask: 'Stage 11: create at least ten distinct multiplayer maps with original layouts, collision, routes, cover, lighting, spawn points, objective locations and AI navigation support.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -26,27 +26,30 @@ export const CHECKPOINT = {
     'Stage 9: Kill Confirmed with team-colored tag drops, enemy confirmation, teammate denial and AI tag seeking',
     'Stage 9: King of the Hill with central hold zone and uncontested scoring',
     'Stage 9: objective HUD/3D markers, 3v3 team combat, results/rematch and saved objective profile statistics',
+    'Stage 10: Search and Destroy 3v3 alternating attack/defend rounds, one-life rounds, two plant sites, plant/defuse, bomb timer, elimination and round-time outcomes, and first-to-four match wins',
+    'Stage 10: AI site routing and planted-objective response, round transitions, results/rematch, controller/keyboard interaction and persistent mode statistics',
+    'Stage 10: Gun Game solo FFA with five AI rivals, eight distinct weapon profiles, human/AI tier advancement, final melee tier, switch lockout, timed fallback and saved profile statistics',
   ],
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, performance and release verification',
-    'Stages 10–21 and 23: Search & Destroy/Gun Game, maps, zombies, loadouts, progression, graphics, audio, UI polish, saving/settings, performance and release',
-    'Weapon animations, audio/impact effects, kill feed and advanced bot tactics remain future polish/integration',
+    'Stages 11–21 and 23: ten distinct maps, Zombies, loadouts, progression, graphics, audio, UI polish, saving/settings, performance and release',
+    'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, audio/impact effects, kill feed and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
-    'FFA, Team Deathmatch and objective modes reuse the training compound; dedicated maps and AI difficulty selection are not implemented.',
+    'FFA, Team Deathmatch, objective modes, Search and Destroy and Gun Game reuse the training compound; ten dedicated maps and AI difficulty selection are not implemented.',
     'AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
     'The supplied export references menu-backdrop.webp and menu-music.mp3, but those assets were not included; the restored menu uses a CSS fallback and music is optional.',
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement must be runtime-verified in Stage 22.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad.',
   ],
-  tests: 'Stage 8 changed JavaScript modules passed source syntax parsing after import/export stripping; static HTML IDs and menu/range wiring were checked; focused selectEnemyTarget helper tests passed. Stage 9 received source-level review of objective scoring, capture, timers, tags, AI routing, HUD, results and persistence. No browser runtime, automated browser test, physical controller test, live-host test or performance measurement was run.'
+  tests: 'Stage 8 changed JavaScript modules passed source syntax parsing after import/export stripping; static HTML IDs and menu/range wiring were checked; focused selectEnemyTarget helper tests passed. Stage 9 objective logic tests passed for capture/neutralize/recapture/contest, Hardpoint, Kill Confirmed and King of the Hill. Stage 10 modules passed V8 syntax compilation; isolated tests passed for planting, detonation, alternating sides, defusing, timeout, elimination victory and Gun Game tier progression. Static HTML IDs, range DOM references and all nine combat-mode menu choices were checked. No browser runtime, automated browser test, physical controller test, live-host test or performance measurement was run.'
 };
 
 export const PROJECT_FILES = [
-  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js',
+  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md',
 ];
