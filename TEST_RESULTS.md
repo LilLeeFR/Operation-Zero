@@ -1,8 +1,9 @@
 # Test Results — Stage 3
 
-## Static checks
-- Project validation (`three-0.184`): pass, 0 blocking diagnostics.
-- Advisory review: 20 low-confidence JavaScript type-inference diagnostics. They concern dynamic DOM/JavaScript types; no missing imports or unsupported Three.js APIs were reported as blocking.
+## Stage 3 code review
+- Reviewed controller polling, connection state, input-source switching and disconnect handling.
+- Fixed the polling-detected disconnect fallback to reset the input source to keyboard/mouse as well as clearing controller state.
+- This was a focused source correction; no browser runtime, physical controller, or build test was available in this environment.
 
 ## Not run in this environment
 - Browser preview/runtime playtest.
