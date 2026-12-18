@@ -48,7 +48,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
 <b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 09 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 10 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -136,7 +136,7 @@ function bindGunsmith() {
   refresh();
 }
 
-const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><p>Every combat mode is a solo match with computer-controlled operators. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><p class="range-note">Capture and hold objectives to score. In Kill Confirmed, collect enemy tags and deny BLUE tags. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X / R reload · Y / Q switch · MENU / ESC pause.</p>`;
+const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><p>Every combat mode is a solo match with computer-controlled operators. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><button class="btn" data-deploy-mode="search-destroy" type="button">SEARCH AND DESTROY · 4 ROUND WINS</button><button class="btn" data-deploy-mode="gun-game" type="button">GUN GAME · 8 WEAPON TIERS</button><p class="range-note">Capture and hold objectives to score. Search and Destroy has alternating attack/defend rounds, planting and defusing. Gun Game advances your weapon after each elimination. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X / R reload / interact · Y / Q switch · MENU / ESC pause.</p>`;
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
@@ -180,7 +180,7 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v0.9.0 · STAGE 09 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    ? 'v1.0.0 · STAGE 10 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
     : 'v0.9.0 · STAGE 09 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
