@@ -52,7 +52,7 @@
 - `saves.js` migration tests passed: existing level/XP/kills/equipped weapon remained intact, new mode counters initialized, and both counters persisted after writing the updated profile.
 - Additional match-rule checks passed for first-to-four Search and Destroy victory and AI Gun Game tier advancement.
 - Reviewed mode deployment wiring, round update gate, interaction inputs, single-life round elimination, AI site routing, round reset, tier weapon selection, final melee ammo behavior, result tracking and save migration.
-- Static HTML has no duplicate IDs; every literal DOM ID referenced by `range.js` is present; all nine game-mode deployment choices are exposed.
+- Static HTML has no duplicate IDs; every literal DOM ID referenced by `range.js` is present; all nine deployment choices are exposed (Training plus eight current combat modes).
 - No browser runtime, actual controller hardware, live-host, balance or performance test was run. Those remain deferred to Stage 22.
 
 
