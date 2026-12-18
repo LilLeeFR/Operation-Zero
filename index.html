@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0d1114" />
+    <title>Operation Zero</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      { "imports": { "three": "https://esm.sh/three@0.184.0", "three/": "https://esm.sh/three@0.184.0/" } }
+    </script>
+  </head>
+  <body>
+    <div id="game-container"></div>
+    <div id="ui-container">
+      <div id="backdrop" aria-hidden="true"></div>
+      <div id="scan" aria-hidden="true"></div>
+      <section id="loading" class="screen active" aria-live="polite">
+        <div class="logo">OPERATION ZERO</div>
+        <div class="tag">SOLO COMBAT EXPERIENCE</div>
+        <div class="bar"><div id="load-fill"></div></div>
+        <div id="load-text">INITIALIZING SYSTEMS… 0%</div>
+        <div id="loading-controller" class="controller-badge">CONTROLLER: SEARCHING</div>
+      </section>
+      <section id="menu" class="screen" aria-label="Main menu">
+        <div class="logo small">OPERATION ZERO</div>
+        <div class="tag">SOLO COMBAT EXPERIENCE</div>
+        <nav id="menu-list" aria-label="Main menu options"></nav>
+        <div id="menu-controller" class="controller-badge">CONTROLLER: SEARCHING</div>
+        <div id="foot">v0.3.0 · STAGE 03 · ↑↓ / LEFT STICK · A / ENTER SELECT · B / ESC BACK</div>
+      </section>
+      <section id="panel" class="screen" aria-label="Menu section">
+        <h2 id="panel-title"></h2>
+        <div id="panel-body" tabindex="-1"></div>
+        <button class="btn back" id="back-btn" type="button">◄ BACK</button>
+      </section>
+      <section id="game-hud" aria-live="polite">
+        <div class="hud-top">
+          <div><span class="hud-kicker">OP ZERO</span><strong>FIELD TEST / 01</strong></div>
+          <div class="hud-status"><i></i><span id="aim-status">SYSTEMS NOMINAL</span><small id="range-readout">X 0.0 / Z 0.0 · 0 M/S</small></div>
+        </div>
+        <div class="reticle" aria-hidden="true"><i></i><b></b></div>
+        <div class="hud-bottom" id="control-prompts"><span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>SHIFT <em>SPRINT</em></span><span>SPACE <em>JUMP</em></span><span>ESC <em>PAUSE</em></span></div>
+      </section>
+      <section id="range-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="pause-card">
+          <div class="tag">OPERATION ZERO // STAGE 03</div>
+          <h2 id="pause-title">RANGE PAUSED</h2>
+          <p>Movement is suspended. Resume when ready.</p>
+          <button class="btn" id="resume-range" type="button">RESUME FIELD TEST&nbsp; ►</button>
+          <button class="btn" id="exit-range" type="button">RETURN TO MAIN MENU</button>
+          <div class="range-note">CONTROLLER: A RESUME · B RETURN · MENU PAUSE</div>
+        </div>
+      </section>
+      <section id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="pause-card">
+          <div class="tag">OPERATION ZERO // CONFIRM</div>
+          <h2 id="confirm-title">RESET SAVE DATA?</h2>
+          <p>This permanently clears local profile progress.</p>
+          <button class="btn" id="confirm-yes" type="button">CONFIRM RESET</button>
+          <button class="btn" id="confirm-no" type="button">CANCEL</button>
+          <div class="range-note">A CONFIRM · B CANCEL</div>
+        </div>
+      </section>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
