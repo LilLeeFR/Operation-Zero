@@ -4,6 +4,7 @@ import { WeaponSystem } from './weapon-system.js';
 import { AISystem, AI_STATES, selectEnemyTarget } from './ai-system.js';
 import { loadSave, writeSave } from './saves.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
+import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 
 const $ = id => document.getElementById(id);
 
@@ -124,6 +125,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let activeMode = 'training';
   let aiSystem = null;
   let objectiveSystem = null;
+  let searchDestroy = null;
+  let gunGame = null;
+  let playerAlive = true;
+  let roundIntermission = 0;
+  let lastRoundHud = 0;
   let lastObjectiveTargetId = null;
   const objectiveMarkerGroup = new THREE.Group();
   const objectiveMarkers = new Map();
@@ -133,6 +139,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const botRecords = new Map();
   const respawnTimers = new Map();
   const playerSpawn = new THREE.Vector3(0, 0.08, 22);
+  const searchSites = [{ id: 'A', x: -14, z: -12 }, { id: 'B', x: 14, z: -12 }];
   const enemySpawns = [
     { id: 'RIVAL-01', team: 'blue', position: { x: -26, y: 0.08, z: -24 }, patrol: [{ x: -26, z: -18 }, { x: -10, z: -24 }] },
     { id: 'RIVAL-02', team: 'red', position: { x: 26, y: 0.08, z: -24 }, patrol: [{ x: 26, z: -18 }, { x: 10, z: -24 }] },
@@ -225,8 +232,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function spawnEnemy(definition) {
     if (!aiSystem || enemies.has(definition.id)) return;
-    const team = activeMode === 'ffa' ? definition.id : definition.team;
+    const team = activeMode === 'ffa' || activeMode === 'gun-game' ? definition.id : definition.team;
     const patrolPoints = definition.patrol.map(point => ({ ...point }));
+    if (searchDestroy) {
+      const siteIndex = Number(definition.id.slice(-2)) % searchSites.length;
+      const site = searchDestroy.bombState === 'planted' ? searchSites.find(item => item.id === searchDestroy.site) : searchSites[siteIndex];
+      const shouldApproach = team === searchDestroy.attackerTeam || searchDestroy.bombState === 'planted';
+      if (shouldApproach && site) patrolPoints.splice(0, patrolPoints.length, { x: site.x, y: 0.08, z: site.z });
+    }
     if (objectiveSystem && activeMode !== 'kill-confirmed') {
       const zones = OBJECTIVE_DEFINITIONS[activeMode].zones;
       if (zones.length) {
@@ -248,7 +261,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     agent.forward.set(playerSpawn.x - agent.position.x, 0, playerSpawn.z - agent.position.z).normalize();
     const visual = makeEnemyModel(definition.id, definition.position, team);
     enemies.set(definition.id, { agent, team, ...visual });
-    if (!botRecords.has(definition.id)) botRecords.set(definition.id, { kills: 0, deaths: 0, team });
+    if (!botRecords.has(definition.id)) botRecords.set(definition.id, { kills: 0, deaths: 0, team, tier: 0 });
+    gunGame?.register(definition.id);
   }
 
   function awardTeamPoint(team) {
