@@ -296,6 +296,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function startCombatMatch() {
+    searchDestroy = activeMode === 'search-destroy' ? new SearchDestroyMatch() : null;
+    gunGame = activeMode === 'gun-game' ? new GunGameProgression({ players: ['player', ...enemySpawns.map(item => item.id)] }) : null;
+    playerAlive = true;
+    roundIntermission = 0;
     aiSystem?.dispose();
     for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear();
@@ -310,7 +314,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           if (event.type === 'tag-denied') $('aim-status').textContent = 'DOG TAG DENIED';
           if (event.type === 'point-rotated') $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
         } }) : null;
-    objectiveMarkerGroup.visible = Boolean(objectiveSystem);
+    objectiveMarkerGroup.visible = Boolean(objectiveSystem || searchDestroy);
     lastObjectiveTargetId = null;
     for (const child of [...objectiveMarkerGroup.children]) {
       objectiveMarkerGroup.remove(child);
@@ -330,9 +334,25 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         objectiveMarkerGroup.add(group); objectiveMarkers.set(zone.id, { group, ring, beacon });
       }
     }
+    if (searchDestroy) {
+      for (const site of searchSites) {
+        const group = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.13, 8, 36), new THREE.MeshBasicMaterial({ color: 0xffbd65, transparent: true, opacity: 0.9 }));
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.14;
+        const beacon = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.18, 2.4, 8), new THREE.MeshBasicMaterial({ color: 0xffbd65, transparent: true, opacity: 0.45 }));
+        beacon.position.y = 1.2;
+        const label = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 0.12), new THREE.MeshBasicMaterial({ color: 0xffe5b0 }));
+        label.position.y = 2.55;
+        group.add(ring, beacon, label); group.position.set(site.x, 0.04, site.z);
+        objectiveMarkerGroup.add(group); objectiveMarkers.set(site.id, { group, ring, beacon });
+      }
+    }
+    if (searchDestroy?.attackerTeam !== 'blue') playerSpawn.set(0, 0.08, -26);
+    else playerSpawn.set(0, 0.08, 22);
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear();
     playerHealth = 100;
+    playerAlive = true;
     player.position.copy(playerSpawn);
     player.velocity.set(0, 0, 0);
     player.grounded = true;
@@ -344,23 +364,23 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     blueTeamScore = 0;
     redTeamScore = 0;
     playerInvulnerable = 0;
-    matchRemaining = 240;
+    matchRemaining = activeMode === 'search-destroy' ? 90 : 240;
     matchShots = 0;
     matchHits = 0;
     matchHeadshots = 0;
     matchActive = true;
     matchOver = false;
     matchRecorded = false;
-    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
+    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardInteract = false;
     pendingPlayerShot = null;
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
     $('ffa-result').classList.remove('visible');
     $('ffa-hud').classList.add('visible');
-    $('ffa-hud').classList.toggle('team-mode', activeMode === 'tdm' || Boolean(objectiveSystem));
+    $('ffa-hud').classList.toggle('team-mode', activeMode === 'tdm' || Boolean(objectiveSystem) || Boolean(searchDestroy));
     $('ffa-kills').previousElementSibling.textContent = activeMode === 'ffa' ? 'ELIMINATIONS' : 'BLUE TEAM';
     $('ffa-leader').previousElementSibling.textContent = activeMode === 'ffa' ? 'RIVAL LEAD' : 'RED TEAM';
     $('ffa-deaths').previousElementSibling.textContent = 'PLAYER DEATHS';
-    $('objective-hud').classList.toggle('visible', Boolean(objectiveSystem));
+    $('objective-hud').classList.toggle('visible', Boolean(objectiveSystem || searchDestroy || gunGame));
     renderFfaHud();
   }
 
