@@ -925,7 +925,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       renderWeaponHud(weaponState);
       const position = player.position;
       const velocity = player.velocity;
-      $('range-readout').textContent = `X ${position.x.toFixed(1)} / Z ${position.z.toFixed(1)} · ${Math.round(Math.hypot(velocity.x, velocity.z) * 10) / 10} M/S`;
+      $('range-readout').textContent = `${activeMap.name} · X ${position.x.toFixed(1)} / Z ${position.z.toFixed(1)} · ${Math.round(Math.hypot(velocity.x, velocity.z) * 10) / 10} M/S`;
     }
   }
 
