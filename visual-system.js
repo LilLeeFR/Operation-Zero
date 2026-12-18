@@ -47,8 +47,8 @@ export function createOperatorModel({ id, team, palette, steel, accent }) {
 
   addPart(group, new THREE.CylinderGeometry(0.105, 0.12, 0.16, 10), dark, [0, 1.48, 0], id);
   const head = addPart(group, new THREE.SphereGeometry(0.215, 16, 12), palette, [0, 1.69, 0.015], id, true);
-  addPart(group, new THREE.SphereGeometry(0.232, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), dark, [0, 1.72, -0.005], id);
-  addPart(group, new THREE.BoxGeometry(0.31, 0.075, 0.12), visor, [0, 1.71, 0.205], id);
+  addPart(group, new THREE.SphereGeometry(0.232, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), dark, [0, 1.72, -0.005], id, true);
+  addPart(group, new THREE.BoxGeometry(0.31, 0.075, 0.12), visor, [0, 1.71, 0.205], id, true);
   addPart(group, new THREE.BoxGeometry(0.28, 0.045, 0.12), armor, [0, 1.88, 0.015], id);
   addPart(group, new THREE.BoxGeometry(0.12, 0.08, 0.12), teamMaterial, [0, 1.92, -0.01], id);
 
@@ -95,7 +95,7 @@ export function createZombieModel({ id, type, torsoMaterial, skinMaterial, brute
   addPart(group, new THREE.SphereGeometry(type === 'boss' ? 0.34 : 0.26, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), tornCloth, [0, 1.76, -0.005], id);
   const eyeMaterial = type === 'screamer' ? screamerMaterial : eyesMaterial;
   for (const side of [-1, 1]) {
-    addPart(group, new THREE.SphereGeometry(type === 'boss' ? 0.06 : 0.04, 8, 6), eyeMaterial, [side * 0.1, 1.74, 0.255], id);
+    addPart(group, new THREE.SphereGeometry(type === 'boss' ? 0.06 : 0.04, 8, 6), eyeMaterial, [side * 0.1, 1.74, 0.255], id, true);
     const leg = makePivot(group, side * 0.18, 0.72, 0);
     animation.legs.push(leg);
     addPart(leg, new THREE.CapsuleGeometry(type === 'boss' ? 0.17 : 0.115, type === 'boss' ? 0.5 : 0.42, 4, 8), jointMaterial, [0, -0.27, 0], id);
