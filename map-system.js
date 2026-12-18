@@ -67,7 +67,7 @@ export const MAPS = Object.freeze({
     blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST CRUSHER',x:-18,z:0},{id:'B',name:'EXCAVATOR',x:0,z:0},{id:'C',name:'EAST CRUSHER',x:18,z:0}],hardpoint:[{id:'01',name:'WEST CUT',x:-18,z:-16},{id:'02',name:'NORTH EXCAVATOR',x:0,z:-18},{id:'03',name:'EAST CUT',x:18,z:16},{id:'04',name:'SOUTH HAUL ROAD',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'EXCAVATOR',x:0,z:0}]},
-    rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
+    rivals:[rival('RIVAL-01','blue',-22,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',22,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
     cover:[[-20,-17,9,8,3,'sandbag'],[-5,-18,8,5,2,'concrete'],[15,-17,8,8,3,'olive'],[-20,0,6,9,2,'steel'],[20,0,6,9,2,'steel'],[-8,2,5,8,2,'sandbag'],[9,-1,5,8,2,'sandbag'],[-15,17,9,7,3,'concrete'],[7,18,9,6,2,'olive'],[0,-10,10,3,2,'steel'],[0,11,10,3,2,'steel'],[-27,8,3,6,2,'sandbag'],[27,-8,3,6,2,'sandbag']],
   }),
   harbor:Object.freeze({
