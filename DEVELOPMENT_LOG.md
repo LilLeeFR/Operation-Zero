@@ -37,3 +37,21 @@ Verify AI navigation around cover, visibility/occlusion, FFA rival engagements, 
 
 ## Next task
 Stage 9 — objective modes.
+
+
+## Stage 9 — Objective modes (source integration and logic review complete; runtime verification deferred)
+- Added reusable objective rules/scoring for Domination, Hardpoint, Kill Confirmed and King of the Hill.
+- Integrated all four modes as solo 3v3 BLUE-vs-RED matches with five AI agents, existing player combat/health/respawns, team-aware target selection and friendly-fire prevention.
+- Domination has three independent capture zones and passive score for owned zones; contested zones pause capture and score.
+- Hardpoint rotates among four locations every 45 seconds and awards score while only one team occupies the active zone.
+- King of the Hill uses a central hold zone and the same uncontested scoring rule.
+- Kill Confirmed drops team-colored tags on AI/player eliminations; opponents confirm tags for points and teammates deny their own tags. AI routes toward available tags when not engaging an opponent.
+- Added objective markers, floating tag models, objective HUD, match end/results/rematch and backward-compatible profile counters.
+- Added `OBJECTIVE_MODES.md` and `GAME_MODE_STATUS.md`; updated the project checkpoint and export manifest.
+- Browser, rendered gameplay, controller hardware, live deployment and performance tests were not run; deferred to Stage 22.
+
+## Stage 22 verification backlog
+Verify all four objective rules, zone capture/contesting, hardpoint rotation, hill scoring, tag drops/confirmation/denial, AI objective navigation, team scoring, time/score endings, result/rematch flow, save counters, controller-only use and performance.
+
+## Next task
+Stage 10 — Search and Destroy and Gun Game.
