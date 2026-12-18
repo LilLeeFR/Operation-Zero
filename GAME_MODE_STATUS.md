@@ -18,7 +18,8 @@
 - Shared weapon/ammunition, health, AI perception, collision and result UI; respawns are disabled within Search and Destroy rounds and resume between rounds.
 - Search and Destroy and Gun Game use the existing solo AI combat simulation; no online multiplayer is represented.
 - No online multiplayer is represented.
-- All current gameplay modes reuse the training compound; dedicated map development is Stage 11.
+- All eight combat modes can deploy on any of the ten Stage 11 multiplayer maps; Training Compound remains a separate practice environment.
+- Map-specific objective/site coordinates, spawns and AI patrols are supplied by `map-system.js`.
 
 ## Verification
-Stage completion means source integration/review, not end-to-end browser QA. Stage 10 has isolated rule tests for planting, detonation, alternating sides, defusing, round timeout, elimination victory and Gun Game tier advancement. All runtime, hardware-controller, balance and performance verification is reserved for Stage 22.
+Stage completion means source integration/review, not end-to-end browser QA. Stage 11 adds ten original multiplayer arenas with per-map collision, landmarks, spawns and objective locations. Stage 10 has isolated rule tests for planting, detonation, alternating sides, defusing, round timeout, elimination victory and Gun Game tier advancement. All runtime, hardware-controller, balance and performance verification is reserved for Stage 22.
