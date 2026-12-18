@@ -90,7 +90,8 @@ export class WeaponSystem {
   fire() {
     if (this.busy || this.cooldown > 0) return false;
     if (this.state.magazine <= 0) { this.emit('empty'); return false; }
-    this.state.magazine -= 1; this.cooldown = this.configured.fireInterval; this.emit('fire'); return true;
+    if (this.definition.id !== 'closeout-blade') this.state.magazine -= 1;
+    this.cooldown = this.configured.fireInterval; this.emit('fire'); return true;
   }
   update(deltaSeconds, input = {}) {
     if (this.disposed) return this.snapshot();
