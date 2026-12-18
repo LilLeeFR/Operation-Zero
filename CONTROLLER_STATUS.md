@@ -29,3 +29,10 @@ Implementation is complete to the current source-review level. End-to-end browse
 - D-pad / left-stick horizontal navigation changes the focused select value; the existing panel focus logic dispatches a change event.
 - Pressing A confirms the selected deployment, and the chosen map ID is forwarded to the range with the selected game mode.
 - Actual controller hardware and full controller-only map deployment are deferred to Stage 22.
+
+
+## Stage 12 — Loadouts and equipment
+- The WEAPONS panel exposes all loadout profile fields as standard focusable select controls plus an active-loadout button; the existing panel focus traversal supports keyboard and D-pad/left-stick navigation.
+- Primary/secondary switching uses the existing Y controller action. Tactical equipment uses LB and lethal equipment uses RB; both actions already exist in the controller action map and remain remappable.
+- Keyboard equivalents are Q for weapon switching, G for tactical equipment and F for lethal equipment.
+- Controller hardware, full match use and equipment balance remain deferred to Stage 22.
