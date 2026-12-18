@@ -50,7 +50,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
 <b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 12 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 13 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -218,7 +218,7 @@ const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-p
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
-  ['OPERATORS', () => stageNotice('13', 'Operator selection and appearance customization.')],
+  ['OPERATORS', () => stageNotice('16', 'Operator selection and appearance customization.')],
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
   ['GAME INFORMATION', () => INFO],
