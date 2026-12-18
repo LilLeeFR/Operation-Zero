@@ -1121,6 +1121,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function returnToMenu() {
+    resetEquipmentCharges();
     running = false;
     matchActive = false;
     matchOver = false;
