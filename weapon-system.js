@@ -70,8 +70,9 @@ export class WeaponSystem {
   }
   selectWeapon(weaponId, { resetAmmo = false } = {}) {
     const index = this.catalog.findIndex(item => item.id === weaponId);
-    if (index < 0 || this.busy) return false;
+    if (index < 0) return false;
     this.index = index;
+    this.reloadRemaining = 0;
     this.cooldown = 0;
     this.aiming = false;
     if (resetAmmo) {
