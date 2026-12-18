@@ -210,7 +210,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const station of stationSpecs) {
       const base = new THREE.Mesh(new THREE.CylinderGeometry(.72, .88, .42, 12), steel);
       base.position.set(station.position.x, .22, station.position.z); base.castShadow = true; addMapObject(base);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .065, 6, 24), new THREE.MeshBasicMaterial({ color: station.color }));
+      const ringMaterial = new THREE.MeshBasicMaterial({ color: station.color });
+      mapOwnedMaterials.push(ringMaterial);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .065, 6, 24), ringMaterial);
       ring.rotation.x = Math.PI / 2; ring.position.set(station.position.x, .48, station.position.z); addMapObject(ring);
       zombieStationObjects.push({ id: station.id, base, ring });
     }
@@ -249,6 +251,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const enemies = new Map();
   const zombies = new Map();
   let zombieWaves = null;
+  let zombieProgression = null;
   let zombieMatchKills = 0;
   let zombieElapsed = 0;
   let zombieAttackGrace = 0;
@@ -267,6 +270,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieSkin = new THREE.MeshStandardMaterial({ color: 0x718477, roughness: 0.94, metalness: 0.02 });
   const zombieCloth = new THREE.MeshStandardMaterial({ color: 0x283733, roughness: 0.96 });
   const zombieEyes = new THREE.MeshBasicMaterial({ color: 0xff6a43 });
+  const zombieBoardMaterial = new THREE.MeshStandardMaterial({ color: 0x8a7251, roughness: .95 });
   const blueTeamAccent = new THREE.MeshStandardMaterial({ color: 0x55aaff, emissive: 0x123e78, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
   const redTeamAccent = new THREE.MeshStandardMaterial({ color: 0xff6659, emissive: 0x761b19, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
   const playerTeam = 'blue';
@@ -354,6 +358,75 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     { x: -27, z: 1 }, { x: 27, z: 1 }, { x: 1, z: -27 }, { x: -1, z: 27 },
   ];
 
+  function refreshZombieBarricadeVisual(id, boards) {
+    const previous = zombieBarricadeObjects.get(id) || [];
+    for (const mesh of previous) {
+      scene.remove(mesh);
+      const index = mapObjects.indexOf(mesh); if (index >= 0) mapObjects.splice(index, 1);
+      mesh.geometry.dispose();
+    }
+    const definition = ZOMBIE_BARRICADES.find(item => item.id === id);
+    if (!definition) return;
+    const meshes = [];
+    for (let index = 0; index < boards; index++) {
+      const horizontal = id === 'south-window';
+      const geometry = new THREE.BoxGeometry(horizontal ? 2.8 : .18, .18, horizontal ? .18 : 2.8);
+      const mesh = new THREE.Mesh(geometry, zombieBoardMaterial);
+      mesh.position.set(definition.position.x, .55 + index * .43, definition.position.z);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      addMapObject(mesh); meshes.push(mesh);
+    }
+    zombieBarricadeObjects.set(id, meshes);
+  }
+
+  function openZombieRoute(id) {
+    const mesh = zombieDoorMeshes.get(id);
+    const collider = zombieDoorColliders.get(id);
+    if (!mesh) return false;
+    scene.remove(mesh);
+    const mapIndex = mapObjects.indexOf(mesh); if (mapIndex >= 0) mapObjects.splice(mapIndex, 1);
+    mesh.geometry.dispose();
+    const colliderIndex = world.colliders.indexOf(collider); if (colliderIndex >= 0) world.colliders.splice(colliderIndex, 1);
+    zombieDoorMeshes.delete(id); zombieDoorColliders.delete(id);
+    if (aiSystem) {
+      aiSystem.navigation = new AINavigationGrid(world.colliders);
+      for (const agent of aiSystem.agents.values()) agent.goalCell = null;
+    }
+    return true;
+  }
+
+  function interactZombieProgression(item) {
+    if (!zombieProgression || !item || !playerAlive || !matchActive) return false;
+    if (item.type === 'weapon') {
+      const purchase = zombieProgression.purchaseWeapon(item.id);
+      if (!purchase) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
+      equippedLoadout = { ...equippedLoadout, primary: purchase.weaponId };
+      weaponSystem.setLoadout(equippedLoadout);
+      const station = zombieStationObjects.find(entry => entry.id === item.id);
+      if (station) station.ring.material.color.setHex(0x394342);
+      $('aim-status').textContent = purchase.name + ' ACQUIRED · LOADOUT UPDATED';
+      renderWeaponHud();
+    } else if (item.type === 'ammo') {
+      if (!zombieProgression.purchaseAmmo()) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
+      const activeId = weaponSystem.snapshot().id;
+      for (const id of [...new Set([equippedLoadout.primary, equippedLoadout.secondary])]) weaponSystem.selectWeapon(id, { resetAmmo: true });
+      weaponSystem.selectWeapon([equippedLoadout.primary, equippedLoadout.secondary].includes(activeId) ? activeId : equippedLoadout.primary);
+      $('aim-status').textContent = 'AMMUNITION RESUPPLIED · PRIMARY AND SECONDARY';
+      renderWeaponHud();
+    } else if (item.type === 'route') {
+      if (!zombieProgression.unlockRoute(item.id)) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
+      openZombieRoute(item.id);
+      $('aim-status').textContent = item.name + ' UNLOCKED · NEW SECTOR ACCESSIBLE';
+    } else if (item.type === 'barricade') {
+      const repaired = zombieProgression.repairBarricade(item.id);
+      if (!repaired) { $('aim-status').textContent = 'INSUFFICIENT POINTS OR BARRICADE AT FULL STRENGTH'; return false; }
+      refreshZombieBarricadeVisual(item.id, repaired.boards);
+      $('aim-status').textContent = item.name + ' REINFORCED · ' + repaired.boards + '/' + repaired.maxBoards + ' BOARDS';
+    }
+    renderZombiesHud();
+    return true;
+  }
+
   function makeZombieModel(id, spawn, health) {
     const group = new THREE.Group();
     const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.39, .72, 4, 8), zombieCloth);
@@ -402,13 +475,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombies.set(event.id, { agent, ...visual, baseSpeed: event.stats.speed, attackDamage: event.stats.damage, attackCooldown: .55 + (event.index % 3) * .12 });
   }
 
-  function removeZombie(id) {
+  function removeZombie(id, { headshot = false } = {}) {
     const zombie = zombies.get(id);
     if (!zombie) return;
     aiSystem?.removeAgent(id);
     disposeZombieModel(zombie.group);
     zombies.delete(id);
     zombieWaves?.registerKill();
+    zombieProgression?.awardKill({ headshot });
     zombieMatchKills++;
     playerKills++;
     $('aim-status').textContent = 'HOSTILE CONTAINMENT UNIT NEUTRALIZED';
@@ -420,6 +494,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-wave').textContent = String(state.wave).padStart(2, '0');
     $('zombies-count').textContent = String(state.pending + state.active).padStart(2, '0');
     $('zombies-kills').textContent = String(zombieMatchKills).padStart(3, '0');
+    $('zombies-points').textContent = String(zombieProgression?.points || 0).padStart(5, '0');
+    const nearby = zombieProgression?.nearestInteractable(player.position);
+    $('zombies-interaction').textContent = nearby
+      ? 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
+      : 'E / X  ·  INTERACT WITH STATIONS, GATES OR BARRICADES';
     $('zombies-health').textContent = Math.ceil(playerHealth) + '%';
     $('zombies-health-fill').style.width = playerHealth + '%';
     $('zombies-phase').textContent = state.phase === 'intermission'
@@ -435,11 +514,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie(event);
       if (event.type === 'wave-start') $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
-      if (event.type === 'wave-clear') $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · RELOAD AND PREPARE';
+      if (event.type === 'wave-clear') {
+        const bonus = zombieProgression?.awardWaveClear(event.wave);
+        $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
+      }
     }
     for (const zombie of zombies.values()) {
       if (zombie.agent.patrolPoints[0]) zombie.agent.patrolPoints[0].copy(player.position);
       zombie.stunnedRemaining = Math.max(0, zombie.stunnedRemaining - dt);
+      zombie.barricadeAttackCooldown = Math.max(0, (zombie.barricadeAttackCooldown || 0) - dt);
       zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed;
     }
     aiSystem.update(dt, playerAlive ? player.position : null);
@@ -461,6 +544,16 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         $('aim-status').textContent = 'PULSE MINE TRIGGERED';
       }
       const distance = zombie.agent.position.distanceTo(player.position);
+      if (playerAlive && zombie.stunnedRemaining <= 0 && zombie.barricadeAttackCooldown <= 0 && zombieProgression) {
+        for (const barricade of ZOMBIE_BARRICADES) {
+          const boards = zombieProgression.snapshot().barricades[barricade.id];
+          if (boards > 0 && player.position.distanceTo(new THREE.Vector3(barricade.position.x, .08, barricade.position.z)) <= 7 && zombie.agent.position.distanceTo(new THREE.Vector3(barricade.position.x, .08, barricade.position.z)) <= 1.9) {
+            const damaged = zombieProgression.damageBarricade(barricade.id);
+            if (damaged) { refreshZombieBarricadeVisual(barricade.id, damaged.boards); zombie.barricadeAttackCooldown = 1.6; $('aim-status').textContent = barricade.name + ' BARRICADE UNDER ATTACK'; }
+            break;
+          }
+        }
+      }
       if (playerAlive && zombie.stunnedRemaining <= 0 && distance <= 1.75 && zombie.attackCooldown <= 0 && zombieAttackGrace <= 0) {
         zombie.attackCooldown = 1.15;
         zombieAttackGrace = .48;
@@ -497,6 +590,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     pendingPlayerShot = null; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     aiSystem = new AISystem({ colliders: world.colliders });
     zombieWaves = new ZombieWaveSystem();
+    zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0;
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
@@ -817,7 +911,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieWaves?.end();
     const state = zombieWaves?.snapshot();
     const save = loadSave();
+    const runProgress = zombieProgression?.snapshot();
     save.profile.zombieKills = (save.profile.zombieKills || 0) + zombieMatchKills;
+    save.profile.zombiePointsEarned = (save.profile.zombiePointsEarned || 0) + (runProgress?.totalEarned || 0);
+    save.profile.zombieWeaponsPurchased = (save.profile.zombieWeaponsPurchased || 0) + (runProgress?.purchasedWeapons.length || 0);
+    save.profile.zombieDoorsUnlocked = (save.profile.zombieDoorsUnlocked || 0) + (runProgress?.unlockedDoors.length || 0);
+    save.profile.zombieBarricadesRepaired = (save.profile.zombieBarricadesRepaired || 0) + (runProgress?.barricadeRepairs || 0);
     save.profile.highestWave = Math.max(save.profile.highestWave || 0, state?.wave || 1);
     save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
@@ -919,7 +1018,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (shot.id === 'closeout-blade' && hit.distance > 3.5) return;
       zombie.health = Math.max(0, zombie.health - (headshot ? Math.min(zombie.maxHealth, baseDamage + 20) : baseDamage));
       $('aim-status').textContent = headshot ? 'CRITICAL HIT · HOSTILE' : 'HOSTILE HIT';
-      if (zombie.health <= 0) removeZombie(hit.object.userData.enemyId);
+      if (zombie.health <= 0) removeZombie(hit.object.userData.enemyId, { headshot });
       return;
     }
     const enemy = enemies.get(hit.object.userData.enemyId);
