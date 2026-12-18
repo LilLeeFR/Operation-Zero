@@ -642,7 +642,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         if (zombie.telegraphRing) {
           zombie.telegraphRing.visible = warning.warningRemaining > 0;
           zombie.telegraphRing.scale.setScalar(warning.warningRemaining > 0 ? warning.warningRadius : 1);
-          zombie.telegraphRing.material.opacity = warning.warningRemaining > 0 ? .42 + .45 * (1 - warning.warningRemaining / Math.max(.01, zombie.bossController.snapshot().warningRemaining || .01)) : .0;
+          zombie.telegraphRing.material.opacity = warning.warningRemaining > 0 ? .42 + .45 * (1 - warning.warningRemaining / Math.max(.01, warning.warningDuration)) : .0;
         }
         for (const event of bossEvents) {
           if (event.type === 'phase-change') { $('aim-status').textContent = 'WARDEN ' + event.label; zombieBossWarning = event.label; }
