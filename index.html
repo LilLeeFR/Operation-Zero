@@ -46,6 +46,23 @@
         <div class="reticle" aria-hidden="true"><i></i><b></b></div>
         <div class="hud-bottom" id="control-prompts"><span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>SHIFT <em>SPRINT</em></span><span>SPACE <em>JUMP</em></span><span>ESC <em>PAUSE</em></span></div>
       </section>
+      <section id="ffa-hud" aria-label="Free for All match status">
+        <div class="ffa-stat"><span>ELIMINATIONS</span><strong id="ffa-kills">00</strong></div>
+        <div class="ffa-stat"><span>RIVAL LEAD</span><strong id="ffa-leader">00</strong></div>
+        <div class="ffa-stat"><span>TIME</span><strong id="ffa-time">4:00</strong></div>
+        <div class="ffa-stat"><span>LOSSES</span><strong id="ffa-deaths">00</strong></div>
+        <div class="ffa-health"><div><span>PLAYER CONDITION</span><strong id="ffa-health-value">100%</strong></div><div class="ffa-health-track"><i id="ffa-health-fill"></i></div></div>
+      </section>
+      <section id="ffa-result" role="dialog" aria-modal="true" aria-labelledby="ffa-result-title">
+        <div class="pause-card">
+          <div class="tag">OPERATION ZERO // FREE-FOR-ALL</div>
+          <h2 id="ffa-result-title">MATCH COMPLETE</h2>
+          <p id="ffa-result-summary">MATCH RESULTS</p>
+          <button class="btn" id="ffa-rematch" type="button">PLAY AGAIN</button>
+          <button class="btn" id="ffa-menu" type="button">RETURN TO MAIN MENU</button>
+          <div class="range-note">A SELECT · B RETURN · MENU PAUSE</div>
+        </div>
+      </section>
       <section id="range-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
         <div class="pause-card">
           <div class="tag">OPERATION ZERO // STAGE 03</div>
