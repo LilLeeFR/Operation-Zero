@@ -3,8 +3,8 @@
 A solo first-person action game built with Three.js and browser-native JavaScript modules.
 
 ## Current build
-- Source version: 1.0.0
-- Current stage: Stage 10 Search and Destroy / Gun Game complete at source-review and isolated-rules-test level; Stage 11 map development is next.
+- Source version: 1.1.0
+- Current stage: Stage 11 map development complete at source/data-review level; Stage 12 loadouts, equipment and perks is next.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -21,12 +21,13 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Solo Domination, Hardpoint, Kill Confirmed and King of the Hill: 3v3 team matches with capture/hold scoring, hardpoint rotation, visible dog tags, AI objective routing, objective HUD, match results and saved statistics
 - Solo Search and Destroy: alternating 3v3 attack/defend rounds, one life per operator per round, two plant sites, hold-to-plant/defuse, bomb countdown and first-to-four round wins
 - Solo Gun Game: five AI rivals, eight weapon tiers, player/AI advancement on eliminations, final melee tier, timer fallback and saved statistics
+- Ten original multiplayer maps selectable from PLAY, plus the preserved Training Compound: Dustline Outpost, Floodgate, Blacksite 09, Iron Foundry, North Overpass, Redstone Quarry, Grey Harbor, Skyline Relay, Coldwatch Observatory and Echo Scrapyard. Each has its own procedural arena layout, cover, landmarks, collision, spawns, AI patrols and objective/site coordinates.
 
 ## Planned
-Additional maps, zombies, loadouts, progression, full audio/visual polish, performance optimization and release verification are listed in `MASTER_ROADMAP.md`.
+Zombies, loadouts, progression, detailed final art/audio polish, performance optimization and release verification are listed in `MASTER_ROADMAP.md`.
 
 ## Verification
-JavaScript syntax compilation and source integration checks passed for Stages 8–10. Isolated tests passed for team targeting, Stage 9 objective rules, Stage 10 round/plant/defuse/timeout/elimination rules, Gun Game progression, weapon selection and save migration. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
+JavaScript syntax compilation and source integration checks passed for Stages 8–11. Stage 11 map-data tests verified ten unique multiplayer arenas, eleven selectable environments including Training, unobstructed spawn/objective/site positions and grid-route reachability. Isolated tests passed for team targeting, Stage 9 objective rules, Stage 10 round/plant/defuse/timeout/elimination rules, Gun Game progression, weapon selection and save migration. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `MAP_DATABASE.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
 
 ## Static hosting
 No framework build command is configured. Publish the repository root with `index.html` as the entry page. Menu music is optional and is not included in this export.
