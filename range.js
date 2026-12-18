@@ -132,7 +132,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         landmark(0,3,-25,10,6,2,olive,false); landmark(0,3,25,10,6,2,olive,false);
       } else if(activeMap.id==='harbor'){
         landmark(-25,5,-8,2,10,2,orange,false); landmark(-17,5,-8,2,10,2,orange,false);
-        landmark(-21,10,-8,10,.5,1,orange,false); landmark(21,2.4,24,9,4.8,5,steel);
+        landmark(-21,10,-8,10,.5,1,orange,false); landmark(21,2.4,24,9,4.8,5,steel,false);
       } else if(activeMap.id==='relay'){
         for(const [x,z] of [[-24,-22],[24,-22],[-24,22],[24,22]]){
           const mast=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,13,8),steel);mast.position.set(x,6.5,z);addMapObject(mast);
