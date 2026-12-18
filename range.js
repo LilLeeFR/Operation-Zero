@@ -7,6 +7,7 @@ import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
+import { ZombieWaveSystem } from './zombie-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -71,6 +72,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const mapObjects = [];
   const mapOwnedMaterials = [];
   let activeMap = getMapDefinition('training');
+  let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
   function addMapObject(mesh) { scene.add(mesh); mapObjects.push(mesh); return mesh; }
 
@@ -164,6 +166,39 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
   buildMapGeometry('training');
 
+  function buildZombieArena() {
+    buildMapGeometry('blacksite');
+    const quarantine = new THREE.MeshStandardMaterial({ color: 0x34423f, roughness: 0.86, metalness: 0.18 });
+    const hazard = new THREE.MeshStandardMaterial({ color: 0x8e4b27, roughness: 0.7, emissive: 0x351307 });
+    mapOwnedMaterials.push(quarantine, hazard);
+    block([-15, 1.7, -5], [1.2, 3.4, 23], quarantine);
+    block([15, 1.7, -5], [1.2, 3.4, 23], quarantine);
+    block([-8, 1.4, 13], [10, 2.8, 1.1], steel);
+    block([8, 1.4, 13], [10, 2.8, 1.1], steel);
+    block([-8, 1.4, -20], [10, 2.8, 1.1], steel);
+    block([8, 1.4, -20], [10, 2.8, 1.1], steel);
+    for (const x of [-23, 23]) for (const z of [-16, 0, 16]) {
+      block([x, 1.4, z], [4.5, 2.8, 5.5], quarantine);
+      block([x, 2.9, z], [4.8, .18, 5.8], hazard, { collision: false });
+    }
+    for (const x of [-10, 10]) {
+      const alarm = new THREE.PointLight(0xff5538, 2.1, 17, 2);
+      alarm.position.set(x, 4.5, -2);
+      addMapObject(alarm);
+    }
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.6, 3.6, 12), quarantine);
+    core.position.set(0, 1.8, -4);
+    core.castShadow = true;
+    addMapObject(core);
+    world.addStaticMesh(core);
+    activeMap.name = 'QUARANTINE YARD';
+    scene.background.setHex(0x111a1a);
+    scene.fog = new THREE.FogExp2(0x111a1a, 0.018);
+    sun.color.setHex(0x9db8b1);
+    sun.intensity = 1.25;
+    zombieArenaBuilt = true;
+  }
+
   const player = await world.addPlayer({
     camera, canvas, feet: [activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z], height: 1.8, radius: 0.32,
     view: 'first', speed: 5.2, runSpeed: 8, jumpSpeed: 6.25,
@@ -188,6 +223,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const objectiveTagMeshes = new Map();
   scene.add(objectiveMarkerGroup);
   const enemies = new Map();
+  const zombies = new Map();
+  let zombieWaves = null;
+  let zombieMatchKills = 0;
+  let zombieElapsed = 0;
+  let zombieAttackGrace = 0;
   const botRecords = new Map();
   const respawnTimers = new Map();
   const playerSpawn = new THREE.Vector3(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
@@ -200,6 +240,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     new THREE.MeshStandardMaterial({ color: 0x5d6258, roughness: 0.8, metalness: 0.25, emissive: 0x0c100a }),
   ];
   const enemyAccent = new THREE.MeshStandardMaterial({ color: 0xff813d, emissive: 0x8b2d08, emissiveIntensity: 1.4, metalness: 0.35, roughness: 0.4 });
+  const zombieSkin = new THREE.MeshStandardMaterial({ color: 0x718477, roughness: 0.94, metalness: 0.02 });
+  const zombieCloth = new THREE.MeshStandardMaterial({ color: 0x283733, roughness: 0.96 });
+  const zombieEyes = new THREE.MeshBasicMaterial({ color: 0xff6a43 });
   const blueTeamAccent = new THREE.MeshStandardMaterial({ color: 0x55aaff, emissive: 0x123e78, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
   const redTeamAccent = new THREE.MeshStandardMaterial({ color: 0xff6659, emissive: 0x761b19, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
   const playerTeam = 'blue';
