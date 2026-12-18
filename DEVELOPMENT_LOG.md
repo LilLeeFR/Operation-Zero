@@ -150,3 +150,35 @@ Verify special spawn frequency and alive-cap behavior, Runner surges, Brute dama
 
 ## Next task
 Stage 16 — Player progression.
+
+## Stage 16 — Player progression (source integration complete; browser verification deferred)
+- Added `progression-system.js` as a pure, reusable XP/rank/unlock controller.
+- Cumulative XP is canonical. Player level is derived from XP, capped at Level 50; each next-level requirement is 500 + (current level − 1) × 250 XP. XP carryover supports multiple levels per completed match.
+- Rank ladder: Recruit (1), Field Operative (5), Specialist (10), Veteran (15), Elite (20), Vanguard (30), Commander (40), Apex (50).
+- Preserved standard multiplayer XP awards: victory = 100 per player elimination + 250; defeat = 75 per player elimination; draw = 75 per player elimination + 50.
+- Preserved Zombies XP awards: 20 per hostile eliminated + 50 per highest wave reached + 40 per special eliminated + 300 per Warden defeated.
+- Starter weapons are ARC CARBINE, ION SIDEARM, VANGUARD BURST, LONGWATCH DMR and CLOSEOUT BLADE. The existing Alpha/Bravo/Charlie loadouts remain valid.
+- Unlock milestones: Level 2 Flux Optic; Level 3 VECTOR PULSE; Level 4 Expanded Cell; Level 5 BREAKER SHOT and Field Operative achievement; Level 6 Pulse Capacitor; Level 7 Quick-Cycle Module; Level 8 SENTINEL RAIL; achievements at Levels 10/15/20/30/40/50.
+- Gunsmith and loadout selectors filter locked weapons/options; equip/configuration actions reject locked selections. Standard options remain available at all levels.
+- Existing equipped weapons, loadout weapons and attachments already used in saved builds are retained as unlocked during normalization so existing players do not lose access to their saved configurations.
+- Player Profile includes rank, level, XP progress, XP remaining, upcoming reward milestones, unlocked arsenal, unlocked Gunsmith options and achievements.
+- Standard and Zombies match results display XP earned, resulting level/rank, level-up state and newly unlocked reward names.
+- Save schema remains v3; existing cumulative XP, combat statistics, loadouts, weapon builds and achievements are preserved.
+- Added `PLAYER_PROGRESSION.md` and checkpoint manifest entry.
+
+## Stage 16 isolated verification
+- V8 syntax parsing passed for `progression-system.js`, `range.js`, `menu.js`, `gunsmith.js`, `loadout-system.js`, `saves.js`, `main.js` and `checkpoint.js`.
+- XP threshold tests passed at the beginning/boundary of Levels 1–5, and rank derivation passed for all eight rank milestones.
+- Fresh-profile unlock tests passed for Flux Optic (2), Vector Pulse (3), Expanded Cell (4), Breaker Shot + Field Operative achievement (5), Pulse Capacitor (6), Quick-Cycle Module (7), Sentinel Rail (8), Specialist achievement (10) and all later rank achievements through Apex (50).
+- Multi-level awards and XP carryover passed; Level 50 cap/max-rank behavior passed; duplicate rewards are not re-awarded.
+- Legacy profile normalization preserved previously equipped weapons, all saved Alpha/Bravo/Charlie weapons and attachments already present in Gunsmith builds.
+- Save migration tests passed for v1/v2/v3 profile shapes, initialized missing inventory arrays and preserved existing XP, level-related profile fields and save schema v3.
+- Isolated action checks passed for rejecting locked weapon equips, locked loadout assignments and locked Gunsmith options, then accepting each after its reward level is reached.
+- Static integration checks passed for standard multiplayer and Zombies XP formulas, reward application, result summaries, rank/XP profile display, upcoming rewards, arsenal filtering, attachment filtering and checkpoint export manifest.
+- No browser runtime, visual profile layout, actual browser localStorage, controller navigation, gameplay XP balance, live-host deployment or performance test was run. These remain deferred to Stage 22.
+
+## Stage 22 progression verification backlog
+Verify first-match and repeated-match XP awards, old-save XP-to-level normalization, every unlock boundary, rank changes, multi-level result reporting, persistence after reload, Gunsmith/loadout locked states, profile progress bar accessibility, controller focus and reset-save behavior.
+
+## Next task
+Stage 17 — Graphics and realism.
