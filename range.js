@@ -186,10 +186,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     beacon.position.set(0, 1.52, 0.25);
     beacon.userData.enemyId = id;
     group.add(beacon);
-    const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.1), new THREE.MeshBasicMaterial({ color: 0x151a18, side: THREE.DoubleSide }));
+    const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.1), enemyHealthBack);
     healthBack.position.y = 2.16;
     group.add(healthBack);
-    const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.055), new THREE.MeshBasicMaterial({ color: 0x9ac078, side: THREE.DoubleSide }));
+    const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.055), enemyHealthFill);
     healthBar.position.set(0, 2.16, 0.006);
     group.add(healthBar);
     group.position.set(spawn.x, spawn.y ?? 0.08, spawn.z);
