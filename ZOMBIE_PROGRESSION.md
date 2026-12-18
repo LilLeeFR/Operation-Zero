@@ -1,0 +1,57 @@
+# Zombies Progression — Stage 14
+
+## Economy
+
+Every run begins with 750 points. Points are earned and spent inside the current run, persist through all waves and intermissions, and reset when a new run begins.
+
+| Event | Points |
+|---|---:|
+| Hostile elimination | +100 |
+| Headshot elimination bonus | +25 |
+| Wave clear | +200 + 25 × wave number |
+
+Points are awarded once per credited elimination. Equipment eliminations award the normal elimination amount; the headshot bonus is reserved for a confirmed weapon headshot.
+
+## Weapon wall buys
+
+Each station can be purchased once per run. The selected weapon becomes the active run's primary while the selected secondary and perks remain in place.
+
+| Weapon | Cost |
+|---|---:|
+| VECTOR PULSE | 900 |
+| BREAKER SHOT | 1,100 |
+| LONGWATCH DMR | 1,400 |
+| SENTINEL RAIL | 1,800 |
+
+## Ammunition resupply
+
+The AMMUNITION RESUPPLY station costs 450 points. It refills the active run's primary and secondary weapons to their configured magazine size and starting reserve capacity.
+
+## Optional route gates
+
+| Gate | Cost | Effect |
+|---|---:|---|
+| CENTRAL ACCESS GATE | 1,200 | Opens the central shortcut |
+| RESEARCH WING GATE | 1,800 | Opens the northern shortcut |
+
+Each gate is a physical mesh with a collision box. Buying a gate removes the mesh and collider, rebuilds the live A* navigation grid and invalidates agents' cached paths. Side lanes remain available, so players are not forced to buy a gate to finish a wave.
+
+## Barricades
+
+WEST WINDOW, EAST WINDOW and SOUTH WINDOW each have four physical boards. Zombies can attack a board when they reach its window while the operator is defending nearby. Each board costs 100 points to repair. Board meshes and collision boxes update as boards are lost or restored.
+
+## Controls
+
+- Keyboard: press **E** near a station, route gate or barricade.
+- Xbox-compatible controller: press **X** near an available interaction. Outside interaction range, X remains reload.
+- The Zombies HUD shows current points and the nearest available interaction with its cost. Insufficient points are clearly indicated.
+
+## Run and profile persistence
+
+Points, purchased wall weapons, opened routes and barricade condition persist throughout a run and reset on rematch/new deployment. At run end, the profile records lifetime points earned, wall weapons purchased, route gates unlocked and barricade repairs. The run results also show points earned/spent and purchases.
+
+Save schema remains v3. Older profiles receive zero defaults for the new counters without losing existing progression.
+
+## Verification boundary
+
+The progression module passed isolated tests for economy rewards, purchases, duplicate purchase prevention, insufficient funds, ammo resupply, route unlocks, barricade repair limits, board damage/repair and save compatibility. Static source checks covered range integration, route collider removal, A* rebuild, barricade collision refresh, E/X interactions and UI/profile references. Browser gameplay, rendered collisions, actual AI route/barricade behavior, controller hardware, browser storage, balance, live-host and performance have not been verified and remain in the Stage 22 QA backlog.
