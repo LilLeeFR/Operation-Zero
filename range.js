@@ -196,7 +196,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     addMapObject(core);
     world.addStaticMesh(core);
     for (const gate of ZOMBIE_ROUTE_GATES) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(62, 4.4, .85), hazard);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(12, 4.4, .85), hazard);
       mesh.position.set(gate.position.x, 2.2, gate.position.z);
       mesh.castShadow = true; mesh.receiveShadow = true;
       addMapObject(mesh);
