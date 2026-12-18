@@ -41,7 +41,7 @@ function profileHtml() {
   const save = loadSave();
   const profile = save.profile;
   const accuracy = profile.shots ? Math.round((profile.hits / profile.shots) * 100) : 0;
-  const rows = [['Level', profile.level], ['Eliminations', profile.kills], ['Deaths', profile.deaths || 0], ['Matches', profile.matches], ['Wins', profile.wins], ['Losses', profile.losses], ['Team Matches', profile.teamMatches || 0], ['Team Wins', profile.teamWins || 0], ['Team Losses', profile.teamLosses || 0], ['Team Draws', profile.teamDraws || 0], ['Objective Matches', profile.objectiveMatches || 0], ['Objective Wins', profile.objectiveWins || 0], ['Objective Losses', profile.objectiveLosses || 0], ['Objective Draws', profile.objectiveDraws || 0], ['Search & Destroy Matches', profile.searchDestroyMatches || 0], ['Search & Destroy Wins', profile.searchDestroyWins || 0], ['Gun Game Matches', profile.gunGameMatches || 0], ['Gun Game Wins', profile.gunGameWins || 0], ['Accuracy', `${accuracy}%`], ['Headshots', profile.headshots], ['Zombies eliminated', profile.zombieKills], ['Highest zombie wave', profile.highestWave], ['Zombies matches', profile.zombieMatches || 0], ['Zombies deaths', profile.zombieDeaths || 0], ['Unlocked weapons', save.unlockedWeapons.length], ['Achievements', save.achievements.length]];
+  const rows = [['Level', profile.level], ['Eliminations', profile.kills], ['Deaths', profile.deaths || 0], ['Matches', profile.matches], ['Wins', profile.wins], ['Losses', profile.losses], ['Team Matches', profile.teamMatches || 0], ['Team Wins', profile.teamWins || 0], ['Team Losses', profile.teamLosses || 0], ['Team Draws', profile.teamDraws || 0], ['Objective Matches', profile.objectiveMatches || 0], ['Objective Wins', profile.objectiveWins || 0], ['Objective Losses', profile.objectiveLosses || 0], ['Objective Draws', profile.objectiveDraws || 0], ['Search & Destroy Matches', profile.searchDestroyMatches || 0], ['Search & Destroy Wins', profile.searchDestroyWins || 0], ['Gun Game Matches', profile.gunGameMatches || 0], ['Gun Game Wins', profile.gunGameWins || 0], ['Accuracy', `${accuracy}%`], ['Headshots', profile.headshots], ['Zombies eliminated', profile.zombieKills], ['Highest zombie wave', profile.highestWave], ['Zombies matches', profile.zombieMatches || 0], ['Zombies deaths', profile.zombieDeaths || 0], ['Zombies points earned', profile.zombiePointsEarned || 0], ['Zombies weapons purchased', profile.zombieWeaponsPurchased || 0], ['Zombies routes unlocked', profile.zombieDoorsUnlocked || 0], ['Zombies barricade repairs', profile.zombieBarricadesRepaired || 0], ['Unlocked weapons', save.unlockedWeapons.length], ['Achievements', save.achievements.length]];
   return `<table>${rows.map(row => `<tr><td>${row[0]}</td><td><b>${row[1]}</b></td></tr>`).join('')}</table><br><button class="btn" id="reset-save" type="button">RESET SAVE DATA</button>`;
 }
 
@@ -258,7 +258,7 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v1.3.0 · STAGE 13 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    ? 'v1.4.0 · STAGE 14 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
     : 'v1.2.0 · STAGE 12 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
