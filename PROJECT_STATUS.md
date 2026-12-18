@@ -22,7 +22,7 @@ LAST_COMPLETED_STAGE: 07 — Free-For-All integration (source review complete; r
 - Automatic build saving, equip selection, live stat preview and save schema v1-to-v2 migration.
 
 ## Stage 6 — AI architecture
-- `ai-system.js` provides A* navigation over a grid generated from world AABB colliders, line-of-sight/FOV perception, patrol/investigate/engage/disabled states, per-agent target resolution, lifecycle events and snapshots.
+- `ai-system.js` provides binary-heap A* navigation over a grid generated from world AABB colliders, per-agent target resolution, line-of-sight/FOV perception, patrol/investigate/engage/disabled states, per-agent target resolution, lifecycle events and snapshots.
 - Integration contract documented in `AI_ARCHITECTURE.md`.
 
 ## Stage 7 — Free-For-All
@@ -48,7 +48,7 @@ LAST_COMPLETED_STAGE: 07 — Free-For-All integration (source review complete; r
 - Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
 
 ## Tests and evidence
-- JavaScript source syntax parsing passed for range, AI, menu, main, weapon and save modules after stripping module import/export declarations for parser validation.
+- JavaScript source syntax parsing passed for range, AI, menu, main, weapon and save modules after stripping module import/export declarations for parser validation. A mock-vector AI navigation check verified a route around a partial wall, walkable path cells, blocked/open line of sight, duplicate-ID rejection and agent removal.
 - Reviewed required FFA DOM IDs, mode forwarding, AI target resolver, nearest-hit obstruction, match-save path, result actions and cleanup paths.
 - No browser runtime, physical controller, live-host or performance test was run.
 
