@@ -30,3 +30,9 @@ Stage 6 establishes reusable AI foundations only. It does not add live opponents
 - Agents currently navigate and react to perception only. Combat decisions, projectile/hit resolution, health, animation, sound, team objectives and spawn selection are later-stage integrations.
 - Navigation is a flat, four-neighbor grid over the current single-level test map. It does not support stairs, jumping, moving obstacles or multi-floor navigation.
 - A* and perception are source-reviewed only. Browser performance and actual navigation around the authored cover must be checked in Stage 22.
+
+
+## Team-aware target selection
+- `selectEnemyTarget(agent, candidates, canSee, maxDistance)` selects the nearest visible opponent within range.
+- It excludes the acting agent and any candidate carrying the same team identifier.
+- FFA continues to work by assigning each rival a unique team identifier; Team Deathmatch uses shared BLUE/RED identifiers to prevent friendly targeting.
