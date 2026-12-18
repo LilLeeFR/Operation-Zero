@@ -291,6 +291,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     objectiveSystem = OBJECTIVE_DEFINITIONS[activeMode]
       ? new ObjectiveModeSystem({ mode: activeMode, onEvent: event => {
           if (event.type === 'zone-captured') $('aim-status').textContent = `${event.team.toUpperCase()} CAPTURED ZONE ${event.zone}`;
+          if (event.type === 'zone-neutralized') $('aim-status').textContent = `${event.team.toUpperCase()} NEUTRALIZED ZONE ${event.zone}`;
           if (event.type === 'tag-confirmed') $('aim-status').textContent = 'DOG TAG CONFIRMED';
           if (event.type === 'tag-denied') $('aim-status').textContent = 'DOG TAG DENIED';
           if (event.type === 'point-rotated') $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
