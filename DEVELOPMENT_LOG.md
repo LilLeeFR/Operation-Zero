@@ -1,28 +1,33 @@
 # Operation Zero Development Log
 
 ## Stage 3 — Controller implementation (source review complete; runtime verification deferred)
-- Added Gamepad API polling, connection/reconnection, Xbox-compatible mappings, controller-only navigation, remapping, dead zone, sensitivity, vibration preference and saved settings.
-- Corrected polling-detected disconnect fallback to reset input source to keyboard/mouse.
-- Recreated missing range-controller compatibility API with lightweight Three.js AABB collision; runtime verification deferred to Stage 22.
+- Added Gamepad API detection, controller navigation, Xbox-compatible action map, remapping and persistent preferences.
+- Corrected polling-detected disconnect fallback to reset active input source to keyboard/mouse.
 
 ## Stage 4 — Weapon architecture (source review complete; runtime verification deferred)
-- Added standalone fictional weapon catalog/state module with magazine/reserve state, cooldown, reload, aim, switching, snapshots and events.
-- Integrated controller/mouse fire and aim, keyboard/controller reload and switching, and weapon/ammo HUD.
+- Added standalone fictional weapon catalog/state architecture, magazine/reserve state, cooldown, reload, aim, switching, snapshots and events.
+- Integrated mouse/controller fire and aim, keyboard/controller reload and switching, and weapon/ammo HUD.
 
 ## Stage 5 — Gunsmith (source review complete; runtime verification deferred)
-- Added `gunsmith.js` with per-platform configuration storage and equipped-platform selection.
-- Replaced the WEAPONS placeholder with a controller-navigable workbench, configuration slots, effect descriptions, stat preview and equip action.
-- Added fictional upgrades and save schema v1-to-v2 migration; WeaponSystem applies configured values.
+- Added per-platform saved fictional builds, three configuration slots, effect descriptions, stat previews and equip action.
+- Added save schema v1-to-v2 migration; WeaponSystem applies saved capacity, firing interval, reload timing and aim view.
 
 ## Stage 6 — AI architecture (source review complete; runtime verification deferred)
-- Added `ai-system.js`: AI state constants, A* navigation grid from static AABB colliders, line-of-sight/FOV perception, patrol/investigate/engage state machine, and multi-agent lifecycle manager.
-- Added staggered perception updates, last-known target tracking and a simulation-time-bounded investigation window.
-- Added unique IDs, state/lifecycle events, snapshots and disposal.
-- Documented module usage and integration boundaries in `AI_ARCHITECTURE.md`.
-- Intentionally did not spawn opponents or add combat here; Stage 7 integrates agents into FFA.
+- Added A* navigation grid from static AABB colliders, LOS/FOV perception, patrol/investigate/engage/disabled state machine, target resolver, agent lifecycle events and snapshots.
+- Added `AI_ARCHITECTURE.md` integration contract.
+
+## Stage 7 — Free-For-All (source integration and syntax review complete; runtime verification deferred)
+- Added Training/FFA deployment selection and passed selected mode through main menu into the range.
+- Spawned four distinct low-poly AI rivals in the existing compound, with patrol routes, per-agent targeting, line-of-sight/FOV checks and rival-vs-rival/player engagements.
+- Added player camera-ray hitscan using nearest scene intersection so solid map geometry blocks hits; fictional weapon profile damage and head-hit balance.
+- Added rival health bars, elimination/respawn, rival score tracking, player health/damage/respawn and brief respawn protection.
+- Added four-minute/20-elimination match rules, FFA status HUD, win/loss result overlay, rematch and return flow with controller navigation.
+- Completed match results persist profile match totals, kills/deaths, shots/hits/headshots and XP; missing death stat is defaulted for existing save profiles.
+- Added `FFA_MODE.md` for rules, controls, implementation contract and limitations.
+- Parsed changed JavaScript modules for syntax and reviewed FFA DOM IDs and key integration paths. No browser or controller test was run.
 
 ## Stage 22 verification backlog
-Run browser/controller/gameplay matrix, test navigation around cover, LOS occlusion, state transitions, frame pacing and all earlier systems. Record actual outcomes before release.
+Verify actual AI navigation around cover, visibility/occlusion, rival-vs-rival engagement, hit registration, player/rival respawns, match clock/score rules, result screen, rematch, save persistence, keyboard/mouse and controller-only play, plus performance. Fix issues and record actual outcomes.
 
 ## Next task
-Stage 7 — FFA integration.
+Stage 8 — team modes.
