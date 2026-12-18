@@ -21,7 +21,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Solo Domination, Hardpoint, Kill Confirmed and King of the Hill: 3v3 team matches with capture/hold scoring, hardpoint rotation, visible dog tags, AI objective routing, objective HUD, match results and saved statistics
 - Solo Search and Destroy: alternating 3v3 attack/defend rounds, one life per operator per round, two plant sites, hold-to-plant/defuse, bomb countdown and first-to-four round wins
 - Solo Gun Game: five AI rivals, eight weapon tiers, player/AI advancement on eliminations, final melee tier, timer fallback and saved statistics
-- Ten original multiplayer maps selectable from PLAY, plus the preserved Training Compound: Dustline Outpost, Floodgate, Blacksite 09, Iron Foundry, North Overpass, Redstone Quarry, Grey Harbor, Skyline Relay, Coldwatch Observatory and Echo Scrapyard. Each has its own procedural arena layout, cover, landmarks, collision, spawns, AI patrols and objective/site coordinates.
+- `map-system.js` supplies ten original multiplayer maps selectable from PLAY, plus the preserved Training Compound: Dustline Outpost, Floodgate, Blacksite 09, Iron Foundry, North Overpass, Redstone Quarry, Grey Harbor, Skyline Relay, Coldwatch Observatory and Echo Scrapyard. Each has its own procedural arena layout, cover, landmarks, collision, spawns, AI patrols and objective/site coordinates.
 
 ## Planned
 Zombies, loadouts, progression, detailed final art/audio polish, performance optimization and release verification are listed in `MASTER_ROADMAP.md`.
