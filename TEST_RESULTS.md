@@ -72,7 +72,7 @@
 - V8 syntax parsing passed for `range.js`, `menu.js`, `zombie-system.js`, `ai-system.js`, `saves.js`, `main.js` and `checkpoint.js` after stripping module import/export declarations for parser validation.
 - Isolated `ZombieWaveSystem` tests passed: starts in ready state; Wave 1 emits six unique spawns; all six eliminations complete the wave; an eight-second intermission advances to Wave 2; Wave 2 has eight pending hostiles and scaled health (115), speed (1.925) and damage (13.35); simultaneous active-hostile count remains capped at six in the tested early waves; end transitions to complete.
 - Static integration checks passed for Zombies deployment button, independent mode selection, Quarantine Yard geometry, player-following A* patrol destinations, Zombie weapon raycast/head-hit handling, hostile elimination, wave spawn/update/kill registration, contact damage and player-defeat result flow.
-- Static checks passed for dedicated Zombies HUD IDs and update wiring, tactical hostiles marking/stun, Arc Charge/Pulse Mine area damage, save counters and Player Profile display.
+- Static checks passed for dedicated Zombies HUD IDs and update wiring, tactical hostiles marking/stun, Fortified contact-damage reduction, Arc Charge/Pulse Mine area damage, save counters and Player Profile display.
 - HTML has no duplicate IDs; every literal DOM ID referenced by range.js exists.
 - No browser runtime, actual AI pathfinding/collision, physical controller, browser save persistence, match balance, live-host or performance test was run. All remain deferred to Stage 22.
 
