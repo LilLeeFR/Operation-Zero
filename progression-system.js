@@ -142,5 +142,10 @@ export function isAttachmentUnlocked(save, id) {
 
 export function getUpcomingRewards(save, limit = 5) {
   const level = getProgressionSnapshot(save).level;
-  return PROGRESSION_REWARDS.filter(reward => reward.level > level).slice(0, Math.max(0, limit));
+  return PROGRESSION_REWARDS.filter(reward => {
+    if (reward.level <= level) return false;
+    const owned = reward.type === 'weapon' ? save?.unlockedWeapons
+      : reward.type === 'attachment' ? save?.unlockedAttachments : save?.achievements;
+    return !owned?.includes(reward.id);
+  }).slice(0, Math.max(0, limit));
 }
