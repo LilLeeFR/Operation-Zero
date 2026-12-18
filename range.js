@@ -124,6 +124,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let activeMode = 'training';
   let aiSystem = null;
   let objectiveSystem = null;
+  let lastObjectiveTargetId = null;
   const objectiveMarkerGroup = new THREE.Group();
   const objectiveMarkers = new Map();
   const objectiveTagMeshes = new Map();
@@ -293,10 +294,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           if (event.type === 'point-rotated') $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
         } }) : null;
     objectiveMarkerGroup.visible = Boolean(objectiveSystem);
+    lastObjectiveTargetId = objectiveSystem?.activeZone?.id || null;
     for (const child of [...objectiveMarkerGroup.children]) {
       objectiveMarkerGroup.remove(child);
-      child.geometry?.dispose();
-      if (child.material && !Array.isArray(child.material)) child.material.dispose();
+      child.traverse(object => { object.geometry?.dispose(); if (object.material && !Array.isArray(object.material)) object.material.dispose(); });
     }
     objectiveMarkers.clear();
     if (objectiveSystem) {
@@ -442,6 +443,29 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         const definition = enemySpawns.find(item => item.id === id);
         if (definition) spawnEnemy(definition);
       } else respawnTimers.set(id, next);
+    }
+    if (objectiveSystem && (activeMode === 'hardpoint' || activeMode === 'king-of-hill')) {
+      const zone = objectiveSystem.activeZone;
+      if (zone && zone.id !== lastObjectiveTargetId) {
+        lastObjectiveTargetId = zone.id;
+        for (const enemy of enemies.values()) {
+          if (enemy.agent.patrolPoints.length) enemy.agent.patrolPoints[0].set(zone.x, 0.08, zone.z);
+          enemy.agent.patrolIndex = 0; enemy.agent.goalCell = null;
+        }
+      }
+    }
+    if (objectiveSystem?.mode === 'kill-confirmed' && objectiveSystem.tags.length) {
+      for (const enemy of enemies.values()) {
+        if (!enemy.agent.patrolPoints.length) continue;
+        let nearest = objectiveSystem.tags[0].position;
+        let distance = enemy.agent.position.distanceTo(nearest);
+        for (const tag of objectiveSystem.tags) {
+          const nextDistance = enemy.agent.position.distanceTo(tag.position);
+          if (nextDistance < distance) { nearest = tag.position; distance = nextDistance; }
+        }
+        enemy.agent.patrolPoints[0].copy(nearest);
+        enemy.agent.patrolIndex = 0; enemy.agent.goalCell = null;
+      }
     }
     const targetForAgent = agent => {
       const candidates = [{ id: 'player', team: playerTeam, position: player.position }, ...[...enemies.entries()].map(([id, enemy]) => ({ id, team: enemy.team, position: enemy.agent.position }))];
