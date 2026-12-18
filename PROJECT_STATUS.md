@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 16 — Player progression
-LAST_COMPLETED_STAGE: 15 — Special zombies and bosses (Runner, Brute, Screamer and three-phase Warden boss; telegraphed shockwaves, boss HUD, rewards and saved lifetime counters; isolated behavior tests passed; browser QA deferred to Stage 22)
+CURRENT_STAGE: 17 — Graphics and realism
+LAST_COMPLETED_STAGE: 16 — Player progression (shared XP, Level 1–50, eight operator ranks, persistent weapon/Gunsmith unlocks, milestone achievements and profile progress UI; isolated tests passed; browser QA deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -120,8 +120,22 @@ LAST_COMPLETED_STAGE: 15 — Special zombies and bosses (Runner, Brute, Screamer
 - Added lifetime Player Profile counters for special enemies eliminated and Warden bosses defeated. Run results include special/boss totals. Save schema remains v3; older profiles receive zero defaults.
 - Added `ZOMBIE_SPECIALS.md` and `zombie-specials.js` to the project source manifest.
 
+## Stage 16 — Player progression
+- Added `progression-system.js` as the shared global progression controller for all multiplayer deployments and Zombies.
+- Cumulative XP is canonical; player level is derived from XP to avoid independent level/XP drift. Maximum level is 50.
+- Level-up cost follows 500 + (current level − 1) × 250 XP. Excess XP carries through multiple levels in one match.
+- Operator ranks: Recruit (1), Field Operative (5), Specialist (10), Veteran (15), Elite (20), Vanguard (30), Commander (40), Apex (50).
+- Preserved existing XP formulas: standard victory = player eliminations × 100 + 250; defeat = player eliminations × 75; draw = player eliminations × 75 + 50. Zombies = hostile eliminations × 20 + highest wave × 50 + special eliminations × 40 + Warden defeats × 300.
+- Starter weapons remain available: ARC CARBINE, ION SIDEARM, VANGUARD BURST, LONGWATCH DMR and CLOSEOUT BLADE. Existing equipped weapons, saved loadout weapons and Gunsmith attachments are retained as unlocked when normalizing older saves.
+- Milestone rewards: Level 2 Flux Optic; Level 3 VECTOR PULSE; Level 4 Expanded Cell; Level 5 BREAKER SHOT and Field Operative achievement; Level 6 Pulse Capacitor; Level 7 Quick-Cycle Module; Level 8 SENTINEL RAIL; rank achievements at Levels 10, 15, 20, 30, 40 and 50.
+- Locked weapon platforms are hidden from Gunsmith and primary/secondary loadout selectors. Gunsmith and loadout save actions reject locked selections. Standard Gunsmith options remain available at all levels.
+- Player Profile now shows rank, level, current XP progress, XP remaining, next five milestone rewards, unlocked arsenal, unlocked Gunsmith options and earned achievements alongside existing combat records.
+- Completed multiplayer and Zombies results display XP earned, resulting level/rank, level-up status and newly unlocked rewards.
+- Save schema remains v3. Existing cumulative XP is preserved and normalized into the corresponding level; existing equipment/loadouts/builds remain accessible.
+- Added `PLAYER_PROGRESSION.md` and included `progression-system.js` in the checkpoint export manifest.
+
 ## Verification policy
-- Stage 3–14 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–16 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
@@ -155,4 +169,4 @@ LAST_COMPLETED_STAGE: 15 — Special zombies and bosses (Runner, Brute, Screamer
 - Stage 15 V8 syntax checks passed for range, special-archetype, wave, progression, save, menu, main and checkpoint modules. Isolated tests passed for Runner/Brute/Screamer/Warden wave selection, stat scaling, Warden warning timing, shockwave hit/miss resolution, three boss phases, Stage 13 Wave 1/2 regression and backward-compatible lifetime counters. Static integration checks passed for special spawns, A* reuse, combat, boss warning/health HUD, rewards, results and profile wiring. No browser runtime, rendered telegraph visibility, actual AI behavior, controller hardware, browser persistence, boss balance, live-host or performance test was run; these remain deferred to Stage 22.
 
 ## Next action
-Stage 16 — Player progression.
+Stage 17 — Graphics and realism.
