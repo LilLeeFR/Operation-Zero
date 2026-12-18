@@ -9,6 +9,7 @@ import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
 import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES } from './zombie-progression.js';
+import { getZombieSpawnProfile, ZombieBossController } from './zombie-specials.js';
 
 const $ = id => document.getElementById(id);
 
@@ -257,6 +258,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieElapsed = 0;
   let zombieAttackGrace = 0;
   let zombieBarricadeDamageGrace = 0;
+  let zombieSpecialKills = 0;
+  let zombieBossesDefeated = 0;
+  let zombieBossWarning = '';
   const botRecords = new Map();
   const respawnTimers = new Map();
   const playerSpawn = new THREE.Vector3(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
@@ -272,6 +276,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieSkin = new THREE.MeshStandardMaterial({ color: 0x718477, roughness: 0.94, metalness: 0.02 });
   const zombieCloth = new THREE.MeshStandardMaterial({ color: 0x283733, roughness: 0.96 });
   const zombieEyes = new THREE.MeshBasicMaterial({ color: 0xff6a43 });
+  const zombieRunnerAccent = new THREE.MeshStandardMaterial({ color: 0xd68b36, emissive: 0x6b2e08, emissiveIntensity: 0.9, metalness: 0.18, roughness: 0.55 });
+  const zombieBruteAccent = new THREE.MeshStandardMaterial({ color: 0x394b4a, emissive: 0x101d1b, emissiveIntensity: 0.65, metalness: 0.68, roughness: 0.42 });
+  const zombieScreamerAccent = new THREE.MeshStandardMaterial({ color: 0x4b9d9c, emissive: 0x145e63, emissiveIntensity: 1.5, metalness: 0.32, roughness: 0.4 });
+  const zombieBossAccent = new THREE.MeshStandardMaterial({ color: 0x633c37, emissive: 0x9c2f1f, emissiveIntensity: 1.25, metalness: 0.52, roughness: 0.38 });
+  const zombieTelegraphMaterial = new THREE.MeshBasicMaterial({ color: 0xffa34d, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false });
   const zombieBoardMaterial = new THREE.MeshStandardMaterial({ color: 0x8a7251, roughness: .95 });
   const blueTeamAccent = new THREE.MeshStandardMaterial({ color: 0x55aaff, emissive: 0x123e78, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
   const redTeamAccent = new THREE.MeshStandardMaterial({ color: 0xff6659, emissive: 0x761b19, emissiveIntensity: 1.1, metalness: 0.42, roughness: 0.38 });
@@ -440,27 +449,45 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return true;
   }
 
-  function makeZombieModel(id, spawn, health) {
+  function makeZombieModel(id, spawn, profile) {
     const group = new THREE.Group();
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.39, .72, 4, 8), zombieCloth);
+    const type = profile.id;
+    const torsoMaterial = type === 'brute' ? zombieBruteAccent : type === 'boss' ? zombieBossAccent : zombieCloth;
+    const skinMaterial = type === 'screamer' ? zombieScreamerAccent : zombieSkin;
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.39, .72, 4, 8), torsoMaterial);
     torso.position.y = 1.02; torso.castShadow = true; torso.userData.enemyId = id; group.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.27, 12, 10), zombieSkin);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.27, 12, 10), skinMaterial);
     head.position.set(0, 1.76, .035); head.castShadow = true; head.userData.enemyId = id; head.userData.isHead = true; group.add(head);
     for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .62, 3, 6), zombieSkin);
-      arm.position.set(side * .48, 1.05, .18); arm.rotation.z = side * -.42; arm.castShadow = true; arm.userData.enemyId = id; group.add(arm);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), zombieEyes);
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(type === 'boss' ? .17 : .12, type === 'boss' ? .82 : .62, 3, 6), skinMaterial);
+      arm.position.set(side * (type === 'boss' ? .58 : .48), 1.05, .18); arm.rotation.z = side * -.42; arm.castShadow = true; arm.userData.enemyId = id; group.add(arm);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(type === 'boss' ? .075 : .045, 8, 6), type === 'screamer' ? zombieScreamerAccent : zombieEyes);
       eye.position.set(side * .105, 1.79, .27); eye.userData.enemyId = id; group.add(eye);
     }
-    const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(.9, .09), enemyHealthBack);
-    healthBack.position.y = 2.2; healthBack.visible = false; group.add(healthBack);
-    const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(.84, .05), enemyHealthFill);
-    healthBar.position.set(0, 2.2, .006); healthBar.visible = false; group.add(healthBar);
-    const reconMarker = new THREE.Mesh(new THREE.TorusGeometry(.36, .045, 6, 18), reconMarkerMaterial);
-    reconMarker.position.y = 2.6; reconMarker.rotation.x = Math.PI / 2; reconMarker.visible = false; group.add(reconMarker);
+    if (type === 'brute' || type === 'boss') {
+      for (const side of [-1, 1]) {
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(type === 'boss' ? .5 : .34, .38, .48), zombieBruteAccent);
+        plate.position.set(side * .38, 1.36, -.04); plate.rotation.z = side * -.12; plate.castShadow = true; plate.userData.enemyId = id; group.add(plate);
+      }
+    }
+    if (type === 'screamer' || type === 'boss') {
+      const core = new THREE.Mesh(new THREE.SphereGeometry(type === 'boss' ? .29 : .19, 12, 10), type === 'boss' ? zombieBossAccent : zombieScreamerAccent);
+      core.position.set(0, 1.2, .39); core.userData.enemyId = id; group.add(core);
+    }
+    const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(type === 'boss' ? 1.5 : .9, type === 'boss' ? .14 : .09), enemyHealthBack);
+    healthBack.position.y = type === 'boss' ? 2.35 : 2.2; healthBack.visible = false; group.add(healthBack);
+    const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(type === 'boss' ? 1.42 : .84, type === 'boss' ? .09 : .05), enemyHealthFill);
+    healthBar.position.set(0, type === 'boss' ? 2.35 : 2.2, .006); healthBar.visible = false; group.add(healthBar);
+    const reconMarker = new THREE.Mesh(new THREE.TorusGeometry(type === 'boss' ? .5 : .36, .045, 6, 18), reconMarkerMaterial);
+    reconMarker.position.y = type === 'boss' ? 3.0 : 2.6; reconMarker.rotation.x = Math.PI / 2; reconMarker.visible = false; group.add(reconMarker);
+    const telegraphRing = type === 'boss' ? new THREE.Mesh(new THREE.RingGeometry(1, 1.08, 48), zombieTelegraphMaterial) : null;
+    if (telegraphRing) { telegraphRing.rotation.x = -Math.PI / 2; telegraphRing.position.y = .13; telegraphRing.visible = false; group.add(telegraphRing); }
+    const auraRing = type === 'screamer' ? new THREE.Mesh(new THREE.TorusGeometry(1.1, .055, 6, 32), zombieScreamerAccent) : null;
+    if (auraRing) { auraRing.position.y = 1.0; auraRing.rotation.x = Math.PI / 2; auraRing.visible = false; group.add(auraRing); }
+    group.scale.setScalar(profile.scale);
     group.traverse(object => { if (object.isMesh && object.userData.enemyId == null) object.userData.enemyId = id; });
     group.position.set(spawn.x, spawn.y ?? .08, spawn.z); scene.add(group);
-    return { group, healthBack, healthBar, reconMarker, health, maxHealth: health, reconRemaining: 0, stunnedRemaining: 0, baseSpeed: 0, attackDamage: 12, attackCooldown: .4 };
+    return { group, healthBack, healthBar, reconMarker, telegraphRing, auraRing, health: profile.maxHealth, maxHealth: profile.maxHealth, reconRemaining: 0, stunnedRemaining: 0, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown };
   }
 
   function disposeZombieModel(group) {
@@ -478,14 +505,21 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function spawnZombie(event) {
     if (!aiSystem || zombies.has(event.id)) return;
     const spawn = zombieSpawnPoints[event.index % zombieSpawnPoints.length];
+    const profile = getZombieSpawnProfile(event.wave, event.index, event.count || zombieWaves?.countForWave(event.wave) || 6, event.stats);
     const agent = aiSystem.addAgent({
       id: event.id, team: 'zombies',
       position: { x: spawn.x, y: .08, z: spawn.z },
-      patrolPoints: [{ x: player.position.x, y: .08, z: player.position.z }], speed: event.stats.speed, viewDistance: 40, viewAngle: Math.PI * .9,
+      patrolPoints: [{ x: player.position.x, y: .08, z: player.position.z }], speed: profile.speed, viewDistance: 40, viewAngle: Math.PI * .9,
     });
     agent.forward.set(player.position.x - agent.position.x, 0, player.position.z - agent.position.z).normalize();
-    const visual = makeZombieModel(event.id, { x: spawn.x, y: .08, z: spawn.z }, event.stats.health);
-    zombies.set(event.id, { agent, ...visual, baseSpeed: event.stats.speed, attackDamage: event.stats.damage, attackCooldown: .55 + (event.index % 3) * .12 });
+    const visual = makeZombieModel(event.id, { x: spawn.x, y: .08, z: spawn.z }, profile);
+    const bossController = profile.id === 'boss' ? new ZombieBossController(profile.maxHealth) : null;
+    const zombie = { agent, ...visual, archetype: profile.id, archetypeName: profile.name, bonusPoints: profile.bonusPoints, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown, bossController, runnerCooldown: 2.2, runnerBurstRemaining: 0, screamerCooldown: 3.5, buffRemaining: 0 };
+    zombies.set(event.id, zombie);
+    if (profile.id === 'boss') {
+      zombieBossWarning = 'WARDEN BREACH · BOSS UNIT DETECTED';
+      $('aim-status').textContent = 'WARDEN BREACH · HEAVY CONTAINMENT UNIT';
+    } else if (profile.id !== 'regular') $('aim-status').textContent = profile.name + ' DETECTED · PRIORITIZE TARGET';
   }
 
   function removeZombie(id, { headshot = false } = {}) {
@@ -496,9 +530,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombies.delete(id);
     zombieWaves?.registerKill();
     zombieProgression?.awardKill({ headshot });
+    if (zombie.archetype !== 'regular') {
+      zombieSpecialKills++;
+      if (zombie.bonusPoints) zombieProgression?.award(zombie.bonusPoints, 'special-elimination');
+    }
+    if (zombie.archetype === 'boss') {
+      zombieBossesDefeated++;
+      zombieBossWarning = '';
+      $('aim-status').textContent = 'WARDEN DEFEATED · + ' + (zombie.bonusPoints || 0) + ' BONUS POINTS';
+    } else $('aim-status').textContent = zombie.archetype === 'regular' ? 'HOSTILE CONTAINMENT UNIT NEUTRALIZED' : zombie.archetypeName + ' NEUTRALIZED · BONUS AWARDED';
     zombieMatchKills++;
     playerKills++;
-    $('aim-status').textContent = 'HOSTILE CONTAINMENT UNIT NEUTRALIZED';
   }
 
   function renderZombiesHud() {
@@ -512,6 +554,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-interaction').textContent = nearby
       ? 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  INTERACT WITH STATIONS, GATES OR BARRICADES';
+    const boss = [...zombies.values()].find(item => item.archetype === 'boss');
+    $('zombies-boss-panel').classList.toggle('visible', Boolean(boss));
+    if (boss) {
+      $('zombies-boss-health-fill').style.width = Math.max(0, boss.health / boss.maxHealth * 100) + '%';
+      $('zombies-boss-phase').textContent = boss.bossController?.snapshot().label || 'WARDEN';
+    }
+    $('zombies-warning').textContent = zombieBossWarning;
     $('zombies-health').textContent = Math.ceil(playerHealth) + '%';
     $('zombies-health-fill').style.width = playerHealth + '%';
     $('zombies-phase').textContent = state.phase === 'intermission'
@@ -526,7 +575,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieAttackGrace = Math.max(0, zombieAttackGrace - dt);
     zombieBarricadeDamageGrace = Math.max(0, zombieBarricadeDamageGrace - dt);
     for (const event of zombieWaves.update(dt)) {
-      if (event.type === 'spawn') spawnZombie(event);
+      if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
       if (event.type === 'wave-start') $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
@@ -537,7 +586,41 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (zombie.agent.patrolPoints[0]) zombie.agent.patrolPoints[0].copy(player.position);
       zombie.stunnedRemaining = Math.max(0, zombie.stunnedRemaining - dt);
       zombie.barricadeAttackCooldown = Math.max(0, (zombie.barricadeAttackCooldown || 0) - dt);
-      zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed;
+      zombie.buffRemaining = Math.max(0, zombie.buffRemaining - dt);
+      zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * (zombie.buffRemaining > 0 ? 1.2 : 1);
+      if (zombie.archetype === 'runner') {
+        zombie.runnerCooldown = Math.max(0, zombie.runnerCooldown - dt);
+        zombie.runnerBurstRemaining = Math.max(0, zombie.runnerBurstRemaining - dt);
+        if (zombie.runnerCooldown <= 0 && zombie.runnerBurstRemaining <= 0 && zombie.agent.position.distanceTo(player.position) > 7) {
+          zombie.runnerBurstRemaining = 1.15;
+          zombie.runnerCooldown = 6.2;
+          $('aim-status').textContent = 'RUNNER SURGE · FAST HOSTILE APPROACHING';
+        }
+        if (zombie.runnerBurstRemaining > 0 && zombie.stunnedRemaining <= 0) zombie.agent.speed = Math.min(4.8, zombie.baseSpeed * 1.42);
+      }
+      if (zombie.archetype === 'screamer') {
+        zombie.screamerCooldown = Math.max(0, zombie.screamerCooldown - dt);
+        if (zombie.screamerCooldown <= 0) {
+          zombie.screamerCooldown = 8.5;
+          zombie.auraRing.visible = true;
+          zombie.auraRemaining = 1.5;
+          for (const nearby of zombies.values()) {
+            if (nearby !== zombie && nearby.agent.position.distanceTo(zombie.agent.position) <= 12) nearby.buffRemaining = Math.max(nearby.buffRemaining, 3.2);
+          }
+          $('aim-status').textContent = 'SCREAMER PULSE · NEARBY HOSTILES ENERGIZED';
+        }
+        zombie.auraRemaining = Math.max(0, (zombie.auraRemaining || 0) - dt);
+        if (zombie.auraRemaining <= 0) zombie.auraRing.visible = false;
+      }
+      if (zombie.archetype === 'boss' && zombie.bossController) {
+        const phase = zombie.bossController.snapshot().phase;
+        const phaseData = zombie.bossController.update(0, zombie.health, zombie.agent.position.distanceTo(player.position));
+        const currentPhase = zombie.bossController.snapshot().phase;
+        const phaseSpeed = currentPhase === 3 ? 1.32 : currentPhase === 2 ? 1.18 : 1;
+        zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * phaseSpeed;
+        if (phase !== currentPhase) $('aim-status').textContent = 'WARDEN ' + zombie.bossController.snapshot().label;
+        for (const event of phaseData) if (event.type === 'phase-change') $('aim-status').textContent = 'WARDEN ' + event.label;
+      }
     }
     aiSystem.update(dt, playerAlive ? player.position : null);
     for (const [id, zombie] of [...zombies]) {
@@ -547,10 +630,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       zombie.attackCooldown = Math.max(0, zombie.attackCooldown - dt);
       zombie.reconRemaining = Math.max(0, zombie.reconRemaining - dt);
       zombie.reconMarker.visible = zombie.reconRemaining > 0;
-      zombie.healthBack.visible = zombie.health < zombie.maxHealth;
-      zombie.healthBar.visible = zombie.health < zombie.maxHealth;
+      zombie.healthBack.visible = zombie.archetype === 'boss' || zombie.health < zombie.maxHealth;
+      zombie.healthBar.visible = zombie.archetype === 'boss' || zombie.health < zombie.maxHealth;
       zombie.healthBar.scale.x = Math.max(.02, zombie.health / zombie.maxHealth);
-      zombie.healthBar.position.x = -(1 - zombie.health / zombie.maxHealth) * .42;
+      zombie.healthBar.position.x = -(1 - zombie.health / zombie.maxHealth) * (zombie.archetype === 'boss' ? .71 : .42);
       if (activeMine && zombie.agent.position.distanceTo(activeMine.position) <= 2.8) {
         const minePosition = activeMine.position.clone();
         scene.remove(activeMine.mesh); activeMine.mesh.geometry.dispose(); activeMine.mesh.material.dispose(); activeMine = null;
@@ -558,6 +641,35 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         $('aim-status').textContent = 'PULSE MINE TRIGGERED';
       }
       const distance = zombie.agent.position.distanceTo(player.position);
+      if (zombie.archetype === 'boss' && zombie.bossController) {
+        const bossEvents = zombie.bossController.update(dt, zombie.health, distance);
+        const warning = zombie.bossController.snapshot();
+        if (zombie.telegraphRing) {
+          zombie.telegraphRing.visible = warning.warningRemaining > 0;
+          zombie.telegraphRing.scale.setScalar(warning.warningRemaining > 0 ? warning.warningRadius : 1);
+          zombie.telegraphRing.material.opacity = warning.warningRemaining > 0 ? .42 + .45 * (1 - warning.warningRemaining / Math.max(.01, zombie.bossController.snapshot().warningRemaining || .01)) : .0;
+        }
+        for (const event of bossEvents) {
+          if (event.type === 'phase-change') { $('aim-status').textContent = 'WARDEN ' + event.label; zombieBossWarning = event.label; }
+          if (event.type === 'warning') { zombieBossWarning = 'WARDEN SLAM · MOVE OUT OF THE WARNING RING'; $('aim-status').textContent = zombieBossWarning; }
+          if (event.type === 'slam') {
+            zombieBossWarning = '';
+            if (zombie.telegraphRing) zombie.telegraphRing.visible = false;
+            if (event.hit && playerAlive && zombieAttackGrace <= 0) {
+              const damage = hasPerk('fortified', equippedLoadout) ? Math.ceil(event.damage * .8) : event.damage;
+              playerHealth = Math.max(0, playerHealth - damage);
+              zombieAttackGrace = .65;
+              $('aim-status').textContent = 'WARDEN SHOCKWAVE · EVADE THE NEXT WARNING';
+              if (playerHealth <= 0) {
+                playerAlive = false; playerDeaths++;
+                player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
+                finishMatch();
+                break;
+              }
+            } else $('aim-status').textContent = 'WARDEN SHOCKWAVE EVADED';
+          }
+        }
+      }
       if (playerAlive && zombie.stunnedRemaining <= 0 && zombie.barricadeAttackCooldown <= 0 && zombieBarricadeDamageGrace <= 0 && zombieProgression) {
         for (const barricade of ZOMBIE_BARRICADES) {
           const boards = zombieProgression.barricadeBoards.get(barricade.id) || 0;
@@ -568,15 +680,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           }
         }
       }
-      if (playerAlive && zombie.stunnedRemaining <= 0 && distance <= 1.75 && zombie.attackCooldown <= 0 && zombieAttackGrace <= 0) {
-        zombie.attackCooldown = 1.15;
+      const attackRange = zombie.archetype === 'brute' || zombie.archetype === 'boss' ? 2.35 : 1.75;
+      if (playerAlive && zombie.stunnedRemaining <= 0 && zombie.archetype !== 'boss' && distance <= attackRange && zombie.attackCooldown <= 0 && zombieAttackGrace <= 0) {
+        zombie.attackCooldown = zombie.archetype === 'brute' ? 1.8 : zombie.attackCooldown;
         zombieAttackGrace = .48;
         const incomingDamage = hasPerk('fortified', equippedLoadout) ? Math.ceil(zombie.attackDamage * 0.8) : zombie.attackDamage;
         playerHealth = Math.max(0, playerHealth - incomingDamage);
-        $('aim-status').textContent = 'CONTAINMENT BREACH · OPERATOR UNDER ATTACK';
+        $('aim-status').textContent = zombie.archetype === 'brute' ? 'BRUTE IMPACT · OPERATOR UNDER ATTACK' : 'CONTAINMENT BREACH · OPERATOR UNDER ATTACK';
         if (playerHealth <= 0) {
-          playerAlive = false;
-          playerDeaths++;
+          playerAlive = false; playerDeaths++;
           player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
           finishMatch();
           break;
@@ -607,7 +719,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieWaves = new ZombieWaveSystem();
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
-    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0;
+    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = '';
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
@@ -617,6 +729,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode');
     $('objective-hud').classList.remove('visible');
     $('zombies-hud').classList.add('visible');
+    $('zombies-boss-panel').classList.remove('visible');
+    $('zombies-warning').textContent = '';
     $('ffa-result').classList.remove('visible');
     $('zombies-interaction').textContent = 'E / X  ·  INTERACT WITH STATIONS, GATES OR BARRICADES';
     $('aim-status').textContent = 'QUARANTINE YARD · WAVE 01';
@@ -934,13 +1048,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.zombieWeaponsPurchased = (save.profile.zombieWeaponsPurchased || 0) + (runProgress?.purchasedWeapons.length || 0);
     save.profile.zombieDoorsUnlocked = (save.profile.zombieDoorsUnlocked || 0) + (runProgress?.unlockedDoors.length || 0);
     save.profile.zombieBarricadesRepaired = (save.profile.zombieBarricadesRepaired || 0) + (runProgress?.barricadeRepairs || 0);
+    save.profile.zombieSpecialKills = (save.profile.zombieSpecialKills || 0) + zombieSpecialKills;
+    save.profile.zombieBossesDefeated = (save.profile.zombieBossesDefeated || 0) + zombieBossesDefeated;
     save.profile.highestWave = Math.max(save.profile.highestWave || 0, state?.wave || 1);
     save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
     save.profile.xp = (save.profile.xp || 0) + zombieMatchKills * 20 + (state?.wave || 1) * 50;
     writeSave(save);
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0);
+    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated;
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
