@@ -75,6 +75,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieDoorMeshes = new Map();
   const zombieDoorColliders = new Map();
   const zombieBarricadeObjects = new Map();
+  const zombieBarricadeColliders = new Map();
   const zombieStationObjects = [];
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
@@ -94,7 +95,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function buildMapGeometry(mapId = 'training') {
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
     for (const material of mapOwnedMaterials) material.dispose?.();
-    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieStationObjects.length = 0;
+    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0;
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -360,6 +361,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function refreshZombieBarricadeVisual(id, boards) {
     const previous = zombieBarricadeObjects.get(id) || [];
+    const previousColliders = zombieBarricadeColliders.get(id) || [];
+    for (const collider of previousColliders) {
+      const colliderIndex = world.colliders.indexOf(collider); if (colliderIndex >= 0) world.colliders.splice(colliderIndex, 1);
+    }
     for (const mesh of previous) {
       scene.remove(mesh);
       const index = mapObjects.indexOf(mesh); if (index >= 0) mapObjects.splice(index, 1);
@@ -368,6 +373,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const definition = ZOMBIE_BARRICADES.find(item => item.id === id);
     if (!definition) return;
     const meshes = [];
+    const colliders = [];
     for (let index = 0; index < boards; index++) {
       const horizontal = id === 'south-window';
       const geometry = new THREE.BoxGeometry(horizontal ? 2.8 : .18, .18, horizontal ? .18 : 2.8);
@@ -375,8 +381,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       mesh.position.set(definition.position.x, .55 + index * .43, definition.position.z);
       mesh.castShadow = true; mesh.receiveShadow = true;
       addMapObject(mesh); meshes.push(mesh);
+      world.addStaticMesh(mesh); colliders.push(world.colliders[world.colliders.length - 1]);
     }
     zombieBarricadeObjects.set(id, meshes);
+    zombieBarricadeColliders.set(id, colliders);
+    if (aiSystem) {
+      aiSystem.navigation = new AINavigationGrid(world.colliders);
+      for (const agent of aiSystem.agents.values()) agent.goalCell = null;
+    }
   }
 
   function openZombieRoute(id) {
