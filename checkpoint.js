@@ -13,7 +13,7 @@ export const CHECKPOINT = {
     'Stage 3: Gamepad API detection, controller navigation, Xbox-compatible action map, remapping and persistent preferences',
     'Stage 4: standalone fictional weapon catalog, weapon state/event architecture, range controls and HUD',
     'Stage 5: Gunsmith workbench, per-platform saved builds, fictional modules, stat preview, equip selection and v1-to-v2 save migration',
-    'Stage 6: AI state definitions, A* navigation grid, LOS/FOV perception, patrol/investigate/engage behavior and agent lifecycle',
+    'Stage 6: AI state definitions, binary-heap A* navigation grid, LOS/FOV perception, per-agent target resolver, patrol/investigate/engage behavior and agent lifecycle',
     'Stage 7: Training/FFA deployment choice and selected mode forwarding into the game range',
     'Stage 7: four visible AI rivals with patrols, per-agent target resolution, rival-vs-rival and player engagements',
     'Stage 7: player raycast hit detection with nearest-scene obstruction, fictional damage and head-hit balance',
@@ -36,7 +36,7 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement must be runtime-verified in Stage 22.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad.',
   ],
-  tests: 'Stage 7 changed JavaScript modules passed source syntax parsing after import/export stripping. FFA DOM wiring, mode forwarding, combat, match flow, cleanup and save paths were reviewed at source level. No browser runtime, automated browser test, physical controller test or live-host test was run.'
+  tests: 'Stage 7 changed JavaScript modules passed source syntax parsing after import/export stripping. Mock-vector AI tests passed for obstacle routing, LOS blocking, duplicate IDs and removal. FFA DOM wiring, mode forwarding, combat, match flow, cleanup and save paths were reviewed at source level. No browser runtime, automated browser test, physical controller test or live-host test was run.'
 };
 
 export const PROJECT_FILES = [
