@@ -17,14 +17,14 @@ export const MAPS = Object.freeze({
     },
     rivals: [
       rival('RIVAL-01','blue',-26,-24,[[-26,-18],[-10,-24]]), rival('RIVAL-02','red',26,-24,[[26,-18],[10,-24]]),
-      rival('RIVAL-03','blue',-26,22,[[-26,16],[-10,22]]), rival('RIVAL-04','red',26,22,[[26,16],[10,22]]),
+      rival('RIVAL-03','blue',-14,24,[[-18,18],[-8,10]]), rival('RIVAL-04','red',14,24,[[18,18],[8,10]]),
       rival('RIVAL-05','red',0,-26,[[-8,-23],[8,-23]]), rival('RIVAL-06','blue',0,26,[[-8,23],[8,23]]),
     ],
     cover: [],
   }),
   dustline: Object.freeze({
     id:'dustline',name:'DUSTLINE OUTPOST',theme:'ARID BORDER STATION',groundColor:0x9a8563,fogColor:0x8d7557,fogDensity:0.008,
-    blueSpawn:{x:-25,y:0.08,z:23},redSpawn:{x:25,y:0.08,z:-23},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-13,z:-12},{id:'B',x:14,z:12}],
     objectives:{domination:[{id:'A',name:'WEST CISTERN',x:-18,z:0},{id:'B',name:'MARKET',x:0,z:0},{id:'C',name:'EAST DEPOT',x:18,z:0}],hardpoint:[{id:'01',name:'WEST YARD',x:-20,z:-15},{id:'02',name:'NORTH TENT',x:12,z:-18},{id:'03',name:'EAST DEPOT',x:19,z:12},{id:'04',name:'SOUTH WELL',x:-12,z:18}],'king-of-hill':[{id:'HILL',name:'CENTRAL MARKET',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-22,[[-20,-18],[-10,-8]]),rival('RIVAL-02','red',25,-22,[[20,-18],[10,-8]]),rival('RIVAL-03','blue',-25,22,[[-20,18],[-10,8]]),rival('RIVAL-04','red',25,22,[[20,18],[10,8]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -40,7 +40,7 @@ export const MAPS = Object.freeze({
   }),
   blacksite:Object.freeze({
     id:'blacksite',name:'BLACKSITE 09',theme:'UNDERGROUND RESEARCH FACILITY',groundColor:0x44494d,fogColor:0x101820,fogDensity:0.018,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-14,z:-14},{id:'B',x:14,z:14}],
     objectives:{domination:[{id:'A',name:'SERVER VAULT',x:-18,z:0},{id:'B',name:'SECURITY HUB',x:0,z:0},{id:'C',name:'LAB ACCESS',x:18,z:0}],hardpoint:[{id:'01',name:'WEST LAB',x:-18,z:-16},{id:'02',name:'NORTH CORE',x:0,z:-18},{id:'03',name:'EAST LAB',x:18,z:16},{id:'04',name:'SOUTH HUB',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'SECURITY HUB',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -48,7 +48,7 @@ export const MAPS = Object.freeze({
   }),
   foundry:Object.freeze({
     id:'foundry',name:'IRON FOUNDRY',theme:'INDUSTRIAL CASTING PLANT',groundColor:0x57534c,fogColor:0x28231e,fogDensity:0.01,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'FURNACE WEST',x:-18,z:0},{id:'B',name:'CASTING FLOOR',x:0,z:0},{id:'C',name:'FURNACE EAST',x:18,z:0}],hardpoint:[{id:'01',name:'WEST FURNACE',x:-18,z:-16},{id:'02',name:'CASTING FLOOR',x:0,z:-18},{id:'03',name:'EAST FURNACE',x:18,z:16},{id:'04',name:'LOADING BAY',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'CASTING FLOOR',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -56,7 +56,7 @@ export const MAPS = Object.freeze({
   }),
   overpass:Object.freeze({
     id:'overpass',name:'NORTH OVERPASS',theme:'ELEVATED ROAD INTERCHANGE',groundColor:0x656765,fogColor:0x404b53,fogDensity:0.009,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST RAMP',x:-18,z:0},{id:'B',name:'UNDERPASS',x:0,z:0},{id:'C',name:'EAST RAMP',x:18,z:0}],hardpoint:[{id:'01',name:'WEST RAMP',x:-18,z:-16},{id:'02',name:'NORTH PILLAR',x:0,z:-18},{id:'03',name:'EAST RAMP',x:18,z:16},{id:'04',name:'SOUTH PILLAR',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'UNDERPASS',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -64,7 +64,7 @@ export const MAPS = Object.freeze({
   }),
   quarry:Object.freeze({
     id:'quarry',name:'REDSTONE QUARRY',theme:'OPEN-PIT EXTRACTION SITE',groundColor:0x88745d,fogColor:0x8a735d,fogDensity:0.007,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST CRUSHER',x:-18,z:0},{id:'B',name:'EXCAVATOR',x:0,z:0},{id:'C',name:'EAST CRUSHER',x:18,z:0}],hardpoint:[{id:'01',name:'WEST CUT',x:-18,z:-16},{id:'02',name:'NORTH EXCAVATOR',x:0,z:-18},{id:'03',name:'EAST CUT',x:18,z:16},{id:'04',name:'SOUTH HAUL ROAD',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'EXCAVATOR',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -72,7 +72,7 @@ export const MAPS = Object.freeze({
   }),
   harbor:Object.freeze({
     id:'harbor',name:'GREY HARBOR',theme:'CONTAINER TERMINAL',groundColor:0x59636a,fogColor:0x33414b,fogDensity:0.011,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST CRANE',x:-18,z:0},{id:'B',name:'CONTAINER ROW',x:0,z:0},{id:'C',name:'EAST PIER',x:18,z:0}],hardpoint:[{id:'01',name:'WEST PIER',x:-18,z:-16},{id:'02',name:'NORTH CRANE',x:0,z:-18},{id:'03',name:'EAST PIER',x:18,z:16},{id:'04',name:'SOUTH STACK',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'CONTAINER ROW',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -80,7 +80,7 @@ export const MAPS = Object.freeze({
   }),
   relay:Object.freeze({
     id:'relay',name:'SKYLINE RELAY',theme:'REMOTE COMMUNICATIONS ARRAY',groundColor:0x5d6761,fogColor:0x293b43,fogDensity:0.01,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST ANTENNA',x:-18,z:0},{id:'B',name:'RELAY CONTROL',x:0,z:0},{id:'C',name:'EAST ANTENNA',x:18,z:0}],hardpoint:[{id:'01',name:'WEST DISH',x:-18,z:-16},{id:'02',name:'NORTH ARRAY',x:0,z:-18},{id:'03',name:'EAST DISH',x:18,z:16},{id:'04',name:'SOUTH CONTROL',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'RELAY CONTROL',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -88,7 +88,7 @@ export const MAPS = Object.freeze({
   }),
   scrapyard:Object.freeze({
     id:'scrapyard',name:'ECHO SCRAPYARD',theme:'DECOMMISSIONED VEHICLE DEPOT',groundColor:0x68635a,fogColor:0x393d3b,fogDensity:0.012,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST WRECKS',x:-18,z:0},{id:'B',name:'DISMANTLING PAD',x:0,z:0},{id:'C',name:'EAST WRECKS',x:18,z:0}],hardpoint:[{id:'01',name:'WEST WRECKS',x:-18,z:-16},{id:'02',name:'NORTH PAD',x:0,z:-18},{id:'03',name:'EAST WRECKS',x:18,z:16},{id:'04',name:'SOUTH DEPOT',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'DISMANTLING PAD',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
@@ -96,7 +96,7 @@ export const MAPS = Object.freeze({
   }),
   observatory:Object.freeze({
     id:'observatory',name:'COLDWATCH OBSERVATORY',theme:'HIGH-ALTITUDE SENSOR STATION',groundColor:0x667078,fogColor:0x65717b,fogDensity:0.008,
-    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST SENSOR',x:-18,z:0},{id:'B',name:'DOME ACCESS',x:0,z:0},{id:'C',name:'EAST SENSOR',x:18,z:0}],hardpoint:[{id:'01',name:'WEST SENSOR',x:-18,z:-16},{id:'02',name:'NORTH DOME',x:0,z:-18},{id:'03',name:'EAST SENSOR',x:18,z:16},{id:'04',name:'SOUTH ARRAY',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'DOME ACCESS',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',25,24,[[20,18],[10,18]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
