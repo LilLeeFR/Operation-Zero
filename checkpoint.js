@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
-  version: '1.0.0',
-  currentStage: '11 — Map development',
-  lastCompletedStage: '10 — Search and Destroy / Gun Game (source integration and isolated rules tests complete; runtime verification deferred to Stage 22)',
-  nextStage: '11 — Map development',
-  lastCompletedTask: 'Stage 10: Search and Destroy alternating 3v3 attack/defend rounds, plant/defuse/bomb outcomes and first-to-four wins; Gun Game eight-tier human/AI elimination progression, profile tracking and results',
-  nextRequiredTask: 'Stage 11: create at least ten distinct multiplayer maps with original layouts, collision, routes, cover, lighting, spawn points, objective locations and AI navigation support.',
+  version: '1.1.0',
+  currentStage: '12 — Loadouts, equipment and perks',
+  lastCompletedStage: '11 — Map development (ten multiplayer maps integrated; source/data verification complete; runtime verification deferred to Stage 22)',
+  nextStage: '12 — Loadouts, equipment and perks',
+  lastCompletedTask: 'Stage 11: ten original multiplayer maps, selectable from PLAY, with map-specific collision, cover, landmarks, spawns, AI patrols, Search and Destroy sites and objective locations; Training Compound preserved',
+  nextRequiredTask: 'Stage 12: implement persistent loadouts, primary/secondary weapon selection, tactical and lethal equipment, perks with real gameplay effects, loadout editing and controller-compatible selection.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -29,27 +29,29 @@ export const CHECKPOINT = {
     'Stage 10: Search and Destroy 3v3 alternating attack/defend rounds, one-life rounds, two plant sites, plant/defuse, bomb timer, elimination and round-time outcomes, and first-to-four match wins',
     'Stage 10: AI site routing and planted-objective response, round transitions, results/rematch, controller/keyboard interaction and persistent mode statistics',
     'Stage 10: Gun Game solo FFA with five AI rivals, eight distinct weapon profiles, human/AI tier advancement, final melee tier, switch lockout, timed fallback and saved profile statistics',
+    'Stage 11: ten original selectable multiplayer arenas plus preserved Training Compound, with distinct layouts, ground/fog palettes, landmarks, cover, collision, spawn positions and AI patrol routes',
+    'Stage 11: map-specific Search and Destroy sites and Domination/Hardpoint/King of the Hill objectives, clear-ground resolution, PLAY map picker and map-switch geometry/collider rebuild',
   ],
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, performance and release verification',
-    'Stages 11–21 and 23: ten distinct maps, Zombies, loadouts, progression, graphics, audio, UI polish, saving/settings, performance and release',
+    'Stages 12–21 and 23: loadouts/equipment/perks, Zombies, progression, graphics, audio, UI polish, saving/settings, performance and release',
     'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, audio/impact effects, kill feed and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
-    'FFA, Team Deathmatch, objective modes, Search and Destroy and Gun Game reuse the training compound; ten dedicated maps and AI difficulty selection are not implemented.',
+    'Ten multiplayer maps use procedural blockout geometry; final detailed environmental art, textures, set dressing, LOD and lighting polish remain for Stage 17/21. AI difficulty selection is not implemented.',
     'AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
     'The supplied export references menu-backdrop.webp and menu-music.mp3, but those assets were not included; the restored menu uses a CSS fallback and music is optional.',
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement must be runtime-verified in Stage 22.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad.',
   ],
-  tests: 'Stage 8 changed JavaScript modules passed source syntax parsing after import/export stripping; static HTML IDs and menu/range wiring were checked; focused selectEnemyTarget helper tests passed. Stage 9 objective logic tests passed for capture/neutralize/recapture/contest, Hardpoint, Kill Confirmed and King of the Hill. Stage 10 modules passed V8 syntax compilation; isolated tests passed for planting, detonation, alternating sides, defusing, timeout, elimination victory, first-to-four completion, eight-tier human/AI Gun Game progression, weapon tier selection/repeatable melee and backward-compatible save migration. Static HTML IDs, range DOM references and all nine deployment menu choices (Training plus eight current combat modes) were checked. No browser runtime, automated browser test, physical controller test, live-host test or performance measurement was run.'
+  tests: 'Stage 8 changed JavaScript modules passed source syntax parsing after import/export stripping; static HTML IDs and menu/range wiring were checked; focused selectEnemyTarget helper tests passed. Stage 9 objective logic tests passed for capture/neutralize/recapture/contest, Hardpoint, Kill Confirmed and King of the Hill. Stage 10 modules passed V8 syntax compilation; isolated tests passed for planting, detonation, alternating sides, defusing, timeout, elimination victory, first-to-four completion, eight-tier human/AI Gun Game progression, weapon tier selection/repeatable melee and backward-compatible save migration. Stage 11 syntax and integration checks passed for range, map database, objective system, menu, main and checkpoint. Ten unique multiplayer maps and eleven selectable environments were verified; spawn separation/cover clearance, open objective/site centers and grid-route reachability passed. No browser runtime, automated browser test, physical controller test, live-host test or performance measurement was run.'
 };
 
 export const PROJECT_FILES = [
-  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js',
+  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md',
 ];
