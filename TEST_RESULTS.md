@@ -39,7 +39,7 @@
 - Parsed changed JavaScript modules using a V8 syntax compilation check after removing module import/export declarations.
 - Checked HTML for duplicate IDs and verified every static DOM ID referenced by `range.js` exists.
 - Confirmed all seven deployment choices are wired in the PLAY menu.
-- Executed isolated tests against the actual objective rules module with a minimal vector implementation: Domination capture passed; contested zones did not score; Hardpoint rotated after its interval; enemy tags confirmed; friendly tags denied; King of the Hill scored.
+- Executed isolated tests against the actual objective rules module with a minimal vector implementation: Domination capture, enemy-zone neutralization followed by a separate capture, contested-zone pause, Hardpoint scoring/rotation, Kill Confirmed enemy-tag confirmation/friendly-tag denial, and King of the Hill scoring/contesting passed.
 - Reviewed range integration for all four deployment IDs, full 3v3 roster, team assignment, friendly-fire prevention, AI objective patrol targets, dynamic hardpoint retargeting, tag-seeking behavior, HUD, match results/rematch and save counters.
 - Reviewed index HUD IDs, menu deployment controls, profile statistics and save defaults/migration.
 - No browser runtime, real rendered match, physical controller, live-host or performance test was executed. This is source-level review only.
