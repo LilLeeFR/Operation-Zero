@@ -336,8 +336,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       save.profile.wins = (save.profile.wins || 0) + 1;
       save.profile.xp = (save.profile.xp || 0) + playerKills * 100 + 250;
     } else {
-      save.profile.losses = (save.profile.losses || 0) + 1;
-      save.profile.xp = (save.profile.xp || 0) + playerKills * 75;
+      if (!draw) save.profile.losses = (save.profile.losses || 0) + 1;
+      save.profile.xp = (save.profile.xp || 0) + playerKills * 75 + (draw ? 50 : 0);
     }
     writeSave(save);
     matchRecorded = true;
