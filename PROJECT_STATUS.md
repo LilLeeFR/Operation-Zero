@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 12 — Loadouts, equipment and perks
-LAST_COMPLETED_STAGE: 11 — Map development (ten multiplayer maps integrated; source/data verification complete; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 13 — Zombies base
+LAST_COMPLETED_STAGE: 12 — Loadouts, equipment and perks (three persistent profiles, primary/secondary switching, tactical/lethal equipment and active perks integrated; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -75,8 +75,21 @@ LAST_COMPLETED_STAGE: 11 — Map development (ten multiplayer maps integrated; s
 - Added clear-ground resolution for objective/site points, avoiding direct placement inside blocking cover.
 - Added `MAP_DATABASE.md` and included `map-system.js` and the map database in the project code manifest.
 
+## Stage 12 — Loadouts, equipment and perks
+- Added `loadout-system.js` with three independently saved profiles: Alpha, Bravo and Charlie.
+- Each profile stores one primary weapon, one secondary weapon, one tactical item, one lethal item and three distinct perk selections.
+- Added a loadout editor to the existing WEAPONS panel. Profile changes save automatically; the active profile is selected explicitly and applies on the next deployment. The existing Stage 5 Gunsmith remains available and updates the active primary/secondary slot when equipping.
+- Weapon switching now toggles only between the active loadout's primary and secondary weapons. Gun Game remains locked to its own tier ladder and is not affected by custom weapon slots.
+- Tactical equipment: Recon Pulse highlights active rivals for six seconds; Signal Disruptor interrupts nearby rival firing for 4.5 seconds.
+- Lethal equipment: Arc Charge applies a short-range area pulse; Pulse Mine is a visible proximity device that triggers near an opposing operator.
+- Equipment has one tactical and one lethal charge per life; charges replenish on respawn and at the beginning of each Search and Destroy round.
+- Added four real gameplay perks: Mobility (+10% walk/sprint speed), Fortified (-20% incoming rival damage), Quick Hands (-20% reload time) and Scavenger (up to eight reserve rounds on credited eliminations).
+- Keyboard controls: Q weapon switch, G tactical, F lethal. Xbox-compatible controls: Y weapon switch, LB tactical, RB lethal; existing controller remapping includes tactical/lethal.
+- Upgraded save schema to v3 with migrations from v1/v2 that preserve profile progress, weapon builds and equipped weapon.
+- Added `LOADOUTS_AND_EQUIPMENT.md` and updated the project source manifest.
+
 ## Verification policy
-- Stage 3–10 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–12 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
@@ -102,5 +115,7 @@ LAST_COMPLETED_STAGE: 11 — Map development (ten multiplayer maps integrated; s
 - All map player/AI spawns were checked for overlap and obstruction by authored cover. Objective and bomb-site centers were resolved to open ground; grid-route checks from player spawn to each objective/site passed for all ten arenas.
 - No browser runtime, physical controller, live-host or performance test was run.
 
+- Stage 12 syntax and isolated module checks passed for save migration, three profile slots, active loadout selection, primary/secondary switching, Quick Hands reload timing and reserve restoration. Range/menu/controller wiring and all new UI IDs were source-checked. No browser, physical-controller, live-host or performance test was run.
+
 ## Next action
-Stage 12 — Loadouts, equipment and perks.
+Stage 13 — Zombies base.
