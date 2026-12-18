@@ -1,3 +1,4 @@
+import { normalizeProgression } from './progression-system.js';
 const KEY = 'operation-zero-save';
 const SAVE_VERSION = 3;
 
@@ -67,6 +68,8 @@ export function loadSave() {
         data.version = SAVE_VERSION;
         writeSave(data);
       }
+      const progression = normalizeProgression(data);
+      if (progression.changed) writeSave(data);
       return data;
     }
   } catch (error) {
