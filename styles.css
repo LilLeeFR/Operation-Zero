@@ -163,7 +163,7 @@ body.playing #toast { display: none; }
 
 /* Stage 13 — dedicated Zombies survival HUD */
 #zombies-hud { display:none; position:absolute; z-index:5; top:112px; left:32px; width:min(360px,calc(100vw - 64px)); box-sizing:border-box; padding:13px 15px; gap:8px; background:rgba(7,12,13,.88); border:1px solid rgba(255,102,67,.48); border-top:2px solid #d85d43; pointer-events:none; text-shadow:0 1px 3px #000; }
-#zombies-hud.visible { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+#zombies-hud.visible { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); }
 .zombies-title { grid-column:1/-1; display:flex; flex-direction:column; gap:2px; padding-bottom:6px; border-bottom:1px solid rgba(255,130,90,.24); }
 .zombies-title span { color:#b4bdb2; font-size:9px; font-weight:700; letter-spacing:2px; }
 .zombies-title strong { color:#ff9478; font-size:15px; letter-spacing:2px; }
@@ -176,9 +176,12 @@ body.playing #toast { display: none; }
 .zombies-health-track { height:7px; overflow:hidden; background:#252d2a; border:1px solid #52604d; }
 .zombies-health-track i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#759c5b,#b6ca7d); transition:width .12s linear; }
 #zombies-phase { grid-column:1/-1; color:#ffae8c; font-size:10px; font-weight:700; letter-spacing:1.3px; }
+#zombies-interaction { grid-column:1/-1; color:#e5d7ad; font-size:10px; font-weight:700; letter-spacing:.7px; line-height:1.35; }
 @media(max-width:760px) {
   #zombies-hud { top:92px; left:12px; width:min(340px,calc(100vw - 24px)); padding:9px 11px; gap:6px; }
+  #zombies-hud.visible { grid-template-columns:repeat(3,minmax(0,1fr)); }
   .zombies-stat strong { font-size:19px; }
+  #zombies-interaction { font-size:9px; }
   .zombies-stat span,.zombies-condition span { font-size:8px; letter-spacing:.6px; }
   .zombies-title strong { font-size:13px; }
 }
