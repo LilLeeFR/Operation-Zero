@@ -3,8 +3,8 @@
 A solo first-person action game built with Three.js and browser-native JavaScript modules.
 
 ## Current build
-- Source version: 1.4.0
-- Current stage: Stage 14 Zombies progression complete at source/isolated-economy-test level; Stage 15 special Zombies and bosses are next.
+- Source version: 1.5.0
+- Current stage: Stage 15 special Zombies and Warden boss complete at source/isolated-behavior-test level; Stage 16 player progression is next.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -23,6 +23,8 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Zombie-specific loadout equipment effects, weapon damage/head-hit logic, survival results and saved cumulative eliminations/highest wave
 - Zombies points economy with kill/headshot/wave rewards, weapon wall buys, full ammo resupply, optional unlockable route gates and destructible/rebuildable barricades
 - Keyboard/controller contextual interactions, points and station HUD, run-scoped purchases/route state and lifetime saved Zombies progression statistics
+- Distinct Runner, Brute and Screamer special Zombies with speed-surge, heavy-impact and nearby-hostile support-pulse behaviors
+- Warden boss on every fifth wave with three health phases, telegraphed evadable shockwaves, dedicated boss health/phase HUD, bonus points and saved special/boss statistics
 - Solo Free-For-All against four computer-controlled rivals, including rival-vs-rival combat, hit detection, health, respawns, score, match clock, results and profile statistics
 - Solo Team Deathmatch: player plus two BLUE AI teammates versus three RED AI opponents, with team-aware targeting, friendly-fire prevention, team scoring, respawns, results and saved team statistics
 - Solo Domination, Hardpoint, Kill Confirmed and King of the Hill: 3v3 team matches with capture/hold scoring, hardpoint rotation, visible dog tags, AI objective routing, objective HUD, match results and saved statistics
@@ -34,7 +36,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 Zombies, loadouts, progression, detailed final art/audio polish, performance optimization and release verification are listed in `MASTER_ROADMAP.md`.
 
 ## Verification
-JavaScript syntax compilation and source integration checks passed for Stages 8–12. Stage 11 map-data tests verified ten unique multiplayer arenas, eleven selectable environments including Training, unobstructed spawn/objective/site positions and grid-route reachability. Stage 14 isolated economy tests verified points rewards, weapon/ammo/route purchases, duplicate purchase prevention, insufficient-funds behavior, barricade damage/repair and saved progression counters. Stage 13 isolated wave tests verified Wave 1 spawning and clearing, Wave 2 scaling, simultaneous hostile cap and wave-system completion. Stage 12 isolated tests verified v1/v2 save migration, preserved profile progress, three loadout profiles, active selection, primary/secondary switching, Quick Hands reload timing and reserve restoration. Isolated tests passed for team targeting, Stage 9 objective rules, Stage 10 round/plant/defuse/timeout/elimination rules, Gun Game progression, weapon selection and save migration. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `MAP_DATABASE.md`, `LOADOUTS_AND_EQUIPMENT.md`, `ZOMBIES_BASE.md`, `ZOMBIE_PROGRESSION.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
+JavaScript syntax compilation and source integration checks passed for Stages 8–12. Stage 11 map-data tests verified ten unique multiplayer arenas, eleven selectable environments including Training, unobstructed spawn/objective/site positions and grid-route reachability. Stage 15 isolated archetype and boss-controller tests verified Runner/Brute/Screamer/Warden wave selection, stat scaling, three Warden phases, telegraph timing, shockwave hit/miss resolution and save compatibility. Stage 14 isolated economy tests verified points rewards, weapon/ammo/route purchases, duplicate purchase prevention, insufficient-funds behavior, barricade damage/repair and saved progression counters. Stage 13 isolated wave tests verified Wave 1 spawning and clearing, Wave 2 scaling, simultaneous hostile cap and wave-system completion. Stage 12 isolated tests verified v1/v2 save migration, preserved profile progress, three loadout profiles, active selection, primary/secondary switching, Quick Hands reload timing and reserve restoration. Isolated tests passed for team targeting, Stage 9 objective rules, Stage 10 round/plant/defuse/timeout/elimination rules, Gun Game progression, weapon selection and save migration. Browser runtime, gameplay balance, physical-controller and end-to-end tests are deferred until Stage 22. Source review is not represented as runtime testing. See `PROJECT_STATUS.md`, `FFA_MODE.md`, `TEAM_DEATHMATCH.md`, `OBJECTIVE_MODES.md`, `ROUND_MODES.md`, `MAP_DATABASE.md`, `LOADOUTS_AND_EQUIPMENT.md`, `ZOMBIES_BASE.md`, `ZOMBIE_PROGRESSION.md`, `ZOMBIE_SPECIALS.md`, `GAME_MODE_STATUS.md` and `TEST_RESULTS.md`.
 
 ## Static hosting
 No framework build command is configured. Publish the repository root with `index.html` as the entry page. Menu music is optional and is not included in this export.
