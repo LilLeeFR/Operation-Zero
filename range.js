@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { createWorld } from './rosie/roseblox.js';
 import { WeaponSystem } from './weapon-system.js';
-import { AISystem, AI_STATES, selectEnemyTarget } from './ai-system.js';
+import { AISystem, AINavigationGrid, AI_STATES, selectEnemyTarget } from './ai-system.js';
 import { loadSave, writeSave } from './saves.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES } from './zombie-progression.js';
 
 const $ = id => document.getElementById(id);
 
@@ -71,6 +72,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   const mapObjects = [];
   const mapOwnedMaterials = [];
+  const zombieDoorMeshes = new Map();
+  const zombieDoorColliders = new Map();
+  const zombieBarricadeObjects = new Map();
+  const zombieStationObjects = [];
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -89,6 +94,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function buildMapGeometry(mapId = 'training') {
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
     for (const material of mapOwnedMaterials) material.dispose?.();
+    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieStationObjects.length = 0;
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -173,10 +179,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapOwnedMaterials.push(quarantine, hazard);
     block([-15, 1.7, -5], [1.2, 3.4, 23], quarantine);
     block([15, 1.7, -5], [1.2, 3.4, 23], quarantine);
-    block([-8, 1.4, 13], [10, 2.8, 1.1], steel);
-    block([8, 1.4, 13], [10, 2.8, 1.1], steel);
-    block([-8, 1.4, -20], [10, 2.8, 1.1], steel);
-    block([8, 1.4, -20], [10, 2.8, 1.1], steel);
+    // Route openings are controlled by the progression gates below.
     for (const x of [-23, 23]) for (const z of [-16, 0, 16]) {
       block([x, 1.4, z], [4.5, 2.8, 5.5], quarantine);
       block([x, 2.9, z], [4.8, .18, 5.8], hazard, { collision: false });
@@ -191,6 +194,27 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     core.castShadow = true;
     addMapObject(core);
     world.addStaticMesh(core);
+    for (const gate of ZOMBIE_ROUTE_GATES) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(62, 4.4, .85), hazard);
+      mesh.position.set(gate.position.x, 2.2, gate.position.z);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      addMapObject(mesh);
+      world.addStaticMesh(mesh);
+      zombieDoorMeshes.set(gate.id, mesh);
+      zombieDoorColliders.set(gate.id, world.colliders[world.colliders.length - 1]);
+    }
+    const stationSpecs = [
+      ...ZOMBIE_WALL_BUYS.map(item => ({ id: item.id, position: item.position, color: 0x7ab4c7 })),
+      { id: ZOMBIE_AMMO_STATION.id, position: ZOMBIE_AMMO_STATION.position, color: 0xe6b45d },
+    ];
+    for (const station of stationSpecs) {
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(.72, .88, .42, 12), steel);
+      base.position.set(station.position.x, .22, station.position.z); base.castShadow = true; addMapObject(base);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .065, 6, 24), new THREE.MeshBasicMaterial({ color: station.color }));
+      ring.rotation.x = Math.PI / 2; ring.position.set(station.position.x, .48, station.position.z); addMapObject(ring);
+      zombieStationObjects.push({ id: station.id, base, ring });
+    }
+    for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2);
     activeMap.name = 'QUARANTINE YARD';
     scene.background.setHex(0x111a1a);
     scene.fog = new THREE.FogExp2(0x111a1a, 0.018);
