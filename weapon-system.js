@@ -5,6 +5,12 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const WEAPON_CATALOG = Object.freeze([
   Object.freeze({ id: 'arc-carbine', name: 'ARC CARBINE', className: 'ENERGY RIFLE', magazineSize: 24, startingReserve: 96, fireInterval: 0.115, reloadDuration: 1.65, aimFov: 62 }),
   Object.freeze({ id: 'ion-sidearm', name: 'ION SIDEARM', className: 'ENERGY SIDEARM', magazineSize: 12, startingReserve: 48, fireInterval: 0.24, reloadDuration: 1.25, aimFov: 68 }),
+  Object.freeze({ id: 'vanguard-burst', name: 'VANGUARD BURST', className: 'BURST RIFLE', magazineSize: 18, startingReserve: 72, fireInterval: 0.19, reloadDuration: 1.8, aimFov: 60 }),
+  Object.freeze({ id: 'vector-pulse', name: 'VECTOR PULSE', className: 'PULSE SMG', magazineSize: 30, startingReserve: 120, fireInterval: 0.085, reloadDuration: 1.9, aimFov: 66 }),
+  Object.freeze({ id: 'breaker-shot', name: 'BREAKER SHOT', className: 'ENERGY SCATTERGUN', magazineSize: 6, startingReserve: 30, fireInterval: 0.62, reloadDuration: 2.1, aimFov: 72 }),
+  Object.freeze({ id: 'longwatch-dmr', name: 'LONGWATCH DMR', className: 'PRECISION RIFLE', magazineSize: 10, startingReserve: 50, fireInterval: 0.48, reloadDuration: 1.7, aimFov: 54 }),
+  Object.freeze({ id: 'sentinel-rail', name: 'SENTINEL RAIL', className: 'RAIL RIFLE', magazineSize: 5, startingReserve: 25, fireInterval: 0.82, reloadDuration: 2.25, aimFov: 48 }),
+  Object.freeze({ id: 'closeout-blade', name: 'CLOSEOUT BLADE', className: 'MELEE', magazineSize: 1, startingReserve: 0, fireInterval: 0.75, reloadDuration: 0.1, aimFov: 76 }),
 ]);
 
 export class WeaponSystem {
@@ -61,6 +67,20 @@ export class WeaponSystem {
     if (this.busy || this.catalog.length < 2) return false;
     this.index = (this.index + (direction < 0 ? -1 : 1) + this.catalog.length) % this.catalog.length;
     this.cooldown = 0; this.aiming = false; this.emit('switch'); return true;
+  }
+  selectWeapon(weaponId, { resetAmmo = false } = {}) {
+    const index = this.catalog.findIndex(item => item.id === weaponId);
+    if (index < 0 || this.busy) return false;
+    this.index = index;
+    this.cooldown = 0;
+    this.aiming = false;
+    if (resetAmmo) {
+      const stats = this.configured;
+      this.state.magazine = stats.magazineSize;
+      this.state.reserve = stats.startingReserve;
+    }
+    this.emit('switch');
+    return true;
   }
   startReload() {
     if (this.busy || this.state.magazine >= this.configured.magazineSize || this.state.reserve <= 0) return false;
