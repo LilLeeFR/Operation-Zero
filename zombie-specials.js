@@ -53,6 +53,12 @@ export class ZombieBossController {
     const events = [];
     if (current.phase !== this.phase) {
       this.phase = current.phase;
+      if (this.warningRemaining > 0) {
+        this.warningRemaining = Math.min(this.warningRemaining, current.warning);
+        this.warningDuration = current.warning;
+        this.warningRadius = current.radius;
+        this.warningPhase = current.phase;
+      }
       events.push({ type: 'phase-change', phase: current.phase, label: current.label });
     }
     if (this.warningRemaining > 0) {
