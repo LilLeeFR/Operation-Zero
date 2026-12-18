@@ -325,6 +325,157 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return { group, healthBack, healthBar, reconMarker, reconRemaining: 0, disruptedRemaining: 0, health: 100, fireCooldown: 0.8 + (Number(id.slice(-2)) % 3) * 0.3, deaths: 0, kills: 0 };
   }
 
+  const zombieSpawnPoints = [
+    { x: -27, z: -25 }, { x: 27, z: -25 }, { x: -27, z: 25 }, { x: 27, z: 25 },
+    { x: -27, z: 1 }, { x: 27, z: 1 }, { x: 1, z: -27 }, { x: -1, z: 27 },
+  ];
+
+  function makeZombieModel(id, spawn, health) {
+    const group = new THREE.Group();
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.39, .72, 4, 8), zombieCloth);
+    torso.position.y = 1.02; torso.castShadow = true; torso.userData.enemyId = id; group.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(.27, 12, 10), zombieSkin);
+    head.position.set(0, 1.76, .035); head.castShadow = true; head.userData.enemyId = id; head.userData.isHead = true; group.add(head);
+    for (const side of [-1, 1]) {
+      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .62, 3, 6), zombieSkin);
+      arm.position.set(side * .48, 1.05, .18); arm.rotation.z = side * -.42; arm.castShadow = true; arm.userData.enemyId = id; group.add(arm);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(.045, 8, 6), zombieEyes);
+      eye.position.set(side * .105, 1.79, .27); eye.userData.enemyId = id; group.add(eye);
+    }
+    const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(.9, .09), enemyHealthBack);
+    healthBack.position.y = 2.2; healthBack.visible = false; group.add(healthBack);
+    const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(.84, .05), enemyHealthFill);
+    healthBar.position.set(0, 2.2, .006); healthBar.visible = false; group.add(healthBar);
+    const reconMarker = new THREE.Mesh(new THREE.TorusGeometry(.36, .045, 6, 18), reconMarkerMaterial);
+    reconMarker.position.y = 2.6; reconMarker.rotation.x = Math.PI / 2; reconMarker.visible = false; group.add(reconMarker);
+    group.traverse(object => { if (object.isMesh && object.userData.enemyId == null) object.userData.enemyId = id; });
+    group.position.set(spawn.x, spawn.y ?? .08, spawn.z); scene.add(group);
+    return { group, healthBack, healthBar, reconMarker, health, maxHealth: health, reconRemaining: 0, stunnedRemaining: 0, baseSpeed: 0, attackDamage: 12, attackCooldown: .4 };
+  }
+
+  function disposeZombieModel(group) {
+    scene.remove(group);
+    group.traverse(object => object.geometry?.dispose());
+  }
+
+  function clearZombies() {
+    for (const zombie of zombies.values()) disposeZombieModel(zombie.group);
+    zombies.clear();
+    zombieWaves?.end();
+    zombieWaves = null;
+  }
+
+  function spawnZombie(event) {
+    if (!aiSystem || zombies.has(event.id)) return;
+    const spawn = zombieSpawnPoints[event.index % zombieSpawnPoints.length];
+    const agent = aiSystem.addAgent({
+      id: event.id, team: 'zombies',
+      position: { x: spawn.x, y: .08, z: spawn.z },
+      patrolPoints: [], speed: event.stats.speed, viewDistance: 40, viewAngle: Math.PI * .9,
+    });
+    agent.forward.set(player.position.x - agent.position.x, 0, player.position.z - agent.position.z).normalize();
+    const visual = makeZombieModel(event.id, { x: spawn.x, y: .08, z: spawn.z }, event.stats.health);
+    zombies.set(event.id, { agent, ...visual, baseSpeed: event.stats.speed, attackDamage: event.stats.damage, attackCooldown: .55 + (event.index % 3) * .12 });
+  }
+
+  function removeZombie(id) {
+    const zombie = zombies.get(id);
+    if (!zombie) return;
+    aiSystem?.removeAgent(id);
+    disposeZombieModel(zombie.group);
+    zombies.delete(id);
+    zombieWaves?.registerKill();
+    zombieMatchKills++;
+    playerKills++;
+    $('aim-status').textContent = 'HOSTILE CONTAINMENT UNIT NEUTRALIZED';
+  }
+
+  function renderZombiesHud() {
+    if (!zombieWaves) return;
+    const state = zombieWaves.snapshot();
+    $('zombies-wave').textContent = String(state.wave).padStart(2, '0');
+    $('zombies-count').textContent = String(state.pending + state.active).padStart(2, '0');
+    $('zombies-kills').textContent = String(zombieMatchKills).padStart(3, '0');
+    $('zombies-health').textContent = Math.ceil(playerHealth) + '%';
+    $('zombies-health-fill').style.width = playerHealth + '%';
+    $('zombies-phase').textContent = state.phase === 'intermission'
+      ? 'AREA SECURE · NEXT WAVE IN ' + Math.ceil(state.intermissionRemaining)
+      : state.phase === 'spawning' ? 'HOSTILE SIGNALS DETECTED' : 'CONTAINMENT ACTIVE';
+    $('zombies-time').textContent = Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0');
+  }
+
+  function updateZombies(dt) {
+    if (!matchActive || !zombieWaves || !aiSystem) return;
+    zombieElapsed += dt;
+    zombieAttackGrace = Math.max(0, zombieAttackGrace - dt);
+    for (const event of zombieWaves.update(dt)) {
+      if (event.type === 'spawn') spawnZombie(event);
+      if (event.type === 'wave-start') $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
+      if (event.type === 'wave-clear') $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · RELOAD AND PREPARE';
+    }
+    for (const zombie of zombies.values()) {
+      zombie.stunnedRemaining = Math.max(0, zombie.stunnedRemaining - dt);
+      zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed;
+    }
+    aiSystem.update(dt, playerAlive ? player.position : null);
+    for (const [id, zombie] of [...zombies]) {
+      zombie.group.position.set(zombie.agent.position.x, zombie.agent.position.y, zombie.agent.position.z);
+      zombie.group.rotation.y = Math.atan2(zombie.agent.forward.x, zombie.agent.forward.z);
+      zombie.attackCooldown = Math.max(0, zombie.attackCooldown - dt);
+      zombie.reconRemaining = Math.max(0, zombie.reconRemaining - dt);
+      zombie.reconMarker.visible = zombie.reconRemaining > 0;
+      zombie.healthBack.visible = zombie.health < zombie.maxHealth;
+      zombie.healthBar.visible = zombie.health < zombie.maxHealth;
+      zombie.healthBar.scale.x = Math.max(.02, zombie.health / zombie.maxHealth);
+      zombie.healthBar.position.x = -(1 - zombie.health / zombie.maxHealth) * .42;
+      if (activeMine && zombie.agent.position.distanceTo(activeMine.position) <= 2.8) {
+        const minePosition = activeMine.position.clone();
+        scene.remove(activeMine.mesh); activeMine.mesh.geometry.dispose(); activeMine.mesh.material.dispose(); activeMine = null;
+        applyAreaDamage(minePosition, 2.8, 76);
+        $('aim-status').textContent = 'PULSE MINE TRIGGERED';
+      }
+      const distance = zombie.agent.position.distanceTo(player.position);
+      if (playerAlive && zombie.stunnedRemaining <= 0 && distance <= 1.75 && zombie.attackCooldown <= 0 && zombieAttackGrace <= 0) {
+        zombie.attackCooldown = 1.15;
+        zombieAttackGrace = .48;
+        playerHealth = Math.max(0, playerHealth - zombie.attackDamage);
+        $('aim-status').textContent = 'CONTAINMENT BREACH · OPERATOR UNDER ATTACK';
+        if (playerHealth <= 0) {
+          playerAlive = false;
+          playerDeaths++;
+          player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
+          finishMatch();
+          break;
+        }
+      }
+    }
+    renderZombiesHud();
+  }
+
+  function startZombiesMatch() {
+    resetEquipmentCharges();
+    objectiveSystem = null; searchDestroy = null; gunGame = null;
+    aiSystem?.dispose();
+    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
+    enemies.clear(); respawnTimers.clear(); botRecords.clear();
+    clearZombies();
+    aiSystem = new AISystem({ colliders: world.colliders });
+    zombieWaves = new ZombieWaveSystem();
+    zombieWaves.start();
+    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0;
+    playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
+    playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
+    playerSpawn.set(0, .08, 18);
+    player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
+    player.yaw = Math.PI; player.pitch = 0; camera.rotation.set(0, Math.PI, 0);
+    $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode');
+    $('objective-hud').classList.remove('visible');
+    $('zombies-hud').classList.add('visible');
+    $('ffa-result').classList.remove('visible');
+    $('aim-status').textContent = 'QUARANTINE YARD · WAVE 01';
+    renderZombiesHud();
+  }
+
   function spawnEnemy(definition) {
     if (!aiSystem || enemies.has(definition.id)) return;
     const team = activeMode === 'ffa' || activeMode === 'gun-game' ? definition.id : definition.team;
