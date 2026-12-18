@@ -1,6 +1,7 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
 import { loadSave, resetSave } from './saves.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
+import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 
 const $ = id => document.getElementById(id);
@@ -136,7 +137,8 @@ function bindGunsmith() {
   refresh();
 }
 
-const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><p>Every combat mode is a solo match with computer-controlled operators. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><button class="btn" data-deploy-mode="search-destroy" type="button">SEARCH AND DESTROY · 4 ROUND WINS</button><button class="btn" data-deploy-mode="gun-game" type="button">GUN GAME · 8 WEAPON TIERS</button><p class="range-note">Capture and hold objectives to score. Search and Destroy has alternating attack/defend rounds, planting and defusing. Gun Game advances your weapon after each elimination. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X reload / interact · R reload · E interact · Y / Q switch · MENU / ESC pause.</p>`;
+const mapOptionsHtml = MAP_SELECT_OPTIONS.map(map => `<option value="${map.id}">${map.name} · ${map.theme || map.type}</option>`).join('');
+const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-picker-label" for="map-select">COMBAT MAP</label><select class="map-picker" id="map-select">${mapOptionsHtml}</select><p>Every combat mode is a solo match with computer-controlled operators. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><button class="btn" data-deploy-mode="search-destroy" type="button">SEARCH AND DESTROY · 4 ROUND WINS</button><button class="btn" data-deploy-mode="gun-game" type="button">GUN GAME · 8 WEAPON TIERS</button><p class="range-note">Capture and hold objectives to score. Search and Destroy has alternating attack/defend rounds, planting and defusing. Gun Game advances your weapon after each elimination. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X reload / interact · R reload · E interact · Y / Q switch · MENU / ESC pause.</p>`;
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
@@ -180,7 +182,7 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v1.0.0 · STAGE 10 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    ? 'v1.1.0 · STAGE 11 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
     : 'v1.0.0 · STAGE 10 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
@@ -353,7 +355,7 @@ function select(i) {
     $('panel').classList.remove('active');
     $('menu').classList.remove('active');
     inPanel = false;
-    playHandler(deployButton.dataset.deployMode);
+    playHandler(deployButton.dataset.deployMode, $('map-select')?.value || 'training');
   };
   bindResetButton();
   $('menu').classList.remove('active');
