@@ -136,7 +136,7 @@ function bindGunsmith() {
   refresh();
 }
 
-const playHtml = () => `<p class="note">STAGE 02 · CORE MOVEMENT TEST</p><p>Enter the original training compound to verify first-person movement, jumping, look and solid-world collision.</p><button class="btn" id="enter-range" type="button">DEPLOY TO TEST RANGE&nbsp; ►</button><p class="range-note">WASD / LEFT STICK move · Mouse / RIGHT STICK look · Shift / L3 sprint · Space / A jump · Esc / MENU pause</p>`;
+const playHtml = () => `<p class="note">TRAINING COMPOUND · STAGE 06 COMPLETE</p><p>Enter the original training compound. AI navigation and perception foundations are implemented; visible opponents arrive with Free-For-All in Stage 7.</p><button class="btn" id="enter-range" type="button">DEPLOY TO TEST RANGE&nbsp; ►</button><p class="range-note">WASD / LEFT STICK move · Mouse / RIGHT STICK look · Shift / L3 sprint · Space / A jump · Esc / MENU pause</p>`;
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
@@ -180,8 +180,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v0.5.0 · STAGE 05 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v0.5.0 · STAGE 05 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v0.6.0 · STAGE 06 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v0.6.0 · STAGE 06 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
