@@ -141,8 +141,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     weaponReadout.textContent = snapshot.name;
     ammoReadout.textContent = String(snapshot.magazine).padStart(2, '0') + ' / ' + String(snapshot.reserve).padStart(3, '0');
     reloadReadout.textContent = snapshot.reloading ? 'RELOADING ' + Math.round(snapshot.reloadProgress * 100) + '%' : snapshot.className;
-    camera.fov = snapshot.aiming ? weaponSystem.definition.aimFov : 76;
-    camera.updateProjectionMatrix();
+    const targetFov = snapshot.aiming ? weaponSystem.definition.aimFov : 76;
+    if (camera.fov !== targetFov) {
+      camera.fov = targetFov;
+      camera.updateProjectionMatrix();
+    }
   }
 
   const onMouseDown = event => {
@@ -210,11 +213,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     });
     keyboardReload = false;
     keyboardSwitch = false;
-    renderWeaponHud(weaponState);
     world.advance(dt);
     hudClock += dt;
     if (hudClock > 0.12) {
       hudClock = 0;
+      renderWeaponHud(weaponState);
       const position = player.position;
       const velocity = player.velocity;
       $('range-readout').textContent = `X ${position.x.toFixed(1)} / Z ${position.z.toFixed(1)} · ${Math.round(Math.hypot(velocity.x, velocity.z) * 10) / 10} M/S`;
