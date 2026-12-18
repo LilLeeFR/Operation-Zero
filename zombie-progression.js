@@ -11,8 +11,8 @@ export const ZOMBIE_ROUTE_GATES = Object.freeze([
   Object.freeze({ id: 'north-gate', name: 'RESEARCH WING GATE', cost: 1800, position: Object.freeze({ x: 0, z: -20 }) }),
 ]);
 export const ZOMBIE_BARRICADES = Object.freeze([
-  Object.freeze({ id: 'west-window', name: 'WEST WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: -27, z: 8 }) }),
-  Object.freeze({ id: 'east-window', name: 'EAST WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: 27, z: 8 }) }),
+  Object.freeze({ id: 'west-window', name: 'WEST WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: -30.5, z: 8 }) }),
+  Object.freeze({ id: 'east-window', name: 'EAST WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: 30.5, z: 8 }) }),
   Object.freeze({ id: 'south-window', name: 'SOUTH WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: 0, z: 27 }) }),
 ]);
 
