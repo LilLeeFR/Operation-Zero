@@ -141,3 +141,9 @@ body.playing #toast { display: none; }
 #objective-hud small { color:#c2c4b8; font-size:10px; line-height:1.4; letter-spacing:1px; }
 #objective-hud b { position:absolute; right:13px; top:11px; color:#f3ead5; font:700 16px 'Rajdhani',sans-serif; }
 @media (max-width:760px) { #objective-hud { top:174px; right:12px; width:min(300px,calc(100vw - 24px)); padding:9px 11px; } #objective-hud span { font-size:15px; } }
+
+
+/* Stage 11 — map selection */
+.map-picker-label { display:block; color:#ffb16e; font-size:14px; font-weight:700; letter-spacing:2px; margin:8px 0 6px; }
+.map-picker { width:min(100%,620px); min-height:46px; margin:0 0 18px; padding:9px 13px; color:#eee7d6; background:#182024; border:1px solid #59605a; border-left:3px solid #ff7a1a; font:700 17px 'Rajdhani',sans-serif; letter-spacing:1px; }
+.map-picker:focus-visible { outline:2px solid #ff9b55; outline-offset:3px; }
