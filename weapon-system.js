@@ -16,6 +16,7 @@ export class WeaponSystem {
       const stats = this.getConfiguredStats(item, build);
       return [item.id, { magazine: stats.magazineSize, reserve: stats.startingReserve }];
     }));
+    this.buildSignatures = new Map(this.catalog.map(item => [item.id, JSON.stringify(getWeaponBuild(item.id))]));
     const equippedId = getEquippedWeapon();
     const equippedIndex = this.catalog.findIndex(item => item.id === equippedId);
     this.index = equippedIndex >= 0 ? equippedIndex : 0; this.cooldown = 0; this.reloadRemaining = 0; this.aiming = false;
@@ -38,27 +39,40 @@ export class WeaponSystem {
   snapshot() {
     const stats = this.configured;
     return { id: this.definition.id, name: this.definition.name, className: this.definition.className,
-      build: this.build, magazine: this.state.magazine, magazineSize: stats.magazineSize, reserve: this.state.reserve,
+      build: this.build, magazine: this.state.magazine, magazineSize: stats.magazineSize, reserve: this.state.reserve, aimFov: stats.aimFov,
       aiming: this.aiming, reloading: this.busy,
       reloadProgress: this.busy ? 1 - this.reloadRemaining / stats.reloadDuration : 0 };
   }
   emit(type, detail = {}) { this.onEvent({ type, ...detail, weapon: this.snapshot() }); }
+  syncSavedConfiguration() {
+    const equippedId = getEquippedWeapon();
+    const equippedIndex = this.catalog.findIndex(item => item.id === equippedId);
+    if (equippedIndex >= 0 && equippedIndex !== this.index && !this.busy) this.index = equippedIndex;
+    const id = this.definition.id;
+    const signature = JSON.stringify(getWeaponBuild(id));
+    if (this.buildSignatures.get(id) !== signature) {
+      const state = this.state;
+      state.magazine = Math.min(state.magazine, this.configured.magazineSize);
+      this.buildSignatures.set(id, signature);
+    }
+  }
   switchWeapon(direction = 1) {
     if (this.busy || this.catalog.length < 2) return false;
     this.index = (this.index + (direction < 0 ? -1 : 1) + this.catalog.length) % this.catalog.length;
     this.cooldown = 0; this.aiming = false; this.emit('switch'); return true;
   }
   startReload() {
-    if (this.busy || this.state.magazine >= this.definition.magazineSize || this.state.reserve <= 0) return false;
+    if (this.busy || this.state.magazine >= this.configured.magazineSize || this.state.reserve <= 0) return false;
     this.reloadRemaining = this.configured.reloadDuration; this.aiming = false; this.emit('reload-start'); return true;
   }
   fire() {
     if (this.busy || this.cooldown > 0) return false;
     if (this.state.magazine <= 0) { this.emit('empty'); return false; }
-    this.state.magazine -= 1; this.cooldown = this.definition.fireInterval; this.emit('fire'); return true;
+    this.state.magazine -= 1; this.cooldown = this.configured.fireInterval; this.emit('fire'); return true;
   }
   update(deltaSeconds, input = {}) {
     if (this.disposed) return this.snapshot();
+    this.syncSavedConfiguration();
     const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
     this.cooldown = Math.max(0, this.cooldown - dt);
     if (this.reloadRemaining > 0) {
