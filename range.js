@@ -11,6 +11,7 @@ import { ZombieWaveSystem } from './zombie-system.js';
 import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
+import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -71,6 +72,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const sandbag = new THREE.MeshStandardMaterial({ color: 0x827960, roughness: 1 });
   const orange = new THREE.MeshStandardMaterial({ color: 0xd17632, roughness: 0.72, emissive: 0x281006 });
   const floorMaterial = new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 0.94, metalness: 0.02 });
+  concrete.map = createSurfaceTexture(THREE, 'concrete');
+  darkConcrete.map = createSurfaceTexture(THREE, 'concrete');
+  olive.map = createSurfaceTexture(THREE, 'fabric');
+  steel.map = createSurfaceTexture(THREE, 'metal');
+  sandbag.map = createSurfaceTexture(THREE, 'fabric');
+  for (const material of [concrete, darkConcrete, olive, steel, sandbag]) material.needsUpdate = true;
+  const environmentTrim = new THREE.MeshStandardMaterial({ color: 0x273236, roughness: 0.68, metalness: 0.62 });
+  const environmentLamp = new THREE.MeshStandardMaterial({ color: 0xffbd78, emissive: 0xff8736, emissiveIntensity: 1.35, roughness: 0.3, metalness: 0.1 });
+
 
   const mapObjects = [];
   const mapOwnedMaterials = [];
@@ -165,6 +175,25 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         for(const [x,z] of [[-24,-23],[24,-23],[-24,23],[24,23]]){landmark(x,.9,z,7,1.8,3,steel);landmark(x+1,1.9,z,3,.5,3,olive,false);}
         landmark(0,3,0,10,6,4,darkConcrete,false); landmark(0,6.2,0,8,.3,3,orange,false);
       }
+    }
+    // Repeated industrial structure and light fixtures give every arena a consistent scale and visual finish.
+    for (const y of [0.42, 5.02]) {
+      block([0,y,-30.86],[62,0.12,0.18],environmentTrim,{collision:false});
+      block([0,y,30.86],[62,0.12,0.18],environmentTrim,{collision:false});
+      block([-30.86,y,0],[0.18,0.12,62],environmentTrim,{collision:false});
+      block([30.86,y,0],[0.18,0.12,62],environmentTrim,{collision:false});
+    }
+    for (const offset of [-24,-12,0,12,24]) {
+      for (const side of [-1,1]) {
+        block([side*30.78,2.8,offset],[0.2,5.1,0.32],environmentTrim,{collision:false});
+        block([offset,2.8,side*30.78],[0.32,5.1,0.2],environmentTrim,{collision:false});
+      }
+    }
+    for (const [x,z,rotation] of [[0,-30.55,0],[0,30.55,0],[-30.55,0,Math.PI/2],[30.55,0,Math.PI/2]]) {
+      const housing = new THREE.Mesh(new THREE.BoxGeometry(3.2,0.22,0.42),environmentTrim);
+      housing.position.set(x,4.72,z); housing.rotation.y=rotation; addMapObject(housing);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.35,0.08,0.22),environmentLamp);
+      lamp.position.set(x,4.58,z); lamp.rotation.y=rotation; addMapObject(lamp);
     }
     const grid=new THREE.GridHelper(64,32,0x829080,0x5d695d);
     mapOwnedMaterials.push(grid.material); grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.14;addMapObject(grid);
@@ -307,6 +336,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let matchHits = 0;
   let matchHeadshots = 0;
   let hudClockFfa = 0;
+  let visualClock = 0;
   let resultFocus = 0;
 
   function disposeEnemyModel(group) {
@@ -315,55 +345,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function makeEnemyModel(id, spawn, team = 'red') {
-    const group = new THREE.Group();
     const palette = enemyMaterials[Number(id.slice(-2)) % enemyMaterials.length];
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.72, 4, 8), palette);
-    torso.position.y = 1.02;
-    torso.castShadow = true;
-    torso.userData.enemyId = id;
-    group.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), palette);
-    head.position.y = 1.72;
-    head.castShadow = true;
-    head.userData.enemyId = id;
-    head.userData.isHead = true;
-    group.add(head);
-    const teamAccent = team === 'blue' ? blueTeamAccent : redTeamAccent;
-    const shoulderGeometry = new THREE.BoxGeometry(0.22, 0.2, 0.34);
-    for (const side of [-1, 1]) {
-      const shoulder = new THREE.Mesh(shoulderGeometry, teamAccent);
-      shoulder.position.set(side * 0.36, 1.3, 0);
-      shoulder.castShadow = true;
-      shoulder.userData.enemyId = id;
-      group.add(shoulder);
-    }
-    const pack = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.54, 0.2), steel);
-    pack.position.set(0, 1.05, -0.27);
-    pack.castShadow = true;
-    pack.userData.enemyId = id;
-    group.add(pack);
-    const beacon = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.12), teamAccent);
-    beacon.position.set(0, 1.52, 0.25);
-    beacon.userData.enemyId = id;
-    group.add(beacon);
+    const visual = createOperatorModel({ id, team, palette, steel, accent: enemyAccent });
+    const group = visual.group;
     const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.1), enemyHealthBack);
-    healthBack.position.y = 2.16;
-    healthBack.visible = false;
-    healthBack.userData.enemyId = id;
-    group.add(healthBack);
+    healthBack.position.y = 2.22; healthBack.visible = false; healthBack.userData.enemyId = id; group.add(healthBack);
     const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.055), enemyHealthFill);
-    healthBar.position.set(0, 2.16, 0.006);
-    healthBar.visible = false;
-    healthBar.userData.enemyId = id;
-    group.add(healthBar);
+    healthBar.position.set(0, 2.22, 0.006); healthBar.visible = false; healthBar.userData.enemyId = id; group.add(healthBar);
+    const teamAccent = team === 'blue' ? blueTeamAccent : redTeamAccent;
     const reconMarker = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.045, 6, 18), reconMarkerMaterial);
-    reconMarker.position.y = 2.55;
-    reconMarker.rotation.x = Math.PI / 2;
-    reconMarker.visible = false;
-    group.add(reconMarker);
+    reconMarker.position.y = 2.62; reconMarker.rotation.x = Math.PI / 2; reconMarker.visible = false; group.add(reconMarker);
     group.position.set(spawn.x, spawn.y ?? 0.08, spawn.z);
     scene.add(group);
-    return { group, healthBack, healthBar, reconMarker, reconRemaining: 0, disruptedRemaining: 0, health: 100, fireCooldown: 0.8 + (Number(id.slice(-2)) % 3) * 0.3, deaths: 0, kills: 0 };
+    return { group, animation: visual.animation, healthBack, healthBar, reconMarker, reconRemaining: 0, disruptedRemaining: 0, health: 100, fireCooldown: 0.8 + (Number(id.slice(-2)) % 3) * 0.3, deaths: 0, kills: 0 };
   }
 
   const zombieSpawnPoints = [
@@ -452,44 +446,28 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function makeZombieModel(id, spawn, profile) {
-    const group = new THREE.Group();
     const type = profile.id;
     const torsoMaterial = type === 'brute' ? zombieBruteAccent : type === 'boss' ? zombieBossAccent : zombieCloth;
     const skinMaterial = type === 'screamer' ? zombieScreamerAccent : zombieSkin;
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(.39, .72, 4, 8), torsoMaterial);
-    torso.position.y = 1.02; torso.castShadow = true; torso.userData.enemyId = id; group.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(.27, 12, 10), skinMaterial);
-    head.position.set(0, 1.76, .035); head.castShadow = true; head.userData.enemyId = id; head.userData.isHead = true; group.add(head);
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(type === 'boss' ? .17 : .12, type === 'boss' ? .82 : .62, 3, 6), skinMaterial);
-      arm.position.set(side * (type === 'boss' ? .58 : .48), 1.05, .18); arm.rotation.z = side * -.42; arm.castShadow = true; arm.userData.enemyId = id; group.add(arm);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(type === 'boss' ? .075 : .045, 8, 6), type === 'screamer' ? zombieScreamerAccent : zombieEyes);
-      eye.position.set(side * .105, 1.79, .27); eye.userData.enemyId = id; group.add(eye);
-    }
-    if (type === 'brute' || type === 'boss') {
-      for (const side of [-1, 1]) {
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(type === 'boss' ? .5 : .34, .38, .48), zombieBruteAccent);
-        plate.position.set(side * .38, 1.36, -.04); plate.rotation.z = side * -.12; plate.castShadow = true; plate.userData.enemyId = id; group.add(plate);
-      }
-    }
-    if (type === 'screamer' || type === 'boss') {
-      const core = new THREE.Mesh(new THREE.SphereGeometry(type === 'boss' ? .29 : .19, 12, 10), type === 'boss' ? zombieBossAccent : zombieScreamerAccent);
-      core.position.set(0, 1.2, .39); core.userData.enemyId = id; group.add(core);
-    }
+    const visual = createZombieModel({
+      id, type, torsoMaterial, skinMaterial, bruteMaterial: zombieBruteAccent,
+      eyesMaterial: zombieEyes, screamerMaterial: zombieScreamerAccent,
+      bossMaterial: zombieBossAccent, scale: profile.scale,
+    });
+    const group = visual.group;
     const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(type === 'boss' ? 1.5 : .9, type === 'boss' ? .14 : .09), enemyHealthBack);
-    healthBack.position.y = type === 'boss' ? 2.35 : 2.2; healthBack.visible = false; group.add(healthBack);
+    healthBack.position.y = type === 'boss' ? 2.48 : 2.2; healthBack.visible = false; healthBack.userData.enemyId = id; group.add(healthBack);
     const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(type === 'boss' ? 1.42 : .84, type === 'boss' ? .09 : .05), enemyHealthFill);
-    healthBar.position.set(0, type === 'boss' ? 2.35 : 2.2, .006); healthBar.visible = false; group.add(healthBar);
+    healthBar.position.set(0, type === 'boss' ? 2.48 : 2.2, .006); healthBar.visible = false; healthBar.userData.enemyId = id; group.add(healthBar);
     const reconMarker = new THREE.Mesh(new THREE.TorusGeometry(type === 'boss' ? .5 : .36, .045, 6, 18), reconMarkerMaterial);
-    reconMarker.position.y = type === 'boss' ? 3.0 : 2.6; reconMarker.rotation.x = Math.PI / 2; reconMarker.visible = false; group.add(reconMarker);
+    reconMarker.position.y = type === 'boss' ? 3.12 : 2.6; reconMarker.rotation.x = Math.PI / 2; reconMarker.visible = false; group.add(reconMarker);
     const telegraphRing = type === 'boss' ? new THREE.Mesh(new THREE.RingGeometry(1, 1.08, 48), zombieTelegraphMaterial) : null;
     if (telegraphRing) { telegraphRing.rotation.x = -Math.PI / 2; telegraphRing.position.y = .13; telegraphRing.visible = false; group.add(telegraphRing); }
     const auraRing = type === 'screamer' ? new THREE.Mesh(new THREE.TorusGeometry(1.1, .055, 6, 32), zombieScreamerAccent) : null;
     if (auraRing) { auraRing.position.y = 1.0; auraRing.rotation.x = Math.PI / 2; auraRing.visible = false; group.add(auraRing); }
-    group.scale.setScalar(profile.scale);
     group.traverse(object => { if (object.isMesh && object.userData.enemyId == null) object.userData.enemyId = id; });
     group.position.set(spawn.x, spawn.y ?? .08, spawn.z); scene.add(group);
-    return { group, healthBack, healthBar, reconMarker, telegraphRing, auraRing, health: profile.maxHealth, maxHealth: profile.maxHealth, reconRemaining: 0, stunnedRemaining: 0, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown };
+    return { group, animation: visual.animation, healthBack, healthBar, reconMarker, telegraphRing, auraRing, health: profile.maxHealth, maxHealth: profile.maxHealth, reconRemaining: 0, stunnedRemaining: 0, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown };
   }
 
   function disposeZombieModel(group) {
@@ -631,6 +609,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const [id, zombie] of [...zombies]) {
       if (!zombies.has(id)) continue;
       zombie.group.position.set(zombie.agent.position.x, zombie.agent.position.y, zombie.agent.position.z);
+      animateCharacter(zombie.animation, visualClock, zombie.agent.speed, zombie.stunnedRemaining > 0 ? 0 : 1);
       zombie.group.rotation.y = Math.atan2(zombie.agent.forward.x, zombie.agent.forward.z);
       zombie.attackCooldown = Math.max(0, zombie.attackCooldown - dt);
       zombie.reconRemaining = Math.max(0, zombie.reconRemaining - dt);
@@ -1243,6 +1222,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const [id, enemy] of [...enemies]) {
       const snapshot = enemy.agent.snapshot();
       enemy.group.position.set(snapshot.position.x, snapshot.position.y, snapshot.position.z);
+      animateCharacter(enemy.animation, visualClock, enemy.agent.speed, enemy.agent.state === AI_STATES.ENGAGE ? 1 : 0.72);
       enemy.group.rotation.y = Math.atan2(enemy.agent.forward.x, enemy.agent.forward.z);
       enemy.fireCooldown = Math.max(0, enemy.fireCooldown - dt);
       enemy.reconRemaining = Math.max(0, enemy.reconRemaining - dt);
@@ -1577,6 +1557,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!running) return;
     if (player.enabled && !player.active && !pauseShown) showPause(true);
     if (pauseShown) return;
+    visualClock += dt;
     const gameplayInput = controller.getGameplayInput();
     player.setControllerInput(gameplayInput);
     const effectivePressed = { ...gameplayInput.pressed };
