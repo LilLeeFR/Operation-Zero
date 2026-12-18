@@ -194,3 +194,33 @@ body.playing #toast { display: none; }
   .zombies-stat span,.zombies-condition span { font-size:8px; letter-spacing:.6px; }
   .zombies-title strong { font-size:13px; }
 }
+
+
+/* Stage 16 — player rank, XP progress and milestone rewards */
+.progression-card { margin:0 0 22px; padding:18px; border:1px solid rgba(255,122,26,.48); border-top:3px solid #ff7a1a; background:linear-gradient(135deg,rgba(20,29,31,.96),rgba(8,13,15,.92)); }
+.progression-heading { display:flex; justify-content:space-between; align-items:center; gap:18px; }
+.progression-heading > div { display:flex; flex-direction:column; gap:4px; }
+.progression-heading span { color:#b6bdb1; font-size:10px; font-weight:700; letter-spacing:2px; }
+.progression-heading strong { color:#ffd0a1; font:700 27px 'Rajdhani',sans-serif; letter-spacing:1.5px; }
+.progression-level { text-align:right; }
+.progression-level strong { color:#fff0d9; font-size:34px; font-variant-numeric:tabular-nums; }
+.progression-level strong small { color:#aeb7ad; font-size:14px; }
+.progression-xp-label { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:17px 0 7px; color:#d6d8c9; font-size:10px; font-weight:700; letter-spacing:1px; }
+.progression-xp-label b { color:#ffb16e; }
+.progression-track { height:12px; overflow:hidden; border:1px solid #59615a; background:#171f20; }
+.progression-track i { display:block; height:100%; background:linear-gradient(90deg,#a94c24,#ff9a4c); box-shadow:0 0 12px rgba(255,122,26,.32); transition:width .25s ease; }
+.progression-reward-list,.progression-inventory { margin:0 0 22px; padding:15px 17px; border:1px solid rgba(150,166,147,.22); background:rgba(7,12,13,.48); }
+.progression-reward-list h3,.progression-inventory h3 { margin:0 0 11px; color:#ffb16e; font:700 15px 'Rajdhani',sans-serif; letter-spacing:1.7px; }
+.progression-reward { display:grid; grid-template-columns:58px minmax(110px,1fr); gap:3px 12px; padding:9px 0; border-top:1px solid rgba(170,180,160,.13); }
+.progression-reward > span { grid-row:span 2; color:#ffb16e; font:700 14px 'Rajdhani',sans-serif; }
+.progression-reward b { color:#f2ead8; font-size:12px; letter-spacing:1px; }
+.progression-reward small { color:#aeb8ac; font-size:10px; line-height:1.4; }
+.progression-inventory p { margin:0 0 15px; color:#d4d7c9; font-size:11px; line-height:1.6; overflow-wrap:anywhere; }
+.progression-inventory h3:not(:first-child) { margin-top:15px; }
+@media(max-width:600px) {
+  .progression-card,.progression-reward-list,.progression-inventory { padding:12px; }
+  .progression-heading strong { font-size:22px; }
+  .progression-level strong { font-size:29px; }
+  .progression-xp-label { font-size:9px; }
+  .progression-reward { grid-template-columns:48px minmax(0,1fr); gap:3px 8px; }
+}
