@@ -261,6 +261,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieSpecialKills = 0;
   let zombieBossesDefeated = 0;
   let zombieBossWarning = '';
+  let zombieBossWarningRemaining = 0;
   const botRecords = new Map();
   const respawnTimers = new Map();
   const playerSpawn = new THREE.Vector3(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
@@ -518,6 +519,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombies.set(event.id, zombie);
     if (profile.id === 'boss') {
       zombieBossWarning = 'WARDEN BREACH · BOSS UNIT DETECTED';
+      zombieBossWarningRemaining = 3;
       $('aim-status').textContent = 'WARDEN BREACH · HEAVY CONTAINMENT UNIT';
     } else if (profile.id !== 'regular') $('aim-status').textContent = profile.name + ' DETECTED · PRIORITIZE TARGET';
   }
@@ -537,6 +539,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (zombie.archetype === 'boss') {
       zombieBossesDefeated++;
       zombieBossWarning = '';
+      zombieBossWarningRemaining = 0;
       $('aim-status').textContent = 'WARDEN DEFEATED · + ' + (zombie.bonusPoints || 0) + ' BONUS POINTS';
     } else $('aim-status').textContent = zombie.archetype === 'regular' ? 'HOSTILE CONTAINMENT UNIT NEUTRALIZED' : zombie.archetypeName + ' NEUTRALIZED · BONUS AWARDED';
     zombieMatchKills++;
@@ -574,6 +577,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieElapsed += dt;
     zombieAttackGrace = Math.max(0, zombieAttackGrace - dt);
     zombieBarricadeDamageGrace = Math.max(0, zombieBarricadeDamageGrace - dt);
+    zombieBossWarningRemaining = Math.max(0, zombieBossWarningRemaining - dt);
+    if (zombieBossWarningRemaining <= 0 && zombieBossWarning && ![...zombies.values()].some(item => item.bossController?.snapshot().warningRemaining > 0)) zombieBossWarning = '';
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
       if (event.type === 'wave-start') $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
@@ -645,10 +650,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           zombie.telegraphRing.material.opacity = warning.warningRemaining > 0 ? .42 + .45 * (1 - warning.warningRemaining / Math.max(.01, warning.warningDuration)) : .0;
         }
         for (const event of bossEvents) {
-          if (event.type === 'phase-change') { $('aim-status').textContent = 'WARDEN ' + event.label; zombieBossWarning = event.label; }
-          if (event.type === 'warning') { zombieBossWarning = 'WARDEN SLAM · MOVE OUT OF THE WARNING RING'; $('aim-status').textContent = zombieBossWarning; }
+          if (event.type === 'phase-change') { $('aim-status').textContent = 'WARDEN ' + event.label; zombieBossWarning = event.label; zombieBossWarningRemaining = 2.5; }
+          if (event.type === 'warning') { zombieBossWarning = 'WARDEN SLAM · MOVE OUT OF THE WARNING RING'; zombieBossWarningRemaining = event.duration; $('aim-status').textContent = zombieBossWarning; }
           if (event.type === 'slam') {
             zombieBossWarning = '';
+            zombieBossWarningRemaining = 0;
             if (zombie.telegraphRing) zombie.telegraphRing.visible = false;
             if (event.hit && playerAlive && zombieAttackGrace <= 0) {
               const damage = hasPerk('fortified', equippedLoadout) ? Math.ceil(event.damage * .8) : event.damage;
@@ -714,7 +720,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieWaves = new ZombieWaveSystem();
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
-    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = '';
+    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
