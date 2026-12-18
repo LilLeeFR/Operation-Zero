@@ -14,20 +14,26 @@
 
 ## Stage 6 — AI architecture (source review complete; runtime verification deferred)
 - Added binary-heap A* navigation grid from static AABB colliders, LOS/FOV perception, patrol/investigate/engage/disabled state machine, per-agent target resolver, agent lifecycle events and snapshots.
-- Added `AI_ARCHITECTURE.md` integration contract.
+- Added reusable team-aware visible-opponent selection helper and `AI_ARCHITECTURE.md` integration contract.
 
 ## Stage 7 — Free-For-All (source integration and syntax review complete; runtime verification deferred)
 - Added Training/FFA deployment selection and passed selected mode through main menu into the range.
-- Spawned four distinct low-poly AI rivals in the existing compound, with patrol routes, per-agent targeting, line-of-sight/FOV checks and rival-vs-rival/player engagements.
-- Added player camera-ray hitscan using nearest scene intersection so solid map geometry blocks hits; fictional weapon profile damage and head-hit balance.
-- Added rival health bars, elimination/respawn, rival score tracking, player health/damage/respawn and brief respawn protection.
-- Added four-minute/20-elimination match rules, FFA status HUD, win/loss result overlay, rematch and return flow with controller navigation.
-- Completed match results persist profile match totals, kills/deaths, shots/hits/headshots and XP; missing death stat is defaulted for existing save profiles.
-- Added `FFA_MODE.md` for rules, controls, implementation contract and limitations.
-- Parsed changed JavaScript modules for syntax and reviewed FFA DOM IDs and key integration paths. Ran mock-vector navigation checks for wall routing, LOS blocking, duplicate IDs and agent removal. No browser or controller test was run.
+- Spawned four distinct low-poly AI rivals with patrols, per-agent targeting, line-of-sight/FOV checks and rival-vs-rival/player engagements.
+- Added obstruction-aware player raycast, fictional weapon damage, rival health, elimination/respawn, player health/death/respawn, four-minute/20-elimination rules, HUD, results, rematch and profile persistence.
+- Added `FFA_MODE.md`.
+
+## Stage 8 — Team Deathmatch (source integration and focused helper checks complete; runtime verification deferred)
+- Added Team Deathmatch deployment selection and a 3v3 roster (player + two BLUE AI teammates versus three RED AI opponents).
+- Added explicit AI team IDs and reusable visible-opponent selection that filters same-team candidates; BLUE AI will not target the player or BLUE teammates.
+- Added team-colored shoulder/beacon identifiers and player-side friendly-fire prevention.
+- Added team score credit for player eliminations, AI eliminations and player deaths; 30-point cap and four-minute time limit with draw support.
+- Reused AI health, attack, elimination, respawn and player protection systems.
+- Added BLUE/RED scoreboard labels and colors, team result text, same-mode rematch, controller-compatible result flow and team-specific saved profile counters.
+- Updated the Player Profile with team match/win/loss/draw statistics and documented `TEAM_DEATHMATCH.md`.
+- Parsed changed JavaScript modules and checked static DOM IDs. Focused target-selector tests verified same-team filtering, visibility filtering, no-target handling and preserved FFA target selection. No browser or controller test was run.
 
 ## Stage 22 verification backlog
-Verify actual AI navigation around cover, visibility/occlusion, rival-vs-rival engagement, hit registration, player/rival respawns, match clock/score rules, result screen, rematch, save persistence, keyboard/mouse and controller-only play, plus performance. Fix issues and record actual outcomes.
+Verify AI navigation around cover, visibility/occlusion, FFA rival engagements, TDM teammate protection and target selection, team scoring attribution, player/rival respawns, match clocks/score caps/ties, result screens, rematches, save persistence, keyboard/mouse and controller-only play, plus performance.
 
 ## Next task
-Stage 8 — team modes.
+Stage 9 — objective modes.
