@@ -874,7 +874,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     keyboardReload = false;
     keyboardSwitch = false;
     world.advance(dt);
-    if ((activeMode === 'ffa' || activeMode === 'tdm' || OBJECTIVE_DEFINITIONS[activeMode]) && matchActive) {
+    if ((activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) && matchActive) {
       resolvePlayerShot();
       updateCombatMode(dt, gameplayInput);
     }
