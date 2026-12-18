@@ -85,7 +85,7 @@ LAST_COMPLETED_STAGE: 10 — Search and Destroy / Gun Game (source integration a
 - Stage 9 modules passed JavaScript syntax compilation after import/export stripping. No duplicate static HTML IDs or missing range DOM IDs were found; all seven deployment choices were present.
 - Isolated objective-system tests passed for Domination capture, separate enemy-zone neutralization and recapture, contested capture pause, Hardpoint scoring/rotation, Kill Confirmed enemy-tag confirmation/friendly-tag denial, and King of the Hill scoring/contesting.
 - No browser runtime, physical controller, live-host or performance test was run.
-- Stage 10 JavaScript syntax compilation passed for nine modules. Static HTML ID uniqueness, all range DOM references and all nine combat-mode menu choices were checked.
+- Stage 10 JavaScript syntax compilation passed for nine modules. Static HTML ID uniqueness, all range DOM references and all nine deployment menu choices (Training plus eight current combat modes) were checked.
 - Isolated Search and Destroy tests passed for attacker assignment, planting, detonation, side alternation, defusing, time expiry, elimination victory and first-to-four completion. Gun Game tests passed for eight distinct tiers, human/AI advancement, final-tier victory and capped progression.
 - Weapon state tests passed for tier selection, ammunition use and repeatable final melee; save migration tests preserved existing profile data and persisted new mode counters.
 
