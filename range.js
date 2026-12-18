@@ -773,8 +773,28 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   }
 
+  function finishZombiesMatch() {
+    if (matchOver) return;
+    matchOver = true; matchActive = false; player.stop();
+    zombieWaves?.end();
+    const state = zombieWaves?.snapshot();
+    const save = loadSave();
+    save.profile.zombieKills = (save.profile.zombieKills || 0) + zombieMatchKills;
+    save.profile.highestWave = Math.max(save.profile.highestWave || 0, state?.wave || 1);
+    save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
+    if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
+    save.profile.xp = (save.profile.xp || 0) + zombieMatchKills * 20 + (state?.wave || 1) * 50;
+    writeSave(save);
+    $('ffa-result-title').textContent = 'CONTAINMENT LOST';
+    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave;
+    $('zombies-hud').classList.remove('visible');
+    $('ffa-result').classList.add('visible');
+    $('ffa-rematch').focus({ preventScroll: true });
+  }
+
   function finishMatch() {
     if (matchOver) return;
+    if (activeMode === 'zombies') { finishZombiesMatch(); return; }
     matchOver = true;
     matchActive = false;
     player.stop();
@@ -851,6 +871,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const intersections = raycaster.intersectObjects(scene.children, true);
     const hit = intersections[0];
     if (!hit?.object.userData.enemyId) return;
+    if (activeMode === 'zombies') {
+      const zombie = zombies.get(hit.object.userData.enemyId);
+      if (!zombie) return;
+      matchHits++;
+      const headshot = Boolean(hit.object.userData.isHead);
+      if (headshot) matchHeadshots++;
+      const baseDamage = ({ 'ion-sidearm': 44, 'vanguard-burst': 38, 'vector-pulse': 27, 'breaker-shot': 52, 'longwatch-dmr': 58, 'sentinel-rail': 76, 'closeout-blade': 100 })[shot.id] || 34;
+      if (shot.id === 'closeout-blade' && hit.distance > 3.5) return;
+      zombie.health = Math.max(0, zombie.health - (headshot ? Math.min(zombie.maxHealth, baseDamage + 20) : baseDamage));
+      $('aim-status').textContent = headshot ? 'CRITICAL HIT · HOSTILE' : 'HOSTILE HIT';
+      if (zombie.health <= 0) removeZombie(hit.object.userData.enemyId);
+      return;
+    }
     const enemy = enemies.get(hit.object.userData.enemyId);
     if (!enemy) return;
     if (activeMode !== 'ffa' && enemy.team === playerTeam) {
@@ -1053,7 +1086,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let activeMine = null;
   const equipmentEffects = [];
   const weaponSystem = new WeaponSystem({ onEvent: event => {
-    if (event.type === 'fire' && (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'gun-game' || activeMode === 'search-destroy' || OBJECTIVE_DEFINITIONS[activeMode])) pendingPlayerShot = { id: event.weapon.id };
+    if (event.type === 'fire' && (activeMode === 'zombies' || activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'gun-game' || activeMode === 'search-destroy' || OBJECTIVE_DEFINITIONS[activeMode])) pendingPlayerShot = { id: event.weapon.id };
     if (event.type === 'fire') $('aim-status').textContent = event.weapon.aiming ? 'AIMING' : 'SYSTEMS NOMINAL';
     if (event.type === 'empty') $('aim-status').textContent = 'MAGAZINE EMPTY · RELOAD';
     if (event.type === 'reload-start') $('aim-status').textContent = 'RELOADING';
@@ -1113,6 +1146,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function applyAreaDamage(position, radius, damage) {
     addEquipmentPulse(position, radius, 0xffa34d);
+    for (const [id, zombie] of [...zombies]) {
+      if (zombie.agent.position.distanceTo(position) > radius) continue;
+      zombie.health = Math.max(0, zombie.health - damage);
+      zombie.healthBack.visible = true; zombie.healthBar.visible = true;
+      zombie.healthBar.scale.x = Math.max(.02, zombie.health / zombie.maxHealth);
+      if (zombie.health <= 0) removeZombie(id);
+    }
     for (const [id, enemy] of [...enemies]) {
       if (enemy.team === playerTeam) continue;
       if (enemy.agent.position.distanceTo(position) > radius) continue;
@@ -1128,7 +1168,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function useTacticalEquipment() {
     if (!matchActive || !playerAlive || equipmentState.tacticalCharges <= 0) return false;
     equipmentState.tacticalCharges--;
-    if (equippedLoadout.tactical === 'recon-pulse') {
+    if (activeMode === 'zombies') {
+      if (equippedLoadout.tactical === 'recon-pulse') {
+        for (const zombie of zombies.values()) { zombie.reconRemaining = 6; zombie.reconMarker.visible = true; }
+        $('aim-status').textContent = 'RECON PULSE · HOSTILES MARKED';
+      } else {
+        for (const zombie of zombies.values()) zombie.stunnedRemaining = Math.max(zombie.stunnedRemaining, 3.5);
+        $('aim-status').textContent = 'SIGNAL DISRUPTOR · HOSTILES STAGGERED';
+      }
+    } else if (equippedLoadout.tactical === 'recon-pulse') {
       for (const enemy of enemies.values()) {
         enemy.reconRemaining = 6;
         enemy.reconMarker.visible = true;
@@ -1270,7 +1318,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     keyboardLethal = false;
     world.advance(dt);
     updateEquipmentEffects(dt);
-    if ((activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) && matchActive) {
+    if (activeMode === 'zombies' && matchActive) {
+      resolvePlayerShot();
+      updateZombies(dt);
+    } else if ((activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) && matchActive) {
       resolvePlayerShot();
       updateCombatMode(dt, gameplayInput);
     }
