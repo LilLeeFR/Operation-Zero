@@ -225,6 +225,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function enter() {
+    weaponSystem.syncSavedConfiguration();
+    renderWeaponHud();
     running = true;
     document.body.classList.add('playing');
     hud.classList.add('visible');
