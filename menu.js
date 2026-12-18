@@ -1,5 +1,7 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
 import { loadSave, resetSave } from './saves.js';
+import { WEAPON_CATALOG } from './weapon-system.js';
+import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 
 const $ = id => document.getElementById(id);
 let audioCtx = null;
@@ -74,10 +76,70 @@ function settingsHtml() {
   </div>`;
 }
 
+function weaponsHtml() {
+  const equipped = getEquippedWeapon();
+  const options = WEAPON_CATALOG.map(item => `<option value="${item.id}" ${item.id === equipped ? 'selected' : ''}>${item.name}</option>`).join('');
+  return `<div class="gunsmith">
+    <p class="note">STAGE 05 · GUNSMITH WORKBENCH</p>
+    <p>Configure original fictional energy equipment. Builds are saved to this browser profile and applied in the training range.</p>
+    <div class="gunsmith-field"><label for="gunsmith-weapon">WEAPON PLATFORM</label><select id="gunsmith-weapon">${options}</select></div>
+    <div class="gunsmith-grid">
+      <div class="gunsmith-field"><label for="gunsmith-optic">TARGETING DISPLAY</label><select id="gunsmith-optic"></select><small id="gunsmith-optic-effect"></small></div>
+      <div class="gunsmith-field"><label for="gunsmith-cell">ENERGY CELL</label><select id="gunsmith-cell"></select><small id="gunsmith-cell-effect"></small></div>
+      <div class="gunsmith-field"><label for="gunsmith-module">SYSTEM MODULE</label><select id="gunsmith-module"></select><small id="gunsmith-module-effect"></small></div>
+    </div>
+    <div class="gunsmith-summary" id="gunsmith-summary" aria-live="polite"></div>
+    <button class="btn" id="gunsmith-equip" type="button">EQUIP THIS BUILD</button>
+    <p class="range-note" id="gunsmith-status">Changes save automatically. Equip selects the weapon for the next range deployment.</p>
+  </div>`;
+}
+
+function bindGunsmith() {
+  const weaponSelect = $('gunsmith-weapon');
+  if (!weaponSelect) return;
+  const slots = ['optic', 'cell', 'module'];
+  function refresh() {
+    const weaponId = weaponSelect.value;
+    const weapon = WEAPON_CATALOG.find(item => item.id === weaponId);
+    const build = getWeaponBuild(weaponId);
+    for (const slot of slots) {
+      const select = $(`gunsmith-${slot}`);
+      select.innerHTML = GUNSMITH_OPTIONS[slot].map(option =>
+        `<option value="${option.id}" ${option.id === build[slot] ? 'selected' : ''}>${option.name}</option>`
+      ).join('');
+      $(`gunsmith-${slot}-effect`).textContent = getBuildEffect(slot, build[slot]).description + ' · ' + getBuildEffect(slot, build[slot]).effect;
+    }
+    const magazine = weapon.magazineSize + (build.cell === 'expanded' ? 6 : 0);
+    const interval = weapon.fireInterval * (build.module === 'pulse' ? 0.92 : 1);
+    const reload = weapon.reloadDuration * (build.module === 'cycle' ? 0.85 : 1);
+    const fov = build.optic === 'flux' ? weapon.aimFov - 4 : weapon.aimFov;
+    $('gunsmith-summary').innerHTML = `<b>${weapon.name}</b><span>MAGAZINE ${magazine}</span><span>ENERGY CYCLE ${interval.toFixed(2)}s</span><span>RELOAD ${reload.toFixed(2)}s</span><span>AIM VIEW ${fov}°</span>`;
+    $('gunsmith-status').textContent = weaponId === getEquippedWeapon()
+      ? 'CURRENTLY EQUIPPED · BUILD SAVED AUTOMATICALLY'
+      : 'BUILD SAVED · SELECT EQUIP THIS BUILD TO USE IT';
+  }
+  weaponSelect.addEventListener('change', refresh);
+  for (const slot of slots) {
+    const select = $(`gunsmith-${slot}`);
+    select.addEventListener('change', () => {
+      saveWeaponBuild(weaponSelect.value, slot, select.value);
+      refresh();
+      toast('Gunsmith configuration saved');
+    });
+  }
+  $('gunsmith-equip').addEventListener('click', () => {
+    if (setEquippedWeapon(weaponSelect.value, WEAPON_CATALOG.map(item => item.id))) {
+      toast('Weapon equipped for next deployment');
+      refresh();
+    }
+  });
+  refresh();
+}
+
 const playHtml = () => `<p class="note">STAGE 02 · CORE MOVEMENT TEST</p><p>Enter the original training compound to verify first-person movement, jumping, look and solid-world collision.</p><button class="btn" id="enter-range" type="button">DEPLOY TO TEST RANGE&nbsp; ►</button><p class="range-note">WASD / LEFT STICK move · Mouse / RIGHT STICK look · Shift / L3 sprint · Space / A jump · Esc / MENU pause</p>`;
 const ITEMS = [
   ['PLAY', playHtml],
-  ['WEAPONS', () => stageNotice('04–05', 'Weapon selection and the 3D gunsmith with working attachments.')],
+  ['WEAPONS', weaponsHtml],
   ['OPERATORS', () => stageNotice('12', 'Operator selection and appearance customization.')],
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
@@ -273,6 +335,7 @@ function select(i) {
   $('panel-title').textContent = label;
   $('panel-body').innerHTML = html();
   if (label === 'SETTINGS') bindSettings();
+  if (label === 'WEAPONS') bindGunsmith();
   const enterButton = $('enter-range');
   if (enterButton) enterButton.onclick = () => {
     if (!playHandler) {
