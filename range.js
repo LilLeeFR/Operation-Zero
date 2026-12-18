@@ -671,6 +671,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function startCombatMatch() {
     resetEquipmentCharges();
+    clearZombies();
     searchDestroy = activeMode === 'search-destroy' ? new SearchDestroyMatch() : null;
     gunGame = activeMode === 'gun-game' ? new GunGameProgression({ players: ['player', ...enemySpawns.map(item => item.id)] }) : null;
     if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
@@ -1336,23 +1337,30 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function enter(mode = 'training', mapId = 'training') {
+    const requestedMode = mode === 'zombies' ? 'zombies' : mode;
     const nextMap = getMapDefinition(mapId);
-    if (nextMap.id !== activeMap.id) {
-      activeMap = nextMap;
-      buildMapGeometry(activeMap.id);
+    if (requestedMode === 'zombies') {
+      if (!zombieArenaBuilt) buildZombieArena();
+      playerSpawn.set(0, .08, 18);
+    } else {
+      if (zombieArenaBuilt || nextMap.id !== activeMap.id) {
+        buildMapGeometry(nextMap.id);
+        zombieArenaBuilt = false;
+      }
       playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
       searchSites = activeMap.searchSites.map(site => ({ ...site }));
       enemySpawns = activeMap.rivals.slice(0, 5);
       player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     }
-    activeMode = ['ffa', 'tdm', 'search-destroy', 'gun-game'].includes(mode) || OBJECTIVE_DEFINITIONS[mode] ? mode : 'training';
+    activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
     weaponSystem.syncSavedConfiguration(true);
     equippedLoadout = getActiveLoadout();
     weaponSystem.setLoadout(equippedLoadout);
     player.walkSpeed = basePlayerSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
     player.runSpeed = basePlayerRunSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
-    if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
-    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    if (activeMode === 'zombies') startZombiesMatch();
+    else if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
+    else { clearZombies(); matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     renderEquipmentHud();
     running = true;
@@ -1368,6 +1376,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function returnToMenu() {
     resetEquipmentCharges();
+    clearZombies();
     running = false;
     matchActive = false;
     matchOver = false;
@@ -1379,6 +1388,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     pendingPlayerShot = null;
     $('ffa-hud').classList.remove('visible');
     $('objective-hud').classList.remove('visible');
+    $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.remove('visible');
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
@@ -1429,7 +1439,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   $('resume-range').onclick = resume;
   $('exit-range').onclick = returnToMenu;
-  $('ffa-rematch').onclick = () => enter(activeMode);
+  $('ffa-rematch').onclick = () => enter(activeMode, activeMode === 'zombies' ? 'blacksite' : activeMap.id);
   $('ffa-menu').onclick = returnToMenu;
   controller.on('navigate', delta => {
     if (!$('ffa-result').classList.contains('visible')) return;
