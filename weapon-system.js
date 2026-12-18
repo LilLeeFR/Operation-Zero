@@ -44,10 +44,11 @@ export class WeaponSystem {
       reloadProgress: this.busy ? 1 - this.reloadRemaining / stats.reloadDuration : 0 };
   }
   emit(type, detail = {}) { this.onEvent({ type, ...detail, weapon: this.snapshot() }); }
-  syncSavedConfiguration() {
+  syncSavedConfiguration(force = false) {
+    if (force) { this.reloadRemaining = 0; this.cooldown = 0; this.aiming = false; }
     const equippedId = getEquippedWeapon();
     const equippedIndex = this.catalog.findIndex(item => item.id === equippedId);
-    if (equippedIndex >= 0 && equippedIndex !== this.index && !this.busy) this.index = equippedIndex;
+    if (equippedIndex >= 0 && equippedIndex !== this.index && (force || !this.busy)) this.index = equippedIndex;
     const id = this.definition.id;
     const signature = JSON.stringify(getWeaponBuild(id));
     if (this.buildSignatures.get(id) !== signature) {
