@@ -188,9 +188,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     group.add(beacon);
     const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.1), enemyHealthBack);
     healthBack.position.y = 2.16;
+    healthBack.userData.enemyId = id;
     group.add(healthBack);
     const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.055), enemyHealthFill);
     healthBar.position.set(0, 2.16, 0.006);
+    healthBar.userData.enemyId = id;
     group.add(healthBar);
     group.position.set(spawn.x, spawn.y ?? 0.08, spawn.z);
     scene.add(group);
@@ -537,6 +539,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear();
     respawnTimers.clear();
+    pendingPlayerShot = null;
     $('ffa-hud').classList.remove('visible');
     $('ffa-result').classList.remove('visible');
     player.stop();
