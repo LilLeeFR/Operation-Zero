@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createWorld } from './rosie/roseblox.js';
+import { WeaponSystem } from './weapon-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -116,12 +117,59 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   });
 
   const hud = $('game-hud');
+  const weaponReadout = $('weapon-readout');
+  const ammoReadout = $('ammo-readout');
+  const reloadReadout = $('reload-readout');
   const pauseScreen = $('range-pause');
   let running = false;
   let pauseShown = false;
   let pauseFocus = 0;
   let hudClock = 0;
   const pauseButtons = [$('resume-range'), $('exit-range')];
+  let mouseFire = false;
+  let mouseAim = false;
+  let keyboardReload = false;
+  let keyboardSwitch = false;
+  const weaponSystem = new WeaponSystem({ onEvent: event => {
+    if (event.type === 'fire') $('aim-status').textContent = event.weapon.aiming ? 'AIMING' : 'SYSTEMS NOMINAL';
+    if (event.type === 'empty') $('aim-status').textContent = 'MAGAZINE EMPTY · RELOAD';
+    if (event.type === 'reload-start') $('aim-status').textContent = 'RELOADING';
+    if (event.type === 'reload-complete' || event.type === 'switch') $('aim-status').textContent = 'SYSTEMS NOMINAL';
+  }});
+
+  function renderWeaponHud(snapshot = weaponSystem.snapshot()) {
+    weaponReadout.textContent = snapshot.name;
+    ammoReadout.textContent = String(snapshot.magazine).padStart(2, '0') + ' / ' + String(snapshot.reserve).padStart(3, '0');
+    reloadReadout.textContent = snapshot.reloading ? 'RELOADING ' + Math.round(snapshot.reloadProgress * 100) + '%' : snapshot.className;
+    camera.fov = snapshot.aiming ? weaponSystem.definition.aimFov : 76;
+    camera.updateProjectionMatrix();
+  }
+
+  const onMouseDown = event => {
+    if (!running || pauseShown) return;
+    if (event.button === 0) mouseFire = true;
+    if (event.button === 2) mouseAim = true;
+  };
+  const onMouseUp = event => {
+    if (event.button === 0) mouseFire = false;
+    if (event.button === 2) mouseAim = false;
+  };
+  const onContextMenu = event => { if (running) event.preventDefault(); };
+  const onWeaponKeyDown = event => {
+    if (!running || pauseShown || event.repeat) return;
+    if (event.code === 'KeyR') keyboardReload = true;
+    if (event.code === 'KeyQ') keyboardSwitch = true;
+  };
+  const onWeaponKeyUp = event => {
+    if (event.code === 'KeyR') keyboardReload = false;
+    if (event.code === 'KeyQ') keyboardSwitch = false;
+  };
+  addEventListener('mousedown', onMouseDown);
+  addEventListener('mouseup', onMouseUp);
+  addEventListener('contextmenu', onContextMenu);
+  addEventListener('keydown', onWeaponKeyDown);
+  addEventListener('keyup', onWeaponKeyUp);
+  renderWeaponHud();
 
   function focusPause() {
     pauseFocus = (pauseFocus + pauseButtons.length) % pauseButtons.length;
@@ -150,7 +198,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!running) return;
     if (player.enabled && !player.active && !pauseShown) showPause(true);
     if (pauseShown) return;
-    player.setControllerInput(controller.getGameplayInput());
+    const gameplayInput = controller.getGameplayInput();
+    player.setControllerInput(gameplayInput);
+    const weaponState = weaponSystem.update(dt, {
+      actions: gameplayInput.actions,
+      pressed: gameplayInput.pressed,
+      fire: mouseFire,
+      aim: mouseAim,
+      reloadPressed: keyboardReload,
+      switchWeaponPressed: keyboardSwitch,
+    });
+    keyboardReload = false;
+    keyboardSwitch = false;
+    renderWeaponHud(weaponState);
     world.advance(dt);
     hudClock += dt;
     if (hudClock > 0.12) {
@@ -169,12 +229,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     showPause(false);
     player.start();
     player.setControllerInput(controller.getGameplayInput());
+    renderWeaponHud();
     updatePrompts();
   }
 
   function returnToMenu() {
     running = false;
     player.stop();
+    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
     showPause(false);
     hud.classList.remove('visible');
     document.body.classList.remove('playing');
@@ -220,5 +282,5 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   $('resume-range').onclick = resume;
   $('exit-range').onclick = returnToMenu;
-  return { enter, returnToMenu, player, world };
+  return { enter, returnToMenu, player, world, weaponSystem };
 }
