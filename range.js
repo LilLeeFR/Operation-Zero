@@ -668,6 +668,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
             if (zombie.telegraphRing) zombie.telegraphRing.visible = false;
             if (event.hit && playerAlive && zombieAttackGrace <= 0) {
               const damage = hasPerk('fortified', equippedLoadout) ? Math.ceil(event.damage * .8) : event.damage;
+              audioSystem.play('player-damage', { intensity: 1.1 });
               playerHealth = Math.max(0, playerHealth - damage);
               zombieAttackGrace = .65;
               $('aim-status').textContent = 'WARDEN SHOCKWAVE · EVADE THE NEXT WARNING';
