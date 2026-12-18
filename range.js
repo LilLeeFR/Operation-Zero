@@ -68,6 +68,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const floorMaterial = new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 0.94, metalness: 0.02 });
 
   const mapObjects = [];
+  const mapOwnedMaterials = [];
   let activeMap = getMapDefinition('training');
   let activeFloorMaterial = null;
   function addMapObject(mesh) { scene.add(mesh); mapObjects.push(mesh); return mesh; }
@@ -84,6 +85,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function buildMapGeometry(mapId = 'training') {
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
+    for (const material of mapOwnedMaterials) material.dispose?.();
+    mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
     activeFloorMaterial?.dispose();
@@ -113,14 +116,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         landmark(-23,3.2,-8,2,6.4,2); landmark(-23,6.6,-8,8,.3,8,orange,false); landmark(0,2.7,25,14,.3,7,sandbag,false);
       } else if(activeMap.id==='floodgate'){
         const water=new THREE.Mesh(new THREE.PlaneGeometry(12,56),new THREE.MeshStandardMaterial({color:0x245d68,roughness:.22,metalness:.28,transparent:true,opacity:.82}));
-        water.rotation.x=-Math.PI/2; water.position.y=.025; addMapObject(water);
-        landmark(-7,1.5,0,1.2,3,58); landmark(7,1.5,0,1.2,3,58); landmark(0,3.1,0,16,.5,5,concrete,false);
+        mapOwnedMaterials.push(water.material); water.rotation.x=-Math.PI/2; water.position.y=.025; addMapObject(water);
+        for(const z of [-17,17]){landmark(-7,1.5,z,1.2,3,24);landmark(7,1.5,z,1.2,3,24);} landmark(0,3.1,0,16,.5,5,concrete,false);
       } else if(activeMap.id==='blacksite'){
-        landmark(0,2.2,0,12,4.4,10,darkConcrete); landmark(0,4.7,0,7,.6,6,orange,false);
+        landmark(0,2.2,0,12,4.4,10,darkConcrete,false); landmark(0,4.7,0,7,.6,6,orange,false);
         landmark(-27,2.5,0,2,5,16,steel,false); landmark(27,2.5,0,2,5,16,steel,false);
       } else if(activeMap.id==='foundry'){
         for(const x of [-25,25]){landmark(x,6,-8,3,12,3,darkConcrete,false);landmark(x,12.2,-8,4,.35,4,orange,false);}
-        landmark(0,3.5,0,9,7,8); landmark(0,7.2,0,10,.4,9,orange,false);
+        landmark(0,3.5,0,9,7,8,steel,false); landmark(0,7.2,0,10,.4,9,orange,false);
       } else if(activeMap.id==='overpass'){
         landmark(0,4.2,0,18,.7,9,darkConcrete,false);
         for(const x of [-8,8])for(const z of [-3,3])landmark(x,2,z,1,4,1);
@@ -135,17 +138,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           const mast=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,13,8),steel);mast.position.set(x,6.5,z);addMapObject(mast);
           const dish=new THREE.Mesh(new THREE.SphereGeometry(2,12,8,0,Math.PI*2,0,Math.PI/2),orange);dish.position.set(x,12,z);addMapObject(dish);
         }
-        landmark(0,2,0,8,4,8,darkConcrete);
+        landmark(0,2,0,8,4,8,darkConcrete,false);
       } else if(activeMap.id==='observatory'){
         const dome=new THREE.Mesh(new THREE.SphereGeometry(6,20,12,0,Math.PI*2,0,Math.PI/2),steel);dome.position.set(0,0,0);addMapObject(dome);
-        landmark(0,.6,0,12,1.2,12,darkConcrete); landmark(-24,2.8,0,3,5.6,3,orange,false); landmark(24,2.8,0,3,5.6,3,orange,false);
+        landmark(0,.6,0,12,1.2,12,darkConcrete,false); landmark(-24,2.8,0,3,5.6,3,orange,false); landmark(24,2.8,0,3,5.6,3,orange,false);
       } else if(activeMap.id==='scrapyard'){
         for(const [x,z] of [[-24,-23],[24,-23],[-24,23],[24,23]]){landmark(x,.9,z,7,1.8,3,steel);landmark(x+1,1.9,z,3,.5,3,olive,false);}
-        landmark(0,3,0,10,6,4,darkConcrete); landmark(0,6.2,0,8,.3,3,orange,false);
+        landmark(0,3,0,10,6,4,darkConcrete,false); landmark(0,6.2,0,8,.3,3,orange,false);
       }
     }
     const grid=new THREE.GridHelper(64,32,0x829080,0x5d695d);
-    grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.14;addMapObject(grid);
+    mapOwnedMaterials.push(grid.material); grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.14;addMapObject(grid);
     scene.background.setHex(activeMap.fogColor);
     scene.fog=new THREE.FogExp2(activeMap.fogColor,activeMap.fogDensity);
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
@@ -939,7 +942,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     activeMode = ['ffa', 'tdm', 'search-destroy', 'gun-game'].includes(mode) || OBJECTIVE_DEFINITIONS[mode] ? mode : 'training';
     weaponSystem.syncSavedConfiguration(true);
     if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
-    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     running = true;
     document.body.classList.add('playing');
