@@ -586,7 +586,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (zombieBossWarningRemaining <= 0 && zombieBossWarning && ![...zombies.values()].some(item => item.bossController?.snapshot().warningRemaining > 0)) zombieBossWarning = '';
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
-      if (event.type === 'wave-start') { audioSystem.play('wave-start'); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; }
+      if (event.type === 'wave-start') { audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
@@ -1053,6 +1053,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function finishZombiesMatch() {
     if (matchOver) return;
     matchOver = true; matchActive = false; player.stop();
+    audioSystem.setScene('paused');
+    audioSystem.play('defeat-sting');
     zombieWaves?.end();
     const state = zombieWaves?.snapshot();
     const save = loadSave();
