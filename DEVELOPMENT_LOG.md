@@ -13,7 +13,7 @@
 - Added save schema v1-to-v2 migration; WeaponSystem applies saved capacity, firing interval, reload timing and aim view.
 
 ## Stage 6 — AI architecture (source review complete; runtime verification deferred)
-- Added A* navigation grid from static AABB colliders, LOS/FOV perception, patrol/investigate/engage/disabled state machine, target resolver, agent lifecycle events and snapshots.
+- Added binary-heap A* navigation grid from static AABB colliders, LOS/FOV perception, patrol/investigate/engage/disabled state machine, per-agent target resolver, agent lifecycle events and snapshots.
 - Added `AI_ARCHITECTURE.md` integration contract.
 
 ## Stage 7 — Free-For-All (source integration and syntax review complete; runtime verification deferred)
@@ -24,7 +24,7 @@
 - Added four-minute/20-elimination match rules, FFA status HUD, win/loss result overlay, rematch and return flow with controller navigation.
 - Completed match results persist profile match totals, kills/deaths, shots/hits/headshots and XP; missing death stat is defaulted for existing save profiles.
 - Added `FFA_MODE.md` for rules, controls, implementation contract and limitations.
-- Parsed changed JavaScript modules for syntax and reviewed FFA DOM IDs and key integration paths. No browser or controller test was run.
+- Parsed changed JavaScript modules for syntax and reviewed FFA DOM IDs and key integration paths. Ran mock-vector navigation checks for wall routing, LOS blocking, duplicate IDs and agent removal. No browser or controller test was run.
 
 ## Stage 22 verification backlog
 Verify actual AI navigation around cover, visibility/occlusion, rival-vs-rival engagement, hit registration, player/rival respawns, match clock/score rules, result screen, rematch, save persistence, keyboard/mouse and controller-only play, plus performance. Fix issues and record actual outcomes.
