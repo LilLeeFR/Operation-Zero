@@ -124,3 +124,10 @@ body.playing #toast { display: none; }
   .ffa-stat strong { font-size: 20px; }
   .ffa-health { min-width: 130px; flex: 1; padding: 7px 9px; }
 }
+
+
+/* Stage 8 — Team Deathmatch scoreboard accents */
+#ffa-hud.team-mode .ffa-stat:first-child { border-left-color: #55aaff; }
+#ffa-hud.team-mode .ffa-stat:nth-child(2) { border-left-color: #ff6659; }
+#ffa-hud.team-mode .ffa-stat:first-child strong { color: #8ccaff; }
+#ffa-hud.team-mode .ffa-stat:nth-child(2) strong { color: #ff958b; }
