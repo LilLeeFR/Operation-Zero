@@ -1,0 +1,185 @@
+import * as THREE from 'three';
+
+export const OBJECTIVE_MODES = Object.freeze({
+  DOMINATION: 'domination',
+  HARDPOINT: 'hardpoint',
+  KILL_CONFIRMED: 'kill-confirmed',
+  KING_OF_THE_HILL: 'king-of-hill',
+});
+
+export const OBJECTIVE_DEFINITIONS = Object.freeze({
+  domination: {
+    title: 'DOMINATION',
+    scoreLimit: 100,
+    zones: [
+      { id: 'A', name: 'WEST RELAY', x: -14, z: 0 },
+      { id: 'B', name: 'CENTRAL YARD', x: 0, z: -1 },
+      { id: 'C', name: 'EAST RELAY', x: 14, z: 0 },
+    ],
+  },
+  hardpoint: {
+    title: 'HARDPOINT',
+    scoreLimit: 100,
+    rotationSeconds: 45,
+    zones: [
+      { id: '01', name: 'WEST COVER', x: -13, z: -12 },
+      { id: '02', name: 'NORTH BAY', x: 12, z: -12 },
+      { id: '03', name: 'EAST COVER', x: 13, z: 12 },
+      { id: '04', name: 'SOUTH BAY', x: -12, z: 12 },
+    ],
+  },
+  'king-of-hill': {
+    title: 'KING OF THE HILL',
+    scoreLimit: 100,
+    zones: [{ id: 'HILL', name: 'CENTRAL HILL', x: 0, z: 0 }],
+  },
+  'kill-confirmed': {
+    title: 'KILL CONFIRMED',
+    scoreLimit: 30,
+    zones: [],
+  },
+});
+
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export class ObjectiveModeSystem {
+  constructor({ mode, duration = 240, onEvent = () => {} } = {}) {
+    if (!OBJECTIVE_DEFINITIONS[mode]) throw new Error('Unsupported objective mode: ' + mode);
+    this.mode = mode;
+    this.definition = OBJECTIVE_DEFINITIONS[mode];
+    this.duration = duration;
+    this.remaining = duration;
+    this.scores = { blue: 0, red: 0 };
+    this.zoneOwners = new Map(this.definition.zones.map(zone => [zone.id, null]));
+    this.zoneProgress = new Map(this.definition.zones.map(zone => [zone.id, 0]));
+    this.activeZoneIndex = 0;
+    this.rotationRemaining = this.definition.rotationSeconds || 0;
+    this.tags = [];
+    this.nextTagId = 1;
+    this.onEvent = onEvent;
+    this.finished = false;
+  }
+
+  get activeZone() {
+    return this.definition.zones[this.activeZoneIndex] || null;
+  }
+
+  addEliminationTag(team, position) {
+    if (this.mode !== OBJECTIVE_MODES.KILL_CONFIRMED || !position) return null;
+    const tag = {
+      id: this.nextTagId++,
+      team,
+      position: new THREE.Vector3(position.x, position.y ?? 0.08, position.z),
+    };
+    this.tags.push(tag);
+    this.onEvent({ type: 'tag-dropped', tag: { id: tag.id, team: tag.team } });
+    return tag.id;
+  }
+
+  addScore(team, amount = 1, reason = 'objective') {
+    if (team !== 'blue' && team !== 'red') return;
+    const limit = this.definition.scoreLimit;
+    this.scores[team] = clamp(this.scores[team] + amount, 0, limit);
+    this.onEvent({ type: 'score', team, amount, reason, scores: { ...this.scores } });
+  }
+
+  _collectTags(playerPosition, agents) {
+    const collectors = [
+      { id: 'player', team: 'blue', position: playerPosition },
+      ...agents.map(agent => ({ id: agent.id, team: agent.team, position: agent.position })),
+    ];
+    for (let index = this.tags.length - 1; index >= 0; index--) {
+      const tag = this.tags[index];
+      let collector = null;
+      let nearest = 1.9;
+      for (const candidate of collectors) {
+        const distance = candidate.position.distanceTo(tag.position);
+        if (distance < nearest) { nearest = distance; collector = candidate; }
+      }
+      if (!collector) continue;
+      this.tags.splice(index, 1);
+      if (collector.team !== tag.team) {
+        this.addScore(collector.team, 1, 'confirmed-tag');
+        this.onEvent({ type: 'tag-confirmed', collectorId: collector.id, team: collector.team });
+      } else {
+        this.onEvent({ type: 'tag-denied', collectorId: collector.id, team: collector.team });
+      }
+    }
+  }
+
+  _updateDomination(dt, playerPosition, agents) {
+    const participants = [{ team: 'blue', position: playerPosition }, ...agents.map(agent => ({ team: agent.team, position: agent.position }))];
+    for (const zone of this.definition.zones) {
+      const center = new THREE.Vector3(zone.x, 0.08, zone.z);
+      const present = participants.filter(item => item.position.distanceTo(center) <= 5.2);
+      const blue = present.filter(item => item.team === 'blue').length;
+      const red = present.filter(item => item.team === 'red').length;
+      if (blue && red) continue;
+      const team = blue ? 'blue' : red ? 'red' : null;
+      if (!team) {
+        if (this.zoneOwners.get(zone.id)) this.addScore(this.zoneOwners.get(zone.id), dt * 1.15, 'zone-control');
+        continue;
+      }
+      const currentOwner = this.zoneOwners.get(zone.id);
+      if (currentOwner === team) {
+        this.addScore(team, dt * 1.15, 'zone-control');
+        continue;
+      }
+      const direction = team === 'blue' ? 1 : -1;
+      const next = clamp(this.zoneProgress.get(zone.id) + direction * dt / 9, -1, 1);
+      this.zoneProgress.set(zone.id, next);
+      if (Math.abs(next) >= 1) {
+        this.zoneOwners.set(zone.id, team);
+        this.zoneProgress.set(zone.id, 0);
+        this.onEvent({ type: 'zone-captured', zone: zone.id, team });
+      }
+    }
+  }
+
+  _updateSinglePoint(dt, playerPosition, agents) {
+    const zone = this.activeZone;
+    if (!zone) return;
+    const center = new THREE.Vector3(zone.x, 0.08, zone.z);
+    const participants = [{ team: 'blue', position: playerPosition }, ...agents.map(agent => ({ team: agent.team, position: agent.position }))];
+    const present = participants.filter(item => item.position.distanceTo(center) <= 5.6);
+    const blue = present.some(item => item.team === 'blue');
+    const red = present.some(item => item.team === 'red');
+    if (blue !== red) this.addScore(blue ? 'blue' : 'red', dt * 2, this.mode);
+    if (this.mode === 'hardpoint') {
+      this.rotationRemaining = Math.max(0, this.rotationRemaining - dt);
+      if (this.rotationRemaining <= 0) {
+        this.activeZoneIndex = (this.activeZoneIndex + 1) % this.definition.zones.length;
+        this.rotationRemaining = this.definition.rotationSeconds;
+        this.onEvent({ type: 'point-rotated', zone: this.activeZone.id });
+      }
+    }
+  }
+
+  update(deltaSeconds, { playerPosition, agents = [] } = {}) {
+    if (this.finished) return this.snapshot();
+    const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
+    this.remaining = Math.max(0, this.remaining - dt);
+    if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
+    else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
+    else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
+    this.finished = this.scores.blue >= this.definition.scoreLimit ||
+      this.scores.red >= this.definition.scoreLimit || this.remaining <= 0;
+    return this.snapshot();
+  }
+
+  snapshot() {
+    return {
+      mode: this.mode,
+      title: this.definition.title,
+      remaining: this.remaining,
+      scores: { ...this.scores },
+      scoreLimit: this.definition.scoreLimit,
+      activeZone: this.activeZone ? { ...this.activeZone } : null,
+      rotationRemaining: this.rotationRemaining,
+      zoneOwners: Object.fromEntries(this.zoneOwners),
+      zoneProgress: Object.fromEntries(this.zoneProgress),
+      tags: this.tags.map(tag => ({ id: tag.id, team: tag.team, position: tag.position.clone() })),
+      finished: this.finished,
+    };
+  }
+}
