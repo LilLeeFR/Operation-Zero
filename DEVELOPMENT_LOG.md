@@ -8,5 +8,10 @@
 - Static validation passes with zero blocking diagnostics. The preview and physical controller were not available for runtime testing; Stage 3 remains hardware-verification pending.
 - Source-export backdrop and music files were not included, so the menu uses a CSS fallback and treats music as optional rather than inventing replacement media.
 
+## Stage 3 follow-up — disconnect fallback
+- Reviewed the Gamepad API polling fallback. If the browser did not deliver a `gamepaddisconnected` event, polling cleared the controller state but did not reset the active input source.
+- Updated `controller.js` so polling-detected disconnects switch the input source back to keyboard/mouse before emitting the connection update. This keeps navigation prompts and fallback behavior consistent.
+- Runtime and physical-controller verification remain pending.
+
 ## Next task
 Run the preview with an Xbox-compatible gamepad and execute the manual cases listed in `TEST_RESULTS.md` and `CONTROLLER_STATUS.md` before marking Stage 3 verified or beginning Stage 4.
