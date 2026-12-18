@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 18 — Audio
-LAST_COMPLETED_STAGE: 17 — Graphics and realism (detailed procedural operator/Zombie models, animated limbs, textured surfaces, industrial arena detail, filmic lighting and readable HUD; isolated model checks passed; browser/GPU QA deferred to Stage 22)
+CURRENT_STAGE: 19 — UI polish
+LAST_COMPLETED_STAGE: 18 — Audio (procedural Web Audio engine, 31 sound presets, eight weapon profiles, movement/AI/Zombie/Warden cues, scene ambience and persistent mixer controls; mocked audio tests passed; browser audio QA deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -147,16 +147,28 @@ LAST_COMPLETED_STAGE: 17 — Graphics and realism (detailed procedural operator/
 - Character-owned materials are tracked and disposed with removed enemy models to prevent per-respawn material accumulation.
 - Added `VISUAL_UPGRADES.md`; added `visual-system.js` and the visual-upgrade document to the checkpoint manifest.
 
+## Stage 18 — Audio
+- Added `audio-system.js`, a shared procedural Web Audio engine with lazy creation after a user gesture, Safari `webkitAudioContext` fallback and safe no-audio behavior when Web Audio is unavailable or suspended.
+- Added separate master, effects and ambience gain stages. Audio preferences persist independently of save schema v3: master volume, effects volume, ambience volume and mute.
+- Added a low-level synthesized ambience bed with smoothed menu, combat, Zombies and paused scene transitions. The missing optional MP3 is no longer requested during startup.
+- Added 31 original synthesized one-shot presets, including menu navigation/select/back, empty magazine, reload start/completion, weapon switching, player footsteps/jump/landing, enemy fire/hit, player damage, elimination, Zombie growl/contact, Runner surge, Brute impact, Screamer pulse, Warden arrival/phase/warning/shockwave/defeat, equipment pulses, purchases, barricade hits, wave start/clear and match results.
+- Added eight weapon-specific firing profiles for ARC CARBINE, ION SIDEARM, VANGUARD BURST, VECTOR PULSE, BREAKER SHOT, LONGWATCH DMR, SENTINEL RAIL and CLOSEOUT BLADE.
+- AI fire and damage cues use left/right stereo panning based on opponent position. Movement sounds use grounded state and horizontal speed to distinguish footsteps, sprint cadence, jumping and landing.
+- Integrated sound events with existing WeaponSystem callbacks, AI combat, Zombie archetypes/waves, Warden boss events, equipment, purchases, barricade damage, pause/resume and match results.
+- Settings panel now includes Master Volume, Sound Effects, Environment Ambience, Mute All Audio and Preview Weapon Sound. Controls update immediately and persist.
+- Updated `sound_direction.md`; added `AUDIO_SYSTEM.md`; added `audio-system.js` and the audio document to the checkpoint manifest.
+- No recorded dialogue, recorded weapon audio or licensed soundtrack is claimed; all current sounds are locally synthesized.
+
 ## Verification policy
-- Stage 3–17 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–18 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
 - Current combat modes are local solo play with computer-controlled participants, not online multiplayer.
-- The ten maps use original procedural arena geometry and cover blockouts, not finished photorealistic environmental art or licensed/rigged asset packs. Detailed set dressing, final textures, LOD and lighting polish remain in Stage 17/21. Difficulty selection, kill feed, weapon animations, sound effects and advanced bot tactics are not included yet. Gun Game's eight profiles are progression variants within the existing weapon system, not the final 45+ weapon library or finished weapon models. Objective AI uses patrol goals toward capture areas or tags; coordinated tactical roles and advanced contest decisions remain future work.
+- The ten maps use original procedural arena geometry and cover blockouts, not finished photorealistic environmental art or licensed/rigged asset packs. Detailed set dressing, final textures, LOD and lighting polish remain in Stage 17/21. Difficulty selection, kill feed, final weapon animations and advanced bot tactics are not included yet. Stage 18 supplies synthesized sound effects and ambience; recorded dialogue and licensed audio are not included. Gun Game's eight profiles are progression variants within the existing weapon system, not the final 45+ weapon library or finished weapon models. Objective AI uses patrol goals toward capture areas or tags; coordinated tactical roles and advanced contest decisions remain future work.
 - AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.
 - The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision rather than the original Rapier backend. Runtime comparison remains in Stage 22.
-- Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
+- Menu artwork and a recorded music file were not included; the menu uses its procedural/gradient visual fallback and Stage 18 synthesized ambience.
 
 ## Tests and evidence
 - JavaScript source syntax parsing passed for range, AI, menu, main, weapon, save and checkpoint modules after stripping module import/export declarations for parser validation.
@@ -181,5 +193,12 @@ LAST_COMPLETED_STAGE: 17 — Graphics and realism (detailed procedural operator/
 - Stage 14 V8 syntax checks passed for range, progression, wave, AI, save, menu, main and checkpoint modules. Isolated economy tests passed for elimination/headshot/wave rewards, purchases, duplicate-purchase prevention, insufficient funds, ammo purchase, barricade repair/damage/repair and saved lifetime statistics. Static checks passed for route collider removal/A* rebuild, barricade collider refresh, keyboard/controller interactions, HUD IDs and profile wiring. No browser gameplay, rendered collision, AI route behavior, controller hardware, browser storage, live-host or performance test was run; these remain deferred to Stage 22.
 - Stage 15 V8 syntax checks passed for range, special-archetype, wave, progression, save, menu, main and checkpoint modules. Isolated tests passed for Runner/Brute/Screamer/Warden wave selection, stat scaling, Warden warning timing, shockwave hit/miss resolution, three boss phases, Stage 13 Wave 1/2 regression and backward-compatible lifetime counters. Static integration checks passed for special spawns, A* reuse, combat, boss warning/health HUD, rewards, results and profile wiring. No browser runtime, rendered telegraph visibility, actual AI behavior, controller hardware, browser persistence, boss balance, live-host or performance test was run; these remain deferred to Stage 22.
 
+## Stage 18 verification
+- V8 syntax parsing passed for `audio-system.js`, `main.js`, `menu.js`, `range.js`, `scene.js`, `saves.js` and `checkpoint.js`.
+- Mock-Web-Audio tests passed for all 31 sound presets and all eight weapon-specific firing profiles.
+- Settings tests passed for defaults, volume clamping, localStorage persistence, mute/unmute and ambience scene changes.
+- Static integration checks passed for gesture unlock, Settings mixer controls, UI/weapon/movement/AI/Zombie/Warden/equipment/result cues, stereo panning, ambience transitions and removal of the missing optional MP3 request.
+- No actual browser speaker output, cross-browser autoplay, physical controller, long-session audio or live-host test was run. These remain deferred to Stage 22.
+
 ## Next action
-Stage 18 — Audio.
+Stage 19 — UI polish.
