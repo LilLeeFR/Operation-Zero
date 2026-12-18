@@ -551,7 +551,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = true;
     matchOver = false;
     matchRecorded = false;
-    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardInteract = false;
+    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     pendingPlayerShot = null;
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
     if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
@@ -851,6 +851,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let keyboardReload = false;
   let keyboardSwitch = false;
   let keyboardInteract = false;
+  let keyboardTactical = false;
+  let keyboardLethal = false;
+  let equippedLoadout = getActiveLoadout();
+  let equipmentState = { tacticalCharges: 1, lethalCharges: 1 };
+  let activeMine = null;
+  const equipmentEffects = [];
   const weaponSystem = new WeaponSystem({ onEvent: event => {
     if (event.type === 'fire' && (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'gun-game' || activeMode === 'search-destroy' || OBJECTIVE_DEFINITIONS[activeMode])) pendingPlayerShot = { id: event.weapon.id };
     if (event.type === 'fire') $('aim-status').textContent = event.weapon.aiming ? 'AIMING' : 'SYSTEMS NOMINAL';
@@ -858,6 +864,115 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (event.type === 'reload-start') $('aim-status').textContent = 'RELOADING';
     if (event.type === 'reload-complete' || event.type === 'switch') $('aim-status').textContent = 'SYSTEMS NOMINAL';
   }});
+
+  function renderEquipmentHud() {
+    const tactical = equipmentState.tacticalCharges ? 'READY' : 'USED';
+    const lethal = equipmentState.lethalCharges ? 'READY' : 'USED';
+    $('equipment-readout').textContent = `LB ${equippedLoadout.tactical.toUpperCase()} · ${tactical}   RB ${equippedLoadout.lethal.toUpperCase()} · ${lethal}`;
+  }
+
+  function resetEquipmentCharges() {
+    equipmentState = { tacticalCharges: 1, lethalCharges: 1 };
+    if (activeMine) {
+      scene.remove(activeMine.mesh);
+      activeMine.mesh.geometry.dispose();
+      activeMine.mesh.material.dispose();
+      activeMine = null;
+    }
+    renderEquipmentHud();
+  }
+
+  function addEquipmentPulse(position, radius, color = 0x62d8ff) {
+    const mesh = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, 0.09, 8, 48),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9 })
+    );
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.copy(position);
+    mesh.position.y = 0.16;
+    scene.add(mesh);
+    equipmentEffects.push({ mesh, life: 0.48, maxLife: 0.48 });
+  }
+
+  function updateEquipmentEffects(dt) {
+    for (let i = equipmentEffects.length - 1; i >= 0; i--) {
+      const effect = equipmentEffects[i];
+      effect.life -= dt;
+      const progress = 1 - Math.max(0, effect.life) / effect.maxLife;
+      effect.mesh.scale.setScalar(0.25 + progress * 1.1);
+      effect.mesh.material.opacity = Math.max(0, effect.life / effect.maxLife);
+      if (effect.life <= 0) {
+        scene.remove(effect.mesh);
+        effect.mesh.geometry.dispose();
+        effect.mesh.material.dispose();
+        equipmentEffects.splice(i, 1);
+      }
+    }
+  }
+
+  function applyAreaDamage(position, radius, damage) {
+    addEquipmentPulse(position, radius, 0xffa34d);
+    for (const [id, enemy] of [...enemies]) {
+      if (enemy.team === playerTeam) continue;
+      if (enemy.agent.position.distanceTo(position) > radius) continue;
+      enemy.health = Math.max(0, enemy.health - damage);
+      enemy.healthBack.visible = true;
+      enemy.healthBar.visible = true;
+      enemy.healthBar.scale.x = Math.max(0.02, enemy.health / 100);
+      enemy.healthBar.position.x = -(1 - enemy.health / 100) * 0.43;
+      if (enemy.health <= 0) removeEnemy(id, 'player');
+    }
+  }
+
+  function useTacticalEquipment() {
+    if (!matchActive || !playerAlive || equipmentState.tacticalCharges <= 0) return false;
+    equipmentState.tacticalCharges--;
+    if (equippedLoadout.tactical === 'recon-pulse') {
+      for (const enemy of enemies.values()) {
+        enemy.reconRemaining = 6;
+        enemy.reconMarker.visible = true;
+      }
+      $('aim-status').textContent = 'RECON PULSE · RIVALS MARKED';
+    } else if (equippedLoadout.tactical === 'disruptor') {
+      let affected = 0;
+      for (const enemy of enemies.values()) {
+        if (enemy.agent.position.distanceTo(player.position) <= 18) {
+          enemy.disruptedRemaining = 4.5;
+          enemy.fireCooldown = Math.max(enemy.fireCooldown, 4.5);
+          affected++;
+        }
+      }
+      $('aim-status').textContent = affected ? `SIGNAL DISRUPTOR · ${affected} SYSTEMS INTERRUPTED` : 'SIGNAL DISRUPTOR · NO RIVALS IN RANGE';
+    }
+    renderEquipmentHud();
+    return true;
+  }
+
+  function useLethalEquipment() {
+    if (!matchActive || !playerAlive || equipmentState.lethalCharges <= 0) return false;
+    equipmentState.lethalCharges--;
+    if (equippedLoadout.lethal === 'arc-charge') {
+      applyAreaDamage(player.position, 7, 56);
+      $('aim-status').textContent = 'ARC CHARGE · AREA PULSE';
+    } else if (equippedLoadout.lethal === 'pulse-mine') {
+      if (activeMine) {
+        scene.remove(activeMine.mesh);
+        activeMine.mesh.geometry.dispose();
+        activeMine.mesh.material.dispose();
+      }
+      const mesh = new THREE.Mesh(
+        new THREE.TorusGeometry(0.42, 0.12, 8, 20),
+        new THREE.MeshStandardMaterial({ color: 0xffa34d, emissive: 0x7a2d08, emissiveIntensity: 1.2 })
+      );
+      mesh.rotation.x = Math.PI / 2;
+      mesh.position.set(player.position.x, 0.16, player.position.z);
+      scene.add(mesh);
+      activeMine = { mesh, position: new THREE.Vector3(player.position.x, 0.08, player.position.z) };
+      $('aim-status').textContent = 'PULSE MINE · DEVICE ARMED';
+    }
+    renderEquipmentHud();
+    return true;
+  }
 
   function renderWeaponHud(snapshot = weaponSystem.snapshot()) {
     weaponReadout.textContent = snapshot.name;
@@ -885,11 +1000,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (event.code === 'KeyR') keyboardReload = true;
     if (event.code === 'KeyQ') keyboardSwitch = true;
     if (event.code === 'KeyE') keyboardInteract = true;
+    if (event.code === 'KeyG') keyboardTactical = true;
+    if (event.code === 'KeyF') keyboardLethal = true;
   };
   const onWeaponKeyUp = event => {
     if (event.code === 'KeyR') keyboardReload = false;
     if (event.code === 'KeyQ') keyboardSwitch = false;
     if (event.code === 'KeyE') keyboardInteract = false;
+    if (event.code === 'KeyG') keyboardTactical = false;
+    if (event.code === 'KeyF') keyboardLethal = false;
   };
   addEventListener('mousedown', onMouseDown);
   addEventListener('mouseup', onMouseUp);
@@ -944,7 +1063,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     });
     keyboardReload = false;
     keyboardSwitch = false;
+    if (playerAlive && (effectivePressed.tactical || keyboardTactical)) useTacticalEquipment();
+    if (playerAlive && (effectivePressed.lethal || keyboardLethal)) useLethalEquipment();
+    keyboardTactical = false;
+    keyboardLethal = false;
     world.advance(dt);
+    updateEquipmentEffects(dt);
     if ((activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) && matchActive) {
       resolvePlayerShot();
       updateCombatMode(dt, gameplayInput);
@@ -978,6 +1102,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
     else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
+    renderEquipmentHud();
     running = true;
     document.body.classList.add('playing');
     hud.classList.add('visible');
