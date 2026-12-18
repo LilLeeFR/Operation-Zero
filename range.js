@@ -235,7 +235,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const team = activeMode === 'ffa' || activeMode === 'gun-game' ? definition.id : definition.team;
     const patrolPoints = definition.patrol.map(point => ({ ...point }));
     if (searchDestroy) {
-      const siteIndex = Number(definition.id.slice(-2)) % searchSites.length;
+      const siteIndex = Math.floor(Number(definition.id.slice(-2)) / 2) % searchSites.length;
       const site = searchDestroy.bombState === 'planted' ? searchSites.find(item => item.id === searchDestroy.site) : searchSites[siteIndex];
       const shouldApproach = team === searchDestroy.attackerTeam || searchDestroy.bombState === 'planted';
       if (shouldApproach && site) patrolPoints.splice(0, patrolPoints.length, { x: site.x, y: 0.08, z: site.z });
@@ -348,6 +348,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     const beforePhase = searchDestroy.phase;
     const state = searchDestroy.update(dt, { interactionTeam, site: siteId });
+    if (state.bombState === 'planted' && lastObjectiveTargetId !== `bomb-${state.site}`) {
+      lastObjectiveTargetId = `bomb-${state.site}`;
+      for (const enemy of enemies.values()) {
+        if (enemy.agent.patrolPoints.length) enemy.agent.patrolPoints[0].set(searchSites.find(item => item.id === state.site).x, 0.08, searchSites.find(item => item.id === state.site).z);
+        enemy.agent.patrolIndex = 0; enemy.agent.goalCell = null;
+      }
+    }
     if (beforePhase === 'active' && state.phase === 'intermission') resolveSearchDestroyRound({
       team: state.lastRoundWinner,
       reason: state.bombState === 'defused' ? 'defuse' : state.bombState === 'planted' ? 'plant' : 'round',
@@ -489,9 +496,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = true;
     matchOver = false;
     matchRecorded = false;
-    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardInteract = false;
+    mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardInteract = false; keyboardInteract = false;
     pendingPlayerShot = null;
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
+    if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
     $('ffa-result').classList.remove('visible');
     $('ffa-hud').classList.add('visible');
     $('ffa-hud').classList.toggle('team-mode', activeMode === 'tdm' || Boolean(objectiveSystem) || Boolean(searchDestroy));
@@ -853,20 +861,23 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (pauseShown) return;
     const gameplayInput = controller.getGameplayInput();
     player.setControllerInput(gameplayInput);
+    const effectivePressed = { ...gameplayInput.pressed };
+    if (activeMode === 'search-destroy') effectivePressed.reload = false;
+    if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
     const weaponState = weaponSystem.update(dt, {
       actions: gameplayInput.actions,
-      pressed: gameplayInput.pressed,
-      fire: mouseFire,
+      pressed: effectivePressed,
+      fire: mouseFire && playerAlive,
       aim: mouseAim,
-      reloadPressed: keyboardReload,
-      switchWeaponPressed: keyboardSwitch,
+      reloadPressed: activeMode === 'search-destroy' ? false : keyboardReload,
+      switchWeaponPressed: activeMode === 'gun-game' ? false : keyboardSwitch,
     });
     keyboardReload = false;
     keyboardSwitch = false;
     world.advance(dt);
     if ((activeMode === 'ffa' || activeMode === 'tdm' || OBJECTIVE_DEFINITIONS[activeMode]) && matchActive) {
       resolvePlayerShot();
-      updateCombatMode(dt);
+      updateCombatMode(dt, gameplayInput);
     }
     hudClock += dt;
     if (hudClock > 0.12) {
@@ -879,10 +890,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function enter(mode = 'training') {
-    activeMode = mode === 'ffa' || mode === 'tdm' || OBJECTIVE_DEFINITIONS[mode] ? mode : 'training';
+    activeMode = ['ffa', 'tdm', 'search-destroy', 'gun-game'].includes(mode) || OBJECTIVE_DEFINITIONS[mode] ? mode : 'training';
     weaponSystem.syncSavedConfiguration(true);
-    if (activeMode === 'ffa' || activeMode === 'tdm' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
-    else { matchActive = false; matchOver = false; objectiveSystem = null; $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
+    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     running = true;
     document.body.classList.add('playing');
@@ -909,7 +920,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('objective-hud').classList.remove('visible');
     $('ffa-result').classList.remove('visible');
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
-    objectiveTagMeshes.clear(); objectiveSystem = null; objectiveMarkerGroup.visible = false;
+    objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
     player.stop();
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
     showPause(false);
