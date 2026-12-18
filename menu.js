@@ -39,7 +39,7 @@ function profileHtml() {
   const save = loadSave();
   const profile = save.profile;
   const accuracy = profile.shots ? Math.round((profile.hits / profile.shots) * 100) : 0;
-  const rows = [['Level', profile.level], ['Eliminations', profile.kills], ['Matches', profile.matches], ['Wins', profile.wins], ['Losses', profile.losses], ['Accuracy', `${accuracy}%`], ['Headshots', profile.headshots], ['Zombies eliminated', profile.zombieKills], ['Highest zombie wave', profile.highestWave], ['Unlocked weapons', save.unlockedWeapons.length], ['Achievements', save.achievements.length]];
+  const rows = [['Level', profile.level], ['Eliminations', profile.kills], ['Deaths', profile.deaths || 0], ['Matches', profile.matches], ['Wins', profile.wins], ['Losses', profile.losses], ['Accuracy', `${accuracy}%`], ['Headshots', profile.headshots], ['Zombies eliminated', profile.zombieKills], ['Highest zombie wave', profile.highestWave], ['Unlocked weapons', save.unlockedWeapons.length], ['Achievements', save.achievements.length]];
   return `<table>${rows.map(row => `<tr><td>${row[0]}</td><td><b>${row[1]}</b></td></tr>`).join('')}</table><br><button class="btn" id="reset-save" type="button">RESET SAVE DATA</button>`;
 }
 
@@ -48,7 +48,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
 <b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 05 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 07 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -180,8 +180,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v0.6.0 · STAGE 06 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v0.6.0 · STAGE 06 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v0.7.0 · STAGE 07 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v0.7.0 · STAGE 07 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
