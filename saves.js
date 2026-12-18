@@ -1,5 +1,5 @@
 const KEY = 'operation-zero-save';
-const SAVE_VERSION = 1;
+const SAVE_VERSION = 2;
 
 function defaultSave() {
   return {
@@ -7,6 +7,8 @@ function defaultSave() {
     profile: { level: 1, xp: 0, kills: 0, matches: 0, wins: 0, losses: 0, shots: 0, hits: 0, headshots: 0, zombieKills: 0, highestWave: 0 },
     unlockedWeapons: [],
     unlockedAttachments: [],
+    weaponLoadouts: {},
+    equippedWeapon: 'arc-carbine',
     achievements: [],
   };
 }
@@ -14,7 +16,17 @@ function defaultSave() {
 export function loadSave() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY));
-    if (data && data.version === SAVE_VERSION) return data;
+    if (data && (data.version === 1 || data.version === SAVE_VERSION)) {
+      // Migrate existing player progress without resetting profiles.
+      if (data.version === 1) {
+        data.version = SAVE_VERSION;
+        data.weaponLoadouts ||= {};
+        data.equippedWeapon ||= 'arc-carbine';
+        data.unlockedAttachments ||= [];
+        writeSave(data);
+      }
+      return data;
+    }
   } catch (error) {
     console.warn('Save data was damaged, so it was reset.', error);
   }
@@ -25,6 +37,7 @@ export function loadSave() {
 
 export function writeSave(data) {
   try {
+    data.version = SAVE_VERSION;
     localStorage.setItem(KEY, JSON.stringify(data));
   } catch (error) {
     console.warn('Could not save', error);
