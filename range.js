@@ -501,6 +501,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombies.clear();
     zombieWaves?.end();
     zombieWaves = null;
+    zombieBossWarning = '';
+    zombieBossWarningRemaining = 0;
+    $('zombies-boss-panel').classList.remove('visible');
+    $('zombies-warning').textContent = '';
   }
 
   function spawnZombie(event) {
