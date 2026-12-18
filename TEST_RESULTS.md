@@ -23,7 +23,7 @@
 - Reviewed four-rival creation, per-agent target resolver, visible-target engagement, line-of-sight/range-gated attacks, rival health/elimination/respawn and rival score tracking.
 - Reviewed player camera raycast, nearest scene intersection obstruction, weapon-dependent damage, health/death/respawn and protection window.
 - Reviewed four-minute/20-elimination end conditions, result UI, controller result navigation, rematch, return cleanup and completed-match save update.
-- These are source-level checks only. No browser runtime, gameplay, physical-controller, live-host or performance test was executed.
+- Mock-vector AI module checks passed: A* found a 15-cell route around a partial wall, all returned path cells were walkable, LOS was blocked by an intervening wall and clear without obstruction, duplicate agent IDs were rejected, and removal emptied the manager snapshot. This does not validate Three.js rendering or browser gameplay. No browser runtime, gameplay, physical-controller, live-host or performance test was executed.
 
 ## Deferred to Stage 22 — do not require user testing between stages
 1. Load preview; verify loading screen, menu scene and transition.
