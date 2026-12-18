@@ -44,6 +44,15 @@
 - Reviewed index HUD IDs, menu deployment controls, profile statistics and save defaults/migration.
 - No browser runtime, real rendered match, physical controller, live-host or performance test was executed. This is source-level review only.
 
+
+## Stage 10 — Search and Destroy / Gun Game source and isolated-rules tests
+- V8 syntax compilation passed for `range.js`, `round-modes.js`, `weapon-system.js`, `menu.js`, `saves.js`, `ai-system.js`, `objective-modes.js`, `checkpoint.js` and `main.js` after removing module import/export declarations for parser validation.
+- Isolated tests against the actual `round-modes.js` passed: first-round attacker assignment, plant completion, bomb detonation, alternating attack/defend roles, second-round plant, defender defuse, round timeout, last-team-eliminated round win, eight distinct Gun Game weapon tiers, seventh advancement reaching the final tier and capped progression.
+- Reviewed mode deployment wiring, round update gate, interaction inputs, single-life round elimination, AI site routing, round reset, tier weapon selection, final melee ammo behavior, result tracking and save migration.
+- Static HTML has no duplicate IDs; every literal DOM ID referenced by `range.js` is present; all nine game-mode deployment choices are exposed.
+- No browser runtime, actual controller hardware, live-host, balance or performance test was run. Those remain deferred to Stage 22.
+
+
 ## Deferred to Stage 22 — objective modes
 1. Verify all four objective modes can be entered from mouse/keyboard and controller-only menu navigation.
 2. Verify Domination zone capture, neutralization, contested states and passive scoring.
