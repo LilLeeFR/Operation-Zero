@@ -1,4 +1,5 @@
 import { loadSave, writeSave } from './saves.js';
+import { normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 
 export const GUNSMITH_OPTIONS = Object.freeze({
   optic: [
@@ -28,6 +29,8 @@ export function saveWeaponBuild(weaponId, slot, optionId) {
   const options = GUNSMITH_OPTIONS[slot];
   if (!options?.some(option => option.id === optionId)) return false;
   const save = loadSave();
+  normalizeProgression(save);
+  if (!isAttachmentUnlocked(save, optionId)) return false;
   save.weaponLoadouts ||= {};
   save.weaponLoadouts[weaponId] = { ...DEFAULT_BUILD, ...(save.weaponLoadouts[weaponId] || {}), [slot]: optionId };
   writeSave(save);
@@ -41,6 +44,8 @@ export function getEquippedWeapon() {
 export function setEquippedWeapon(weaponId, validIds) {
   if (!validIds.includes(weaponId)) return false;
   const save = loadSave();
+  normalizeProgression(save);
+  if (!isWeaponUnlocked(save, weaponId)) return false;
   save.equippedWeapon = weaponId;
   const activeId = save.activeLoadoutId || 'alpha';
   if (save.loadouts?.[activeId]) {
