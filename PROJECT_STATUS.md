@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 14 — Zombie progression
-LAST_COMPLETED_STAGE: 13 — Zombies base (dedicated Quarantine Yard, escalating AI waves, weapon damage, player survival, HUD and persisted survival statistics; source and wave-system checks passed; browser QA deferred to Stage 22) (three persistent profiles, primary/secondary switching, tactical/lethal equipment and active perks integrated; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 15 — Special zombies and bosses
+LAST_COMPLETED_STAGE: 14 — Zombie progression (points economy, wall buys, ammo resupply, optional route gates, destructible/rebuildable barricades and saved run progression; source and isolated economy tests passed; browser QA deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -99,8 +99,19 @@ LAST_COMPLETED_STAGE: 13 — Zombies base (dedicated Quarantine Yard, escalating
 - Added Zombies deployment to PLAY and displayed Zombies statistics in Player Profile. Added backwards-compatible defaults for zombie match/death counters without changing save schema v3.
 - Added `ZOMBIES_BASE.md` and `zombie-system.js` to the project manifest.
 
+## Stage 14 — Zombies progression
+- Added `zombie-progression.js`, a standalone run-economy system with a 750-point starting balance, 100 points per elimination, a 25-point headshot bonus and a wave-clear bonus of 200 + 25 per wave.
+- Added four physical weapon wall-buy stations in the Quarantine Yard: VECTOR PULSE (900), BREAKER SHOT (1,100), LONGWATCH DMR (1,400) and SENTINEL RAIL (1,800). A purchased weapon becomes the active run's primary weapon and remains paired with the selected secondary; purchases are limited to once per station per run.
+- Added a 450-point ammunition station. It restores the active run's primary and secondary weapons to full magazine and starting reserve capacity.
+- Added two optional physical route gates: CENTRAL ACCESS (1,200) and RESEARCH WING (1,800). Unlocking removes the gate collider and rebuilds the live A* navigation grid so hostiles can use the newly opened shortcut. Side lanes remain traversable so route purchases are optional rather than a wave-completion lock.
+- Added three physical four-board barricades. Hostiles can damage boards while the operator is defending nearby; each board costs 100 points to repair. Board meshes and player/AI collision boxes update as boards are lost or rebuilt.
+- Added contextual interaction using E on keyboard or X on controller near a station, route gate or barricade. The Zombies HUD shows current points and the nearest available interaction with its cost.
+- Points, purchases, unlocked routes and barricade state persist throughout the current run and reset on a new run. Lifetime points earned, weapon purchases, routes unlocked and barricade repairs are recorded in the existing save profile.
+- Expanded Player Profile and Zombies run results with economy/progression statistics. Save schema remains v3 with defaults for older profiles.
+- Added `ZOMBIE_PROGRESSION.md` and `zombie-progression.js` to the source manifest.
+
 ## Verification policy
-- Stage 3–13 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–14 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
@@ -130,5 +141,7 @@ LAST_COMPLETED_STAGE: 13 — Zombies base (dedicated Quarantine Yard, escalating
 
 - Stage 13 V8 syntax and static integration checks passed for the changed range, menu, wave, save and main modules. Isolated wave tests passed for Wave 1 spawn/clear, Wave 2 escalation, simultaneous-spawn cap and completion. HTML IDs and range references were checked. Browser gameplay, collision, actual AI pathing, weapon balance, controller input, persistence in-browser, live-host and performance remain deferred to Stage 22.
 
+- Stage 14 V8 syntax checks passed for range, progression, wave, AI, save, menu, main and checkpoint modules. Isolated economy tests passed for elimination/headshot/wave rewards, purchases, duplicate-purchase prevention, insufficient funds, ammo purchase, barricade repair/damage/repair and saved lifetime statistics. Static checks passed for route collider removal/A* rebuild, barricade collider refresh, keyboard/controller interactions, HUD IDs and profile wiring. No browser gameplay, rendered collision, AI route behavior, controller hardware, browser storage, live-host or performance test was run; these remain deferred to Stage 22.
+
 ## Next action
-Stage 14 — Zombie progression.
+Stage 15 — Special zombies and bosses.
