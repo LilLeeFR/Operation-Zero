@@ -31,6 +31,7 @@ Zombies use the existing A* navigation grid and line-of-sight perception. Their 
 
 - Recon Pulse marks active hostiles.
 - Signal Disruptor briefly stalls nearby hostiles.
+- Fortified reduces incoming Zombie contact damage by 20%.
 - Arc Charge applies area damage.
 - Pulse Mine triggers when a hostile approaches the placed device.
 
