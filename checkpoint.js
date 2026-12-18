@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
-  version: '1.2.0',
-  currentStage: '13 — Zombies base',
-  lastCompletedStage: '12 — Loadouts, equipment and perks (three persistent profiles, primary/secondary switching, tactical/lethal equipment and active perks integrated; runtime verification deferred to Stage 22)',
-  nextStage: '13 — Zombies base',
-  lastCompletedTask: 'Stage 12: three persistent loadout profiles; primary/secondary weapon slots; tactical Recon Pulse/Signal Disruptor; lethal Arc Charge/Pulse Mine; Mobility, Fortified, Quick Hands and Scavenger perks; schema v3 migration',
-  nextRequiredTask: 'Stage 13: implement the Zombies mode foundation, including a dedicated playable arena, wave state machine, escalating AI enemy waves, player survival loop, spawn management, HUD and match-end flow.',
+  version: '1.3.0',
+  currentStage: '14 — Zombie progression',
+  lastCompletedStage: '13 — Zombies base (Quarantine Yard, escalating AI waves, weapon combat, survival HUD and saved survival statistics; isolated wave tests passed; browser verification deferred to Stage 22)',
+  nextStage: '14 — Zombie progression',
+  lastCompletedTask: 'Stage 13: dedicated Quarantine Yard Zombies arena; six-hostile first wave with +2 per wave; A* pursuing zombie AI; weapon damage and head-hit bonus; player survival/contact damage; Zombies HUD, results, saved eliminations/highest wave/matches/deaths/XP',
+  nextRequiredTask: 'Stage 14: build Zombies progression systems including currency/points earned during play, purchasable weapon stations and ammo resupply, arena unlock routes, barricade repairs and persistent run progression while preserving Stage 13 wave/combat behavior.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -34,10 +34,15 @@ export const CHECKPOINT = {
     'Stage 12: three persistent Alpha/Bravo/Charlie loadouts with primary/secondary weapon slots, tactical and lethal equipment selections, three distinct perk slots and active-profile selection',
     'Stage 12: primary/secondary weapon switching, recon pulse, signal disruption, arc charge, proximity mine, Mobility/Fortified/Quick Hands/Scavenger gameplay effects and keyboard/controller actions',
     'Stage 12: save schema v3 migration from versions 1 and 2, Gunsmith integration and loadout/equipment documentation',
+    'Stage 13: dedicated Quarantine Yard Zombies arena, containment structures and alarm lighting; restore selected multiplayer map after leaving Zombies',
+    'Stage 13: independent ZombieWaveSystem with escalating endless waves, eight-second intermissions, paced spawning, active-hostile caps and wave-scaled health/speed/contact damage',
+    'Stage 13: stylized Zombie models, A* player pursuit around blocked sight lines, weapon raycast/head-hit damage, hostile health, contact damage and survival-run defeat flow',
+    'Stage 13: Zombies-specific equipment effects, dedicated survival HUD, deployment option, rematch/results and saved Zombies eliminations/highest wave/matches/deaths/XP',
+    'Stage 13: ZOMBIES_BASE.md and zombie-system.js source manifest entries'
   ],
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, performance and release verification',
-    'Stages 13–21 and 23: Zombies, progression, graphics, audio, UI polish, saving/settings, performance and release',
+    'Stages 14–21 and 23: Zombies progression, special zombies/bosses, player progression, graphics, audio, UI polish, saving/settings, performance and release',
     'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, audio/impact effects, kill feed and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
@@ -48,13 +53,13 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement must be runtime-verified in Stage 22.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad.',
   ],
-  tests: 'Stage 8 changed JavaScript modules passed source syntax parsing after import/export stripping; static HTML IDs and menu/range wiring were checked; focused selectEnemyTarget helper tests passed. Stage 9 objective logic tests passed for capture/neutralize/recapture/contest, Hardpoint, Kill Confirmed and King of the Hill. Stage 10 modules passed V8 syntax compilation; isolated tests passed for planting, detonation, alternating sides, defusing, timeout, elimination victory, first-to-four completion, eight-tier human/AI Gun Game progression, weapon tier selection/repeatable melee and backward-compatible save migration. Stage 11 syntax and integration checks passed for range, map database, objective system, menu, main and checkpoint. Ten unique multiplayer maps and eleven selectable environments were verified; spawn separation/cover clearance, open objective/site centers, grid-route reachability and map-specific objective override tests passed. No browser runtime, automated browser test, physical controller test, live-host test or performance measurement was run. Stage 12 syntax checks passed for range, menu, loadout, weapon, save, Gunsmith, main and checkpoint modules. Isolated v1/v2 save migration tests preserved profile/Gunsmith progress and mapped legacy sidearm/melee equips into the secondary slot; three loadout profiles, active selection, primary/secondary switching, Quick Hands reload timing and reserve restoration passed. Static integration checks covered Mobility, Fortified, Scavenger, equipment actions, controller wiring and Gun Game tier lock. No browser runtime, physical controller, localStorage-in-browser, balance, live-host or performance test was run.'
+  tests: 'Stage 8 changed JavaScript modules passed source syntax parsing after import/export stripping; static HTML IDs and menu/range wiring were checked; focused selectEnemyTarget helper tests passed. Stage 9 objective logic tests passed for capture/neutralize/recapture/contest, Hardpoint, Kill Confirmed and King of the Hill. Stage 10 modules passed V8 syntax compilation; isolated tests passed for planting, detonation, alternating sides, defusing, timeout, elimination victory, first-to-four completion, eight-tier human/AI Gun Game progression, weapon tier selection/repeatable melee and backward-compatible save migration. Stage 11 syntax and integration checks passed for range, map database, objective system, menu, main and checkpoint. Ten unique multiplayer maps and eleven selectable environments were verified; spawn separation/cover clearance, open objective/site centers, grid-route reachability and map-specific objective override tests passed. No browser runtime, automated browser test, physical controller test, live-host test or performance measurement was run. Stage 12 syntax checks passed for range, menu, loadout, weapon, save, Gunsmith, main and checkpoint modules. Isolated v1/v2 save migration tests preserved profile/Gunsmith progress and mapped legacy sidearm/melee equips into the secondary slot; three loadout profiles, active selection, primary/secondary switching, Quick Hands reload timing and reserve restoration passed. Static integration checks covered Mobility, Fortified, Scavenger, equipment actions, controller wiring and Gun Game tier lock. No browser runtime, physical controller, localStorage-in-browser, balance, live-host or performance test was run. Stage 13 V8 syntax checks passed for range, menu, zombie-system, AI, saves, main and checkpoint. Isolated wave tests passed for six Wave 1 spawns/clear, eight Wave 2 spawns, scaled health/speed/damage, six-hostile early-wave cap and end-state transition. Static deployment/arena/AI-pursuit/combat/survival/equipment/HUD/save wiring and HTML ID checks passed. No browser runtime, actual AI navigation/collision, physical controller, browser persistence, balance, live-host or performance test was run.'
 };
 
 export const PROJECT_FILES = [
-  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js',
+  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js', 'zombie-system.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md',
 ];
