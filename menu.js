@@ -50,7 +50,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
 <b>PROGRESSION:</b> Player XP, weapon levels, attachment unlocks and achievements are planned for later stages.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 13 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 14 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
