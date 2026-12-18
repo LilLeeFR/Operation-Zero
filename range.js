@@ -873,6 +873,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function resetEquipmentCharges() {
     equipmentState = { tacticalCharges: 1, lethalCharges: 1 };
+    for (const effect of equipmentEffects) {
+      scene.remove(effect.mesh);
+      effect.mesh.geometry.dispose();
+      effect.mesh.material.dispose();
+    }
+    equipmentEffects.length = 0;
     if (activeMine) {
       scene.remove(activeMine.mesh);
       activeMine.mesh.geometry.dispose();
