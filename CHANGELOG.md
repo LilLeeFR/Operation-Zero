@@ -1,3 +1,13 @@
+## 1.3.0 — Stage 13 Zombies Foundation
+- Added a dedicated Quarantine Yard survival arena with containment lanes, barricades, quarantine cells, central containment core and alarm lighting.
+- Added `zombie-system.js` with escalating endless waves, timed intermissions, spawn pacing, active-hostile caps and wave-scaled enemy health, speed and damage.
+- Added original non-graphic zombie models and AI pursuit using the existing navigation grid, including pursuit around blocked sight lines.
+- Added player weapon damage/head-hit logic, hostile health bars, eliminations, contact damage and survival-run end flow.
+- Added Zombies-specific Recon Pulse, Signal Disruptor, Arc Charge and Pulse Mine effects.
+- Added a dedicated wave/survival HUD, Zombies deployment option, results/rematch flow and persistent eliminations, highest wave, matches and deaths.
+- Added `ZOMBIES_BASE.md`; preserved save schema v3 with backward-compatible statistics defaults.
+- Isolated wave-state tests and source integration checks passed; browser, controller, balance, live-host and performance QA remain deferred to Stage 22.
+
 ## 1.2.0 — Stage 12 Loadouts, Equipment and Perks
 - Added three saved Alpha/Bravo/Charlie loadouts with primary/secondary weapons, tactical/lethal equipment and three perk slots.
 - Added WEAPONS panel loadout editor with automatic saving, active-profile selection and controller-compatible focus.
