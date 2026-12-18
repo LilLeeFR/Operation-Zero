@@ -147,3 +147,16 @@ body.playing #toast { display: none; }
 .map-picker-label { display:block; color:#ffb16e; font-size:14px; font-weight:700; letter-spacing:2px; margin:8px 0 6px; }
 .map-picker { width:min(100%,620px); min-height:46px; margin:0 0 18px; padding:9px 13px; color:#eee7d6; background:#182024; border:1px solid #59605a; border-left:3px solid #ff7a1a; font:700 17px 'Rajdhani',sans-serif; letter-spacing:1px; }
 .map-picker:focus-visible { outline:2px solid #ff9b55; outline-offset:3px; }
+
+/* Stage 12 — saved loadout workbench and equipment HUD */
+.loadout-editor { margin: 0 0 30px; padding: 18px; border: 1px solid rgba(255,122,26,.38); background: rgba(5,9,10,.55); }
+.loadout-editor > p { max-width: 900px; }
+.loadout-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 18px; margin: 18px 0; }
+.loadout-grid .gunsmith-field small { min-height: 28px; }
+#loadout-summary { margin-top: 12px; }
+#loadout-activate:disabled { opacity: .58; cursor: default; }
+#equipment-readout { display: block; max-width: 360px; color: #ffbd85; font-size: 11px; line-height: 1.2; letter-spacing: .7px; white-space: normal; }
+@media (max-width: 720px) {
+  .loadout-grid { grid-template-columns: 1fr; }
+  #equipment-readout { max-width: 220px; font-size: 9px; }
+}
