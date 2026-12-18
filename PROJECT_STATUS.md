@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 13 — Zombies base
-LAST_COMPLETED_STAGE: 12 — Loadouts, equipment and perks (three persistent profiles, primary/secondary switching, tactical/lethal equipment and active perks integrated; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 14 — Zombie progression
+LAST_COMPLETED_STAGE: 13 — Zombies base (dedicated Quarantine Yard, escalating AI waves, weapon damage, player survival, HUD and persisted survival statistics; source and wave-system checks passed; browser QA deferred to Stage 22) (three persistent profiles, primary/secondary switching, tactical/lethal equipment and active perks integrated; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -88,8 +88,19 @@ LAST_COMPLETED_STAGE: 12 — Loadouts, equipment and perks (three persistent pro
 - Upgraded save schema to v3 with migrations from v1/v2 that preserve profile progress, weapon builds and equipped weapon.
 - Added `LOADOUTS_AND_EQUIPMENT.md` and updated the project source manifest.
 
+## Stage 13 — Zombies base
+- Added `zombie-system.js`, a standalone wave state machine with six hostiles in Wave 1, two additional hostiles per wave, an eight-second intermission, capped simultaneous enemies and escalating health, movement speed and contact damage.
+- Added a dedicated Quarantine Yard arena built from its own sealed containment lanes, reinforced barriers, containment cells, central core and alarm lighting. Leaving Zombies restores the selected multiplayer map.
+- Added distinct non-graphic zombie character models and hostile AI agents using the existing A* navigation grid. Zombies pursue the player even when line of sight is interrupted, then close distance to apply contact damage.
+- Integrated player weapon hits, head-hit bonus, health bars, hostile elimination, wave accounting and escalating wave spawns.
+- Tactical Recon Pulse marks hostiles; Signal Disruptor briefly stalls nearby hostiles. Arc Charge and Pulse Mine can damage Zombies.
+- Added a dedicated Zombies HUD for wave, hostiles remaining, eliminations, elapsed time, operator condition and intermission state.
+- Player defeat ends the survival run, records cumulative Zombies eliminations, matches, deaths, highest wave and XP, and opens the results panel with rematch/menu actions.
+- Added Zombies deployment to PLAY and displayed Zombies statistics in Player Profile. Added backwards-compatible defaults for zombie match/death counters without changing save schema v3.
+- Added `ZOMBIES_BASE.md` and `zombie-system.js` to the project manifest.
+
 ## Verification policy
-- Stage 3–12 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–13 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source parsing and helper tests are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
@@ -117,5 +128,7 @@ LAST_COMPLETED_STAGE: 12 — Loadouts, equipment and perks (three persistent pro
 
 - Stage 12 syntax and isolated module checks passed for save migration, three profile slots, active loadout selection, primary/secondary switching, Quick Hands reload timing and reserve restoration. Range/menu/controller wiring and all new UI IDs were source-checked. No browser, physical-controller, live-host or performance test was run.
 
+- Stage 13 V8 syntax and static integration checks passed for the changed range, menu, wave, save and main modules. Isolated wave tests passed for Wave 1 spawn/clear, Wave 2 escalation, simultaneous-spawn cap and completion. HTML IDs and range references were checked. Browser gameplay, collision, actual AI pathing, weapon balance, controller input, persistence in-browser, live-host and performance remain deferred to Stage 22.
+
 ## Next action
-Stage 13 — Zombies base.
+Stage 14 — Zombie progression.
