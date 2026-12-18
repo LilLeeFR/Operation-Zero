@@ -41,29 +41,19 @@
 - Added both modes to PLAY, updated player profile statistics, and added `ROUND_MODES.md`.
 - Focused rules tests passed for plant, detonation, alternating roles, defuse, round timeout, last-team elimination and Gun Game tier completion. Browser/controller/live-host/performance tests remain deferred to Stage 22.
 
-## Stage 22 verification backlog
-Verify Search and Destroy team assignment, round alternation, single-life elimination, plant/defuse input on keyboard and controller, AI site routing, bomb detonation, timeouts, round/match victory, rematches and saved statistics. Verify Gun Game human/AI tier advancement, weapon switching lockout, all eight profiles, melee range, respawns, timer fallback, victory/results and saved statistics. Also run every previous stage regression.
+
+## Stage 11 — Map development (source/data integration complete; browser verification deferred)
+- Added `map-system.js` with ten original multiplayer arenas plus the preserved Training Compound: Dustline Outpost, Floodgate, Blacksite 09, Iron Foundry, North Overpass, Redstone Quarry, Grey Harbor, Skyline Relay, Coldwatch Observatory and Echo Scrapyard.
+- Each arena has its own ground/fog palette, cover layout, landmark structures, collision bounds, player spawn, AI spawn roster and patrol routes.
+- Added map selection to PLAY. The selected map is passed to the range alongside the game mode and is controller-adjustable through the existing panel navigation.
+- The range now rebuilds only map-owned geometry and collision bounds when changing maps, preserving the shared player, weapon, AI and match systems.
+- Search and Destroy plant sites and Domination/Hardpoint/King of the Hill objective positions are map-specific. Clear-ground resolution prevents these markers from being authored directly inside blocking cover.
+- Added `MAP_DATABASE.md` and updated the project source manifest.
+- Source/data checks passed for ten unique multiplayer maps, eleven selectable environments including Training, unique names, map-specific objective/site data, unobstructed and separated deployment positions, open objective/site centers and grid reachability from the player spawn to every objective/site.
+- Runtime rendering, actual collision, AI pathfinding, controller-only map selection, match balance, live hosting and performance remain deferred to Stage 22.
+
+## Stage 22 map verification backlog
+Verify every map can be selected and entered from keyboard/mouse and controller-only navigation; inspect rendered landmarks, cover readability, boundaries, spawn safety, objective access, bomb-site interactions, AI navigation, visibility, collision, lighting and frame-time/memory behavior. Re-test all earlier modes on multiple maps.
 
 ## Next task
-Stage 11 — Map development.
-
-## Next task
-Stage 9 — objective modes.
-
-
-## Stage 9 — Objective modes (source integration and logic review complete; runtime verification deferred)
-- Added reusable objective rules/scoring for Domination, Hardpoint, Kill Confirmed and King of the Hill.
-- Integrated all four modes as solo 3v3 BLUE-vs-RED matches with five AI agents, existing player combat/health/respawns, team-aware target selection and friendly-fire prevention.
-- Domination has three independent capture zones and passive score for owned zones; contested zones pause capture and score.
-- Hardpoint rotates among four locations every 45 seconds and awards score while only one team occupies the active zone.
-- King of the Hill uses a central hold zone and the same uncontested scoring rule.
-- Kill Confirmed drops team-colored tags on AI/player eliminations; opponents confirm tags for points and teammates deny their own tags. AI routes toward available tags when not engaging an opponent.
-- Added objective markers, floating tag models, objective HUD, match end/results/rematch and backward-compatible profile counters.
-- Added `OBJECTIVE_MODES.md` and `GAME_MODE_STATUS.md`; updated the project checkpoint and export manifest.
-- Browser, rendered gameplay, controller hardware, live deployment and performance tests were not run; deferred to Stage 22.
-
-## Stage 22 verification backlog
-Verify all four objective rules, zone capture/contesting, hardpoint rotation, hill scoring, tag drops/confirmation/denial, AI objective navigation, team scoring, time/score endings, result/rematch flow, save counters, controller-only use and performance.
-
-## Next task
-Stage 10 — Search and Destroy and Gun Game.
+Stage 12 — Loadouts, equipment and perks.
