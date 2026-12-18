@@ -5,6 +5,7 @@ import { AISystem, AI_STATES, selectEnemyTarget } from './ai-system.js';
 import { loadSave, writeSave } from './saves.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
+import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -66,6 +67,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const orange = new THREE.MeshStandardMaterial({ color: 0xd17632, roughness: 0.72, emissive: 0x281006 });
   const floorMaterial = new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 0.94, metalness: 0.02 });
 
+  const mapObjects = [];
+  let activeMap = getMapDefinition('training');
+  let activeFloorMaterial = null;
+  function addMapObject(mesh) { scene.add(mesh); mapObjects.push(mesh); return mesh; }
+
   function block(position, size, material, { collision = true, castShadow = true } = {}) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
     mesh.position.set(...position);
@@ -76,46 +82,79 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return mesh;
   }
 
-  // Original Stage 2 training compound: boundaries, cover lanes and target bays retained.
-  block([0, -0.5, 0], [64, 1, 64], floorMaterial);
-  block([0, 2.8, -31.5], [64, 5.6, 1], darkConcrete);
-  block([0, 2.8, 31.5], [64, 5.6, 1], darkConcrete);
-  block([-31.5, 2.8, 0], [1, 5.6, 64], darkConcrete);
-  block([31.5, 2.8, 0], [1, 5.6, 64], darkConcrete);
-  block([-20, 1.55, -9], [8, 3.1, 12], olive);
-  block([-20, 1.55, 10], [8, 3.1, 10], steel);
-  block([20, 1.55, -13], [8, 3.1, 14], steel);
-  block([20, 1.55, 8], [8, 3.1, 12], olive);
-  block([-8, 0.75, 8], [5.5, 1.5, 1.1], sandbag);
-  block([8, 0.75, 5], [5.5, 1.5, 1.1], sandbag);
-  block([-10, 0.65, -3], [4, 1.3, 1], concrete);
-  block([10, 0.65, -7], [4, 1.3, 1], concrete);
-  block([-7, 1.2, -15], [7, 2.4, 1], olive);
-  block([7, 1.2, -15], [7, 2.4, 1], olive);
-  block([0, 0.7, -22], [9, 1.4, 1], sandbag);
-  block([-14, 0.55, 17], [3.2, 1.1, 2.2], steel);
-  block([14, 0.55, 18], [3.2, 1.1, 2.2], steel);
-  block([-14, 0.5, -20], [2.4, 1, 2.4], sandbag);
-  block([14, 0.5, -20], [2.4, 1, 2.4], sandbag);
-
-  for (const x of [-12, -4, 4, 12]) {
-    block([x, 1.9, -29.8], [1.4, 3.4, 0.22], steel, { collision: false });
-    block([x, 2.15, -29.65], [0.72, 0.72, 0.12], orange, { collision: false });
+  function buildMapGeometry(mapId = 'training') {
+    for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
+    mapObjects.length = 0;
+    world.colliders.length = 0;
+    activeFloorMaterial?.dispose();
+    activeMap = getMapDefinition(mapId);
+    activeFloorMaterial = floorMaterial.clone();
+    activeFloorMaterial.color.setHex(activeMap.groundColor);
+    block([0,-0.5,0],[64,1,64],activeFloorMaterial);
+    block([0,2.8,-31.5],[64,5.6,1],darkConcrete);
+    block([0,2.8,31.5],[64,5.6,1],darkConcrete);
+    block([-31.5,2.8,0],[1,5.6,64],darkConcrete);
+    block([31.5,2.8,0],[1,5.6,64],darkConcrete);
+    if (activeMap.id === 'training') {
+      const pieces=[
+        [-20,1.55,-9,8,3.1,12,'olive'],[-20,1.55,10,8,3.1,10,'steel'],[20,1.55,-13,8,3.1,14,'steel'],[20,1.55,8,8,3.1,12,'olive'],
+        [-8,.75,8,5.5,1.5,1.1,'sandbag'],[8,.75,5,5.5,1.5,1.1,'sandbag'],[-10,.65,-3,4,1.3,1,'concrete'],[10,.65,-7,4,1.3,1,'concrete'],
+        [-7,1.2,-15,7,2.4,1,'olive'],[7,1.2,-15,7,2.4,1,'olive'],[0,.7,-22,9,1.4,1,'sandbag'],
+        [-14,.55,17,3.2,1.1,2.2,'steel'],[14,.55,18,3.2,1.1,2.2,'steel'],[-14,.5,-20,2.4,1,2.4,'sandbag'],[14,.5,-20,2.4,1,2.4,'sandbag']
+      ];
+      const mats={concrete,darkConcrete,olive,steel,sandbag};
+      for(const [x,y,z,w,h,d,m] of pieces) block([x,y,z],[w,h,d],mats[m]);
+      for(const x of [-12,-4,4,12]) block([x,1.9,-29.8],[1.4,3.4,.22],steel,{collision:false});
+    } else {
+      const mats={concrete,darkConcrete,olive,steel,sandbag};
+      for(const [x,z,w,d,h,m] of activeMap.cover) block([x,h/2,z],[w,h,d],mats[m]||concrete);
+      const landmark=(x,y,z,w,h,d,m=steel,collision=false)=>block([x,y,z],[w,h,d],m,{collision});
+      if(activeMap.id==='dustline'){
+        landmark(-23,3.2,-8,2,6.4,2); landmark(-23,6.6,-8,8,.3,8,orange,false); landmark(0,2.7,25,14,.3,7,sandbag,false);
+      } else if(activeMap.id==='floodgate'){
+        const water=new THREE.Mesh(new THREE.PlaneGeometry(12,56),new THREE.MeshStandardMaterial({color:0x245d68,roughness:.22,metalness:.28,transparent:true,opacity:.82}));
+        water.rotation.x=-Math.PI/2; water.position.y=.025; addMapObject(water);
+        landmark(-7,1.5,0,1.2,3,58); landmark(7,1.5,0,1.2,3,58); landmark(0,3.1,0,16,.5,5,concrete,false);
+      } else if(activeMap.id==='blacksite'){
+        landmark(0,2.2,0,12,4.4,10,darkConcrete); landmark(0,4.7,0,7,.6,6,orange,false);
+        landmark(-27,2.5,0,2,5,16,steel,false); landmark(27,2.5,0,2,5,16,steel,false);
+      } else if(activeMap.id==='foundry'){
+        for(const x of [-25,25]){landmark(x,6,-8,3,12,3,darkConcrete,false);landmark(x,12.2,-8,4,.35,4,orange,false);}
+        landmark(0,3.5,0,9,7,8); landmark(0,7.2,0,10,.4,9,orange,false);
+      } else if(activeMap.id==='overpass'){
+        landmark(0,4.2,0,18,.7,9,darkConcrete,false);
+        for(const x of [-8,8])for(const z of [-3,3])landmark(x,2,z,1,4,1);
+      } else if(activeMap.id==='quarry'){
+        landmark(-27,1.5,0,4,3,54,sandbag); landmark(27,1.5,0,4,3,54,sandbag);
+        landmark(0,3,-25,10,6,2,olive,false); landmark(0,3,25,10,6,2,olive,false);
+      } else if(activeMap.id==='harbor'){
+        landmark(-25,5,-8,2,10,2,orange,false); landmark(-17,5,-8,2,10,2,orange,false);
+        landmark(-21,10,-8,10,.5,1,orange,false); landmark(21,2.4,24,9,4.8,5,steel);
+      } else if(activeMap.id==='relay'){
+        for(const [x,z] of [[-24,-22],[24,-22],[-24,22],[24,22]]){
+          const mast=new THREE.Mesh(new THREE.CylinderGeometry(.18,.3,13,8),steel);mast.position.set(x,6.5,z);addMapObject(mast);
+          const dish=new THREE.Mesh(new THREE.SphereGeometry(2,12,8,0,Math.PI*2,0,Math.PI/2),orange);dish.position.set(x,12,z);addMapObject(dish);
+        }
+        landmark(0,2,0,8,4,8,darkConcrete);
+      } else if(activeMap.id==='observatory'){
+        const dome=new THREE.Mesh(new THREE.SphereGeometry(6,20,12,0,Math.PI*2,0,Math.PI/2),steel);dome.position.set(0,0,0);addMapObject(dome);
+        landmark(0,.6,0,12,1.2,12,darkConcrete); landmark(-24,2.8,0,3,5.6,3,orange,false); landmark(24,2.8,0,3,5.6,3,orange,false);
+      } else if(activeMap.id==='scrapyard'){
+        for(const [x,z] of [[-24,-23],[24,-23],[-24,23],[24,23]]){landmark(x,.9,z,7,1.8,3,steel);landmark(x+1,1.9,z,3,.5,3,olive,false);}
+        landmark(0,3,0,10,6,4,darkConcrete); landmark(0,6.2,0,8,.3,3,orange,false);
+      }
+    }
+    const grid=new THREE.GridHelper(64,32,0x829080,0x5d695d);
+    grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.14;addMapObject(grid);
+    scene.background.setHex(activeMap.fogColor);
+    scene.fog=new THREE.FogExp2(activeMap.fogColor,activeMap.fogDensity);
+    sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
+    sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
   }
-  for (const z of [13, 10, 7, 4, 1, -2, -5, -8, -11, -14, -17, -20]) {
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.018, 0.72), orange);
-    stripe.position.set(0, 0.012, z);
-    stripe.receiveShadow = true;
-    scene.add(stripe);
-  }
-  const grid = new THREE.GridHelper(64, 32, 0x829080, 0x5d695d);
-  grid.position.y = 0.012;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.14;
-  scene.add(grid);
+  buildMapGeometry('training');
 
   const player = await world.addPlayer({
-    camera, canvas, feet: [0, 0.08, 22], height: 1.8, radius: 0.32,
+    camera, canvas, feet: [activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z], height: 1.8, radius: 0.32,
     view: 'first', speed: 5.2, runSpeed: 8, jumpSpeed: 6.25,
     sensitivity: 0.0022, touch: false, lockPointer: true,
   });
@@ -138,15 +177,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const enemies = new Map();
   const botRecords = new Map();
   const respawnTimers = new Map();
-  const playerSpawn = new THREE.Vector3(0, 0.08, 22);
-  const searchSites = [{ id: 'A', x: -14, z: -12 }, { id: 'B', x: 14, z: -12 }];
-  const enemySpawns = [
-    { id: 'RIVAL-01', team: 'blue', position: { x: -26, y: 0.08, z: -24 }, patrol: [{ x: -26, z: -18 }, { x: -10, z: -24 }] },
-    { id: 'RIVAL-02', team: 'red', position: { x: 26, y: 0.08, z: -24 }, patrol: [{ x: 26, z: -18 }, { x: 10, z: -24 }] },
-    { id: 'RIVAL-03', team: 'blue', position: { x: -26, y: 0.08, z: 22 }, patrol: [{ x: -26, z: 16 }, { x: -10, z: 22 }] },
-    { id: 'RIVAL-04', team: 'red', position: { x: 26, y: 0.08, z: 22 }, patrol: [{ x: 26, z: 16 }, { x: 10, z: 22 }] },
-    { id: 'RIVAL-05', team: 'red', position: { x: 0, y: 0.08, z: -26 }, patrol: [{ x: -8, z: -23 }, { x: 8, z: -23 }] },
-  ];
+  const playerSpawn = new THREE.Vector3(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
+  let searchSites = activeMap.searchSites.map(site => ({ ...site }));
+  let enemySpawns = activeMap.rivals.slice(0, 5);
   const enemyMaterials = [
     new THREE.MeshStandardMaterial({ color: 0x8c4b3c, roughness: 0.7, metalness: 0.28, emissive: 0x210804 }),
     new THREE.MeshStandardMaterial({ color: 0x596c78, roughness: 0.68, metalness: 0.34, emissive: 0x07131a }),
