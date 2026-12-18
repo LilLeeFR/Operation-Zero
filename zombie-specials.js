@@ -3,7 +3,7 @@ export const ZOMBIE_ARCHETYPES = Object.freeze({
   runner: Object.freeze({ id: 'runner', name: 'RUNNER', health: 0.72, speed: 1.48, damage: 0.82, scale: 0.88, attackCooldown: 1.05, bonusPoints: 75 }),
   brute: Object.freeze({ id: 'brute', name: 'BRUTE', health: 2.35, speed: 0.66, damage: 1.7, scale: 1.32, attackCooldown: 2.05, bonusPoints: 150 }),
   screamer: Object.freeze({ id: 'screamer', name: 'SCREAMER', health: 1.35, speed: 0.88, damage: 0.9, scale: 1.08, attackCooldown: 1.25, bonusPoints: 125 }),
-  boss: Object.freeze({ id: 'boss', name: 'THE WARDEN', health: 10, speed: 0.82, damage: 2.1, scale: 1.72, attackCooldown: 2.6, bonusPoints: 1000 }),
+  boss: Object.freeze({ id: 'boss', name: 'THE WARDEN', health: 6, speed: 0.82, damage: 2.1, scale: 1.72, attackCooldown: 2.6, bonusPoints: 1000 }),
 });
 
 export const ZOMBIE_BOSS_PHASES = Object.freeze([
