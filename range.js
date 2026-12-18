@@ -10,6 +10,7 @@ import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
 import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
+import { awardProgressionXP } from './progression-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -1058,10 +1059,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.highestWave = Math.max(save.profile.highestWave || 0, state?.wave || 1);
     save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
-    save.profile.xp = (save.profile.xp || 0) + zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
+    const xpEarned = zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
+    const progression = awardProgressionXP(save, xpEarned);
     writeSave(save);
+    const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
+    const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated;
+    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + progressionText;
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
@@ -1112,14 +1116,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       else if (draw) save.profile.objectiveDraws = (save.profile.objectiveDraws || 0) + 1;
       else save.profile.objectiveLosses = (save.profile.objectiveLosses || 0) + 1;
     }
+    let xpEarned = 0;
     if (won) {
       save.profile.wins = (save.profile.wins || 0) + 1;
-      save.profile.xp = (save.profile.xp || 0) + playerKills * 100 + 250;
+      xpEarned = playerKills * 100 + 250;
     } else {
       if (!draw) save.profile.losses = (save.profile.losses || 0) + 1;
-      save.profile.xp = (save.profile.xp || 0) + playerKills * 75 + (draw ? 50 : 0);
+      xpEarned = playerKills * 75 + (draw ? 50 : 0);
     }
+    const progression = awardProgressionXP(save, xpEarned);
     writeSave(save);
+    const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
+    const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     matchRecorded = true;
     $('ffa-result-title').textContent = draw ? 'DRAW' : won ? 'VICTORY' : 'MATCH COMPLETE';
     $('ffa-result-summary').textContent = searchDestroy
@@ -1129,6 +1137,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         : teamMode
           ? `BLUE TEAM ${teamScores.blue.toFixed(0)} · RED TEAM ${teamScores.red.toFixed(0)} · YOUR ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · ${draw ? 'DRAW' : won ? 'TEAM WIN' : 'TEAM LOSS'}`
           : `ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · RIVAL LEAD ${leader} · ${won ? 'WIN' : 'LOSS'}`;
+    $('ffa-result-summary').textContent += progressionText;
     $('ffa-result').classList.add('visible');
     $('ffa-hud').classList.remove('visible');
     $('objective-hud').classList.remove('visible');
