@@ -3,30 +3,17 @@ import { createTestRange } from './range.js';
 import { initMenu, returnToMainMenu, setPlayHandler } from './menu.js';
 import { loadSave } from './saves.js';
 import { GamepadController } from './controller.js';
+import { audioSystem } from './audio-system.js';
 
 const controller = new GamepadController();
 controller.start();
 let menuReady = false;
 let startRequested = false;
-let menuMusic = null;
-
-function unlockMusic() {
-  if (menuMusic) menuMusic.play().catch(() => {});
+function unlockAudio() {
+  audioSystem.unlock();
 }
-addEventListener('pointerdown', unlockMusic);
-addEventListener('keydown', unlockMusic);
-
-async function loadOptionalMusic() {
-  try {
-    const response = await fetch('assets/audio/menu-music.mp3', { method: 'HEAD' });
-    if (!response.ok) return;
-    menuMusic = new Audio('assets/audio/menu-music.mp3');
-    menuMusic.loop = true;
-    menuMusic.volume = Math.max(0, Math.min(1, 0.5));
-  } catch {
-    // The source export did not include its audio file; this does not block startup.
-  }
-}
+addEventListener('pointerdown', unlockAudio);
+addEventListener('keydown', unlockAudio);
 
 function updateControllerBadges() {
   const connected = controller.connected;
@@ -69,7 +56,7 @@ async function boot() {
       range = await createTestRange({ canvas: viewport.renderer.domElement, viewport, controller, onReturn: returnToMainMenu });
     }],
     ['SAVE DATA', () => loadSave()],
-    ['OPTIONAL AUDIO', () => loadOptionalMusic()],
+    ['AUDIO ENGINE', () => audioSystem.setScene('menu')],
     ['INTERFACE', () => {
       setPlayHandler((mode, mapId) => range?.enter(mode, mapId));
       initMenu(controller);
