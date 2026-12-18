@@ -1,5 +1,5 @@
 const KEY = 'operation-zero-save';
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 
 function defaultSave() {
   return {
@@ -9,6 +9,12 @@ function defaultSave() {
     unlockedAttachments: [],
     weaponLoadouts: {},
     equippedWeapon: 'arc-carbine',
+    activeLoadoutId: 'alpha',
+    loadouts: {
+      alpha: { primary:'arc-carbine',secondary:'ion-sidearm',tactical:'recon-pulse',lethal:'arc-charge',perks:['mobility','fortified','quick-hands'] },
+      bravo: { primary:'vanguard-burst',secondary:'ion-sidearm',tactical:'disruptor',lethal:'pulse-mine',perks:['mobility','quick-hands','scavenger'] },
+      charlie: { primary:'longwatch-dmr',secondary:'closeout-blade',tactical:'recon-pulse',lethal:'arc-charge',perks:['fortified','quick-hands','scavenger'] },
+    },
     achievements: [],
   };
 }
@@ -16,7 +22,7 @@ function defaultSave() {
 export function loadSave() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY));
-    if (data && (data.version === 1 || data.version === SAVE_VERSION)) {
+    if (data && (data.version === 1 || data.version === 2 || data.version === SAVE_VERSION)) {
       // Migrate existing player progress without resetting profiles.
       data.profile ||= {};
       data.profile.deaths ??= 0;
@@ -36,11 +42,16 @@ export function loadSave() {
       data.profile.gunGameWins ??= 0;
       data.profile.gunGameLosses ??= 0;
       data.profile.gunGameDraws ??= 0;
-      if (data.version === 1) {
-        data.version = SAVE_VERSION;
+      if (data.version < SAVE_VERSION) {
         data.weaponLoadouts ||= {};
         data.equippedWeapon ||= 'arc-carbine';
         data.unlockedAttachments ||= [];
+        data.activeLoadoutId ||= 'alpha';
+        data.loadouts ||= {};
+        data.loadouts.alpha ||= { primary:data.equippedWeapon,secondary:'ion-sidearm',tactical:'recon-pulse',lethal:'arc-charge',perks:['mobility','fortified','quick-hands'] };
+        data.loadouts.bravo ||= { primary:'vanguard-burst',secondary:'ion-sidearm',tactical:'disruptor',lethal:'pulse-mine',perks:['mobility','quick-hands','scavenger'] };
+        data.loadouts.charlie ||= { primary:'longwatch-dmr',secondary:'closeout-blade',tactical:'recon-pulse',lethal:'arc-charge',perks:['fortified','quick-hands','scavenger'] };
+        data.version = SAVE_VERSION;
         writeSave(data);
       }
       return data;
