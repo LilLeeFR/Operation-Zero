@@ -863,14 +863,16 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     player.setControllerInput(gameplayInput);
     const effectivePressed = { ...gameplayInput.pressed };
     const effectiveActions = { ...gameplayInput.actions, fire: Boolean(gameplayInput.actions.fire && playerAlive) };
-    if (activeMode === 'search-destroy') effectivePressed.reload = false;
+    const nearSearchSite = Boolean(searchDestroy && playerAlive && searchSites.some(site => Math.hypot(player.position.x - site.x, player.position.z - site.z) <= 3.6));
+    const controllerInteracting = activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload;
+    if (controllerInteracting) effectivePressed.reload = false;
     if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
     const weaponState = weaponSystem.update(dt, {
       actions: effectiveActions,
       pressed: effectivePressed,
       fire: mouseFire && playerAlive,
       aim: mouseAim,
-      reloadPressed: activeMode === 'search-destroy' ? false : keyboardReload,
+      reloadPressed: keyboardReload,
       switchWeaponPressed: activeMode === 'gun-game' ? false : keyboardSwitch,
     });
     keyboardReload = false;
