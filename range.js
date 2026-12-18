@@ -231,7 +231,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const zones = OBJECTIVE_DEFINITIONS[activeMode].zones;
       if (zones.length) {
         const zone = zones[Number(definition.id.slice(-2)) % zones.length];
-        patrolPoints.unshift({ x: zone.x, y: 0.08, z: zone.z });
+        patrolPoints.splice(0, patrolPoints.length, { x: zone.x, y: 0.08, z: zone.z });
       }
     }
     const agent = aiSystem.addAgent({
@@ -294,7 +294,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           if (event.type === 'point-rotated') $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
         } }) : null;
     objectiveMarkerGroup.visible = Boolean(objectiveSystem);
-    lastObjectiveTargetId = objectiveSystem?.activeZone?.id || null;
+    lastObjectiveTargetId = null;
     for (const child of [...objectiveMarkerGroup.children]) {
       objectiveMarkerGroup.remove(child);
       child.traverse(object => { object.geometry?.dispose(); if (object.material && !Array.isArray(object.material)) object.material.dispose(); });
