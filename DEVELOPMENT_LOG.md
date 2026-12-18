@@ -32,8 +32,20 @@
 - Updated the Player Profile with team match/win/loss/draw statistics and documented `TEAM_DEATHMATCH.md`.
 - Parsed changed JavaScript modules and checked static DOM IDs. Focused target-selector tests verified same-team filtering, visibility filtering, no-target handling and preserved FFA target selection. No browser or controller test was run.
 
+## Stage 10 — Search and Destroy + Gun Game (source integration and isolated rules tests complete; runtime verification deferred)
+- Added `round-modes.js` with deterministic round rules and Gun Game progression.
+- Added Search and Destroy: solo 3v3, alternating attack/defend sides, one life per operator per round, two marked plant sites, sustained plant/defuse interactions, bomb countdown/detonation, defender timeouts, elimination round wins and first-to-four match victory.
+- Added AI routing to assigned sites and retargeting to the planted objective; surviving operators carry the round until the next round reset.
+- Added Gun Game: five independent AI rivals, eight distinct weapon profiles, elimination-based advancement for human and AI operators, final-tier victory, timed fallback and a reusable final melee tier.
+- Extended the existing weapon system with direct tier selection and added persistent Search and Destroy / Gun Game match statistics without resetting existing saves.
+- Added both modes to PLAY, updated player profile statistics, and added `ROUND_MODES.md`.
+- Focused rules tests passed for plant, detonation, alternating roles, defuse, round timeout, last-team elimination and Gun Game tier completion. Browser/controller/live-host/performance tests remain deferred to Stage 22.
+
 ## Stage 22 verification backlog
-Verify AI navigation around cover, visibility/occlusion, FFA rival engagements, TDM teammate protection and target selection, team scoring attribution, player/rival respawns, match clocks/score caps/ties, result screens, rematches, save persistence, keyboard/mouse and controller-only play, plus performance.
+Verify Search and Destroy team assignment, round alternation, single-life elimination, plant/defuse input on keyboard and controller, AI site routing, bomb detonation, timeouts, round/match victory, rematches and saved statistics. Verify Gun Game human/AI tier advancement, weapon switching lockout, all eight profiles, melee range, respawns, timer fallback, victory/results and saved statistics. Also run every previous stage regression.
+
+## Next task
+Stage 11 — Map development.
 
 ## Next task
 Stage 9 — objective modes.
