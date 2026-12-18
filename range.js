@@ -548,7 +548,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         ? OBJECTIVE_DEFINITIONS.domination.zones.map(zone => `${zone.id}:${objectiveState.zoneOwners[zone.id] ? objectiveState.zoneOwners[zone.id].toUpperCase() : 'NEUTRAL'}`).join('  ·  ')
         : activeMode === 'kill-confirmed' ? `TAGS ON FIELD: ${objectiveState.tags.length} · CONFIRM OPPONENT / DENY YOUR TEAM'S`
         : `${objectiveState.activeZone?.name || 'OBJECTIVE'}${activeMode === 'hardpoint' ? ` · ROTATES IN ${Math.ceil(objectiveState.rotationRemaining)}s` : ''}`;
-      $('objective-time').textContent = `${Math.floor(objectiveState.remaining / 60)}:${String(Math.ceil(objectiveState.remaining % 60)).padStart(2, '0')}`;
+      const objectiveSeconds = Math.ceil(objectiveState.remaining);
+      $('objective-time').textContent = `${Math.floor(objectiveSeconds / 60)}:${String(objectiveSeconds % 60).padStart(2, '0')}`;
       if (objectiveState.finished) finishMatch();
     } else if ((activeMode === 'tdm' && (blueTeamScore >= 30 || redTeamScore >= 30)) ||
         (activeMode === 'ffa' && (playerKills >= 20 || Math.max(0, ...[...botRecords.values()].map(record => record.kills)) >= 20)) ||
