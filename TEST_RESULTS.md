@@ -68,6 +68,16 @@
 - No browser rendering, actual controller hardware, live-host, full A* runtime, gameplay balance or performance test was run. Those remain deferred to Stage 22.
 
 
+## Stage 12 — Loadouts, equipment and perks source and isolated tests
+- V8 syntax compilation passed for range.js, menu.js, loadout-system.js, weapon-system.js, saves.js, gunsmith.js, main.js and checkpoint.js after removing module import/export declarations for parser validation.
+- Save migration tests passed for both schema v1 and v2. Existing profile level/XP/eliminations, Gunsmith weapon builds and the legacy equipped weapon were preserved; all three loadout defaults were initialized in schema v3.
+- Loadout helper tests passed for Alpha/Bravo/Charlie records, saving the Bravo profile, activating it, preserving primary/secondary selections, tactical/lethal selections and three distinct perk selections.
+- Weapon-system helper tests passed for active primary selection, switching to the configured secondary and back, Quick Hands reload timing (1.32 seconds for the base ARC CARBINE reload), reload completion and reserve restoration.
+- Static integration checks passed for Mobility using the actual player walkSpeed/runSpeed fields, Fortified incoming damage reduction, Quick Hands reload multiplier, Scavenger reserve restoration, Recon Pulse markers, Signal Disruptor firing interruption, Arc Charge area damage, Pulse Mine trigger logic, charge resets, keyboard G/F, controller tactical/lethal actions, loadout editor controls, equipment HUD and checkpoint manifest.
+- Gun Game retains its independent tier ladder and forces its initial ladder weapon at match start rather than using a custom primary.
+- No browser runtime, actual keyboard/controller gameplay, physical controller hardware, localStorage-in-browser, balance, live-host or performance test was run. Those remain deferred to Stage 22.
+
+
 ## Deferred to Stage 22 — objective modes
 1. Verify all four objective modes can be entered from mouse/keyboard and controller-only menu navigation.
 2. Verify Domination zone capture, neutralization, contested states and passive scoring.
