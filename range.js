@@ -583,7 +583,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchHits++;
     const headshot = Boolean(hit.object.userData.isHead);
     if (headshot) matchHeadshots++;
-    const damage = headshot ? 58 : (shot.id === 'ion-sidearm' ? 44 : 34);
+    const baseDamage = ({ 'ion-sidearm': 44, 'vanguard-burst': 38, 'vector-pulse': 27, 'breaker-shot': 52, 'longwatch-dmr': 58, 'sentinel-rail': 76, 'closeout-blade': 100 })[shot.id] || 34;
+    if (shot.id === 'closeout-blade' && hit.distance > 3.5) return;
+    const damage = headshot ? Math.min(100, baseDamage + 20) : baseDamage;
     enemy.health = Math.max(0, enemy.health - damage);
     enemy.healthBack.visible = true;
     enemy.healthBar.visible = true;
@@ -593,8 +595,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (enemy.health <= 0) removeEnemy(hit.object.userData.enemyId, 'player');
   }
 
-  function updateCombatMode(dt) {
+  function updateCombatMode(dt, gameplayInput = null) {
     if (!matchActive || !aiSystem) return;
+    if (searchDestroy && searchDestroy.phase === 'intermission') {
+      if (searchDestroy.finished) { finishMatch(); return; }
+      roundIntermission = Math.max(0, roundIntermission - dt);
+      if (roundIntermission <= 0) beginNextSearchDestroyRound();
+      return;
+    }
     matchRemaining = Math.max(0, matchRemaining - dt);
     playerInvulnerable = Math.max(0, playerInvulnerable - dt);
     for (const [id, remaining] of [...respawnTimers]) {
@@ -629,7 +637,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     const targetForAgent = agent => {
-      const candidates = [{ id: 'player', team: playerTeam, position: player.position }, ...[...enemies.entries()].map(([id, enemy]) => ({ id, team: enemy.team, position: enemy.agent.position }))];
+      const candidates = [...(playerAlive ? [{ id: 'player', team: playerTeam, position: player.position }] : []), ...[...enemies.entries()].map(([id, enemy]) => ({ id, team: enemy.team, position: enemy.agent.position }))];
       return selectEnemyTarget(agent, candidates, candidate => agent.canSee(candidate.position, world.colliders), 26);
     };
     const visibleTargets = new Map();
@@ -650,26 +658,43 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (enemy.agent.position.distanceTo(target.position) > 18 || !enemy.agent.canSee(target.position, world.colliders)) continue;
       enemy.fireCooldown = 1.15 + (Number(id.slice(-2)) % 3) * 0.18;
       if (target.id === 'player') {
-        if (playerInvulnerable <= 0) {
-          playerHealth = Math.max(0, playerHealth - 10);
+        if (playerAlive && playerInvulnerable <= 0) {
+          const tierDamage = gunGame ? 9 + (gunGame.tier(id) * 2) : 10;
+          playerHealth = Math.max(0, playerHealth - tierDamage);
           $('aim-status').textContent = 'UNDER FIRE';
           if (playerHealth <= 0) {
             playerDeaths++;
             if (objectiveSystem?.mode === 'kill-confirmed') objectiveSystem.addEliminationTag('blue', player.position);
             if (botRecords.has(id)) botRecords.get(id).kills++;
+            if (gunGame) {
+              const progress = gunGame.advance(id);
+              if (botRecords.has(id)) botRecords.get(id).tier = progress.tier;
+              if (progress.winner) finishMatch();
+            }
             awardTeamPoint('red');
-            playerHealth = 100;
-            player.position.copy(playerSpawn);
-            player.velocity.set(0, 0, 0);
-            player.grounded = true;
-            playerInvulnerable = 2.5;
-            $('aim-status').textContent = 'RESPAWNED';
+            if (searchDestroy) {
+              playerAlive = false;
+              player.enabled = false;
+              player.active = false;
+              player.keys.clear();
+              player.velocity.set(0, 0, 0);
+              const roundResult = searchDestroy.eliminate('blue');
+              $('aim-status').textContent = 'ELIMINATED · SPECTATING';
+              if (roundResult) resolveSearchDestroyRound(roundResult);
+            } else {
+              playerHealth = 100;
+              player.position.copy(playerSpawn);
+              player.velocity.set(0, 0, 0);
+              player.grounded = true;
+              playerInvulnerable = 2.5;
+              $('aim-status').textContent = 'RESPAWNED';
+            }
           }
         }
       } else {
         const targetEnemy = enemies.get(target.id);
         if (targetEnemy) {
-          targetEnemy.health = Math.max(0, targetEnemy.health - 18);
+          targetEnemy.health = Math.max(0, targetEnemy.health - (gunGame ? 16 + gunGame.tier(id) * 2 : 18));
           targetEnemy.healthBack.visible = true;
           targetEnemy.healthBar.visible = true;
           targetEnemy.healthBar.scale.x = Math.max(0.02, targetEnemy.health / 100);
@@ -727,8 +752,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mouseAim = false;
   let keyboardReload = false;
   let keyboardSwitch = false;
+  let keyboardInteract = false;
   const weaponSystem = new WeaponSystem({ onEvent: event => {
-    if (event.type === 'fire' && (activeMode === 'ffa' || activeMode === 'tdm')) pendingPlayerShot = { id: event.weapon.id };
+    if (event.type === 'fire' && (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'gun-game' || activeMode === 'search-destroy' || OBJECTIVE_DEFINITIONS[activeMode])) pendingPlayerShot = { id: event.weapon.id };
     if (event.type === 'fire') $('aim-status').textContent = event.weapon.aiming ? 'AIMING' : 'SYSTEMS NOMINAL';
     if (event.type === 'empty') $('aim-status').textContent = 'MAGAZINE EMPTY · RELOAD';
     if (event.type === 'reload-start') $('aim-status').textContent = 'RELOADING';
@@ -760,10 +786,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!running || pauseShown || event.repeat) return;
     if (event.code === 'KeyR') keyboardReload = true;
     if (event.code === 'KeyQ') keyboardSwitch = true;
+    if (event.code === 'KeyE') keyboardInteract = true;
   };
   const onWeaponKeyUp = event => {
     if (event.code === 'KeyR') keyboardReload = false;
     if (event.code === 'KeyQ') keyboardSwitch = false;
+    if (event.code === 'KeyE') keyboardInteract = false;
   };
   addEventListener('mousedown', onMouseDown);
   addEventListener('mouseup', onMouseUp);
