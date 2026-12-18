@@ -1,0 +1,32 @@
+# AI Opponent Architecture — Stage 6
+
+## Scope
+Stage 6 establishes reusable AI foundations only. It does not add live opponents to the training range, match rules, attacks, damage, or scoring; those are integrated in later mode stages.
+
+## Module
+`ai-system.js` exports:
+- `AI_STATES`: idle, patrol, investigate, engage and disabled.
+- `AINavigationGrid`: builds a walkability grid from the existing world AABB colliders, converts between world/grid coordinates, finds routes with four-direction A*, and tests line of sight against the same static collision bounds.
+- `AIAgent`: stores identity/team, position/velocity/facing, patrol route, perception limits, current state, last-known target, investigation timer and route progress.
+- `AISystem`: owns agents, enforces unique IDs, advances agents, emits lifecycle/state-change events, returns snapshots and disposes cleanly.
+
+## Decision flow
+1. Agents evaluate perception on a staggered interval rather than every rendered frame.
+2. A target is detected only inside the configured view distance and field-of-view cone, with an unobstructed segment to the target.
+3. A visible target moves the agent to ENGAGE and records the last known position. The architecture intentionally does not fire or apply damage.
+4. When visibility is lost, the agent enters INVESTIGATE, follows the last known position for a bounded 4.5-second simulation-time window, then returns to patrol or idle.
+5. Patrol routes cycle through authored waypoints. Navigation uses A* over a precomputed grid and treats existing world collision boxes as blocked cells.
+6. DISABLED agents stop movement and can be removed by the owning system.
+
+## Integration contract for later stages
+- Construct `new AISystem({ colliders: world.colliders, onEvent })`.
+- Add agents with unique IDs, team, safe spawn position, patrol points and optional speed/perception tuning.
+- Call `update(deltaSeconds, player.position)` from the gameplay simulation.
+- Consume snapshots for visual presentation and state events for later combat/mode logic.
+- Call `dispose()` when leaving a map.
+
+## Boundaries and known limitations
+- The system is not yet instantiated in the training range. Stage 7 will connect it to FFA and add visible opponents.
+- Agents currently navigate and react to perception only. Combat decisions, projectile/hit resolution, health, animation, sound, team objectives and spawn selection are later-stage integrations.
+- Navigation is a flat, four-neighbor grid over the current single-level test map. It does not support stairs, jumping, moving obstacles or multi-floor navigation.
+- A* and perception are source-reviewed only. Browser performance and actual navigation around the authored cover must be checked in Stage 22.
