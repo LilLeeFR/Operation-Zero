@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 06 — AI architecture
-LAST_COMPLETED_STAGE: 05 — Gunsmith (source review complete; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 07 — FFA integration
+LAST_COMPLETED_STAGE: 06 — AI architecture (source review complete; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -19,27 +19,35 @@ LAST_COMPLETED_STAGE: 05 — Gunsmith (source review complete; runtime verificat
 ## Stage 5 — Gunsmith
 - Replaced the WEAPONS menu placeholder with a working configuration panel.
 - Added per-weapon saved builds with three fictional configuration slots: targeting display, energy cell and system module.
-- Options include Flux Optic (aim-view adjustment), Expanded Cell (six extra in-game magazine units), Pulse Capacitor (shorter fictional energy cycle) and Quick-Cycle Module (faster fictional reload).
-- Each option displays its descriptive effect; a live summary previews the selected platform's configured capacity and timing.
-- Changes save automatically per weapon. Equip selects the weapon for the next training-range deployment.
-- Updated save schema from version 1 to version 2 with migration that preserves existing profile progress and adds weapon loadouts/equipped weapon.
-- WeaponSystem reads saved builds and applies their effects to capacity, reload, firing interval and aim view. It synchronizes the equipped platform/build when gameplay updates begin.
-- Gunsmith UI is keyboard-, mouse- and controller-focus compatible through the existing panel navigation.
+- Added fictional Flux Optic, Expanded Cell, Pulse Capacitor and Quick-Cycle Module effects.
+- Changes save automatically per weapon; equip selects the weapon for the next training-range deployment.
+- Save schema v1-to-v2 migration preserves existing profile progress and adds weapon loadouts/equipped weapon.
+- WeaponSystem applies configured capacity, reload, firing interval and aim view.
+
+## Stage 6 — AI architecture
+- Added `ai-system.js` with exported AI state definitions, A* navigation grid, line-of-sight perception, agent state machine and multi-agent manager.
+- Navigation grid derives blocked cells from the existing world's static AABB colliders.
+- Agents support idle, patrol, investigate, engage and disabled states; configurable movement/perception; patrol waypoints; last-known target tracking; and a bounded 4.5-second investigation window.
+- Perception is evaluated on a staggered interval, not every render frame. Investigation duration uses elapsed simulation time.
+- AISystem provides unique agent IDs, lifecycle/state-change events, snapshots and disposal.
+- Added `AI_ARCHITECTURE.md` with usage contract, decision flow and integration boundaries.
 
 ## Verification policy
-- Stage 3–5 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Stage 3–6 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
 - Source review is not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
-- Firing currently consumes in-game magazine state and emits a game event; target hit detection, damage, animation, sound and impact feedback are later-stage work.
-- AI opponents and match modes begin in later stages.
+- Stage 6 AI architecture is not yet connected to the training range and does not spawn opponents. Stage 7 integrates visible opponents into FFA.
+- AI currently handles navigation and perception only; attacks, damage, health, animation, audio and match rules are later-stage work.
+- Navigation currently supports a flat, single-level map only.
+- Firing currently consumes in-game magazine state and emits a game event; target hit detection and damage remain later-stage work.
 - The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision rather than the original Rapier backend. Runtime comparison remains in Stage 22.
 - Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
 
 ## Tests and evidence
-- Reviewed Gunsmith configuration model, save migration, menu binding, WeaponSystem stat application and range optic integration.
+- Reviewed AI state transitions, staggered perception, FOV/range/occlusion checks, grid occupancy, A* route reconstruction, agent lifecycle and event/snapshot APIs.
 - No browser runtime, physical controller or automated build test was run in this authoring environment.
 - This repository is static and has no configured build command.
 
 ## Next action
-Stage 6 — design AI opponent architecture with clear state, perception, navigation and match integration boundaries.
+Stage 7 — integrate AI opponents into a playable Free-For-All mode with visible opponents, combat interaction and score flow.
