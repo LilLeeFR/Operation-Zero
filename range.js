@@ -237,8 +237,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (searchDestroy) {
       const siteIndex = Math.floor(Number(definition.id.slice(-2)) / 2) % searchSites.length;
       const site = searchDestroy.bombState === 'planted' ? searchSites.find(item => item.id === searchDestroy.site) : searchSites[siteIndex];
-      const shouldApproach = team === searchDestroy.attackerTeam || searchDestroy.bombState === 'planted';
-      if (shouldApproach && site) patrolPoints.splice(0, patrolPoints.length, { x: site.x, y: 0.08, z: site.z });
+      if (site) patrolPoints.splice(0, patrolPoints.length, { x: site.x, y: 0.08, z: site.z });
     }
     if (objectiveSystem && activeMode !== 'kill-confirmed') {
       const zones = OBJECTIVE_DEFINITIONS[activeMode].zones;
@@ -933,8 +932,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function updatePrompts() {
     const gamepadActive = controller.connected && controller.inputSource === 'controller';
     $('control-prompts').innerHTML = gamepadActive
-      ? '<span>LEFT STICK <em>MOVE</em></span><span>RIGHT STICK <em>LOOK</em></span><span>RT <em>FIRE</em></span><span>LT <em>AIM</em></span><span>X <em>RELOAD</em></span><span>Y <em>SWITCH</em></span><span>MENU <em>PAUSE</em></span>'
-      : '<span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>LEFT CLICK <em>FIRE</em></span><span>RIGHT CLICK <em>AIM</em></span><span>R <em>RELOAD</em></span><span>Q <em>SWITCH</em></span><span>ESC <em>PAUSE</em></span>';
+      ? '<span>LEFT STICK <em>MOVE</em></span><span>RIGHT STICK <em>LOOK</em></span><span>RT <em>FIRE</em></span><span>LT <em>AIM</em></span><span>X <em>RELOAD / INTERACT</em></span><span>Y <em>SWITCH</em></span><span>MENU <em>PAUSE</em></span>'
+      : '<span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>LEFT CLICK <em>FIRE</em></span><span>RIGHT CLICK <em>AIM</em></span><span>R / E <em>RELOAD / INTERACT</em></span><span>Q <em>SWITCH</em></span><span>ESC <em>PAUSE</em></span>';
   }
   controller.on('connection', updatePrompts);
   controller.on('inputsource', updatePrompts);
