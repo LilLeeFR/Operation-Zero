@@ -169,7 +169,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     view: 'first', speed: 5.2, runSpeed: 8, jumpSpeed: 6.25,
     sensitivity: 0.0022, touch: false, lockPointer: true,
   });
-  const basePlayerSpeed = player.speed;
+  const basePlayerSpeed = player.walkSpeed;
   const basePlayerRunSpeed = player.runSpeed;
 
 
@@ -1097,7 +1097,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     weaponSystem.syncSavedConfiguration(true);
     equippedLoadout = getActiveLoadout();
     weaponSystem.setLoadout(equippedLoadout);
-    player.speed = basePlayerSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
+    player.walkSpeed = basePlayerSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
     player.runSpeed = basePlayerRunSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
     if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
     else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
