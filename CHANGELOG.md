@@ -1,3 +1,13 @@
+## 1.2.0 — Stage 12 Loadouts, Equipment and Perks
+- Added three saved Alpha/Bravo/Charlie loadouts with primary/secondary weapons, tactical/lethal equipment and three perk slots.
+- Added WEAPONS panel loadout editor with automatic saving, active-profile selection and controller-compatible focus.
+- Added primary/secondary weapon switching while preserving Gun Game's independent tier ladder.
+- Added Recon Pulse, Signal Disruptor, Arc Charge and Pulse Mine with life-based charges and respawn/round replenishment.
+- Added Mobility, Fortified, Quick Hands and Scavenger with gameplay effects.
+- Added keyboard G/F and controller LB/RB actions; retained Y/Q weapon switching and remapping.
+- Upgraded save schema to v3 with backward-compatible v1/v2 migration and Gunsmith integration.
+- Added `loadout-system.js` and `LOADOUTS_AND_EQUIPMENT.md`. Source and isolated tests passed; browser/controller runtime QA remains deferred to Stage 22.
+
 ## 1.1.0 — Stage 11 Map Development
 - Added ten original multiplayer arenas: Dustline Outpost, Floodgate, Blacksite 09, Iron Foundry, North Overpass, Redstone Quarry, Grey Harbor, Skyline Relay, Coldwatch Observatory and Echo Scrapyard; preserved Training Compound as a separate environment.
 - Added map selection to PLAY with controller navigation, map-specific collision, cover, landmarks, spawns and AI patrol routes.
