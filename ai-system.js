@@ -11,6 +11,43 @@ export const AI_STATES = Object.freeze({
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const cellKey = (x, z) => x + ',' + z;
 
+class MinHeap {
+  constructor() { this.items = []; }
+  get size() { return this.items.length; }
+  push(node) {
+    const items = this.items;
+    items.push(node);
+    let index = items.length - 1;
+    while (index > 0) {
+      const parent = Math.floor((index - 1) / 2);
+      if (items[parent].f <= node.f) break;
+      items[index] = items[parent];
+      index = parent;
+    }
+    items[index] = node;
+  }
+  pop() {
+    const items = this.items;
+    if (!items.length) return null;
+    const first = items[0];
+    const last = items.pop();
+    if (items.length) {
+      let index = 0;
+      while (true) {
+        const left = index * 2 + 1;
+        const right = left + 1;
+        if (left >= items.length) break;
+        const child = right < items.length && items[right].f < items[left].f ? right : left;
+        if (items[child].f >= last.f) break;
+        items[index] = items[child];
+        index = child;
+      }
+      items[index] = last;
+    }
+    return first;
+  }
+}
+
 function segmentIntersectsBox(start, end, box) {
   const direction = new THREE.Vector3().subVectors(end, start);
   let low = 0;
@@ -74,22 +111,21 @@ export class AINavigationGrid {
     const start = this.worldToCell(startPosition);
     const goal = this.worldToCell(goalPosition);
     if (!start || !goal || start.blocked || goal.blocked) return [];
-    const open = new Map([[cellKey(start.x, start.z), { cell: start, g: 0, f: 0 }]]);
+    const startKey = cellKey(start.x, start.z);
+    const open = new MinHeap();
+    open.push({ cell: start, key: startKey, g: 0, f: 0 });
     const cameFrom = new Map();
-    const scores = new Map([[cellKey(start.x, start.z), 0]]);
+    const scores = new Map([[startKey, 0]]);
     const closed = new Set();
     const heuristic = cell => Math.abs(cell.x - goal.x) + Math.abs(cell.z - goal.z);
     const directions = [[1,0],[-1,0],[0,1],[0,-1]];
     let visits = 0;
-    while (open.size && visits++ < this.width * this.height) {
-      let currentKey = null;
-      let current = null;
-      for (const [key, node] of open) {
-        if (!current || node.f < current.f) { current = node; currentKey = key; }
-      }
+    while (open.size && visits++ < this.width * this.height * 4) {
+      const current = open.pop();
+      if (current.g !== scores.get(current.key) || closed.has(current.key)) continue;
       if (current.cell.x === goal.x && current.cell.z === goal.z) {
         const path = [this.cellToWorld(current.cell)];
-        let key = currentKey;
+        let key = current.key;
         while (cameFrom.has(key)) {
           key = cameFrom.get(key);
           const [x, z] = key.split(',').map(Number);
@@ -98,8 +134,7 @@ export class AINavigationGrid {
         path.shift();
         return path;
       }
-      open.delete(currentKey);
-      closed.add(currentKey);
+      closed.add(current.key);
       for (const [dx, dz] of directions) {
         const x = current.cell.x + dx;
         const z = current.cell.z + dz;
@@ -108,9 +143,9 @@ export class AINavigationGrid {
         if (!neighbor || neighbor.blocked || closed.has(key)) continue;
         const score = current.g + 1;
         if (score >= (scores.get(key) ?? Infinity)) continue;
-        cameFrom.set(key, currentKey);
+        cameFrom.set(key, current.key);
         scores.set(key, score);
-        open.set(key, { cell: neighbor, g: score, f: score + heuristic(neighbor) });
+        open.push({ cell: neighbor, key, g: score, f: score + heuristic(neighbor) });
       }
     }
     return [];
@@ -159,7 +194,7 @@ export class AIAgent {
     if (!goal) { this.path = []; this.pathIndex = 0; return; }
     const cell = navigation.worldToCell(goal);
     const key = cell ? cellKey(cell.x, cell.z) : null;
-    if (key === this.goalCell && this.pathIndex < this.path.length) return;
+    if (key === this.goalCell) return;
     this.goalCell = key;
     this.path = navigation.findPath(this.position, goal);
     this.pathIndex = 0;
