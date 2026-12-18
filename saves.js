@@ -4,7 +4,7 @@ const SAVE_VERSION = 2;
 function defaultSave() {
   return {
     version: SAVE_VERSION,
-    profile: { level: 1, xp: 0, kills: 0, matches: 0, wins: 0, losses: 0, shots: 0, hits: 0, headshots: 0, zombieKills: 0, highestWave: 0 },
+    profile: { level: 1, xp: 0, kills: 0, deaths: 0, matches: 0, wins: 0, losses: 0, shots: 0, hits: 0, headshots: 0, zombieKills: 0, highestWave: 0 },
     unlockedWeapons: [],
     unlockedAttachments: [],
     weaponLoadouts: {},
@@ -18,6 +18,8 @@ export function loadSave() {
     const data = JSON.parse(localStorage.getItem(KEY));
     if (data && (data.version === 1 || data.version === SAVE_VERSION)) {
       // Migrate existing player progress without resetting profiles.
+      data.profile ||= {};
+      data.profile.deaths ??= 0;
       if (data.version === 1) {
         data.version = SAVE_VERSION;
         data.weaponLoadouts ||= {};
