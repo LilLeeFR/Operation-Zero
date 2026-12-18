@@ -383,6 +383,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const attacker = enemies.get(attackerId);
       if (attacker) awardTeamPoint(attacker.team);
     }
+    if (gunGame && (attackerId === 'player' || botRecords.has(attackerId))) {
+      const progress = gunGame.advance(attackerId);
+      if (attackerId === 'player') {
+        weaponSystem.selectWeapon(progress.weaponId, { resetAmmo: true });
+        $('aim-status').textContent = `GUN GAME · TIER ${progress.tier + 1}/${progress.total}`;
+        renderGunGameHud();
+      } else if (botRecords.has(attackerId)) {
+        botRecords.get(attackerId).tier = progress.tier;
+      }
+      if (progress.winner) finishMatch();
+    }
     if (botRecords.has(id)) botRecords.get(id).deaths++;
     if (activeMode === 'tdm' && attackerId === 'player' && defeatedTeam === playerTeam) {
       $('aim-status').textContent = 'FRIENDLY FIRE DISABLED';
@@ -390,7 +401,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     aiSystem?.removeAgent(id);
     disposeEnemyModel(enemy.group);
     enemies.delete(id);
-    respawnTimers.set(id, 4.5);
+    if (searchDestroy) {
+      const roundResult = searchDestroy.eliminate(defeatedTeam);
+      if (roundResult) resolveSearchDestroyRound(roundResult);
+    } else if (activeMode !== 'gun-game') {
+      respawnTimers.set(id, 4.5);
+    } else {
+      gunGame?.register(id);
+      respawnTimers.set(id, 4.5);
+    }
     renderFfaHud();
   }
 
