@@ -1,3 +1,14 @@
+## Stage 17 — Graphics and realism
+- V8 syntax parsing passed for `visual-system.js`, `range.js`, `scene.js`, `main.js`, `menu.js`, `saves.js` and `checkpoint.js`.
+- Isolated model construction passed for BLUE and RED operators and all five Zombie variants: regular, Runner, Brute, Screamer and Warden.
+- Operator mesh inspection passed: all visible meshes retain their owning enemy ID; head meshes retain the headshot marker; the model builder generated 35 visible meshes in the isolated test.
+- Zombie mesh inspection passed for all five archetypes, including segmented limbs and preserved headshot/enemy identifiers.
+- Gait animation check passed: arm and leg pivots move in opposing phase while moving and settle when movement speed is zero.
+- Character material ownership checks passed: operator and Zombie model builders return all unique per-character materials for cleanup on respawn/removal.
+- Static integration checks passed for visual-system imports, model construction in both combat systems, animation update wiring, existing raycast damage/headshot tags, health bars, recon markers, Warden telegraph, map rebuilds, non-colliding decorative trim/fixtures, procedural material maps, ACES/sRGB/soft-shadow renderer settings and tuned shadow camera.
+- Static HTML ID uniqueness and literal range DOM references passed.
+- No browser rendering, GPU frame-time, visual inspection, collision playthrough, physical controller, browser localStorage, live-host deployment or performance benchmark was run. These remain deferred to Stage 22.
+
 ## Stage 16 — Player progression
 - V8 syntax parsing passed for `progression-system.js`, `range.js`, `menu.js`, `gunsmith.js`, `loadout-system.js`, `saves.js`, `main.js` and `checkpoint.js`.
 - XP threshold boundary tests passed for every level from 2 through 50, including the 500 XP first-level requirement and the Level 50 threshold.
