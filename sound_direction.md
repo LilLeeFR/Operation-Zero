@@ -1,32 +1,38 @@
-# Sound Direction
-- Menu music direction from the export: dark, tense cinematic military ambience with low drums and synth pads, looping.
-- UI clicks are generated in code with Web Audio.
-- Music starts on the first user gesture when a music asset is available.
-- The exported `assets/audio/menu-music.mp3` was not included in the uploaded source package; the game handles this as an optional asset.
+# Sound Direction — Stage 18
 
+## Overall mix
+Operation Zero uses an original, procedural Web Audio sound palette rather than relying on missing external MP3/WAV files. The intended mix is restrained, tense and readable: clear action cues in front, subtle low-frequency environmental ambience behind them, and no continuous loud noise.
 
-========== CHECKPOINT ==========
+## Audio architecture
+- `audio-system.js` exports one shared `AudioSystem` instance and a reusable class.
+- The Web Audio context is created only after a user gesture (click or key press), respecting browser autoplay restrictions.
+- Separate master, sound-effects and ambience gain stages are used.
+- Settings persist independently in `localStorage`: master volume, effects volume, ambience volume and mute.
+- Unsupported Web Audio, denied storage, suspended contexts and failed playback degrade silently; audio must never block game startup or gameplay.
+- The engine creates a quiet procedural drone for menu, combat, Zombies and paused scenes. Scene changes crossfade ambience and slightly retune its low oscillators.
+- One-shot sounds use short oscillator envelopes, filtered noise layers and optional stereo panning. No external audio files or network downloads are required.
 
-COMPLETED_FEATURES:
-- Stage 1: project foundation, loading screen, menu and navigation restored from the Stage 2 export
-- Stage 2: reusable Three.js renderer and original 3D training compound restored from the Stage 2 export
-- Stage 2-compatible first-person controller module with keyboard/mouse movement, jump, sprint, gravity and solid mesh collision
-- Stage 3 implementation: Gamepad API detection and disconnect/reconnect handling
-- Stage 3 implementation: controller menu navigation, panel focus, loading-screen start and pause/resume/return navigation
-- Stage 3 implementation: Xbox-standard gameplay action map, adjustable dead zone and sensitivity, vibration toggle and button remapping
-- Controller settings persist in localStorage; button prompts switch between keyboard/mouse and controller
-- Stage 2 range HUD, coordinate/speed readout, pause/resume and return-to-menu flow retained
-- COPY ALL GAME CODE export updated to include the restored modules and controller checkpoint
+## Sound coverage
+- Menu navigation, selection and back actions.
+- Weapon-specific firing profiles for all eight existing fictional weapons.
+- Magazine empty, reload start/completion and weapon switching.
+- Footsteps, sprint cadence, jumping and landing.
+- AI operator fire, hits, player damage and eliminations, with left/right panning from opponent position.
+- Zombie wave arrivals, low hostile ambience cues, melee contact, Runner surge, Brute impact and Screamer pulse.
+- Warden arrival, phase changes, warning telegraph, shockwave impact and defeat.
+- Tactical/lethal equipment pulses, weapon/ammo purchases, route unlocks, barricade attacks, wave clear and match results.
 
-INCOMPLETE_FEATURES:
-- Physical controller and browser runtime verification for Stage 3
-- Weapon combat actions are mapped and exposed but will become gameplay features in Stages 4–5
-- Stages 4–23: weapons, AI, match modes, maps, zombies, loadouts, progression, full settings and release testing
+## Mix controls
+The Settings panel exposes:
+- Master Volume (0–100%)
+- Sound Effects (0–100%)
+- Environment Ambience (0–100%)
+- Mute All Audio
+- Preview Weapon Sound
 
-KNOWN_ISSUES:
-- The supplied export references menu-backdrop.webp and menu-music.mp3, but those assets were not included in the active project; the restored menu uses a matching CSS/Three.js fallback and music is optional.
-- The original rosie/roseblox.js implementation was not present; an API-compatible controller with lightweight Three.js AABB collision was recreated, not the original Rapier backend, and needs browser playtesting against the range.
-- The authoring environment cannot connect a physical gamepad or execute the browser preview.
+All controls update immediately and persist across page reloads. The audio preview is generated locally.
 
-LAST_VERIFIED_BUILD:
-- Static project validation: pass with 0 blocking diagnostics; 20 low-confidence advisory type-inference diagnostics. Browser runtime and physical controller tests have not been performed in this authoring environment.
+## Creative and technical limits
+- The current build uses synthesized effects and ambient drones, not recorded firearm sounds, recorded footsteps, spoken character dialogue or a licensed soundtrack.
+- The missing exported `assets/audio/menu-music.mp3` is no longer requested at startup; procedural ambience replaces the missing-file dependency.
+- Actual browser speaker output, cross-browser audio behavior, perceived mix balance, headphone/desktop speaker quality and controller-only autoplay behavior remain deferred to Stage 22.
