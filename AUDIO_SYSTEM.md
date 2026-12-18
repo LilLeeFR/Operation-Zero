@@ -17,6 +17,7 @@
 - The ambience scene changes among menu, combat, Zombies and paused states with smoothed gain/frequency transitions.
 
 ### Sound palette
+The current engine contains **31 original synthesized one-shot presets**, plus eight weapon-specific firing frequency profiles.
 - UI: move, select and back.
 - Weapons: eight fictional weapon-specific firing tones, empty magazine, reload start/completion and weapon switch.
 - Operator combat: AI fire, hit confirmation, player damage and elimination.
@@ -26,7 +27,7 @@
 - Equipment/world: tactical pulse, lethal pulse, purchase confirmation and barricade impact.
 - Results: victory and defeat stings.
 
-The sound palette uses short envelopes, oscillator pitch sweeps, filtered noise and modest gain levels. It is intentionally stylized and original rather than a claim of recorded or photorealistic sound recordings.
+The sound palette uses short envelopes, oscillator pitch sweeps, filtered noise and modest gain levels. It is intentionally stylized and original rather than a claim of recorded or photorealistic sound recordings. No recorded character dialogue or licensed soundtrack is included.
 
 ### Controls and persistence
 A separate `operation-zero-audio-settings` localStorage record stores:
