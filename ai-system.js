@@ -255,7 +255,8 @@ export class AISystem {
     if (this.disposed) return [];
     for (const agent of this.agents.values()) {
       const previousState = agent.state;
-      agent.update(deltaSeconds, targetPosition, this.navigation, this.colliders);
+      const target = typeof targetPosition === 'function' ? targetPosition(agent, this.agents) : targetPosition;
+      agent.update(deltaSeconds, target, this.navigation, this.colliders);
       if (agent.state !== previousState) this.onEvent({ type: 'state-change', id: agent.id, from: previousState, to: agent.state });
     }
     return this.snapshot();
