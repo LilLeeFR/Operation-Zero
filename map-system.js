@@ -32,10 +32,10 @@ export const MAPS = Object.freeze({
   }),
   floodgate:Object.freeze({
     id:'floodgate',name:'FLOODGATE',theme:'CANAL CONTROL WORKS',groundColor:0x596f70,fogColor:0x31484a,fogDensity:0.012,
-    blueSpawn:{x:-26,y:0.08,z:24},redSpawn:{x:26,y:0.08,z:-24},
+    blueSpawn:{x:-27,y:0.08,z:28},redSpawn:{x:27,y:0.08,z:-28},
     searchSites:[{id:'A',x:-16,z:-14},{id:'B',x:16,z:14}],
     objectives:{domination:[{id:'A',name:'WEST PUMP',x:-19,z:0},{id:'B',name:'LOCK GATE',x:0,z:0},{id:'C',name:'EAST PUMP',x:19,z:0}],hardpoint:[{id:'01',name:'WEST WALKWAY',x:-20,z:-16},{id:'02',name:'NORTH LOCK',x:0,z:-20},{id:'03',name:'EAST WALKWAY',x:20,z:15},{id:'04',name:'SOUTH GATE',x:0,z:20}],'king-of-hill':[{id:'HILL',name:'LOCK CONTROL',x:0,z:0}]},
-    rivals:[rival('RIVAL-01','blue',-26,-24,[[-20,-20],[-10,-10]]),rival('RIVAL-02','red',26,-24,[[20,-20],[10,-10]]),rival('RIVAL-03','blue',-26,24,[[-20,20],[-10,10]]),rival('RIVAL-04','red',26,24,[[20,20],[10,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
+    rivals:[rival('RIVAL-01','blue',-26,-24,[[-20,-20],[-10,-10]]),rival('RIVAL-02','red',26,-24,[[20,-20],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,20],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,20],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
     cover:[[-21,-16,6,11,3,'steel'],[21,16,6,11,3,'steel'],[-9,-22,9,3,2,'concrete'],[9,22,9,3,2,'concrete'],[-20,0,5,8,2,'sandbag'],[20,0,5,8,2,'sandbag'],[-8,0,4,12,3,'olive'],[8,0,4,12,3,'olive'],[0,-11,8,3,2,'steel'],[0,11,8,3,2,'steel'],[-27,8,3,7,2,'concrete'],[27,-8,3,7,2,'concrete']],
   }),
   blacksite:Object.freeze({
