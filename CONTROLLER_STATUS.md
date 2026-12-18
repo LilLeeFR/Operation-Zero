@@ -22,3 +22,10 @@ Implementation is complete to the current source-review level. End-to-end browse
 ## Known limitations
 - The master export did not include the original `rosie/roseblox.js`; its exported API was recreated in `/rosie/roseblox.js` with lightweight Three.js AABB collision, not the original Rapier backend. Confirm movement/collision feel in final browser QA.
 - Fire, aim, reload, weapon switch and equipment inputs are available as mapped action states; their gameplay effects are implemented in later weapon/equipment stages.
+
+
+## Stage 11 — Map selection
+- The PLAY panel's map selector is included in the existing focusable panel controls.
+- D-pad / left-stick horizontal navigation changes the focused select value; the existing panel focus logic dispatches a change event.
+- Pressing A confirms the selected deployment, and the chosen map ID is forwarded to the range with the selected game mode.
+- Actual controller hardware and full controller-only map deployment are deferred to Stage 22.
