@@ -869,7 +869,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function renderEquipmentHud() {
     const tactical = equipmentState.tacticalCharges ? 'READY' : 'USED';
     const lethal = equipmentState.lethalCharges ? 'READY' : 'USED';
-    $('equipment-readout').textContent = `LB ${equippedLoadout.tactical.toUpperCase()} · ${tactical}   RB ${equippedLoadout.lethal.toUpperCase()} · ${lethal}`;
+    $('equipment-readout').textContent = `TACTICAL ${equippedLoadout.tactical.toUpperCase().replaceAll('-', ' ')} · ${tactical}   LETHAL ${equippedLoadout.lethal.toUpperCase().replaceAll('-', ' ')} · ${lethal}`;
   }
 
   function resetEquipmentCharges() {
