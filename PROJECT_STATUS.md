@@ -131,7 +131,7 @@ LAST_COMPLETED_STAGE: 16 — Player progression (shared XP, Level 1–50, eight 
 - Locked weapon platforms are hidden from Gunsmith and primary/secondary loadout selectors. Gunsmith and loadout save actions reject locked selections. Standard Gunsmith options remain available at all levels.
 - Player Profile now shows rank, level, current XP progress, XP remaining, next five milestone rewards, unlocked arsenal, unlocked Gunsmith options and earned achievements alongside existing combat records.
 - Completed multiplayer and Zombies results display XP earned, resulting level/rank, level-up status and newly unlocked rewards.
-- Save schema remains v3. Existing cumulative XP is preserved and normalized into the corresponding level; existing equipment/loadouts/builds remain accessible.
+- Save schema remains v3. Existing cumulative XP is preserved and normalized into the corresponding level whenever the save is loaded; existing equipment/loadouts/builds remain accessible.
 - Added `PLAYER_PROGRESSION.md` and included `progression-system.js` in the checkpoint export manifest.
 
 ## Verification policy
