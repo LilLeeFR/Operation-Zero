@@ -4,8 +4,9 @@ All modes are solo local matches. The human player is BLUE, supported by two BLU
 
 ## Domination
 - Three capture zones: A (West Relay), B (Central Yard), C (East Relay).
-- Presence within a zone's capture radius contributes to a nine-second capture.
-- A zone changes ownership after the capture meter completes. An enemy must first neutralize an opposing zone before taking it.
+- Presence within a neutral zone's capture radius contributes to a nine-second capture.
+- To take an enemy-held zone, a team must first neutralize it over nine seconds; a separate nine-second capture then establishes new ownership.
+- Contested zones pause capture progress; leaving the zone resets incomplete progress.
 - Contested zones stop capture progress and passive scoring.
 - Each owned, uncontested zone scores for its team over time.
 - First team to 100 points wins; otherwise the four-minute clock decides, with ties recorded as draws.
