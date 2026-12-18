@@ -31,8 +31,9 @@ const DEFAULT_LOADOUT = Object.freeze({
 });
 
 function normalizeLoadout(value = {}) {
+  const legacySecondary = SECONDARY_WEAPON_IDS.includes(value.primary) ? value.primary : null;
   const primary = PRIMARY_WEAPON_IDS.includes(value.primary) ? value.primary : DEFAULT_LOADOUT.primary;
-  let secondary = SECONDARY_WEAPON_IDS.includes(value.secondary) ? value.secondary : DEFAULT_LOADOUT.secondary;
+  let secondary = SECONDARY_WEAPON_IDS.includes(value.secondary) ? value.secondary : (legacySecondary || DEFAULT_LOADOUT.secondary);
   if (primary === secondary) secondary = 'ion-sidearm';
   const tactical = TACTICAL_EQUIPMENT.some(item=>item.id===value.tactical) ? value.tactical : DEFAULT_LOADOUT.tactical;
   const lethal = LETHAL_EQUIPMENT.some(item=>item.id===value.lethal) ? value.lethal : DEFAULT_LOADOUT.lethal;
