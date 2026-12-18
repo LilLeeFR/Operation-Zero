@@ -52,8 +52,21 @@
 - Source/data checks passed for ten unique multiplayer maps, eleven selectable environments including Training, unique names, map-specific objective/site data, unobstructed and separated deployment positions, open objective/site centers and grid reachability from the player spawn to every objective/site.
 - Runtime rendering, actual collision, AI pathfinding, controller-only map selection, match balance, live hosting and performance remain deferred to Stage 22.
 
-## Stage 22 map verification backlog
-Verify every map can be selected and entered from keyboard/mouse and controller-only navigation; inspect rendered landmarks, cover readability, boundaries, spawn safety, objective access, bomb-site interactions, AI navigation, visibility, collision, lighting and frame-time/memory behavior. Re-test all earlier modes on multiple maps.
+## Stage 12 — Loadouts, equipment and perks (source integration complete; browser verification deferred)
+- Added `loadout-system.js` with three persistent profiles (Alpha, Bravo and Charlie), each containing primary and secondary weapon slots, tactical and lethal equipment and three distinct perk slots.
+- Added the loadout editor to the WEAPONS panel. Profile selection, field editing, automatic saving and explicit active-loadout selection are wired through the existing focusable controls.
+- Updated WeaponSystem to toggle between the active primary and secondary weapons. Quick Hands affects configured reload duration; Scavenger restores reserve ammunition on credited eliminations.
+- Preserved the separate Gun Game weapon ladder and explicitly forces its first tier at match start, regardless of the selected custom loadout.
+- Integrated Recon Pulse (six-second rival markers), Signal Disruptor (4.5-second nearby rival firing interruption), Arc Charge (short-range area damage) and Pulse Mine (proximity-triggered area damage).
+- Added one tactical and one lethal charge per life, replenished at respawn and each Search and Destroy round. Added transient pulse visuals and cleanup.
+- Mobility increases the actual first-person walk/sprint speed by 10%; Fortified reduces incoming rival damage by 20%; Quick Hands reduces reload duration by 20%; Scavenger restores up to eight reserve rounds on credited eliminations.
+- Added keyboard G/F and Xbox-compatible LB/RB actions; Y/Q continues primary/secondary switching. Controller action remapping already includes tactical and lethal.
+- Upgraded save schema to v3 with version 1/2 migration while preserving existing profile progress, weapon builds and legacy equipped weapon. Gunsmith equipping now updates the corresponding active primary or secondary slot.
+- Added `LOADOUTS_AND_EQUIPMENT.md` and updated the source manifest.
+- Isolated checks passed for schema migration, profile preservation, all three loadout records, active profile selection, primary/secondary switching, Quick Hands reload timing and reserve restoration. Browser rendering, hardware input, balance and actual browser storage remain deferred to Stage 22.
+
+## Stage 22 loadout/equipment verification backlog
+Verify Alpha/Bravo/Charlie editing and persistence in a browser; check all six primary and two secondary selections; test weapon switching, ammo state and Gunsmith interactions; exercise each tactical/lethal item, charge reset and mine cleanup; measure all four perk effects; verify controller remapping and LB/RB/Y actions; re-test Gun Game tier locking and Search and Destroy round resets.
 
 ## Next task
-Stage 12 — Loadouts, equipment and perks.
+Stage 13 — Zombies base.
