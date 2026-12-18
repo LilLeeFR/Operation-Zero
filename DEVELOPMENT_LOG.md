@@ -96,3 +96,29 @@ Verify arena geometry and player spawn clearance; actual AI pathfinding around e
 
 ## Next task
 Stage 14 — Zombie progression.
+
+## Stage 14 — Zombies progression (source integration complete; browser verification deferred)
+- Added `zombie-progression.js` with run-scoped currency, purchases, route unlock state and barricade board state.
+- Points economy: 750 starting points; 100 points per hostile elimination; +25 headshot bonus; wave-clear bonus 200 + 25 per wave.
+- Added four physical weapon stations: VECTOR PULSE (900), BREAKER SHOT (1,100), LONGWATCH DMR (1,400) and SENTINEL RAIL (1,800). A wall-buy changes the run's primary weapon while preserving the selected secondary and active perks; each station is a one-time purchase per run.
+- Added the 450-point ammo station. Purchase restores both current run primary and secondary weapon magazines/reserves to their configured starting capacity.
+- Added two optional central route gates: CENTRAL ACCESS (1,200) and RESEARCH WING (1,800). Each gate has a physical mesh and Box3 collider. Purchase removes both; the active A* navigation grid is rebuilt and agents' cached goals invalidated. Side lanes remain open so route unlocks are useful shortcuts rather than mandatory wave locks.
+- Added WEST WINDOW, EAST WINDOW and SOUTH WINDOW barricades with four physical plank boards each. Zombie agents can damage boards while the player defends within the window area. Each board costs 100 points to repair. Board meshes and their collision boxes are removed/recreated as damage and repairs occur; AI navigation is refreshed.
+- Added contextual E keyboard and X controller interactions near stations, route gates and barricades. Controller X is interpreted as interact only when an interaction is available; elsewhere it remains reload.
+- Added points balance and nearest-interaction/cost prompt to the Zombies HUD. Run results now include points earned/spent, weapon purchases, routes and repairs.
+- Added lifetime profile counters for points earned, weapons purchased, route gates unlocked and barricades repaired. Save schema remains v3; missing counters default safely for existing profiles.
+- Added `ZOMBIE_PROGRESSION.md` and updated checkpoint manifest.
+
+## Stage 14 isolated verification
+- V8 syntax checks passed for `range.js`, `zombie-progression.js`, `zombie-system.js`, `ai-system.js`, `saves.js`, `menu.js`, `main.js` and `checkpoint.js`.
+- Isolated economy tests passed for starting balance, elimination/headshot/wave rewards, wall-buy purchase and duplicate prevention, ammo purchase, route purchase and duplicate prevention, insufficient funds, barricade repair cap, hostile damage and subsequent repair.
+- Save compatibility test loaded an existing schema-v3 profile without the new counters, added progression totals and wrote it back while preserving level and XP.
+- Static integration checks passed for weapon-system loadout update, primary/secondary ammo refill, physical route collider removal, A* rebuild, physical barricade collider refresh, E/X interactions, points HUD, result summary and Player Profile counters.
+- Static HTML ID uniqueness and range DOM references passed.
+- No browser runtime, actual player/barricade collision, AI gate routing, hostile barricade attacks, physical controller, browser localStorage, economy balance, live-host or performance test was run. These remain deferred to Stage 22.
+
+## Stage 22 Zombies progression verification backlog
+Verify wall-buy and ammo station proximity/purchase, active weapon swap and refill, point awards, route gate collision/removal and AI path recalculation, barricade collision/damage/repair, E/X contextual interaction and reload fallback, HUD prompt visibility, saved lifetime totals and rematch resets.
+
+## Next task
+Stage 15 — Special zombies and bosses.
