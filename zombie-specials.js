@@ -42,6 +42,7 @@ export class ZombieBossController {
     this.phase = 1;
     this.cooldown = 3.2;
     this.warningRemaining = 0;
+    this.warningDuration = 0;
     this.warningPhase = 0;
     this.warningRadius = 0;
   }
@@ -65,6 +66,7 @@ export class ZombieBossController {
       this.cooldown = Math.max(0, this.cooldown - dt);
       if (this.cooldown <= 0) {
         this.warningRemaining = current.warning;
+        this.warningDuration = current.warning;
         this.warningPhase = current.phase;
         this.warningRadius = current.radius;
         events.push({ type: 'warning', phase: current.phase, label: current.label, duration: current.warning, radius: current.radius });
@@ -75,6 +77,6 @@ export class ZombieBossController {
 
   snapshot() {
     const phase = ZOMBIE_BOSS_PHASES[this.phase - 1];
-    return { phase: this.phase, label: phase.label, warningRemaining: this.warningRemaining, warningRadius: this.warningRadius };
+    return { phase: this.phase, label: phase.label, warningRemaining: this.warningRemaining, warningDuration: this.warningDuration, warningRadius: this.warningRadius };
   }
 }
