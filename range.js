@@ -202,6 +202,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       viewDistance: 26,
       viewAngle: Math.PI * 0.68,
     });
+    agent.forward.set(playerSpawn.x - agent.position.x, 0, playerSpawn.z - agent.position.z).normalize();
     const visual = makeEnemyModel(definition.id, definition.position);
     enemies.set(definition.id, { agent, ...visual });
     if (!botRecords.has(definition.id)) botRecords.set(definition.id, { kills: 0, deaths: 0 });
@@ -231,6 +232,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     botRecords.clear();
     aiSystem = new AISystem({ colliders: world.colliders });
     playerHealth = 100;
+    player.position.copy(playerSpawn);
+    player.velocity.set(0, 0, 0);
+    player.grounded = true;
+    player.yaw = 0;
+    player.pitch = 0;
+    camera.rotation.set(0, 0, 0);
     playerKills = 0;
     playerDeaths = 0;
     playerInvulnerable = 0;
@@ -298,8 +305,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     raycaster.setFromCamera(screenCenter, camera);
     scene.updateMatrixWorld(true);
     const intersections = raycaster.intersectObjects(scene.children, true);
-    const hit = intersections.find(item => item.object.userData.enemyId);
-    if (!hit) return;
+    const hit = intersections[0];
+    if (!hit?.object.userData.enemyId) return;
     const enemy = enemies.get(hit.object.userData.enemyId);
     if (!enemy) return;
     matchHits++;
@@ -572,7 +579,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   $('resume-range').onclick = resume;
   $('exit-range').onclick = returnToMenu;
-  $('ffa-rematch').onclick = () => { startFreeForAll(); enter('ffa'); };
+  $('ffa-rematch').onclick = () => enter('ffa');
   $('ffa-menu').onclick = returnToMenu;
   controller.on('navigate', delta => {
     if (!$('ffa-result').classList.contains('visible')) return;
