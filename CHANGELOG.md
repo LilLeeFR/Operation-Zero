@@ -1,3 +1,14 @@
+## 1.4.0 — Stage 14 Zombies Progression
+- Added run-scoped points economy: 750 starting points, 100 per elimination, +25 headshot bonus and 200 + 25 per cleared wave.
+- Added physical wall-buy stations for VECTOR PULSE (900), BREAKER SHOT (1,100), LONGWATCH DMR (1,400) and SENTINEL RAIL (1,800). Purchases change the active run's primary weapon and can be bought once per station each run.
+- Added 450-point ammo resupply to refill both primary and secondary weapons.
+- Added CENTRAL ACCESS and RESEARCH WING optional route gates (1,200 / 1,800 points) with collider removal and live A* navigation rebuild.
+- Added three four-board physical barricades. Hostiles can damage barricades while the operator is nearby; each board can be repaired for 100 points. Board meshes and collision boxes update on damage/repair.
+- Added keyboard E and controller X contextual interactions, points balance and nearby station/gate/barricade prompts.
+- Added run economy to Zombies results and lifetime profile counters for points earned, wall buys, route unlocks and barricade repairs. Save schema v3 remains compatible.
+- Added `zombie-progression.js` and `ZOMBIE_PROGRESSION.md`.
+- Isolated economy and save-counter tests passed; browser gameplay, physical controller, rendered collision, live-host and performance QA remain deferred to Stage 22.
+
 ## 1.3.0 — Stage 13 Zombies Foundation
 - Added a dedicated Quarantine Yard survival arena with containment lanes, barricades, quarantine cells, central containment core and alarm lighting.
 - Added `zombie-system.js` with escalating endless waves, timed intermissions, spawn pacing, active-hostile caps and wave-scaled enemy health, speed and damage.
