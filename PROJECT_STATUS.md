@@ -74,10 +74,9 @@ LAST_COMPLETED_STAGE: 09 — Objective modes (source review complete; runtime ve
 - No duplicate static HTML IDs; all literal range DOM IDs were present in `index.html`.
 - Team target selector helper checks verified that same-team candidates are excluded, hidden opponents are ignored, no-target returns null, and FFA agents can still target the player.
 - Reviewed 3v3 roster, team assignment, friendly-fire guard, team scoring, 30-point/four-minute end conditions, respawns, result actions, profile persistence and controller navigation wiring.
+- Stage 9 modules passed JavaScript syntax compilation after import/export stripping. No duplicate static HTML IDs or missing range DOM IDs were found; all seven deployment choices were present.
+- Isolated objective-system tests passed for Domination capture and contested scoring, Hardpoint rotation, Kill Confirmed enemy-tag confirmation and friendly-tag denial, and King of the Hill scoring.
 - No browser runtime, physical controller, live-host or performance test was run.
-
-## Next action
-Stage 9 — objective modes.
 
 ## Next action
 Stage 10 — Search and Destroy and Gun Game.
