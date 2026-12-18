@@ -70,3 +70,29 @@ Verify Alpha/Bravo/Charlie editing and persistence in a browser; check all six p
 
 ## Next task
 Stage 13 — Zombies base.
+
+## Stage 13 — Zombies base (source integration complete; browser verification deferred)
+- Added `zombie-system.js` as an independent wave-state module. Wave 1 contains six hostiles; each later wave adds two. Waves pause for an eight-second intermission, use a bounded simultaneous-hostile count and scale hostile health, speed and contact damage.
+- Added the dedicated Quarantine Yard arena with sealed containment lanes, reinforced barricades, quarantine cells, a central containment core and alarm lighting. Leaving Zombies rebuilds the selected multiplayer map.
+- Added original stylized, non-graphic zombie character models with hostile health bars and a recon marker.
+- Reused the existing A* navigation system for pursuit. Zombies use the player's current position as a moving patrol destination so they continue navigating even when obstacles interrupt direct line of sight.
+- Added weapon raycast damage and head-hit bonus for Zombies, elimination handling and wave accounting.
+- Added contact-damage survival loop with a short shared hit grace period to avoid multiple enemies applying damage in the same frame.
+- Integrated Recon Pulse, nearby Signal Disruptor stun, Arc Charge area damage and Pulse Mine proximity damage against Zombies.
+- Added dedicated Zombies HUD (wave, remaining hostiles, eliminations, elapsed time, operator condition and phase/intermission).
+- Player defeat ends the run and saves cumulative Zombies eliminations, highest wave, Zombies matches, Zombies deaths and earned XP. Results expose rematch and return-to-menu actions.
+- Added Zombies to PLAY, Zombie statistics to Player Profile and schema-v3-compatible defaults for the new counters.
+- Added `ZOMBIES_BASE.md` and updated the source manifest.
+
+## Stage 13 isolated verification
+- V8 syntax checks passed for `range.js`, `menu.js`, `zombie-system.js`, `ai-system.js`, `saves.js`, `main.js` and `checkpoint.js`.
+- Wave helper tests passed for six Wave 1 spawns, Wave 1 clear after all six eliminations, eight hostiles in Wave 2, Wave 2 health/speed/damage scaling, six-hostile simultaneous cap and end-state transition.
+- Static checks passed for Zombies deployment selection, dedicated arena creation, dynamic AI pursuit, weapon hit handling, wave update/kill registration, player defeat/result flow, saved counters, dedicated HUD and tactical equipment integration.
+- Static HTML ID uniqueness and range DOM references passed.
+- No browser runtime, actual AI navigation, collision, physical controller, browser save persistence, match balance, live-host or performance test was run. These remain deferred to Stage 22.
+
+## Stage 22 Zombies verification backlog
+Verify arena geometry and player spawn clearance; actual AI pathfinding around each quarantine structure; wave spawn pacing and caps; weapon raycast/head-hit damage; contact attack cooldown and defeat flow; wave intermission UI; Recon Pulse/Signal Disruptor/Arc Charge/Pulse Mine; rematch and map restoration; saved Zombie statistics; keyboard/controller input; performance with the maximum active hostile count.
+
+## Next task
+Stage 14 — Zombie progression.
