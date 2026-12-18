@@ -136,7 +136,7 @@ function bindGunsmith() {
   refresh();
 }
 
-const playHtml = () => `<p class="note">TRAINING COMPOUND · STAGE 06 COMPLETE</p><p>Enter the original training compound. AI navigation and perception foundations are implemented; visible opponents arrive with Free-For-All in Stage 7.</p><button class="btn" id="enter-range" type="button">DEPLOY TO TEST RANGE&nbsp; ►</button><p class="range-note">WASD / LEFT STICK move · Mouse / RIGHT STICK look · Shift / L3 sprint · Space / A jump · Esc / MENU pause</p>`;
+const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><p>Choose a solo training session or enter Free-For-All against four computer-controlled rivals. Matches end at 20 eliminations or when the four-minute clock expires.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><p class="range-note">WASD / LEFT STICK move · Mouse / RIGHT STICK look · Left Click / RT fire · Right Click / LT aim · R / X reload · Q / Y switch · Esc / MENU pause</p>`;
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
@@ -344,15 +344,15 @@ function select(i) {
   $('panel-body').innerHTML = html();
   if (label === 'SETTINGS') bindSettings();
   if (label === 'WEAPONS') bindGunsmith();
-  const enterButton = $('enter-range');
-  if (enterButton) enterButton.onclick = () => {
+  const deployButtons = [...$('panel-body').querySelectorAll('[data-deploy-mode]')];
+  for (const deployButton of deployButtons) deployButton.onclick = () => {
     if (!playHandler) {
-      toast('Test range is still loading. Please try again.');
+      toast('Game is still loading. Please try again.');
       return;
     }
     $('panel').classList.remove('active');
     $('menu').classList.remove('active');
-    playHandler();
+    playHandler(deployButton.dataset.deployMode);
   };
   bindResetButton();
   $('menu').classList.remove('active');
