@@ -862,10 +862,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const gameplayInput = controller.getGameplayInput();
     player.setControllerInput(gameplayInput);
     const effectivePressed = { ...gameplayInput.pressed };
+    const effectiveActions = { ...gameplayInput.actions, fire: Boolean(gameplayInput.actions.fire && playerAlive) };
     if (activeMode === 'search-destroy') effectivePressed.reload = false;
     if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
     const weaponState = weaponSystem.update(dt, {
-      actions: gameplayInput.actions,
+      actions: effectiveActions,
       pressed: effectivePressed,
       fire: mouseFire && playerAlive,
       aim: mouseAim,
