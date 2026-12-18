@@ -36,7 +36,10 @@
 
 
 ## Stage 9 — Objective modes source review
-- Reviewed `objective-modes.js` for supported-mode validation, score caps, timers, capture/contested-zone behavior, rotating hardpoint, static hill, Kill Confirmed tag drops/collection/denial and snapshot output.
+- Parsed changed JavaScript modules using a V8 syntax compilation check after removing module import/export declarations.
+- Checked HTML for duplicate IDs and verified every static DOM ID referenced by `range.js` exists.
+- Confirmed all seven deployment choices are wired in the PLAY menu.
+- Executed isolated tests against the actual objective rules module with a minimal vector implementation: Domination capture passed; contested zones did not score; Hardpoint rotated after its interval; enemy tags confirmed; friendly tags denied; King of the Hill scored.
 - Reviewed range integration for all four deployment IDs, full 3v3 roster, team assignment, friendly-fire prevention, AI objective patrol targets, dynamic hardpoint retargeting, tag-seeking behavior, HUD, match results/rematch and save counters.
 - Reviewed index HUD IDs, menu deployment controls, profile statistics and save defaults/migration.
 - No browser runtime, real rendered match, physical controller, live-host or performance test was executed. This is source-level review only.
