@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 07 — FFA integration
-LAST_COMPLETED_STAGE: 06 — AI architecture (source review complete; runtime verification deferred to Stage 22)
+CURRENT_STAGE: 08 — Team modes
+LAST_COMPLETED_STAGE: 07 — Free-For-All integration (source review complete; runtime verification deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -12,42 +12,45 @@ LAST_COMPLETED_STAGE: 06 — AI architecture (source review complete; runtime ve
 ## Stage 4 — Weapon architecture
 - Standalone `weapon-system.js` with reusable fictional weapon catalog and per-item state.
 - Magazine/reserve tracking, firing cooldown, reload timing, aim state, switching, snapshots and event callbacks.
-- Controller edge-press data exposed to gameplay consumers.
-- Mouse/controller fire and aim plus keyboard/controller reload and switching integrated into the training range.
-- Weapon/ammunition/reload HUD and camera field-of-view response to aim.
+- Controller/mouse fire and aim plus keyboard/controller reload and switching integrated into the training range.
+- Weapon/ammunition/reload HUD.
 
 ## Stage 5 — Gunsmith
 - Replaced the WEAPONS menu placeholder with a working configuration panel.
-- Added per-weapon saved builds with three fictional configuration slots: targeting display, energy cell and system module.
-- Added fictional Flux Optic, Expanded Cell, Pulse Capacitor and Quick-Cycle Module effects.
-- Changes save automatically per weapon; equip selects the weapon for the next training-range deployment.
-- Save schema v1-to-v2 migration preserves existing profile progress and adds weapon loadouts/equipped weapon.
-- WeaponSystem applies configured capacity, reload, firing interval and aim view.
+- Per-weapon saved builds with fictional targeting display, energy cell and system module slots.
+- Flux Optic, Expanded Cell, Pulse Capacitor and Quick-Cycle Module affect aim view, magazine capacity, firing interval and reload duration.
+- Automatic build saving, equip selection, live stat preview and save schema v1-to-v2 migration.
 
 ## Stage 6 — AI architecture
-- Added `ai-system.js` with exported AI state definitions, A* navigation grid, line-of-sight perception, agent state machine and multi-agent manager.
-- Navigation grid derives blocked cells from the existing world's static AABB colliders.
-- Agents support idle, patrol, investigate, engage and disabled states; configurable movement/perception; patrol waypoints; last-known target tracking; and a bounded 4.5-second investigation window.
-- Perception is evaluated on a staggered interval, not every render frame. Investigation duration uses elapsed simulation time.
-- AISystem provides unique agent IDs, lifecycle/state-change events, snapshots and disposal.
-- Added `AI_ARCHITECTURE.md` with usage contract, decision flow and integration boundaries.
+- `ai-system.js` provides A* navigation over a grid generated from world AABB colliders, line-of-sight/FOV perception, patrol/investigate/engage/disabled states, per-agent target resolution, lifecycle events and snapshots.
+- Integration contract documented in `AI_ARCHITECTURE.md`.
+
+## Stage 7 — Free-For-All
+- Added Training and Free-For-All deployment choices to the PLAY menu; selected mode is forwarded into the range.
+- Integrated four visible computer-controlled rivals into the original training compound, each with a distinct model palette, patrol routes, health and respawn behavior.
+- Rivals can target the player or other rivals based on line-of-sight, range and field of view. AI engage state and navigation are reused from Stage 6.
+- Added fictional game-only combat: player center-screen raycast with nearest-scene-intersection obstruction, weapon-profile damage, separate head-hit balance, rival attacks, player health and respawns.
+- Added rival elimination/respawn, player elimination/death tracking, per-rival score, four-minute clock and 20-elimination match cap.
+- Added FFA HUD for player eliminations, rival lead, clock, losses and player condition; added match result, rematch and return-to-menu flow with controller navigation.
+- Completed matches persist matches, wins/losses, eliminations, deaths, shots, hits, headshots and XP. Save version remains backward-compatible; existing profiles default missing death count to zero.
+- Detailed rules and controls documented in `FFA_MODE.md`.
 
 ## Verification policy
-- Stage 3–6 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
-- Source review is not a substitute for browser execution. No live-host test is claimed.
+- Stage 3–7 browser runtime, gameplay and physical-controller checks are deferred to Stage 22. User testing is not required between stages.
+- Source parsing and integration review are not a substitute for browser execution. No live-host test is claimed.
 
 ## Known limitations
-- Stage 6 AI architecture is not yet connected to the training range and does not spawn opponents. Stage 7 integrates visible opponents into FFA.
-- AI currently handles navigation and perception only; attacks, damage, health, animation, audio and match rules are later-stage work.
-- Navigation currently supports a flat, single-level map only.
-- Firing currently consumes in-game magazine state and emits a game event; target hit detection and damage remain later-stage work.
+- Stage 7 is solo play against AI, not online multiplayer.
+- FFA reuses the training compound; no dedicated multiplayer map, difficulty selector, kill feed, weapon animations, sound effects or advanced bot tactics are included yet.
+- AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.
+- Weapon hit detection currently exists only for FFA player-vs-rival interactions; broader match modes will reuse/refine it.
 - The original `rosie/roseblox.js` was absent from the supplied project files; its API was recreated with lightweight Three.js AABB collision rather than the original Rapier backend. Runtime comparison remains in Stage 22.
 - Menu artwork/music assets were not included; the menu uses a procedural/gradient fallback and optional music.
 
 ## Tests and evidence
-- Reviewed AI state transitions, staggered perception, FOV/range/occlusion checks, grid occupancy, A* route reconstruction, agent lifecycle and event/snapshot APIs.
-- No browser runtime, physical controller or automated build test was run in this authoring environment.
-- This repository is static and has no configured build command.
+- JavaScript source syntax parsing passed for range, AI, menu, main, weapon and save modules after stripping module import/export declarations for parser validation.
+- Reviewed required FFA DOM IDs, mode forwarding, AI target resolver, nearest-hit obstruction, match-save path, result actions and cleanup paths.
+- No browser runtime, physical controller, live-host or performance test was run.
 
 ## Next action
-Stage 7 — integrate AI opponents into a playable Free-For-All mode with visible opponents, combat interaction and score flow.
+Stage 8 — implement team modes, including team assignment, team-aware AI targeting, team score and match rules.
