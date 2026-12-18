@@ -1054,7 +1054,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.highestWave = Math.max(save.profile.highestWave || 0, state?.wave || 1);
     save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
-    save.profile.xp = (save.profile.xp || 0) + zombieMatchKills * 20 + (state?.wave || 1) * 50;
+    save.profile.xp = (save.profile.xp || 0) + zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
     writeSave(save);
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
     $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated;
