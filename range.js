@@ -77,7 +77,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mesh.position.set(...position);
     mesh.castShadow = castShadow;
     mesh.receiveShadow = true;
-    scene.add(mesh);
+    addMapObject(mesh);
     if (collision) world.addStaticMesh(mesh);
     return mesh;
   }
@@ -273,7 +273,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (site) patrolPoints.splice(0, patrolPoints.length, { x: site.x, y: 0.08, z: site.z });
     }
     if (objectiveSystem && activeMode !== 'kill-confirmed') {
-      const zones = OBJECTIVE_DEFINITIONS[activeMode].zones;
+      const zones = objectiveSystem.definition.zones;
       if (zones.length) {
         const zone = activeMode === 'hardpoint' || activeMode === 'king-of-hill'
           ? objectiveSystem.activeZone
@@ -327,7 +327,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     aiSystem = new AISystem({ colliders: world.colliders });
     playerAlive = true;
     playerHealth = 100;
-    playerSpawn.set(0, 0.08, searchDestroy.attackerTeam === 'blue' ? 22 : -26);
+    playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
     player.position.copy(playerSpawn);
     player.velocity.set(0, 0, 0);
     player.grounded = true;
@@ -466,7 +466,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     botRecords.clear();
     aiSystem = new AISystem({ colliders: world.colliders });
     objectiveSystem = OBJECTIVE_DEFINITIONS[activeMode]
-      ? new ObjectiveModeSystem({ mode: activeMode, onEvent: event => {
+      ? new ObjectiveModeSystem({ mode: activeMode, zoneOverrides: activeMap.objectives[activeMode], onEvent: event => {
           if (event.type === 'zone-captured') $('aim-status').textContent = `${event.team.toUpperCase()} CAPTURED ZONE ${event.zone}`;
           if (event.type === 'zone-neutralized') $('aim-status').textContent = `${event.team.toUpperCase()} NEUTRALIZED ZONE ${event.zone}`;
           if (event.type === 'tag-confirmed') $('aim-status').textContent = 'DOG TAG CONFIRMED';
@@ -481,7 +481,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     objectiveMarkers.clear();
     if (objectiveSystem) {
-      for (const zone of OBJECTIVE_DEFINITIONS[activeMode].zones) {
+      for (const zone of objectiveSystem.definition.zones) {
         const group = new THREE.Group();
         const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.12, 8, 40), new THREE.MeshBasicMaterial({ color: 0xc6c6a8, transparent: true, opacity: 0.9 }));
         ring.rotation.x = Math.PI / 2; ring.position.y = 0.16;
@@ -506,7 +506,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         objectiveMarkerGroup.add(group); objectiveMarkers.set(site.id, { group, ring, beacon });
       }
     }
-    playerSpawn.set(0, 0.08, searchDestroy && searchDestroy.attackerTeam !== 'blue' ? -26 : 22);
+    playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear();
     playerHealth = 100;
@@ -926,11 +926,20 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
   }
 
-  function enter(mode = 'training') {
+  function enter(mode = 'training', mapId = 'training') {
+    const nextMap = getMapDefinition(mapId);
+    if (nextMap.id !== activeMap.id) {
+      activeMap = nextMap;
+      buildMapGeometry(activeMap.id);
+      playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
+      searchSites = activeMap.searchSites.map(site => ({ ...site }));
+      enemySpawns = activeMap.rivals.slice(0, 5);
+      player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
+    }
     activeMode = ['ffa', 'tdm', 'search-destroy', 'gun-game'].includes(mode) || OBJECTIVE_DEFINITIONS[mode] ? mode : 'training';
     weaponSystem.syncSavedConfiguration(true);
     if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
-    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; playerAlive = true; playerHealth = 100; playerSpawn.set(0, 0.08, 22); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    else { matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     running = true;
     document.body.classList.add('playing');
