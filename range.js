@@ -641,7 +641,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         const warning = zombie.bossController.snapshot();
         if (zombie.telegraphRing) {
           zombie.telegraphRing.visible = warning.warningRemaining > 0;
-          zombie.telegraphRing.scale.setScalar(warning.warningRemaining > 0 ? warning.warningRadius : 1);
+          zombie.telegraphRing.scale.setScalar(warning.warningRemaining > 0 ? warning.warningRadius / zombie.group.scale.x : 1);
           zombie.telegraphRing.material.opacity = warning.warningRemaining > 0 ? .42 + .45 * (1 - warning.warningRemaining / Math.max(.01, warning.warningDuration)) : .0;
         }
         for (const event of bossEvents) {
