@@ -520,11 +520,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchOver = true;
     matchActive = false;
     player.stop();
-    const teamScores = objectiveSystem?.scores || { blue: blueTeamScore, red: redTeamScore };
-    const teamMode = activeMode === 'tdm' || Boolean(objectiveSystem);
-    const leader = teamMode ? teamScores.red : Math.max(0, ...[...botRecords.values()].map(record => record.kills));
-    const draw = teamMode && teamScores.blue === teamScores.red;
-    const won = teamMode ? teamScores.blue > teamScores.red : playerKills > leader;
+    const teamScores = searchDestroy?.roundWins || objectiveSystem?.scores || { blue: blueTeamScore, red: redTeamScore };
+    const teamMode = activeMode === 'tdm' || Boolean(objectiveSystem) || Boolean(searchDestroy);
+    const gunLeader = gunGame ? Math.max(0, ...gunGame.standings().filter(item => item.id !== 'player').map(item => item.tier)) : 0;
+    const leader = gunGame ? gunLeader : teamMode ? teamScores.red : Math.max(0, ...[...botRecords.values()].map(record => record.kills));
+    const playerTier = gunGame?.tier('player') ?? 0;
+    const draw = gunGame ? !gunGame.winner && playerTier === gunLeader : teamMode && teamScores.blue === teamScores.red;
+    const won = gunGame ? gunGame.winner === 'player' || (!gunGame.winner && playerTier > gunLeader)
+      : teamMode ? teamScores.blue > teamScores.red : playerKills > leader;
     const save = loadSave();
     save.profile.matches = (save.profile.matches || 0) + 1;
     save.profile.kills = (save.profile.kills || 0) + playerKills;
@@ -537,6 +540,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (won) save.profile.teamWins = (save.profile.teamWins || 0) + 1;
       else if (draw) save.profile.teamDraws = (save.profile.teamDraws || 0) + 1;
       else save.profile.teamLosses = (save.profile.teamLosses || 0) + 1;
+    }
+    if (searchDestroy) {
+      save.profile.searchDestroyMatches = (save.profile.searchDestroyMatches || 0) + 1;
+      if (won) save.profile.searchDestroyWins = (save.profile.searchDestroyWins || 0) + 1;
+      else if (draw) save.profile.searchDestroyDraws = (save.profile.searchDestroyDraws || 0) + 1;
+      else save.profile.searchDestroyLosses = (save.profile.searchDestroyLosses || 0) + 1;
+    }
+    if (gunGame) {
+      save.profile.gunGameMatches = (save.profile.gunGameMatches || 0) + 1;
+      if (won) save.profile.gunGameWins = (save.profile.gunGameWins || 0) + 1;
+      else if (draw) save.profile.gunGameDraws = (save.profile.gunGameDraws || 0) + 1;
+      else save.profile.gunGameLosses = (save.profile.gunGameLosses || 0) + 1;
     }
     if (objectiveSystem) {
       save.profile.objectiveMatches = (save.profile.objectiveMatches || 0) + 1;
@@ -554,9 +569,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     writeSave(save);
     matchRecorded = true;
     $('ffa-result-title').textContent = draw ? 'DRAW' : won ? 'VICTORY' : 'MATCH COMPLETE';
-    $('ffa-result-summary').textContent = teamMode
-      ? `BLUE TEAM ${teamScores.blue.toFixed(0)} · RED TEAM ${teamScores.red.toFixed(0)} · YOUR ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · ${draw ? 'DRAW' : won ? 'TEAM WIN' : 'TEAM LOSS'}`
-      : `ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · RIVAL LEAD ${leader} · ${won ? 'WIN' : 'LOSS'}`;
+    $('ffa-result-summary').textContent = searchDestroy
+      ? `SEARCH & DESTROY · BLUE ${teamScores.blue} ROUNDS · RED ${teamScores.red} ROUNDS · ${playerKills} ELIMINATIONS · ${draw ? 'DRAW' : won ? 'BLUE VICTORY' : 'BLUE DEFEAT'}`
+      : gunGame
+        ? `GUN GAME · YOUR TIER ${playerTier + 1}/${gunGame.ladder.length} · LEAD TIER ${leader + 1}/${gunGame.ladder.length} · ${playerKills} ELIMINATIONS · ${won ? 'VICTORY' : draw ? 'DRAW' : 'DEFEAT'}`
+        : teamMode
+          ? `BLUE TEAM ${teamScores.blue.toFixed(0)} · RED TEAM ${teamScores.red.toFixed(0)} · YOUR ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · ${draw ? 'DRAW' : won ? 'TEAM WIN' : 'TEAM LOSS'}`
+          : `ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · RIVAL LEAD ${leader} · ${won ? 'WIN' : 'LOSS'}`;
     $('ffa-result').classList.add('visible');
     $('ffa-hud').classList.remove('visible');
     $('objective-hud').classList.remove('visible');
