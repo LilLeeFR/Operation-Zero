@@ -938,7 +938,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.xp = (save.profile.xp || 0) + zombieMatchKills * 20 + (state?.wave || 1) * 50;
     writeSave(save);
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave;
+    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0);
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
