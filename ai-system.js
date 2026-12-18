@@ -262,6 +262,20 @@ export class AIAgent {
   dispose() { this.disposed = true; this.path = []; this.patrolPoints.length = 0; }
 }
 
+export function selectEnemyTarget(agent, candidates, canSee, maxDistance = 26) {
+  let best = null;
+  let bestDistance = maxDistance;
+  for (const candidate of candidates) {
+    if (candidate.id === agent.id || (candidate.team != null && candidate.team === agent.team)) continue;
+    const distance = agent.position.distanceTo(candidate.position);
+    if (distance < bestDistance && canSee(candidate)) {
+      best = candidate;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 export class AISystem {
   constructor({ colliders = [], navigation = null, onEvent = () => {} } = {}) {
     this.colliders = colliders;
