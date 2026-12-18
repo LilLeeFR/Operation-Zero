@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createWorld } from './rosie/roseblox.js';
 import { WeaponSystem } from './weapon-system.js';
-import { AISystem, AI_STATES } from './ai-system.js';
+import { AISystem, AI_STATES, selectEnemyTarget } from './ai-system.js';
 import { loadSave, writeSave } from './saves.js';
 
 const $ = id => document.getElementById(id);
@@ -393,18 +393,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       } else respawnTimers.set(id, next);
     }
     const targetForAgent = agent => {
-      let best = null;
-      let bestDistance = 26;
       const candidates = [{ id: 'player', team: playerTeam, position: player.position }, ...[...enemies.entries()].map(([id, enemy]) => ({ id, team: enemy.team, position: enemy.agent.position }))];
-      for (const candidate of candidates) {
-        if (candidate.id === agent.id || (activeMode === 'tdm' && candidate.team === agent.team)) continue;
-        const distance = agent.position.distanceTo(candidate.position);
-        if (distance < bestDistance && agent.canSee(candidate.position, world.colliders)) {
-          best = candidate;
-          bestDistance = distance;
-        }
-      }
-      return best;
+      return selectEnemyTarget(agent, candidates, candidate => agent.canSee(candidate.position, world.colliders), 26);
     };
     const visibleTargets = new Map();
     aiSystem.update(dt, agent => {
