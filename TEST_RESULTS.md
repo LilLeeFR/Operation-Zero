@@ -1,3 +1,10 @@
+## Stage 18 — Audio
+- V8 syntax parsing passed for `audio-system.js`, `main.js`, `menu.js`, `range.js`, `scene.js`, `saves.js` and `checkpoint.js`.
+- Mock-Web-Audio tests passed for context construction/unlock, ambient oscillators, all 31 one-shot sound presets and all eight weapon-specific firing profiles.
+- Audio preference tests passed for default settings, 0–1 clamping, independent localStorage persistence, mute blocking playback, unmute restoring playback and ambience scene changes.
+- Static integration checks passed for gesture unlock, no missing external MP3 fetch, Settings mixer and preview controls, UI navigation, weapon/reload/empty/switch, footsteps/jump/landing, AI fire/hit/damage, Zombie archetype/wave/Warden, equipment/purchases/barricades, pause/results and scene ambience routing.
+- No actual browser speaker output, cross-browser autoplay, headphone/speaker mix, long-session audio-node stability, physical controller or live-host test was run. These remain deferred to Stage 22.
+
 ## Stage 17 — Graphics and realism
 - V8 syntax parsing passed for `visual-system.js`, `range.js`, `scene.js`, `main.js`, `menu.js`, `saves.js` and `checkpoint.js`.
 - Isolated model construction passed for BLUE and RED operators and all five Zombie variants: regular, Runner, Brute, Screamer and Warden.
