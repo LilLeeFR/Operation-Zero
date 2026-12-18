@@ -342,12 +342,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function disposeEnemyModel(group) {
     scene.remove(group);
     group.traverse(object => object.geometry?.dispose());
+    group.userData.ownedMaterials?.forEach(material => material.dispose());
   }
 
   function makeEnemyModel(id, spawn, team = 'red') {
     const palette = enemyMaterials[Number(id.slice(-2)) % enemyMaterials.length];
     const visual = createOperatorModel({ id, team, palette, steel, accent: enemyAccent });
     const group = visual.group;
+    group.userData.ownedMaterials = visual.ownedMaterials;
     const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.1), enemyHealthBack);
     healthBack.position.y = 2.22; healthBack.visible = false; healthBack.userData.enemyId = id; group.add(healthBack);
     const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(0.86, 0.055), enemyHealthFill);
@@ -455,6 +457,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       bossMaterial: zombieBossAccent, scale: profile.scale,
     });
     const group = visual.group;
+    group.userData.ownedMaterials = visual.ownedMaterials;
     const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(type === 'boss' ? 1.5 : .9, type === 'boss' ? .14 : .09), enemyHealthBack);
     healthBack.position.y = type === 'boss' ? 2.48 : 2.2; healthBack.visible = false; healthBack.userData.enemyId = id; group.add(healthBack);
     const healthBar = new THREE.Mesh(new THREE.PlaneGeometry(type === 'boss' ? 1.42 : .84, type === 'boss' ? .09 : .05), enemyHealthFill);
@@ -473,6 +476,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function disposeZombieModel(group) {
     scene.remove(group);
     group.traverse(object => object.geometry?.dispose());
+    group.userData.ownedMaterials?.forEach(material => material.dispose());
   }
 
   function clearZombies() {
