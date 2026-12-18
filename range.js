@@ -763,6 +763,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
     if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
     $('ffa-result').classList.remove('visible');
+    $('zombies-hud').classList.remove('visible');
     $('ffa-hud').classList.add('visible');
     $('ffa-hud').classList.toggle('team-mode', activeMode === 'tdm' || Boolean(objectiveSystem) || Boolean(searchDestroy));
     $('ffa-kills').previousElementSibling.textContent = activeMode === 'ffa' || activeMode === 'gun-game' ? 'ELIMINATIONS' : 'BLUE TEAM';
