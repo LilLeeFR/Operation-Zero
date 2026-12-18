@@ -371,7 +371,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const agent = aiSystem.addAgent({
       id: event.id, team: 'zombies',
       position: { x: spawn.x, y: .08, z: spawn.z },
-      patrolPoints: [], speed: event.stats.speed, viewDistance: 40, viewAngle: Math.PI * .9,
+      patrolPoints: [{ x: player.position.x, y: .08, z: player.position.z }], speed: event.stats.speed, viewDistance: 40, viewAngle: Math.PI * .9,
     });
     agent.forward.set(player.position.x - agent.position.x, 0, player.position.z - agent.position.z).normalize();
     const visual = makeZombieModel(event.id, { x: spawn.x, y: .08, z: spawn.z }, event.stats.health);
@@ -414,6 +414,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (event.type === 'wave-clear') $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · RELOAD AND PREPARE';
     }
     for (const zombie of zombies.values()) {
+      if (zombie.agent.patrolPoints[0]) zombie.agent.patrolPoints[0].copy(player.position);
       zombie.stunnedRemaining = Math.max(0, zombie.stunnedRemaining - dt);
       zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed;
     }
