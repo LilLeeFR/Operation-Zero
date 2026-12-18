@@ -56,6 +56,17 @@
 - No browser runtime, actual controller hardware, live-host, balance or performance test was run. Those remain deferred to Stage 22.
 
 
+
+## Stage 11 — Map development source and data tests
+- V8 syntax compilation passed for `range.js`, `map-system.js`, `objective-modes.js`, `menu.js`, `main.js` and `checkpoint.js` after removing module import/export declarations for parser validation.
+- Map data tests passed for ten unique multiplayer maps plus the preserved Training Compound (eleven selectable environments total), unique display names, five AI roster entries per arena, two Search and Destroy sites, three Domination zones, four Hardpoint points and one King of the Hill point.
+- Spawn checks passed: map player deployment, opposing-side spawn metadata and the five active AI roster positions are within bounds, do not overlap one another and do not intersect authored collidable cover.
+- Objective/site checks passed: each selected point resolves to open ground rather than a collidable cover footprint.
+- A separate four-neighbor grid reachability check passed from each map's player spawn to all authored/resolved objective and bomb-site points on all ten maps. This is a data-level approximation, not a browser execution of the production Three.js A* navigation.
+- Integration checks passed for map selection in PLAY, controller horizontal selector adjustment, map ID forwarding, map geometry/collider rebuild, map-specific spawn updates and objective-zone overrides.
+- No browser rendering, actual controller hardware, live-host, full A* runtime, gameplay balance or performance test was run. Those remain deferred to Stage 22.
+
+
 ## Deferred to Stage 22 — objective modes
 1. Verify all four objective modes can be entered from mouse/keyboard and controller-only menu navigation.
 2. Verify Domination zone capture, neutralization, contested states and passive scoring.
