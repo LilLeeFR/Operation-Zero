@@ -352,6 +352,7 @@ function select(i) {
     }
     $('panel').classList.remove('active');
     $('menu').classList.remove('active');
+    inPanel = false;
     playHandler(deployButton.dataset.deployMode);
   };
   bindResetButton();
