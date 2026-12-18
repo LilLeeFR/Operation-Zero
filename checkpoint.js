@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
-  version: '1.1.0',
-  currentStage: '12 — Loadouts, equipment and perks',
-  lastCompletedStage: '11 — Map development (ten multiplayer maps integrated; source/data verification complete; runtime verification deferred to Stage 22)',
-  nextStage: '12 — Loadouts, equipment and perks',
-  lastCompletedTask: 'Stage 11: ten original multiplayer maps, selectable from PLAY, with map-specific collision, cover, landmarks, spawns, AI patrols, Search and Destroy sites and objective locations; Training Compound preserved',
-  nextRequiredTask: 'Stage 12: implement persistent loadouts, primary/secondary weapon selection, tactical and lethal equipment, perks with real gameplay effects, loadout editing and controller-compatible selection.',
+  version: '1.2.0',
+  currentStage: '13 — Zombies base',
+  lastCompletedStage: '12 — Loadouts, equipment and perks (three persistent profiles, primary/secondary switching, tactical/lethal equipment and active perks integrated; runtime verification deferred to Stage 22)',
+  nextStage: '13 — Zombies base',
+  lastCompletedTask: 'Stage 12: three persistent loadout profiles; primary/secondary weapon slots; tactical Recon Pulse/Signal Disruptor; lethal Arc Charge/Pulse Mine; Mobility, Fortified, Quick Hands and Scavenger perks; schema v3 migration',
+  nextRequiredTask: 'Stage 13: implement the Zombies mode foundation, including a dedicated playable arena, wave state machine, escalating AI enemy waves, player survival loop, spawn management, HUD and match-end flow.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -31,15 +31,18 @@ export const CHECKPOINT = {
     'Stage 10: Gun Game solo FFA with five AI rivals, eight distinct weapon profiles, human/AI tier advancement, final melee tier, switch lockout, timed fallback and saved profile statistics',
     'Stage 11: ten original selectable multiplayer arenas plus preserved Training Compound, with distinct layouts, ground/fog palettes, landmarks, cover, collision, spawn positions and AI patrol routes',
     'Stage 11: map-specific Search and Destroy sites and Domination/Hardpoint/King of the Hill objectives, clear-ground resolution, PLAY map picker and map-switch geometry/collider rebuild',
+    'Stage 12: three persistent Alpha/Bravo/Charlie loadouts with primary/secondary weapon slots, tactical and lethal equipment selections, three distinct perk slots and active-profile selection',
+    'Stage 12: primary/secondary weapon switching, recon pulse, signal disruption, arc charge, proximity mine, Mobility/Fortified/Quick Hands/Scavenger gameplay effects and keyboard/controller actions',
+    'Stage 12: save schema v3 migration from versions 1 and 2, Gunsmith integration and loadout/equipment documentation',
   ],
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, performance and release verification',
-    'Stages 12–21 and 23: loadouts/equipment/perks, Zombies, progression, graphics, audio, UI polish, saving/settings, performance and release',
+    'Stages 13–21 and 23: Zombies, progression, graphics, audio, UI polish, saving/settings, performance and release',
     'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, audio/impact effects, kill feed and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
-    'Ten multiplayer maps use procedural blockout geometry; final detailed environmental art, textures, set dressing, LOD and lighting polish remain for Stage 17/21. AI difficulty selection is not implemented.',
+    'Ten multiplayer maps use procedural blockout geometry; final detailed environmental art, textures, set dressing, LOD and lighting polish remain for Stage 17/21. AI difficulty selection is not implemented. Equipment and perk balance, browser input and rendered effects remain deferred to Stage 22.',
     'AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
     'The supplied export references menu-backdrop.webp and menu-music.mp3, but those assets were not included; the restored menu uses a CSS fallback and music is optional.',
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement must be runtime-verified in Stage 22.',
@@ -49,9 +52,9 @@ export const CHECKPOINT = {
 };
 
 export const PROJECT_FILES = [
-  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js',
+  'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md',
 ];
