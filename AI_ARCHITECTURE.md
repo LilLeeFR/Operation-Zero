@@ -6,7 +6,7 @@ Stage 6 establishes reusable AI foundations only. It does not add live opponents
 ## Module
 `ai-system.js` exports:
 - `AI_STATES`: idle, patrol, investigate, engage and disabled.
-- `AINavigationGrid`: builds a walkability grid from the existing world AABB colliders, converts between world/grid coordinates, finds routes with four-direction A*, and tests line of sight against the same static collision bounds.
+- `AINavigationGrid`: builds a walkability grid from the existing world AABB colliders, converts between world/grid coordinates, finds routes with four-direction A* using a binary min-heap, and tests line of sight against the same static collision bounds.
 - `AIAgent`: stores identity/team, position/velocity/facing, patrol route, perception limits, current state, last-known target, investigation timer and route progress.
 - `AISystem`: owns agents, enforces unique IDs, advances agents, emits lifecycle/state-change events, returns snapshots and disposes cleanly.
 
