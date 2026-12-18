@@ -85,7 +85,7 @@ Match results display XP earned, resulting level/rank, level-up status and any n
 ## Save compatibility
 
 - Save schema remains version 3.
-- Existing cumulative XP is retained and converted into the corresponding level the next time progression is normalized.
+- Existing cumulative XP is retained and converted into the corresponding level whenever the save is loaded.
 - Starter weapon access is added without deleting existing weapon choices.
 - Previously equipped weapons, saved loadout weapons and attachments already used in existing Gunsmith builds are preserved as unlocked, preventing older configurations from becoming inaccessible.
 - Existing profile statistics, loadouts, weapon builds, achievements and settings remain intact.
