@@ -86,6 +86,14 @@ export const MAPS = Object.freeze({
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-25,24,[[-20,18],[-10,10]]),rival('RIVAL-04','red',25,24,[[20,18],[10,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
     cover:[[-19,-18,7,6,3,'steel'],[-5,-18,6,5,2,'concrete'],[15,-18,7,6,3,'steel'],[-20,0,5,10,3,'olive'],[20,0,5,10,3,'olive'],[-8,2,4,7,2,'sandbag'],[8,-2,4,7,2,'sandbag'],[-14,18,8,5,3,'steel'],[7,18,8,5,3,'concrete'],[0,-10,10,3,2,'olive'],[0,11,10,3,2,'olive'],[-27,8,3,6,2,'sandbag'],[27,-8,3,6,2,'sandbag']],
   }),
+  scrapyard:Object.freeze({
+    id:'scrapyard',name:'ECHO SCRAPYARD',theme:'DECOMMISSIONED VEHICLE DEPOT',groundColor:0x68635a,fogColor:0x393d3b,fogDensity:0.012,
+    blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
+    searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
+    objectives:{domination:[{id:'A',name:'WEST WRECKS',x:-18,z:0},{id:'B',name:'DISMANTLING PAD',x:0,z:0},{id:'C',name:'EAST WRECKS',x:18,z:0}],hardpoint:[{id:'01',name:'WEST WRECKS',x:-18,z:-16},{id:'02',name:'NORTH PAD',x:0,z:-18},{id:'03',name:'EAST WRECKS',x:18,z:16},{id:'04',name:'SOUTH DEPOT',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'DISMANTLING PAD',x:0,z:0}]},
+    rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-25,24,[[-20,18],[-10,10]]),rival('RIVAL-04','red',25,24,[[20,18],[10,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
+    cover:[[-20,-17,8,5,2,'steel'],[-6,-18,9,3,2,'concrete'],[15,-17,8,5,2,'olive'],[-20,0,6,10,3,'steel'],[20,0,6,10,3,'steel'],[-8,2,4,7,2,'sandbag'],[8,-2,4,7,2,'sandbag'],[-15,17,9,5,2,'olive'],[7,18,9,5,2,'steel'],[0,-10,10,3,2,'concrete'],[0,11,10,3,2,'concrete'],[-27,8,3,6,2,'sandbag'],[27,-8,3,6,2,'sandbag']],
+  }),
   observatory:Object.freeze({
     id:'observatory',name:'COLDWATCH OBSERVATORY',theme:'HIGH-ALTITUDE SENSOR STATION',groundColor:0x667078,fogColor:0x65717b,fogDensity:0.008,
     blueSpawn:{x:-25,y:0.08,z:24},redSpawn:{x:25,y:0.08,z:-24},
@@ -96,7 +104,7 @@ export const MAPS = Object.freeze({
   }),
 });
 
-export const MULTIPLAYER_MAP_IDS = Object.freeze(['dustline','floodgate','blacksite','foundry','overpass','quarry','harbor','relay','observatory']);
+export const MULTIPLAYER_MAP_IDS = Object.freeze(['dustline','floodgate','blacksite','foundry','overpass','quarry','harbor','relay','observatory','scrapyard']);
 export const MAP_SELECT_OPTIONS = Object.freeze([
   { id:'training', name:MAPS.training.name, type:'TRAINING ONLY' },
   ...Object.values(MAPS).filter(map => map.id !== 'training').map(map => ({id:map.id,name:map.name,type:map.theme})),
