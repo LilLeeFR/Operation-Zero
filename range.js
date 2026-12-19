@@ -796,6 +796,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function resetMapControl() {
+    const liftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
+    aiLiftCoordinator.reset(liftAgent);
     if (!mapControlSystem) return;
     mapControlSystem.reset();
     applyMapControlVisualState(false);
@@ -804,8 +806,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateHarborCrane(0);
     mapMachinerySystem?.reset();
     applyMapMachineryVisualState(false, 0);
-    const liftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
-    aiLiftCoordinator.reset(liftAgent);
     mapLiftSystem?.reset();
     if (mapLiftSystem?.lift) applyMapLiftVisualState(mapLiftSystem.currentY, false);
     nearestMapLift = null;
