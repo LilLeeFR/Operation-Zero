@@ -614,6 +614,7 @@ let menuButtons = [];
 let confirmOpen = false;
 let confirmFocus = 0;
 let settingsUnsubscribers = [];
+let pendingReplayDelete = null;
 
 export function setPlayHandler(handler) {
   playHandler = handler;
@@ -1191,28 +1192,81 @@ export function initMenu(controller, options = {}) {
     }
     const pin = event.target.closest('[data-replay-pin]');
     if (pin) {
-      const save = loadSave(); const record = save.replayHistory?.find(item => item.id === pin.dataset.replayPin);
-      if (record) { setReplayPinned(save, record.id, !record.pinned); if (save.replaySettings?.autoCleanup !== false) applyReplayCleanup(save); writeSave(save); }
-      $('panel-body').innerHTML = replayLibraryHtml(); panelFocus = 0; focusPanel(); return;
+      const replayId = pin.dataset.replayPin;
+      const save = loadSave(); const record = save.replayHistory?.find(item => item.id === replayId);
+      let message = 'REPLAY NOT FOUND · NO CHANGE MADE';
+      if (record) {
+        const pinned = !record.pinned;
+        const changed = setReplayPinned(save, record.id, pinned);
+        const cleanup = changed && save.replaySettings?.autoCleanup !== false ? applyReplayCleanup(save) : null;
+        const persisted = changed && writeSave(save);
+        message = (pinned ? 'REPLAY PINNED' : 'REPLAY UNPINNED') + (cleanup?.removeCount ? ' · CLEANUP REMOVED ' + cleanup.removeCount + ' RECORDS' : '') + (persisted ? ' · SAVED LOCALLY' : ' · SAVE FAILED · CHANGE MAY NOT PERSIST');
+      }
+      $('panel-body').innerHTML = replayLibraryHtml();
+      const status = $('replay-filter-status');
+      if (status) { status.textContent = message; status.tabIndex = -1; }
+      const pinTarget = [...$('panel-body').querySelectorAll('[data-replay-pin]')].find(button => button.dataset.replayPin === replayId);
+      (pinTarget || status)?.focus({ preventScroll: true });
+      toast(message);
+      return;
     }
     const previewButton = event.target.closest('[data-replay-preview-cleanup]');
     if (previewButton) {
       const preview = previewReplayCleanup(loadSave());
-      $('replay-cleanup-preview').innerHTML = preview.removeCount || preview.overBudget ? '<p class="replay-cleanup-preview">CLEANUP WILL REMOVE ' + preview.removeCount + ' RECORDS · FREE ' + Math.round(preview.bytesFreed / 1024) + ' KB · KEEP ' + preview.remainingCount + (preview.overBudget ? ' · PINNED RECORDS STILL EXCEED BUDGET' : '') + '</p><button type="button" class="btn" data-replay-apply-cleanup>APPLY CLEANUP</button>' : '<p class="replay-cleanup-preview">NO CLEANUP REQUIRED.</p>';
+      $('replay-cleanup-preview').innerHTML = preview.removeCount || preview.overBudget ? '<p class="replay-cleanup-preview">CLEANUP WILL REMOVE ' + preview.removeCount + ' RECORDS · FREE ' + Math.round(preview.bytesFreed / 1024) + ' KB · KEEP ' + preview.remainingCount + (preview.overBudget ? ' · PINNED RECORDS STILL EXCEED BUDGET' : '') + '</p><button type="button" class="btn" data-replay-apply-cleanup aria-label="Apply replay cleanup and delete the unpinned records listed above">APPLY CLEANUP</button>' : '<p class="replay-cleanup-preview">NO CLEANUP REQUIRED.</p>';
+      const previewStatus = $('replay-cleanup-preview');
+      previewStatus.focus?.({ preventScroll: true });
       return;
     }
     const applyButton = event.target.closest('[data-replay-apply-cleanup]');
-    if (applyButton) { const save = loadSave(); const result = applyReplayCleanup(save); writeSave(save); $('panel-body').innerHTML = replayLibraryHtml(); panelFocus = 0; focusPanel(); toast('Replay cleanup removed ' + result.removeCount + ' records.'); return; }
+    if (applyButton) {
+      const save = loadSave();
+      const result = applyReplayCleanup(save);
+      const persisted = result.applied && writeSave(save);
+      const message = 'REPLAY CLEANUP REMOVED ' + result.removeCount + ' RECORDS · ' + (persisted ? 'SAVED LOCALLY' : 'SAVE FAILED · CHANGE MAY NOT PERSIST');
+      $('panel-body').innerHTML = replayLibraryHtml();
+      const status = $('replay-filter-status');
+      if (status) { status.textContent = message; status.tabIndex = -1; status.focus({ preventScroll: true }); }
+      toast(message);
+      return;
+    }
+    const confirmButton = event.target.closest('[data-replay-delete-confirm]');
+    if (confirmButton && pendingReplayDelete) {
+      const pending = pendingReplayDelete;
+      pendingReplayDelete = null;
+      const save = loadSave();
+      const changed = pending.all ? clearReplayHistory(save) : deleteReplayRecord(save, pending.id);
+      const persisted = changed && writeSave(save);
+      const message = !changed ? 'REPLAY NOT FOUND · NO CHANGE MADE' : (pending.all ? 'ALL SAVED REPLAYS DELETED' : 'SAVED REPLAY DELETED') + (persisted ? ' · SAVED LOCALLY' : ' · SAVE FAILED · CHANGE MAY NOT PERSIST');
+      $('panel-body').innerHTML = replayLibraryHtml();
+      const status = $('replay-filter-status') || $('replay-library-summary');
+      if (status) { status.textContent = message; status.tabIndex = -1; status.focus({ preventScroll: true }); }
+      toast(message);
+      return;
+    }
+    const cancelButton = event.target.closest('[data-replay-delete-cancel]');
+    if (cancelButton && pendingReplayDelete) {
+      const pending = pendingReplayDelete;
+      pendingReplayDelete = null;
+      const confirmation = $('replay-delete-confirmation');
+      if (confirmation) confirmation.hidden = true;
+      const target = [...$('panel-body').querySelectorAll('[data-replay-delete], [data-replay-clear-all]')].find(button => button === pending.trigger);
+      (target || $('replay-filter-status'))?.focus({ preventScroll: true });
+      return;
+    }
     const remove = event.target.closest('[data-replay-delete]');
     const clearAll = event.target.closest('[data-replay-clear-all]');
     if (remove || clearAll) {
-      const save = loadSave();
-      if (clearAll) clearReplayHistory(save); else deleteReplayRecord(save, remove.dataset.replayDelete);
-      writeSave(save);
-      $('panel-body').innerHTML = replayLibraryHtml();
-      panelFocus = 0;
-      focusPanel();
-      toast(clearAll ? 'All replays deleted.' : 'Replay deleted.');
+      pendingReplayDelete = { all: Boolean(clearAll), id: remove?.dataset.replayDelete || null, trigger: clearAll || remove };
+      const confirmation = $('replay-delete-confirmation');
+      const title = $('replay-delete-confirm-title');
+      const description = $('replay-delete-confirm-description');
+      const confirmAction = $('panel-body').querySelector('[data-replay-delete-confirm]');
+      if (title) title.textContent = clearAll ? 'DELETE ALL SAVED REPLAYS?' : 'DELETE THIS SAVED REPLAY?';
+      if (description) description.textContent = clearAll ? 'This permanently deletes every saved replay. Pinned and unpinned records will be removed. This action cannot be undone.' : 'This permanently deletes the selected replay recording. This action cannot be undone.';
+      if (confirmAction) { confirmAction.textContent = clearAll ? 'DELETE ALL REPLAYS' : 'DELETE REPLAY'; confirmAction.setAttribute('aria-label', clearAll ? 'Confirm permanent deletion of all saved replays' : 'Confirm permanent deletion of this saved replay'); }
+      if (confirmation) { confirmation.hidden = false; confirmation.querySelector('[data-replay-delete-cancel]')?.focus({ preventScroll: true }); }
+      return;
     }
   });
     $('panel-body').addEventListener('input', event => {
