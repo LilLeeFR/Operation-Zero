@@ -93,6 +93,7 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
     'tests/graphics-settings.test.js',
     'tests/ui-integrity.test.js',
     'tests/project-export.test.js',
+    'tests/zombie-annex-archive.test.js',
   ];
   for (const file of requiredExportFiles) {
     assert.ok(checkpoint.includes("'" + file + "'"), 'Export manifest missing ' + file);
