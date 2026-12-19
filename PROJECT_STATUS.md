@@ -1,3 +1,10 @@
+## Stage 89 — multi-connector AI traversal sequencing (complete)
+- Added a reusable AI traversal sequencer that executes multi-hop connector routes through connector-owned physical adapters. It validates all route adapters, advances only after each step completes, tracks current level and handles lifecycle reset.
+- Dynamic changes trigger replanning only at adapter-approved safe staging points; active riders are not detached from moving or occupied connectors. Blocked routes can recover when connector availability changes.
+- Integrated the sequencer with Blacksite's existing lift coordinator, preserving collision, occupancy, rider carry and match/replay behavior. Maps without connectors retain flat A* navigation.
+- Verification: GitHub Actions [50538207946](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538207946) passed syntax validation and 528/528 automated tests.
+- Only Blacksite currently has a physical AI connector adapter; additional authored map connectors remain future work. Browser traversal remains Stage 22 QA.
+
 ## Stage 88 — reusable multi-level AI navigation (complete)
 - Added a reusable multi-level connector graph with validation, unique connector IDs, directed/bidirectional edges, lowest-travel-time multi-hop routing, level-aware staging lookup, blocked/disabled filtering and revisioned reset behavior.
 - Registered the Blacksite service lift with the graph. The existing physical lift coordinator is preserved; AI assignment now validates the route and staging point before starting.
