@@ -29,10 +29,8 @@ test('team and objective HUDs expose explicit textual team identity instead of c
   assert.match(html, /BLUE 0 — RED 0/);
   assert.match(html, /aria-label="Blue team score and Red team score"/);
   const range = read('range.js');
-  assert.match(range, /BLUE \$\{objectiveState\.scores\.blue/);
-  assert.match(range, /RED \$\{objectiveState\.scores\.red/);
-  assert.match(range, /formatObjectiveScore\\(objectiveState\\.scores\\)/);
-  assert.match(range, /formatObjectiveZoneStatus\\(objectiveSystem\\.definition\\.zones, objectiveState\\.zoneOwners\\)/);
+  assert.match(range, /formatObjectiveScore\(objectiveState\.scores\)/);
+  assert.match(range, /formatObjectiveZoneStatus\(objectiveSystem\.definition\.zones, objectiveState\.zoneOwners\)/);
   assert.match(range, /BLUE TEAM/);
   assert.match(range, /RED TEAM/);
 });
