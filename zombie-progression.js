@@ -438,6 +438,42 @@ export class ZombieAnnexTacticalOperationSystem {
   }
 }
 
+export const ZOMBIE_ANNEX_CAMPAIGN_CHAPTERS = Object.freeze([
+  Object.freeze({ id: 'chapter-01-containment-breach', title: 'CHAPTER 01 · CONTAINMENT BREACH', description: 'Trace the first breach, recover an intel cache, open a Records Annex route and defeat the Archive Warden.', intelId: 'intel-containment-breach', intel: 'The quarantine perimeter was not breached from outside. Internal access logs show the first lockdown command was issued by a terminal that had already been marked offline.', requirements: Object.freeze({ secretsFound: 1, sectorsUnlocked: 1, bossesDefeated: 1 }), rewardXP: 600 }),
+  Object.freeze({ id: 'chapter-02-black-ledger', title: 'CHAPTER 02 · THE BLACK LEDGER', description: 'Recover three caches, complete an event contract and secure an Annex operation chain.', intelId: 'intel-black-ledger', intel: 'The Black Ledger lists every evacuation transfer. Several entries were signed after the listed personnel had already been moved to sealed containment.', requirements: Object.freeze({ secretsFound: 3, annexEventContractsCompleted: 1, annexOperationsCompleted: 1 }), requiresChapter: 'chapter-01-containment-breach', rewardXP: 1000 }),
+  Object.freeze({ id: 'chapter-03-quiet-directive', title: 'CHAPTER 03 · QUIET DIRECTIVE', description: 'Complete tactical operations, contain repeated surges and finish adaptive challenges.', intelId: 'intel-quiet-directive', intel: 'A dormant directive called QUIET was attached to the surge-control schedule. Its activation record is older than the facility itself.', requirements: Object.freeze({ annexTacticalOperationsCompleted: 3, annexSurgesCompleted: 5, annexAdaptiveChallengesCompleted: 5 }), requiresChapter: 'chapter-02-black-ledger', rewardXP: 1500 }),
+  Object.freeze({ id: 'chapter-04-zero-protocol', title: 'CHAPTER 04 · ZERO PROTOCOL', description: 'Master the Annex operation network and recover its final command record.', intelId: 'intel-zero-protocol', intel: 'ZERO PROTOCOL is not an evacuation plan. It is a containment archive instruction: preserve the evidence, isolate the command chain, and leave the final record sealed.', requirements: Object.freeze({ annexTacticalOperationsCompleted: 10, annexEventContractsCompleted: 10, annexFormationsCleared: 10 }), requiresChapter: 'chapter-03-quiet-directive', rewardXP: 2200 }),
+]);
+
+export function getZombieAnnexCampaignChapters(save = {}) {
+  const profile = save?.profile || {};
+  const completed = new Set(Array.isArray(profile.zombieAnnexCampaignChapters) ? profile.zombieAnnexCampaignChapters : []);
+  const intel = new Set(Array.isArray(profile.zombieAnnexStoryIntel) ? profile.zombieAnnexStoryIntel : []);
+  return ZOMBIE_ANNEX_CAMPAIGN_CHAPTERS.map(chapter => ({ ...chapter, requirements: { ...chapter.requirements }, completed: completed.has(chapter.id), intelRecovered: intel.has(chapter.intelId) }));
+}
+
+export function awardZombieAnnexCampaignChapters(save = {}) {
+  save.profile ||= {};
+  save.profile.zombieCareerTotals ||= {};
+  save.profile.zombieAnnexCampaignChapters = Array.isArray(save.profile.zombieAnnexCampaignChapters) ? [...new Set(save.profile.zombieAnnexCampaignChapters)] : [];
+  save.profile.zombieAnnexStoryIntel = Array.isArray(save.profile.zombieAnnexStoryIntel) ? [...new Set(save.profile.zombieAnnexStoryIntel)] : [];
+  save.profile.zombieAnnexCampaignChapterXP = number(save.profile.zombieAnnexCampaignChapterXP);
+  const completed = new Set(save.profile.zombieAnnexCampaignChapters);
+  const totals = save.profile.zombieCareerTotals;
+  const newlyUnlocked = [];
+  for (const chapter of ZOMBIE_ANNEX_CAMPAIGN_CHAPTERS) {
+    if (completed.has(chapter.id) || (chapter.requiresChapter && !completed.has(chapter.requiresChapter))) continue;
+    const ready = Object.entries(chapter.requirements).every(([key, target]) => number(totals[key]) >= target);
+    if (!ready) continue;
+    completed.add(chapter.id);
+    save.profile.zombieAnnexCampaignChapters.push(chapter.id);
+    if (!save.profile.zombieAnnexStoryIntel.includes(chapter.intelId)) save.profile.zombieAnnexStoryIntel.push(chapter.intelId);
+    save.profile.zombieAnnexCampaignChapterXP += chapter.rewardXP;
+    newlyUnlocked.push({ id: chapter.id, title: chapter.title, intelId: chapter.intelId, intel: chapter.intel, rewardXP: chapter.rewardXP });
+  }
+  return newlyUnlocked;
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
