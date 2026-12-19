@@ -16,6 +16,17 @@ const DEFAULT_MAPPING = {
 
 const ACTIONS = Object.keys(DEFAULT_MAPPING);
 
+export function readGamepads(source = globalThis.navigator) {
+  try {
+    const pads = source?.getGamepads?.();
+    return pads ? Array.from(pads).filter(Boolean) : [];
+  } catch {
+    // Browsers can temporarily reject Gamepad API access while the document
+    // loses focus or a device reconnects. Keep polling so recovery is possible.
+    return [];
+  }
+}
+
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
@@ -190,7 +201,7 @@ export class GamepadController {
 
   poll() {
     if (!this.running) return;
-    const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+    const pads = readGamepads();
     let pad = this.gamepad && pads[this.gamepad.index] && pads[this.gamepad.index].connected
       ? pads[this.gamepad.index]
       : null;
