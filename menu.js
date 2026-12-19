@@ -11,7 +11,7 @@ import { getAIDifficultySettings, setAIDifficulty } from './ai-settings.js';
 import { KEYBOARD_ACTIONS, getKeyboardBindings, setKeyboardBinding, resetKeyboardBindings, beginKeyboardRemap, cancelKeyboardRemap, getKeyboardRemapping, formatKeyCode } from './keyboard-settings.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
 import { OPERATORS, getSelectedOperator, setSelectedOperator } from './operator-system.js';
-import { getZombieCareerMilestones } from './zombie-progression.js';
+import { getZombieCareerMilestones, ZOMBIE_MATCH_MODIFIERS } from './zombie-progression.js';
 
 const $ = id => document.getElementById(id);
 let playHandler = null;
@@ -298,7 +298,7 @@ function bindGunsmith() {
 }
 
 const mapOptionsHtml = MAP_SELECT_OPTIONS.map(map => `<option value="${map.id}">${map.name} · ${map.theme || map.type}</option>`).join('');
-const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-picker-label" for="map-select">COMBAT MAP</label><select class="map-picker" id="map-select">${mapOptionsHtml}</select><p>Every combat mode is a solo match against computer-controlled opponents. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents. Zombies is a separate endless survival arena with escalating waves.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><button class="btn" data-deploy-mode="search-destroy" type="button">SEARCH AND DESTROY · 4 ROUND WINS</button><button class="btn" data-deploy-mode="gun-game" type="button">GUN GAME · 8 WEAPON TIERS</button><button class="btn" data-deploy-mode="zombies" type="button">ZOMBIES · ENDLESS SURVIVAL</button><p class="range-note">Capture and hold objectives to score. Search and Destroy has alternating attack/defend rounds, planting and defusing. Gun Game advances your weapon after each elimination. Zombies sends escalating enemy waves into the Quarantine Yard; survive as long as possible. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X reload / interact · R reload · E interact · Y / Q switch · LB / G tactical · RB / F lethal · MENU / ESC pause.</p>`;
+const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-picker-label" for="map-select">COMBAT MAP</label><select class="map-picker" id="map-select">${mapOptionsHtml}</select><p>Every combat mode is a solo match against computer-controlled opponents. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents. Zombies is a separate endless survival arena with escalating waves.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><button class="btn" data-deploy-mode="search-destroy" type="button">SEARCH AND DESTROY · 4 ROUND WINS</button><button class="btn" data-deploy-mode="gun-game" type="button">GUN GAME · 8 WEAPON TIERS</button><label class="map-picker-label" for="zombie-modifier">ZOMBIES MATCH MODIFIER</label><select class="map-picker" id="zombie-modifier">${ZOMBIE_MATCH_MODIFIERS.map(item => `<option value="${item.id}">${item.name}</option>`).join('')}</select><p class="modifier-description" id="zombie-modifier-description">${ZOMBIE_MATCH_MODIFIERS[0].description}</p><button class="btn" data-deploy-mode="zombies" type="button">ZOMBIES · ENDLESS SURVIVAL</button><p class="range-note">Capture and hold objectives to score. Search and Destroy has alternating attack/defend rounds, planting and defusing. Gun Game advances your weapon after each elimination. Zombies sends escalating enemy waves into the Quarantine Yard; survive as long as possible. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X reload / interact · R reload · E interact · Y / Q switch · LB / G tactical · RB / F lethal · MENU / ESC pause.</p>`;
 
 function zombiesCareerHtml() {
   const save = loadSave();
@@ -341,6 +341,7 @@ function zombiesCareerHtml() {
           <div><dt>Warden bosses defeated</dt><dd>${number(record.bossesDefeated)}</dd></div>
           <div><dt>Challenges completed</dt><dd>${number(record.challengesCompleted)}</dd></div>
           <div><dt>Challenge XP earned</dt><dd>${number(record.challengeXP)}</dd></div>
+          <div><dt>Match modifier</dt><dd>${String(record.modifierId || 'standard').replaceAll('-', ' ').toUpperCase()}</dd></div>
           ${Array.isArray(record.challenges) ? record.challenges.map(item => `<div><dt>${item.title || 'Challenge'}</dt><dd>${item.completed ? 'COMPLETE' : number(item.progress) + ' / ' + number(item.target)}</dd></div>`).join('') : ''}
         </dl>
       </details>
@@ -773,6 +774,11 @@ function select(i) {
   if (label === 'GAME CODE') bindProjectCode();
   if (label === 'OPERATORS') bindOperators();
   if (label === 'WEAPONS') { bindLoadoutEditor(); bindGunsmith(); }
+  const modifierSelect = $('zombie-modifier');
+  if (modifierSelect) modifierSelect.addEventListener('change', () => {
+    const selected = ZOMBIE_MATCH_MODIFIERS.find(item => item.id === modifierSelect.value) || ZOMBIE_MATCH_MODIFIERS[0];
+    $('zombie-modifier-description').textContent = selected.description;
+  });
   const deployButtons = [...$('panel-body').querySelectorAll('[data-deploy-mode]')];
   for (const deployButton of deployButtons) deployButton.onclick = () => {
     if (!playHandler) {
@@ -782,7 +788,7 @@ function select(i) {
     $('panel').classList.remove('active');
     $('menu').classList.remove('active');
     inPanel = false;
-    playHandler(deployButton.dataset.deployMode, $('map-select')?.value || 'training');
+    playHandler(deployButton.dataset.deployMode, $('map-select')?.value || 'training', deployButton.dataset.deployMode === 'zombies' ? ($('zombie-modifier')?.value || 'standard') : 'standard');
   };
   bindResetButton();
   $('menu').classList.remove('active');
