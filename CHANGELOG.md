@@ -251,3 +251,8 @@
 ## Unreleased — Stage 59 accessible navigation
 - Added accessible selected-menu state, fallback labels for dynamic controls and filtered panel focus order.
 - Improved keyboard/controller navigation, radio/checkbox/range activation and reduced-motion-aware scrolling.
+
+
+## Unreleased — Stage 60 gameplay accessibility
+- Added dynamic keyboard/Xbox gameplay and training control prompts, live status announcements and safer controller disconnect/reconnect handling.
+- Applied accessible text scaling, high contrast and reduced-motion preferences to gameplay/training/replay overlays.
