@@ -172,6 +172,8 @@ export class ObjectiveModeSystem {
 
   update(deltaSeconds, { playerPosition, agents = [] } = {}) {
     if (this.finished) return this.snapshot();
+    if (!isFiniteObjectiveVector(playerPosition)) return this.snapshot();
+    agents = normalizeObjectiveAgents(agents);
     const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
     this.remaining = Math.max(0, this.remaining - dt);
     if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
