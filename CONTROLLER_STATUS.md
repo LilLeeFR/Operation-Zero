@@ -1,3 +1,9 @@
+## Stage 20 — Persistent controller settings
+- Existing button mappings, look sensitivity, stick dead zone and vibration continue to persist under `operation-zero-controller-settings`.
+- Added optional invert-Y vertical look preference; old settings without this field default to normal (non-inverted) look.
+- The right-stick vertical axis applies the saved inversion before gameplay consumes look input.
+- Isolated tests passed for default, persisted toggle and normal/inverted vertical input. Physical-controller/browser verification remains deferred to Stage 22.
+
 # Controller Status — Operation Zero
 
 ## Stage 3 implementation status
