@@ -10,7 +10,8 @@ test('Replay Library lists saved records and offers play, delete and clear-all a
   assert.match(menu, /data-replay-play/);
   assert.match(menu, /data-replay-delete/);
   assert.match(menu, /data-replay-clear-all/);
-  assert.match(menu, /save\.replayHistory = clearAll \? \[\]/);
+  assert.match(menu, /deleteReplayRecord\(save/);
+  assert.match(menu, /clearReplayHistory\(save\)/);
 });
 
 test('Replay viewer markup provides timeline, transport, speed, camera and accessible event status', () => {
