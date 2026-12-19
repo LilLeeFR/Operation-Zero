@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_ENCOUNTERS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -300,7 +300,22 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const lamp = new THREE.PointLight(0x62c9b5, 1.35, 13, 2);
       lamp.position.set(0, 3.8, -26.7); addMapObject(lamp); props.push(lamp);
       for (const object of props) object.visible = false;
-      zombieSectorObjects.set(sector.id, { props, name: sector.name });
+      const encounter = ZOMBIE_SECTOR_ENCOUNTERS.find(item => item.sectorId === sector.id);
+      let hazardVisual = null;
+      if (encounter) {
+        const gasMaterial = new THREE.MeshBasicMaterial({ color: 0x74d99a, transparent: true, opacity: .2, side: THREE.DoubleSide, depthWrite: false });
+        const hazardRingMaterial = new THREE.MeshBasicMaterial({ color: 0x9bffad, transparent: true, opacity: .62 });
+        mapOwnedMaterials.push(gasMaterial, hazardRingMaterial);
+        const gas = new THREE.Mesh(new THREE.CircleGeometry(encounter.hazard.radius, 32), gasMaterial);
+        gas.rotation.x = -Math.PI / 2; gas.position.set(encounter.hazard.center.x, .055, encounter.hazard.center.z); addMapObject(gas);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(encounter.hazard.radius, .12, 7, 40), hazardRingMaterial);
+        ring.rotation.x = Math.PI / 2; ring.position.set(encounter.hazard.center.x, .12, encounter.hazard.center.z); addMapObject(ring);
+        const warningLamp = new THREE.PointLight(0x74ff9c, 1.5, 10, 2);
+        warningLamp.position.set(encounter.hazard.center.x, 2.5, encounter.hazard.center.z); addMapObject(warningLamp);
+        for (const object of [gas, ring, warningLamp]) object.visible = false;
+        hazardVisual = { gas, ring, warningLamp };
+      }
+      zombieSectorObjects.set(sector.id, { props, name: sector.name, hazardVisual });
     }
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     activeMap.name = 'QUARANTINE YARD';
@@ -343,6 +358,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieElapsed = 0;
   let zombieAttackGrace = 0;
   let zombieBarricadeDamageGrace = 0;
+  let zombieSectorHazardCooldown = 0;
   let zombieSpecialKills = 0;
   let zombieBossesDefeated = 0;
   let zombieRunChallenges = [];
@@ -471,7 +487,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieDoorMeshes.delete(id); zombieDoorColliders.delete(id);
     for (const sector of ZOMBIE_MAP_SECTORS.filter(entry => entry.routeId === id)) {
       const visual = zombieSectorObjects.get(sector.id);
-      if (visual) for (const object of visual.props) object.visible = true;
+      if (visual) { for (const object of visual.props) object.visible = true; if (visual.hazardVisual) Object.values(visual.hazardVisual).forEach(object => { object.visible = true; }); }
       for (const secret of ZOMBIE_MAP_SECRETS.filter(entry => entry.routeId === id)) {
         const cache = zombieSecretObjects.get(secret.id);
         if (cache) { cache.cache.visible = true; cache.beacon.visible = true; cache.light.visible = true; }
@@ -578,8 +594,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function spawnZombie(event) {
     if (!aiSystem || zombies.has(event.id)) return;
-    const spawn = zombieSpawnPoints[event.index % zombieSpawnPoints.length];
-    const profile = getZombieSpawnProfile(event.wave, event.index, event.count || zombieWaves?.countForWave(event.wave) || 6, event.stats);
+    const unlockedRoutes = zombieProgression ? [...zombieProgression.unlockedDoors] : [];
+    const sectorEncounter = getZombieSectorEncounter('records-annex', event.wave, unlockedRoutes);
+    const useAnnexSpawn = Boolean(sectorEncounter && event.index % 3 === 0);
+    const spawn = useAnnexSpawn
+      ? sectorEncounter.spawnPoints[Math.floor(event.index / 3) % sectorEncounter.spawnPoints.length]
+      : zombieSpawnPoints[event.index % zombieSpawnPoints.length];
+    let profile = getZombieSpawnProfile(event.wave, event.index, event.count || zombieWaves?.countForWave(event.wave) || 6, event.stats);
+    if (useAnnexSpawn) profile = { ...profile,
+      health: Math.round(profile.health * sectorEncounter.healthMultiplier),
+      speed: profile.speed * sectorEncounter.speedMultiplier,
+      damage: Math.round(profile.damage * sectorEncounter.damageMultiplier),
+      name: 'ARCHIVE ' + profile.name,
+    };
     const agent = aiSystem.addAgent({
       id: event.id, team: 'zombies',
       position: { x: spawn.x, y: .08, z: spawn.z },
@@ -682,7 +709,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (zombieBossWarningRemaining <= 0 && zombieBossWarning && ![...zombies.values()].some(item => item.bossController?.snapshot().warningRemaining > 0)) zombieBossWarning = '';
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
-      if (event.type === 'wave-start') { applyZombieChallengeEvent('wave-reach', event.wave); audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; combatFeed.announce('WAVE ' + event.wave, 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2); }
+      if (event.type === 'wave-start') {
+        applyZombieChallengeEvent('wave-reach', event.wave); audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 });
+        const annexEncounter = getZombieSectorEncounter('records-annex', event.wave, zombieProgression ? [...zombieProgression.unlockedDoors] : []);
+        $('aim-status').textContent = annexEncounter ? 'WAVE ' + event.wave + ' · ARCHIVE BREACH' : 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
+        combatFeed.announce(annexEncounter ? annexEncounter.name : 'WAVE ' + event.wave, annexEncounter ? annexEncounter.description : 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2);
+      }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
         const pointsMultiplier = zombieMatchModifier.rewardMultiplier || 1;
@@ -691,6 +723,26 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
         audioSystem.play('wave-clear');
         combatFeed.announce('WAVE ' + event.wave + ' SECURED', '+' + (bonus?.amount || 0) + ' POINTS · PREPARE FOR THE NEXT WAVE', 'success', 3.2);
+      }
+    }
+    const annexEncounter = getZombieSectorEncounter('records-annex', zombieWaves.snapshot().wave, zombieProgression ? [...zombieProgression.unlockedDoors] : []);
+    zombieSectorHazardCooldown = Math.max(0, zombieSectorHazardCooldown - dt);
+    if (annexEncounter && playerAlive) {
+      const hazard = annexEncounter.hazard;
+      const hazardDistance = Math.hypot(player.position.x - hazard.center.x, player.position.z - hazard.center.z);
+      if (hazardDistance <= hazard.radius && zombieSectorHazardCooldown <= 0) {
+        const damage = hasPerk('fortified', equippedLoadout) ? Math.max(1, Math.ceil(hazard.damage * .8)) : hazard.damage;
+        playerHealth = Math.max(0, playerHealth - damage);
+        zombieSectorHazardCooldown = hazard.interval;
+        audioSystem.play('player-damage', { intensity: .65 });
+        $('aim-status').textContent = 'TOXIC ARCHIVE GAS · LEAVE THE GREEN HAZARD ZONE';
+        combatFeed.push('CONTAINMENT GAS EXPOSURE', '-' + damage + ' HEALTH · EXIT THE MARKED AREA', 'warning');
+        if (playerHealth <= 0) {
+          playerAlive = false; playerDeaths++;
+          player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
+          finishMatch();
+          return;
+        }
       }
     }
     for (const zombie of zombies.values()) {
@@ -842,7 +894,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
-    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
+    zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
