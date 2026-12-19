@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '84 — interactive map machinery and terminals',
-  lastCompletedStage: '83 — Blacksite powered security shutter',
-  nextStage: '84 — interactive map machinery and terminals',
-  lastCompletedTask: 'Stage 83 extended the shared map access system with a second, distinct mechanism: a powered, vertically retracting security shutter at the Blacksite laboratory south entrance. Rebuilt the central lab as collidable side/rear walls and roof with a real doorway opening; the shutter now blocks that passage when closed and clears it when raised. The Blacksite switch controls the shutter and local lab lighting. Threshold occupancy prevents closure over the player or AI, and the system preserves collision/AI navigation, match reset and replay-seek state. GitHub Actions run 50533990432 passed Node.js 20 syntax validation and 472/472 automated tests.',
-  nextRequiredTask: 'Stage 84 — implement a distinct interactive machinery/terminal system on another multiplayer map. It must have an actual visible state transition beyond a simple light toggle, use contextual E/X interaction, avoid breaking navigation/collision, reset between matches, record and restore replay state, and include automated state/integration/regression tests.',
+  currentStage: '85 — functional communications terminal',
+  lastCompletedStage: '84 — interactive Harbor and Foundry machinery',
+  nextStage: '85 — functional communications terminal',
+  lastCompletedTask: 'Stage 84 implemented and integrated two distinct interactive machinery systems: Harbor's switch-operated crane smoothly swings its boom and lowers/raises suspended cargo; Foundry's switch-operated three-blade exhaust rotor visibly spins and stops. Both use existing map switches, reset between matches and restore deterministic motion when replay seeking. Harbor crane replay reconstructs boom/cargo interpolation across activation and deactivation events; replay rendering reads snapshots to avoid double-advancing animation. GitHub Actions run 50534453571 passed Node.js 20 syntax validation and 485/485 automated tests.',
+  nextRequiredTask: 'Stage 85 — build a genuinely functional communications terminal on Relay. Add an authored 3D terminal and readable status display, contextual E/X interaction, a real stateful operation with visible environmental feedback, save-free match lifecycle reset, replay event capture/seek restoration, accessibility-friendly announcements, and automated state/integration/regression tests.',
   completed: [
+    'Stage 84: implemented two switch-operated machinery systems. Harbor's crane smoothly swings its boom and lowers/raises suspended cargo; Foundry's three-blade exhaust rotor visibly spins and stops. Both integrate with existing map switches, match reset and replay state. Harbor crane replay reconstructs boom/cargo interpolation across activation/deactivation events, and replay rendering reads snapshots to prevent double-advancing motion. GitHub Actions run 50534453571 passed Node.js 20 syntax validation and 485/485 automated tests. Rendered machinery appearance and physical-device interaction remain Stage 22 QA.',
     'Stage 83: extended the shared access system with a powered, vertically retracting Blacksite laboratory security shutter. Rebuilt the central lab with collidable side/rear walls and roof plus a real south doorway opening. The Blacksite switch now controls the shutter and local lab lighting; closing is refused while the player or AI occupies the threshold. Collision and AI navigation, match reset and replay seeking are integrated. GitHub Actions run 50533990432 passed Node.js 20 syntax validation and 472/472 automated tests. Rendered door motion and player/AI traversal remain Stage 22 QA.',
     'Stage 82: added a vertically retracting steel canal gate to Floodgate, controlled by the existing map switch. The 0.85-second gate animation is tied to a real world collider: collision is removed when open and restored before closing finishes; AI navigation refreshes when the collider changes. Closure is refused while the player or an AI agent occupies the canal threshold, with switch-state rollback and accessible warning. Gate state resets between matches and is reconstructed during replay seeking. GitHub Actions run 50533516048 passed Node.js 20 syntax validation and 472/472 automated tests. Browser-rendered motion and traversal remain Stage 22 QA.',
     'Stage 81: Stage 81 implemented one authored, proximity-based switch console on each of the ten multiplayer maps. Each switch changes its own distinct-color local three-lamp circuit, lever, panel indicator and point-light output; E/X interaction uses the shared contextual prompt, events are recorded in replay, and replay seeking restores the recorded switch state. Switch state resets between matches. Lamp placements are clear of authored cover, and switch visuals no longer mutate shared environment lamp materials. GitHub Actions run 50533120249 passed Node.js 20 syntax validation and 466/466 automated tests. Browser-rendered lighting, physical-device interaction and actual replay playback remain Stage 22 QA.',
@@ -190,12 +191,13 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
   lastVerifiedBuild: 'GitHub Actions run 50533990432 — Node.js 20 syntax validation passed.',
-  lastTestResults: '472/472 automated tests passed; 0 failed in GitHub Actions run 50533990432.',
+  lastTestResults: '485/485 automated tests passed; 0 failed in GitHub Actions run 50534453571.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
     'Browser-rendered Floodgate gate motion, player/AI traversal, physical-device switch interaction and replay seeking for Stage 82.',
     'Browser-rendered Blacksite doorway/shutter motion, player/AI traversal, physical-device switch interaction and replay seeking for Stage 83.',
+    'Browser-rendered Harbor crane boom/cargo motion and Foundry rotor rotation, physical-device switch interaction and replay seeking for Stage 84.',
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
