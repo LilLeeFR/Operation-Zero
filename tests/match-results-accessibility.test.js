@@ -92,3 +92,36 @@ test('Zombies match statistics and replay record are written before its result d
   assert.ok(finish.indexOf('const saveSucceeded = writeSave(save)') < finish.indexOf("$('ffa-result').classList.add('visible')"));
   assert.ok(finish.indexOf('replayRecorder.finish(') < finish.indexOf("$('ffa-result').classList.add('visible')"));
 });
+
+test('incomplete match exits are recorded without awarding a win, loss, match XP or replay', () => {
+  const range = read('range.js');
+  const saves = read('saves.js');
+  const menu = read('menu.js');
+  assert.match(saves, /incompleteMatches: 0/);
+  assert.match(saves, /data\.profile\.incompleteMatches/);
+  assert.match(menu, /\['Incomplete matches', profile\.incompleteMatches \|\| 0\]/);
+  assert.match(range, /function exitActiveMatch\(\)/);
+  assert.match(range, /save\.profile\.incompleteMatches = Math\.max\(0, Number\(save\.profile\.incompleteMatches\) \|\| 0\) \+ 1/);
+  assert.match(range, /MATCH INCOMPLETE/);
+  assert.match(range, /NO WIN\/LOSS OR MATCH XP AWARDED/);
+  assert.match(range, /NOT SAVED · MATCH WAS NOT COMPLETED/);
+  assert.match(range, /\$\('exit-range'\)\.onclick = exitActiveMatch/);
+  assert.match(range, /if \(action === 'crouch'\) exitActiveMatch\(\)/);
+});
+
+test('incomplete exits expose detailed status and return focus to the main-menu action', () => {
+  const range = read('range.js');
+  assert.match(range, /\['OUTCOME', 'INCOMPLETE · NO WIN OR LOSS'\]/);
+  assert.match(range, /\['CAREER SAVE', saved \? 'SAVED LOCALLY'/);
+  assert.match(range, /resultFocus = 1/);
+  assert.match(range, /\$\('ffa-menu'\)\.focus\(\{ preventScroll: true \}\)/);
+});
+
+test('skipping a cinematic announces the action separately without rewriting the final result summary', () => {
+  const range = read('range.js');
+  const html = read('index.html');
+  assert.match(html, /id="match-result-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(range, /if \(skipped\) \$\('match-result-announcement'\)\.textContent = 'Cinematic skipped\. Final match results are ready\.'/);
+  assert.doesNotMatch(range, /if \(skipped\) \$\('ffa-result-summary'\)\.textContent \+=/);
+  assert.match(range, /\$\('match-cinematic-skip'\)\.onclick = \(\) => finishMatchEndCinematic\(true\)/);
+});
