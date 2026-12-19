@@ -131,3 +131,7 @@
 - Training lesson/station prompts announce only when text changes. Nearby Zombies interaction instructions are labelled and intentionally kept out of the live region to avoid repeated announcements.
 - Text scale, high contrast and reduced-motion preferences now style gameplay, training, results and replay overlays.
 - Verified by run [50518257219](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518257219): 265/265 tests passed. Physical controller, screen-reader and representative-device verification remains outstanding.
+
+
+## Stage 68 — audio, subtitles and sound cues
+Important gameplay audio cues have visual captions in a polite atomic status region. Captions remain available when muted or when Web Audio is unavailable, respect subtitle size/contrast/background settings and are throttled to avoid repetitive announcements. Audio and subtitle setting confirmations report actual local-storage outcomes. Objective-critical visual announcements remain independent of sound. No authored dialogue or music tracks are present. Verified with 347/347 automated tests in run 50522134936.
