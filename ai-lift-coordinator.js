@@ -2,6 +2,7 @@ export const AI_LIFT_STATES = Object.freeze({
   IDLE: 'idle',
   APPROACH_LOWER: 'approach-lower',
   WAIT_LOWER: 'wait-lower',
+  APPROACH_LOWER_EXIT: 'approach-lower-exit',
   APPROACH_PLATFORM: 'approach-platform',
   RIDING_UP: 'riding-up',
   APPROACH_UPPER: 'approach-upper',
@@ -100,7 +101,10 @@ export class AILiftCoordinator {
         }
       }
     } else if (this.state === AI_LIFT_STATES.WAIT_LOWER) {
-      if (liftSystem.atBottom) {
+      if (liftSystem.atTop) {
+        const call = liftSystem.call();
+        if (call) { callRequested = true; targetY = call.targetY; }
+      } else if (liftSystem.atBottom) {
         this.state = AI_LIFT_STATES.APPROACH_PLATFORM;
         this.setGoal(agent, this.platformPoint(liftSystem));
       }
@@ -116,14 +120,13 @@ export class AILiftCoordinator {
         this.riderId = null;
         agent.externalMovement = false;
         const point = this.upperLandingPoint(liftSystem);
-        agent.position.set(point.x, point.y, point.z);
         this.state = AI_LIFT_STATES.APPROACH_UPPER;
         this.setGoal(agent, point);
       }
     } else if (this.state === AI_LIFT_STATES.APPROACH_UPPER) {
       const point = this.upperLandingPoint(liftSystem);
       this.setGoal(agent, point);
-      if (this.distanceTo(agent, point) <= this.arrivalRadius * 0.65) {
+      if (this.distanceTo(agent, point) <= this.arrivalRadius) {
         agent.externalMovement = true;
         agent.velocity?.set?.(0, 0, 0);
         this.timer = this.dwellSeconds;
@@ -145,12 +148,16 @@ export class AILiftCoordinator {
     } else if (this.state === AI_LIFT_STATES.RIDING_DOWN && liftSystem.atBottom) {
       this.riderId = null;
       agent.externalMovement = false;
+      this.state = AI_LIFT_STATES.APPROACH_LOWER_EXIT;
+      this.setGoal(agent, this.lowerCallPoint(liftSystem));
+    } else if (this.state === AI_LIFT_STATES.APPROACH_LOWER_EXIT) {
       const point = this.lowerCallPoint(liftSystem);
-      agent.position.set(point.x, point.y, point.z);
-      agent.velocity?.set?.(0, 0, 0);
-      agent.clearExternalGoal?.();
-      if (this.previousAgentState) agent.state = this.previousAgentState;
-      this.state = AI_LIFT_STATES.COMPLETE;
+      this.setGoal(agent, point);
+      if (this.distanceTo(agent, point) <= this.arrivalRadius) {
+        agent.clearExternalGoal?.();
+        if (this.previousAgentState) agent.state = this.previousAgentState;
+        this.state = AI_LIFT_STATES.COMPLETE;
+      }
     }
 
     return { ...this.snapshot(), callRequested, targetY };
