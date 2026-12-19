@@ -771,3 +771,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Added a one-time match-local transmission lifecycle with visible progress and standby/transmitting/completed display states, accessible announcements and interface audio. The operation resets between matches and does not write save data.
 - Recorded terminal start/completion events and added replay-seek reconstruction for idle, in-progress and completed states. Map-owned screen textures are disposed during map cleanup.
 - Verification: GitHub Actions [50535008809](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535008809) passed Node.js 20 syntax validation and 493/493 automated tests. Rendered display legibility and physical-device checks remain Stage 22 QA.
+
+
+## Stage 86 — Blacksite service lift
+- Added a physically collidable service platform in the Blacksite laboratory, with a lower landing, upper service walkway and roof opening aligned to the upper landing.
+- Added contextual E/X call controls, bounded platform travel, grounded-player ride support and dynamic world-collider updates. The lift pauses safely if a player is in the shaft but not riding or any AI agent occupies the lift footprint.
+- AI navigation obstruction state is refreshed when the platform crosses the actor-clearance threshold. Match reset returns the platform to the lower landing.
+- Replay records target changes and blocked/unblocked transitions; seeking reconstructs the platform position while preserving pauses rather than inventing uninterrupted travel.
+- Verification: GitHub Actions [50535723054](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535723054) passed Node.js 20 syntax validation and 502/502 automated tests. Rendered boarding/traversal and physical-device checks remain Stage 22 QA.
