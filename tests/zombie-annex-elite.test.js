@@ -34,6 +34,9 @@ test('Annex mission rotations remain available and scale targets and rewards eac
   assert.equal(eliteFinish.eliteCycleComplete, true);
   assert.equal(system.cyclesCompleted, 1);
   assert.equal(system.missionsCompleted, 6);
+  assert.equal(system.cyclesCompleted, 1);
+  system.acceptNext();
+  assert.equal(system.cyclesCompleted, 1, 'starting another elite rotation must not award a second completion');
 });
 
 test('Containment Crest mastery unlocks once and is persisted to the player profile', () => {
