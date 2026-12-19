@@ -1,4 +1,11 @@
 ## Stage 71 verification — 2026-12-19
+- GitHub Actions: [50524385750](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524385750) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 395 passed, 0 failed.
+- Coverage includes record validation, accepted outcomes, invalid/incomplete record rejection, duplicate handling, 20-record retention, replay-reference integrity, save migration, standard/Zombies integration, Quarantine Yard map identity, searchable/filterable accessible menu, empty states and incomplete-exit separation.
+- This is source and automated verification; real browser storage, screen-reader and physical controller behavior remain external Stage 22 QA.
+
+## Stage 71 verification — 2026-12-19
 - GitHub Actions: [50524311642](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524311642) — success.
 - Node.js 20 syntax validation: passed.
 - Automated tests: 395 passed, 0 failed.
