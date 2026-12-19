@@ -34,14 +34,17 @@ test('repeat Annex chains scale hostile requirements and rewards without making 
   assert.equal(chain.phase.id, 'contract', 'already installed upgrades satisfy the fixed systems phase');
   assert.ok(chain.phase.reward > 1000);
   chain.registerContract();
-  assert.ok(chain.phase.target > 12, 'repeat run and variant scale the hostile sweep');
+  const repeatTarget = chain.phase.target;
+  assert.ok(repeatTarget > 12, 'repeat run and variant scale the hostile sweep');
+  for (let i = 0; i < repeatTarget; i++) chain.registerKill();
 });
 
 test('operation chain progress, rewards and variant totals persist in match and career records', () => {
   const chain = new ZombieAnnexOperationChainSystem();
   chain.accept(2, 'containment');
   chain.registerContract();
-  for (let i = 0; i < chain.phase.target; i++) chain.registerKill();
+  const target = chain.phase.target;
+  for (let i = 0; i < target; i++) chain.registerKill();
   const save = { profile: {} };
   const record = recordZombieMatch(save, {
     annexOperationsStarted: chain.runsStarted,
