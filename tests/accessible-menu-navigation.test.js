@@ -58,5 +58,5 @@ test('menu keyboard navigation prevents arrow and Enter defaults while selecting
   const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
   assert.match(menu, /if \(\['ArrowDown', 's', 'S'\]\.includes\(event\.key\)\) \{\s*event\.preventDefault\(\)/);
   assert.match(menu, /if \(\['ArrowUp', 'w', 'W'\]\.includes\(event\.key\)\) \{\s*event\.preventDefault\(\)/);
-  assert.match(menu, /if \(event\.key === 'Enter'\) \{\s*event\.preventDefault\(\)\s*select\(index\)/);
+  assert.match(menu, /if \(event\.key === 'Enter'\) \{\s*event\.preventDefault\(\);\s*select\(index\);/);
 });
