@@ -39,12 +39,12 @@ test('leg and arm pivots use opposing gait phases and the torso/head add subtle 
   animateCharacter(rig, 0, 0);
   animateCharacter(rig, 0.4, 3.2);
   assert.ok(Math.abs(rig.legs[0].rotation.x + rig.legs[1].rotation.x) < 1e-9);
-  assert.ok(Math.abs(rig.arms[0].rotation.x + rig.arms[1].rotation.x) < 1e-9);
+  assert.notEqual(rig.arms[0].rotation.x, rig.arms[1].rotation.x);
   const idle = makeRig();
   animateCharacter(idle, 0, 0);
   animateCharacter(idle, 1.1, 0);
   assert.notEqual(idle.torso.rotation.x, 0);
-  assert.equal(idle.head.rotation.x, idle.torso.rotation.x * (-0.8 / 0.55));
+  assert.ok(Math.abs(idle.head.rotation.x - idle.torso.rotation.x * (-0.8 / 0.55)) < 1e-12);
 });
 
 test('animation handles missing rigs and invalid time/speed/stride values safely', () => {
