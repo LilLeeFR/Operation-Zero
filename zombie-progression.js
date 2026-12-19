@@ -908,8 +908,11 @@ export function recordZombieMatch(save, result = {}) {
   totals.sectorsControlled = number(totals.sectorsControlled) + record.sectorsControlled;
   totals.sectorControlPoints = number(totals.sectorControlPoints) + record.sectorControlPoints;
   totals.highestWave = Math.max(number(totals.highestWave), record.wave);
+  totals.secretsFound = number(totals.secretsFound) + record.secretsFound;
+  totals.sectorsUnlocked = number(totals.sectorsUnlocked) + record.sectorsUnlocked;
   save.profile.zombieCareerTotals = totals;
   record.newMilestones = awardZombieCareerMilestones(save);
+  record.newChapters = awardZombieAnnexCampaignChapters(save);
   return record;
 }
 
