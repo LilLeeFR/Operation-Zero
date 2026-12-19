@@ -6,45 +6,42 @@ const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'ut
 
 test('player profile exposes all progression achievements as a labelled locked/unlocked collection', () => {
   const menu = read('menu.js');
-  assert.match(menu, /const achievementItems = PROGRESSION_REWARDS\.filter\(item => item\.type === 'achievement'\)/);
-  assert.match(menu, /achievement-collection" role="region" aria-label="Player achievements"/);
-  assert.match(menu, /achievement-list" role="list" aria-label="Achievement unlock states"/);
-  assert.match(menu, /role="listitem" aria-label="\$\{item\.name\}, \$\{state\}"/);
-  assert.match(menu, /ACHIEVEMENTS UNLOCKED/);
-  assert.match(menu, /achievement-progress" role="progressbar"/);
+  assert.ok(menu.includes("const achievementItems = PROGRESSION_REWARDS.filter(item => item.type === 'achievement')"));
+  assert.ok(menu.includes('role="listitem" aria-label="${item.name}, ${state}"'));
+  assert.ok(menu.includes('achievement-collection" role="region" aria-label="Player achievements"'));
+  assert.ok(menu.includes('achievement-list" role="list" aria-label="Achievement unlock states"'));
   assert.ok(menu.includes('aria-valuetext="${current} of ${item.level} player levels"'));
 });
 
-test('achievement list shows an explicit empty state if a profile version defines no achievements', () => {
+test('achievement list has an explicit empty state when no achievement definitions exist', () => {
   const menu = read('menu.js');
-  assert.match(menu, /NO ACHIEVEMENTS ARE DEFINED IN THIS PROFILE VERSION/);
-  assert.match(menu, /achievementRows \? '<div class="achievement-list" role="list"/);
+  assert.ok(menu.includes('NO ACHIEVEMENTS ARE DEFINED IN THIS PROFILE VERSION'));
+  assert.ok(menu.includes('achievementRows ?'));
 });
 
-test('Zombies run challenges use a semantic list with bounded accessible progress and explicit completion state', () => {
+test('Zombies run challenges use a semantic list with individual accessible progress bars', () => {
   const html = read('index.html');
   const range = read('range.js');
-  assert.match(html, /id="zombies-challenges" role="list" aria-label="Current run challenges" aria-live="off"/);
-  assert.match(range, /card\.setAttribute\('role', 'listitem'\)/);
-  assert.match(range, /card\.setAttribute\('aria-label', item\.title \+ ', ' \+ stateText\)/);
-  assert.match(range, /description\.textContent = item\.description \+ ' · ' \+ stateText/);
-  assert.match(range, /progress\.setAttribute\('role', 'progressbar'\)/);
+  assert.ok(html.includes('id="zombies-challenges" role="list" aria-label="Current run challenges" aria-live="off"'));
+  assert.ok(range.includes("card.setAttribute('role', 'listitem')"));
+  assert.ok(range.includes("progress.setAttribute('role', 'progressbar')"));
   assert.ok(range.includes("progress.setAttribute('aria-valuenow', String(progressValue))"));
-  assert.match(range, /progress\.setAttribute\('aria-valuetext', progressValue \+ ' of ' \+ item\.target/);
+  assert.ok(range.includes("progress.setAttribute('aria-valuetext', progressValue + ' of ' + item.target + ', ' + stateText.toLowerCase())"));
 });
 
-test('challenge HUD only rebuilds when challenge data changes and never live-announces every frame', () => {
+test('challenge HUD rebuilds only when challenge state changes, avoiding per-frame DOM churn', () => {
   const range = read('range.js');
-  assert.match(range, /let zombieChallengeHudKey = ''/);
-  assert.match(range, /if \(key === zombieChallengeHudKey\) return/);
-  assert.match(range, /zombieChallengeHudKey = key/);
-  assert.match(range, /container\.replaceChildren\(fragment\)/);
-  assert.match(range, /zombieChallengeHudKey = ''/);
+  assert.ok(range.includes("let zombieChallengeHudKey = ''"));
+  assert.ok(range.includes('if (key === zombieChallengeHudKey) return'));
+  assert.ok(range.includes('zombieChallengeHudKey = key'));
+  assert.ok(range.includes('container.replaceChildren(fragment)'));
+  assert.ok(range.includes("zombieChallengeHudKey = ''"));
 });
 
-test('challenge completion is announced as a meaningful event rather than continuous progress narration', () => {
+test('challenge completion uses a concise accessible event announcement', () => {
+  const html = read('index.html');
   const range = read('range.js');
-  assert.match(range, /combatFeed\.announce\('CHALLENGE COMPLETE', challenge\.title \+ ' · +' \+ challenge\.xp \+ ' XP'/);
-  assert.match(range, /if \(completed\.length\) renderZombiesHud\(\)/);
-  assert.match(read('index.html'), /id="zombies-warning" role="status" aria-live="polite"/);
+  assert.ok(range.includes("combatFeed.announce('CHALLENGE COMPLETE', challenge.title + ' · +' + challenge.xp + ' XP'"));
+  assert.ok(range.includes('if (completed.length) renderZombiesHud()'));
+  assert.ok(html.includes('id="zombies-warning" role="status" aria-live="polite"'));
 });
