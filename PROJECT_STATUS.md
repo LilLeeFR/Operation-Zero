@@ -1,3 +1,9 @@
+## Stage 80 — persistent multiplayer map intel discovery (complete)
+- Added one original, proximity-based intel terminal and narrative record to each of the ten multiplayer maps. Each console is positioned clear of authored cover and uses the existing map lifecycle/material cleanup.
+- Keyboard E and controller X/reload interaction collect the record. The contextual prompt appears only within range. Collection is committed to storage before the in-memory state changes; failed writes leave the terminal recoverable and announce the failure.
+- Added validated, deduplicated `profile.mapIntelFound` save migration and an accessible Player Profile Map Intel Archive with all ten sealed/recovered records and recovered story text. Training and Zombies are intentionally excluded; Zombies retains its separate secret/sector systems.
+- Verification: GitHub Actions [50532080157](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532080157) passed Node.js 20 syntax validation and 459/459 automated tests. Browser-rendered placement, physical controller interaction and restart persistence remain Stage 22 runtime checks.
+
 ## Stage 79 — character animation and operator presentation (complete)
 - Added smoothed gait transitions for movement start/stop, subtle idle breathing and head motion, and bounded transitions between idle, moving, alert, engage and stunned poses.
 - Operator and Zombies model rigs now expose head pivots to the shared animation controller. Live opponent AI, Zombies and replay actors pass state-derived poses into the same animation system.
