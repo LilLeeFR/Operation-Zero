@@ -90,3 +90,47 @@ test('live range registers authored lift connectors and preserves flat-navigatio
   assert.match(source, /new AINavigationGrid\(/);
   assert.match(source, /if \(!mapLiftSystem\?\.lift \|\| !mapLiftVisual/);
 });
+
+test('connector graph rejects malformed identifiers, costs, points and boolean flags without changing revision', () => {
+  const graph = new MultiLevelNavigationGraph([lift('stable', 'lower', 'upper', 4)]);
+  const revision = graph.revision;
+  assert.equal(graph.register(lift('x'.repeat(81), 'lower', 'upper', 4)), false);
+  assert.equal(graph.register({ ...lift('string-cost', 'lower', 'upper', 4), travelSeconds: '4' }), false);
+  assert.equal(graph.register({ ...lift('bad-flag', 'lower', 'upper', 4), bidirectional: 'false' }), false);
+  assert.equal(graph.register({ ...lift('bad-enabled', 'lower', 'upper', 4), enabled: 0 }), false);
+  assert.equal(graph.register({ ...lift('bad-blocked', 'lower', 'upper', 4), blocked: 'false' }), false);
+  assert.equal(graph.register({ ...lift('bad-point', 'lower', 'upper', 4), entry: { x: 0, y: Infinity, z: 0 } }), false);
+  assert.equal(graph.update('stable', []), false);
+  assert.equal(graph.update('stable', { travelSeconds: '9' }), false);
+  assert.equal(graph.update('stable', { bidirectional: 'no' }), false);
+  assert.equal(graph.revision, revision);
+  assert.equal(graph.get('stable').travelSeconds, 4);
+});
+
+test('routing-cost and direction mutations advance graph revision and immediately affect route planning', () => {
+  const graph = new MultiLevelNavigationGraph([
+    lift('direct', 'lower', 'upper', 5),
+    lift('first', 'lower', 'mid', 2),
+    lift('second', 'mid', 'upper', 2),
+  ]);
+  assert.deepEqual(graph.findRoute('lower', 'upper').steps.map(step => step.connectorId), ['first', 'second']);
+  const revision = graph.revision;
+  assert.equal(graph.update('first', { travelSeconds: 8 }), true);
+  assert.equal(graph.revision, revision + 1);
+  assert.deepEqual(graph.findRoute('lower', 'upper').steps.map(step => step.connectorId), ['direct']);
+  const directionRevision = graph.revision;
+  assert.equal(graph.update('direct', { bidirectional: false, kind: 'powered-lift' }), true);
+  assert.equal(graph.revision, directionRevision + 1);
+  assert.equal(graph.findRoute('upper', 'lower'), null);
+  assert.equal(graph.get('direct').kind, 'powered-lift');
+});
+
+test('connector definitions and their endpoint objects are immutable to callers', () => {
+  const graph = new MultiLevelNavigationGraph([lift('sealed', 'lower', 'upper', 3)]);
+  const connector = graph.get('sealed');
+  assert.equal(Object.isFrozen(connector), true);
+  assert.equal(Object.isFrozen(connector.entry), true);
+  assert.equal(Object.isFrozen(connector.exit), true);
+  assert.throws(() => { connector.entry.x = 100; }, TypeError);
+  assert.equal(graph.get('sealed').entry.x, 0);
+});
