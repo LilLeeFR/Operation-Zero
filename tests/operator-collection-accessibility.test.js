@@ -13,7 +13,9 @@ test('operator roster exposes semantic selection state and accessible role filte
   assert.match(source, /role="group" aria-label="Filter operators by role"/);
   assert.match(source, /data-operator-filter/);
   assert.match(source, /aria-pressed=/);
-  assert.match(source, /role="group" aria-label="Available operators"/);
+  assert.match(source, /id="operator-roster-list" role="list" aria-label="Available operators"/);
+  assert.match(source, /role="listitem" class="operator-card/);
+  assert.match(source, /aria-controls="operator-roster-list"/);
   assert.match(source, /aria-live="polite" aria-atomic="true"/);
 });
 
@@ -25,7 +27,7 @@ test('operator filters update visibility, selected state and a concise live stat
   assert.match(source, /activeFilter = 'all'/);
   assert.match(source, /card\.hidden = !shown/);
   assert.match(source, /filter\.setAttribute\('aria-pressed', String\(active\)\)/);
-  assert.match(source, /visible \\+ ' OPERATORS SHOWN · SELECTED: '/);
+  assert.match(source, /visible \+ ' OPERATORS SHOWN · SELECTED: '/);
   assert.match(source, /filter\.addEventListener\('click'/);
 });
 
