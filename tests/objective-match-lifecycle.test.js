@@ -35,3 +35,17 @@ test('match startup, zombie transition and menu return reuse objective-tag clean
   assert.match(zombies, /clearObjectiveTagMeshes\(\)/);
   assert.match(menu, /clearObjectiveTagMeshes\(\)/);
 });
+
+
+test('enemy respawn scheduling rejects terminal, round-based and malformed requests', () => {
+  const helper = source.slice(source.indexOf('  function scheduleEnemyRespawn('), source.indexOf('  function spawnEnemy('));
+  assert.match(helper, /!matchActive \|\| matchOver \|\| searchDestroy/);
+  assert.match(helper, /typeof id !== 'string'/);
+  assert.match(helper, /Number\.isFinite\(delay\)/);
+  assert.match(helper, /Math\.min\(30, delay\)/);
+});
+
+test('Gun Game progression registers an opponent only when its respawn is accepted', () => {
+  const remove = source.slice(source.indexOf('  function removeEnemy('), source.indexOf('  function startCombatMatch()'));
+  assert.match(remove, /if \(scheduleEnemyRespawn\(id\)\) gunGame\?\.register\(id\)/);
+});
