@@ -37,6 +37,10 @@ const SOUND_BANK = {
   'rain-ambience': { frequency: 104, end: 62, duration: 2.8, gain: .025, wave: 'sawtooth', noise: .86 },
   'wind-ambience': { frequency: 58, end: 92, duration: 3.2, gain: .018, wave: 'sine', noise: .72 },
   'thunder-roll': { frequency: 62, end: 27, duration: 1.4, gain: .085, wave: 'triangle', noise: .92 },
+  'prop-damaged': { frequency: 180, end: 105, duration: .12, gain: .035, wave: 'triangle', noise: .2 },
+  'prop-break': { frequency: 96, end: 42, duration: .42, gain: .075, wave: 'sawtooth', noise: .82 },
+  'glass-break': { frequency: 880, end: 240, duration: .38, gain: .055, wave: 'triangle', noise: .9 },
+  'metal-break': { frequency: 260, end: 74, duration: .5, gain: .07, wave: 'square', noise: .58 },
 };
 
 const WEAPON_TONES = {
