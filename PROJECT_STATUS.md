@@ -2,7 +2,7 @@
 - Extended the shared map access system with a powered, vertically retracting shutter at the south entrance of Blacksite's central laboratory. The Blacksite switch controls the shutter and the local lab-light circuit.
 - Rebuilt the former solid-box lab landmark as collidable side/rear walls and roof plus a real south doorway opening. The closed shutter blocks the doorway; the raised shutter clears it.
 - Threshold occupancy protection prevents closure over the player or AI. Collision and AI navigation are synchronized with the moving shutter, and match reset/replay seeking restore the correct state.
-- Verification: GitHub Actions [50533963530](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533963530) passed Node.js 20 syntax validation and 472/472 automated tests. Browser-rendered movement and actual traversal remain Stage 22 checks.
+- Verification: GitHub Actions [50533990432](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533990432) passed Node.js 20 syntax validation and 472/472 automated tests. Browser-rendered movement and actual traversal remain Stage 22 checks.
 
 ## Stage 82 — Floodgate retracting access gate (complete)
 - Added a vertically retracting steel gate across the Floodgate central canal. The existing Floodgate switch now controls both its colored signal-light circuit and the gate.
