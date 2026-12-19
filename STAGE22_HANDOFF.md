@@ -2,13 +2,15 @@
 
 ## Verified remotely
 - Repository: https://github.com/LilLeeFR/Operation-Zero (main)
-- Latest code change: `26a3f0e4a7db46728edef4e58d4b7c79db134ec6`
-- Latest automated verification: GitHub Actions run `50427991902` — successful.
+- Latest code change: `4b314f89f4dfb0507abac3c4ea971dab55a13903`
+- Latest automated verification: GitHub Actions run `50429101385` — successful.
 - Node.js 20 syntax validation passed.
-- Automated tests: 39 passed, 0 failed.
-- GAME CODE now includes source browsing, selected-file preview/copy/download, complete text export and project ZIP export.
+- Automated tests: 43 passed, 0 failed.
+- GAME CODE includes source browsing, selected-file preview/copy/download, complete text export and project ZIP export.
+- The fictional weapon catalog now has 45 unique profiles (43 primary, 2 secondary), five starters and 40 level-based unlock rewards; all 45 unlock by Level 50.
+- Six persistent original operator identities are selectable; the chosen identity appears in Player Profile and the combat HUD.
 - Keyboard and controller focus handling includes the source preview and file selector.
-- Cloudflare account API reports an enabled workers.dev subdomain and a 100% deployment record for Worker version 174. This is account-side configuration evidence only; public URL content and gameplay rendering were not verified.
+- Cloudflare deployment API reports the latest `operation-zero` Worker deployment at 100% traffic. Published Worker Playwright smoke check returned HTTP 200, opened GAME CODE and verified all 59 manifest files.
 - The in-game Information panel displays Stage 22 Verification and distinguishes automated checks from outstanding manual checks.
 - Documentation/checkpoint follow-up commits also passed CI:
   - `007a65b3e7fea4a9bc8e7370ba8ac33405091fe4`
@@ -24,7 +26,7 @@
 - Cloudflare Browser Rendering returned HTTP 200 for the deployed URL and the title `Operation Zero`.
 - The rendered menu DOM included the generated GAME CODE button.
 - Cloudflare account metadata reports workers.dev enabled and a 100% deployment record for Worker version 174.
-- The accessibility tree returned only the root web-area node; full screen-reader behavior is not verified. A screenshot payload was generated but not visually inspected.
+- The accessibility tree returned only the root web-area node; full screen-reader behavior is not verified. Screenshot payload was generated but not visually inspected. Browser Rendering disables WebGL, so 3D range gameplay remains unverified in this environment.
 
 ## Simulated Xbox controller check
 - A Playwright-injected standard Gamepad API test pad was detected as `Xbox Wireless Controller (simulated)`.
@@ -32,11 +34,11 @@
 - This verifies simulated input integration only; physical controller connection, reconnection and vibration still need hardware validation.
 
 ## Not verified from this environment
-- Live Cloudflare Worker response and deployment revision. The Worker URL could not be opened by the available web inspection.
-- Browser startup and menu behavior on a real browser/device.
-- Actual screen-reader behavior (static semantic checks are automated, but a real assistive-technology session was not performed).
-- Physical controller connection and menu navigation.
-- Real-device frame rate, memory, GPU load and thermal behavior.
+- Actual 3D rendering and combat gameplay on a GPU-enabled browser; the remote Browser Rendering sandbox disables WebGL.
+- Physical Xbox controller connection, reconnect behavior and vibration. The Gamepad API was verified with a simulated standard-layout Xbox controller.
+- Full screen-reader behavior (the remote accessibility tree returned only the root web-area node).
+- Cross-browser save/settings persistence and real-device frame rate, memory, GPU load and thermal behavior.
+- Keyboard rebinding, AI difficulty selection, custom HUD scaling and bespoke first-person weapon meshes/animations remain feature follow-ups.
 
 ## Remaining owner confirmation
 These are the only checks that need access to the actual deployed site/device:
@@ -49,4 +51,4 @@ These are the only checks that need access to the actual deployed site/device:
 Do not treat this checklist as a combat/gameplay test plan. This handoff covers only launch reliability, menus, settings, persistence, accessibility and general performance observation.
 
 ## Stage state
-Stage 22 is **not marked complete** because the checks above require a live browser/device and deployment access. Stage 23 release/deployment sign-off has not started. No live deployment or physical-device result is claimed.
+Stage 22 is **not marked complete** because GPU-enabled gameplay, physical controller hardware, full assistive-technology behavior and real-device performance remain unverified. The published Worker and source-browser smoke checks, simulated controller flow and 43 automated tests passed. Stage 23 release/deployment sign-off has not started.
