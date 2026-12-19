@@ -1,11 +1,24 @@
 const STORAGE_KEY = 'operation-zero-graphics-settings';
+const ACCESSIBILITY_KEY = 'operation-zero-accessibility-settings';
 export const DEFAULT_GRAPHICS_SETTINGS = Object.freeze({ quality: 'high', hudScale: 1, weatherEffects: true, weatherIntensity: 1 });
+export const DEFAULT_ACCESSIBILITY_SETTINGS = Object.freeze({
+  colorVision: 'normal',
+  highContrast: false,
+  textScale: 1,
+  subtitleScale: 1,
+  subtitleBackground: true,
+  subtitleContrast: 'high',
+  reducedMotion: false,
+  reducedCameraMotion: false,
+  reducedScreenShake: false,
+});
 const QUALITY = Object.freeze({ low: { pixelRatio: 1, shadows: false }, balanced: { pixelRatio: 1.35, shadows: true }, high: { pixelRatio: 1.75, shadows: true } });
+const clamp = (value, min, max, fallback) => Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
 
 export function normalizeGraphicsSettings(value) {
   const quality = ['low', 'balanced', 'high'].includes(value?.quality) ? value.quality : DEFAULT_GRAPHICS_SETTINGS.quality;
-  const hudScale = Number.isFinite(Number(value?.hudScale)) ? Math.max(0.8, Math.min(1.2, Number(value.hudScale))) : DEFAULT_GRAPHICS_SETTINGS.hudScale;
-  const weatherIntensity = Number.isFinite(Number(value?.weatherIntensity)) ? Math.max(0, Math.min(1.5, Number(value.weatherIntensity))) : DEFAULT_GRAPHICS_SETTINGS.weatherIntensity;
+  const hudScale = clamp(value?.hudScale, .8, 1.2, DEFAULT_GRAPHICS_SETTINGS.hudScale);
+  const weatherIntensity = clamp(value?.weatherIntensity, 0, 1.5, DEFAULT_GRAPHICS_SETTINGS.weatherIntensity);
   return { quality, hudScale, weatherEffects: value?.weatherEffects !== false, weatherIntensity };
 }
 
@@ -37,7 +50,62 @@ export function applyGraphicsSettings(renderer, value = current) {
 
 export function applyHudScale(value = current.hudScale, root = globalThis.document?.documentElement) {
   if (!root?.style?.setProperty) return false;
-  const scale = Math.max(0.8, Math.min(1.2, Number(value) || 1));
+  const scale = clamp(value, .8, 1.2, 1);
   root.style.setProperty('--oz-hud-scale', String(scale));
   return true;
 }
+
+export function normalizeAccessibilitySettings(value) {
+  return {
+    colorVision: ['normal', 'protanopia', 'deuteranopia', 'tritanopia'].includes(value?.colorVision) ? value.colorVision : 'normal',
+    highContrast: value?.highContrast === true,
+    textScale: clamp(value?.textScale, .85, 1.5, 1),
+    subtitleScale: clamp(value?.subtitleScale, .8, 1.8, 1),
+    subtitleBackground: value?.subtitleBackground !== false,
+    subtitleContrast: ['standard', 'high'].includes(value?.subtitleContrast) ? value.subtitleContrast : 'high',
+    reducedMotion: value?.reducedMotion === true,
+    reducedCameraMotion: value?.reducedCameraMotion === true,
+    reducedScreenShake: value?.reducedScreenShake !== false,
+  };
+}
+
+export function loadAccessibilitySettings(storage) {
+  try {
+    storage ??= globalThis.localStorage;
+    return normalizeAccessibilitySettings(JSON.parse(storage?.getItem(ACCESSIBILITY_KEY) || 'null'));
+  } catch { return { ...DEFAULT_ACCESSIBILITY_SETTINGS }; }
+}
+
+let accessibility = loadAccessibilitySettings();
+const accessibilityListeners = new Set();
+export function getAccessibilitySettings() { return { ...accessibility }; }
+export function setAccessibilitySetting(name, value, storage) {
+  if (!Object.hasOwn(DEFAULT_ACCESSIBILITY_SETTINGS, name)) return getAccessibilitySettings();
+  accessibility = normalizeAccessibilitySettings({ ...accessibility, [name]: value });
+  try { storage ??= globalThis.localStorage; storage?.setItem(ACCESSIBILITY_KEY, JSON.stringify(accessibility)); } catch {}
+  applyAccessibilitySettings(accessibility);
+  for (const listener of accessibilityListeners) listener(getAccessibilitySettings());
+  return getAccessibilitySettings();
+}
+export function onAccessibilitySettingsChange(listener) {
+  if (typeof listener !== 'function') return () => {};
+  accessibilityListeners.add(listener);
+  return () => accessibilityListeners.delete(listener);
+}
+
+export function applyAccessibilitySettings(value = accessibility, root = globalThis.document?.documentElement) {
+  if (!root?.style?.setProperty || !root?.classList) return false;
+  const settings = normalizeAccessibilitySettings(value);
+  root.dataset.colorVision = settings.colorVision;
+  root.dataset.subtitleContrast = settings.subtitleContrast;
+  root.classList.toggle('oz-high-contrast', settings.highContrast);
+  root.classList.toggle('oz-reduced-motion', settings.reducedMotion);
+  root.classList.toggle('oz-reduced-camera-motion', settings.reducedCameraMotion);
+  root.classList.toggle('oz-reduced-screen-shake', settings.reducedScreenShake);
+  root.style.setProperty('--oz-text-scale', String(settings.textScale));
+  root.style.setProperty('--oz-subtitle-scale', String(settings.subtitleScale));
+  root.style.setProperty('--oz-subtitle-background', settings.subtitleBackground ? '1' : '0');
+  return true;
+}
+
+applyAccessibilitySettings();
