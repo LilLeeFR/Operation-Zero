@@ -104,6 +104,44 @@ export class ZombieAnnexRecoverySystem {
   snapshot() { return { upgrades: [...this.upgrades], contract: { ...this.contract }, gasDamageMultiplier: this.gasDamageMultiplier, annexKillBonus: this.annexKillBonus }; }
 }
 
+export const ZOMBIE_ANNEX_MISSIONS = Object.freeze([
+  Object.freeze({ id: 'annex-breach-sweep', name: 'BREACH SWEEP', description: 'Eliminate 10 hostiles inside the Records Annex.', event: 'kill', target: 10, reward: 1200 }),
+  Object.freeze({ id: 'annex-hold-line', name: 'HOLD THE LINE', description: 'Remain inside the Records Annex for 45 seconds while the mission is active.', event: 'hold', target: 45, reward: 1500 }),
+  Object.freeze({ id: 'annex-systems-engineer', name: 'SYSTEMS ENGINEER', description: 'Install both Annex security upgrades.', event: 'upgrade', target: 2, reward: 1800 }),
+]);
+
+export class ZombieAnnexMissionSystem {
+  constructor() { this.completed = new Set(); this.activeId = null; this.progress = 0; this.totalReward = 0; this.masteryClaimed = false; }
+  get activeMission() { return ZOMBIE_ANNEX_MISSIONS.find(item => item.id === this.activeId) || null; }
+  acceptNext(upgradeCount = 0) {
+    if (this.activeId || this.completed.size >= ZOMBIE_ANNEX_MISSIONS.length) return false;
+    const mission = ZOMBIE_ANNEX_MISSIONS.find(item => !this.completed.has(item.id));
+    if (!mission) return false;
+    this.activeId = mission.id;
+    this.progress = mission.event === 'upgrade' ? Math.min(mission.target, Math.max(0, Math.floor(upgradeCount))) : 0;
+    if (this.progress >= mission.target) return this.complete();
+    return { accepted: true, mission, progress: this.progress, target: mission.target };
+  }
+  registerKill() { return this.advance('kill', 1); }
+  registerUpgrade(count) { return this.advance('upgrade', Math.max(0, Math.floor(Number(count) || 0)) - this.progress); }
+  update(deltaSeconds, { insideAnnex = false } = {}) { return insideAnnex ? this.advance('hold', Math.max(0, Number(deltaSeconds) || 0)) : false; }
+  advance(event, amount) {
+    const mission = this.activeMission;
+    if (!mission || mission.event !== event || amount <= 0) return false;
+    this.progress = Math.min(mission.target, this.progress + amount);
+    return this.progress >= mission.target ? this.complete() : { completed: false, missionId: mission.id, progress: Math.floor(this.progress), target: mission.target };
+  }
+  complete() {
+    const mission = this.activeMission;
+    if (!mission || this.completed.has(mission.id)) return false;
+    this.completed.add(mission.id); this.totalReward += mission.reward; this.activeId = null; this.progress = 0;
+    const mastery = this.completed.size === ZOMBIE_ANNEX_MISSIONS.length && !this.masteryClaimed;
+    if (mastery) this.masteryClaimed = true;
+    return { completed: true, mission, reward: mission.reward, mastery, masteryReward: mastery ? 2500 : 0, completedCount: this.completed.size, total: ZOMBIE_ANNEX_MISSIONS.length };
+  }
+  snapshot() { const mission = this.activeMission; return { activeId: this.activeId, progress: this.progress, completedIds: [...this.completed], completedCount: this.completed.size, totalReward: this.totalReward, masteryClaimed: this.masteryClaimed, activeMission: mission ? { ...mission } : null }; }
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
@@ -405,7 +443,7 @@ export function recordZombieMatch(save, result = {}) {
     secretsFound: number(result.secretsFound),
     secretPointsEarned: number(result.secretPointsEarned),
     sectorsUnlocked: number(result.sectorsUnlocked),
-    sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), annexUpgradesPurchased: number(result.annexUpgradesPurchased), annexContractsCompleted: number(result.annexContractsCompleted), annexContractPoints: number(result.annexContractPoints), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
+    sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), annexUpgradesPurchased: number(result.annexUpgradesPurchased), annexContractsCompleted: number(result.annexContractsCompleted), annexContractPoints: number(result.annexContractPoints), annexMissionsCompleted: number(result.annexMissionsCompleted), annexMissionPoints: number(result.annexMissionPoints), annexMasteryRewards: number(result.annexMasteryRewards), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
     sectorsControlled: number(result.sectorsControlled), sectorControlPoints: number(result.sectorControlPoints),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
     challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
@@ -431,6 +469,9 @@ export function recordZombieMatch(save, result = {}) {
   stats.annexUpgradesPurchased = number(stats.annexUpgradesPurchased) + record.annexUpgradesPurchased;
   stats.annexContractsCompleted = number(stats.annexContractsCompleted) + record.annexContractsCompleted;
   stats.annexContractPoints = number(stats.annexContractPoints) + record.annexContractPoints;
+  stats.annexMissionsCompleted = number(stats.annexMissionsCompleted) + record.annexMissionsCompleted;
+  stats.annexMissionPoints = number(stats.annexMissionPoints) + record.annexMissionPoints;
+  stats.annexMasteryRewards = number(stats.annexMasteryRewards) + record.annexMasteryRewards;
   stats.bossRecoveryClaims = number(stats.bossRecoveryClaims) + record.bossRecoveryClaims;
   stats.bossRecoveryPoints = number(stats.bossRecoveryPoints) + record.bossRecoveryPoints;
   stats.sectorDefenseWins = number(stats.sectorDefenseWins) + record.sectorDefenseWins;
@@ -452,6 +493,9 @@ export function recordZombieMatch(save, result = {}) {
   totals.annexUpgradesPurchased = number(totals.annexUpgradesPurchased) + record.annexUpgradesPurchased;
   totals.annexContractsCompleted = number(totals.annexContractsCompleted) + record.annexContractsCompleted;
   totals.annexContractPoints = number(totals.annexContractPoints) + record.annexContractPoints;
+  totals.annexMissionsCompleted = number(totals.annexMissionsCompleted) + record.annexMissionsCompleted;
+  totals.annexMissionPoints = number(totals.annexMissionPoints) + record.annexMissionPoints;
+  totals.annexMasteryRewards = number(totals.annexMasteryRewards) + record.annexMasteryRewards;
   totals.bossRecoveryClaims = number(totals.bossRecoveryClaims) + record.bossRecoveryClaims;
   totals.bossRecoveryPoints = number(totals.bossRecoveryPoints) + record.bossRecoveryPoints;
   totals.sectorDefenseWins = number(totals.sectorDefenseWins) + record.sectorDefenseWins;
