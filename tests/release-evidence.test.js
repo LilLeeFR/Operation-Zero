@@ -106,6 +106,8 @@ test('source manifest must bind a valid file inventory to the exact checked-out 
 test('archive entry audit rejects traversal, duplicates, missing files and symlinks', () => {
   const entries = [{ path: 'index.html', type: 'file' }, { path: 'assets/game.js', type: 'file' }];
   assert.equal(inspectArchiveEntries(entries, ['index.html', 'assets/game.js']).status, 'passed');
+  assert.equal(inspectArchiveEntries([{ path: './', type: 'directory' }, { path: './index.html', type: 'file' }], ['index.html']).status, 'passed');
+  assert.equal(inspectArchiveEntries([{ path: './assets/../escape', type: 'file' }]).status, 'attention');
   assert.equal(inspectArchiveEntries([...entries, { path: '../outside.txt', type: 'file' }]).status, 'attention');
   assert.equal(inspectArchiveEntries([...entries, entries[0]]).status, 'attention');
   assert.equal(inspectArchiveEntries(entries, ['missing.js']).status, 'attention');

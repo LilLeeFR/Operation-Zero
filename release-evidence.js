@@ -144,11 +144,15 @@ export function inspectArchiveEntries(entries, requiredPaths = []) {
   for (const entry of entries) {
     const raw = typeof entry === 'string' ? entry : entry?.path;
     const type = typeof entry === 'object' ? entry?.type : 'file';
-    const path = typeof raw === 'string' ? (raw.endsWith('/') ? raw.slice(0, -1) : raw) : '';
+    let path = typeof raw === 'string' ? raw : '';
+    while (path.startsWith('./')) path = path.slice(2);
+    if (path.endsWith('/')) path = path.slice(0, -1);
+    if (!path && type === 'directory') continue;
     if (!path || !safeArtifactPath(path)) unsafe.push(path || '(missing path)');
     if (path && names.has(path)) duplicates.push(path);
     if (path) names.add(path);
     if (type === 'symlink') symlinks.push(path || '(missing path)');
+    if (type !== 'file' && type !== 'directory' && type !== 'symlink') unsafe.push(path + ' (invalid entry type)');
   }
   const missing = requiredPaths.filter(path => !names.has(path));
   const valid = unsafe.length === 0 && duplicates.length === 0 && symlinks.length === 0 && missing.length === 0;
