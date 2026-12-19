@@ -19,3 +19,9 @@
 - Verify AI does not become trapped by the moving platform and that upper landing navigation remains stable.
 - Scrub replays during both ascending and descending movement.
 - Measure lower-end device performance and physical Xbox/keyboard interaction in browser.
+
+
+## Automated verification
+- GitHub Actions [50535723054](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535723054) passed Node.js 20 syntax validation and 502/502 automated tests.
+- Coverage includes state travel, player/AI occupancy pauses, navigation threshold changes, replay reconstruction including blocked intervals and dynamic collider integration.
+- Rendered player boarding/riding, AI traversal and physical-device checks remain Stage 22 QA.
