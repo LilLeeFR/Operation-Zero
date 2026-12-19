@@ -84,3 +84,6 @@ Stage 58 adds reusable modal focus entry, containment, Escape handling and focus
 
 
 Stage 59 improves accessible menu selection semantics, panel focus order, dynamic control naming, keyboard/controller operation, range adjustments and reduced-motion-aware scrolling. Stage 60 will extend accessibility into gameplay and training.
+
+
+Stage 60 extends accessible controls and status feedback into gameplay and training. Keyboard/Xbox prompts update when the active input device changes, disconnect/reconnect events are announced, lost input is cleared, and accessible text/contrast/motion settings apply to live overlays.
