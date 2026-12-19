@@ -7,15 +7,15 @@ const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'ut
 test('deployment map picker describes the selected map in a polite status region', () => {
   const menu = read('menu.js');
   assert.ok(menu.includes('for="map-select"'));
-  assert.ok(menu.includes('id="map-select" aria-describedby="map-selection-description"'));
-  assert.ok(menu.includes('id="map-selection-description" role="status" aria-live="polite" aria-atomic="true"'));
+  assert.ok(menu.includes('id="map-select" aria-describedby="map-selection-status"'));
+  assert.ok(menu.includes('id="map-selection-status" role="status" aria-live="polite" aria-atomic="true"'));
   assert.ok(menu.includes("mapSelect?.addEventListener('change', updateMapDescription)"));
 });
 
 test('map selection status uses the selected map name and environment theme from map data', () => {
   const menu = read('menu.js');
   assert.ok(menu.includes('MAP_SELECT_OPTIONS.find(item => item.id === mapSelect?.value)'));
-  assert.ok(menu.includes("selected.name + ' · ' + selected.type + ' · AVAILABLE FOR THE SELECTED COMBAT MODE'"));
+  assert.ok(menu.includes("selected.name + ' · ' + selected.description'"));
   assert.ok(menu.includes('updateMapDescription();'));
 });
 
