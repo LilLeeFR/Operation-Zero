@@ -46,3 +46,9 @@ The Settings panel updates each value immediately and includes a generated weapo
 
 ## Verification boundary
 V8 syntax parsing, isolated mocked-Web-Audio tests, preset coverage, weapon-profile coverage, settings clamping/persistence, mute/unmute, scene transitions and static integration checks are source-tested. Actual browser audio output, browser autoplay policy across browsers, speaker/headphone balance, long-session stability and gameplay mix evaluation remain deferred to Stage 22.
+
+
+## Stage 56 — Independent audio channels
+- Added independent persisted `music` and `dialogue` gain settings and routing alongside existing master, effects and environment ambience channels.
+- `audioSystem.play(name, { channel: 'music' | 'dialogue' })` routes supported sound-bank events through the corresponding independent gain node.
+- The current build contains no authored music tracks or voiced dialogue; these controls prepare channel routing but do not create missing content.
