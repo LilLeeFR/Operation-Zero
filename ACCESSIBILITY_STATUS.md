@@ -1,0 +1,34 @@
+# Accessibility Status
+
+## Implemented in Stage 56
+
+- Persistent color-vision filters for the 3D canvas: standard, protanopia, deuteranopia and tritanopia. The three filters use color-matrix approximations; they are not a substitute for user testing or color-independent game design.
+- High-contrast interface mode with stronger control outlines, text contrast and visible keyboard focus.
+- Interface text scale preference (85–150%) and subtitle scale (80–180%).
+- Subtitle background and standard/high-contrast subtitle presentation controls for the match-ending cinematic subtitle area.
+- Reduced interface motion, including shortened CSS animation and transition durations.
+- Reduced camera motion lowers first-person mouse and controller look sensitivity to 65% while enabled.
+- Reduced screen-shake preference disables elements explicitly marked with the `.oz-screen-shake` class. The current game has no camera-shake effect, so this preference is preventative rather than changing an existing shake effect.
+- Independent master, sound-effects, environment ambience, music and dialogue volume settings. Music and dialogue channels are available in the audio mixer, but this build does not yet include authored music tracks or voiced dialogue content.
+- Accessibility preferences persist in `operation-zero-accessibility-settings` and are normalized on load. Audio channel levels persist in `operation-zero-audio-settings`.
+
+## Application coverage
+
+- Color-vision filters are applied to the 3D canvas.
+- High-contrast, text scale and reduced-motion classes are applied at the document root and affect the shared menu/interface.
+- Subtitle presentation preferences are applied to the match cinematic subtitle element.
+- Reduced camera motion is connected to the live first-person mouse and controller look controls and updates when the setting changes.
+- Keyboard remapping and controller remapping remain available through the existing Settings controls.
+
+## Verification
+
+- Automated coverage includes normalization, persistence, safe storage failure handling, document class/data/style application, audio channel persistence/routing, menu controls and live reduced-camera-motion integration.
+- Automated tests do not establish color-vision accessibility effectiveness, screen-reader conformance, physical controller accessibility, or usability on representative devices.
+- The SVG color matrices are visual approximations. They have not been clinically or user validated.
+
+## Remaining work / known limitations
+
+- No authored music tracks or voiced dialogue are present, so the music and dialogue channel sliders currently prepare independent routing rather than controlling existing content.
+- There is no active camera-shake system; the reduced-screen-shake preference suppresses explicitly marked interface shake effects only.
+- Full WCAG review, screen-reader testing, keyboard-only end-to-end review, color-vision user testing, and mobile/tablet verification remain external QA.
+- Additional color-independent labels/patterns should be reviewed across every mode HUD and map before final accessibility sign-off.
