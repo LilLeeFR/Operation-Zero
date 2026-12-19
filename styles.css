@@ -461,3 +461,67 @@ body.playing #toast { display: none; }
 .training-complete-card h2 { margin:8px 0; color:#f2ecdc; font:700 clamp(28px,5vw,42px) 'Rajdhani',sans-serif; letter-spacing:2px; }
 .training-complete-card p { color:#bdcec4; font-size:12px; line-height:1.6; }
 @media(max-width:640px) { #training-hud { top:8px; } .training-hud-panel { padding:9px 10px; } .training-hud-top h2 { font-size:16px; } #training-control-guide { font-size:8px; } .training-complete-card { padding:18px; } }
+
+/* Stage 56 — accessible display, subtitles, and reduced-motion preferences */
+#ui-container { font-size: calc(16px * var(--oz-text-scale, 1)); }
+#match-cinematic-subtitle {
+  font-size: calc(clamp(14px, 1.55vw, 21px) * var(--oz-subtitle-scale, 1));
+  line-height: 1.5;
+  padding: 0.45em 0.7em;
+  border-radius: 4px;
+  background: rgba(3, 7, 9, calc(.78 * var(--oz-subtitle-background, 1)));
+  color: #fff;
+  text-shadow: 0 1px 3px #000, 0 0 2px #000;
+  max-width: min(78vw, 820px);
+  margin-inline: auto;
+}
+html[data-subtitle-contrast="high"] #match-cinematic-subtitle {
+  color: #fff;
+  background: rgba(0,0,0,calc(.94 * var(--oz-subtitle-background, 1)));
+  outline: 1px solid rgba(255,255,255,.7);
+  text-shadow: 0 1px 2px #000, 1px 0 2px #000, -1px 0 2px #000;
+}
+html[data-subtitle-contrast="standard"] #match-cinematic-subtitle {
+  background: rgba(12,16,18,calc(.72 * var(--oz-subtitle-background, 1)));
+}
+html.oz-high-contrast {
+  --oz-access-border: #fff;
+  --oz-access-text: #fff;
+}
+html.oz-high-contrast #ui-container button,
+html.oz-high-contrast #ui-container select,
+html.oz-high-contrast #ui-container input,
+html.oz-high-contrast #ui-container [role="button"] {
+  outline: 2px solid var(--oz-access-border);
+  outline-offset: 2px;
+}
+html.oz-high-contrast #ui-container :focus-visible {
+  outline: 3px solid #ffdf70 !important;
+  outline-offset: 3px !important;
+}
+html.oz-high-contrast #ui-container p,
+html.oz-high-contrast #ui-container small,
+html.oz-high-contrast #ui-container label,
+html.oz-high-contrast #ui-container .note {
+  color: var(--oz-access-text);
+}
+html[data-color-vision="protanopia"] #game-container canvas { filter: url(#oz-protanopia); }
+html[data-color-vision="deuteranopia"] #game-container canvas { filter: url(#oz-deuteranopia); }
+html[data-color-vision="tritanopia"] #game-container canvas { filter: url(#oz-tritanopia); }
+html.oz-reduced-motion *,
+html.oz-reduced-motion *::before,
+html.oz-reduced-motion *::after {
+  scroll-behavior: auto !important;
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+}
+html.oz-reduced-camera-motion #game-container canvas { scroll-behavior: auto; }
+@media(prefers-reduced-motion:reduce) {
+  html:not(.oz-reduced-motion) #ui-container *,
+  html:not(.oz-reduced-motion) #ui-container *::before,
+  html:not(.oz-reduced-motion) #ui-container *::after { animation-duration: .01ms; transition-duration: .01ms; }
+}
+@media(max-width:640px) {
+  #match-cinematic-subtitle { max-width: 92vw; font-size: calc(15px * var(--oz-subtitle-scale, 1)); }
+}
