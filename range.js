@@ -1956,7 +1956,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('objective-hud').classList.remove('visible');
     combatFeed.clear();
     resultFocus = 0;
-    if (!startMatchEndCinematic(replay, draw ? 'MATCH DRAW' : won ? 'VICTORY' : 'MATCH COMPLETE', activeMode.toUpperCase().replaceAll('-', ' ') + ' · ' + activeMap.name + ' · ' + playerKills + ' ELIMINATIONS')) $('ffa-rematch').focus({ preventScroll: true });
+    const modeEndingTitles = { ffa: won ? 'FREE-FOR-ALL VICTORY' : 'MATCH COMPLETE', 'free-for-all': won ? 'FREE-FOR-ALL VICTORY' : 'MATCH COMPLETE', 'team-deathmatch': won ? 'TEAM VICTORY' : 'TEAM DEFEAT', domination: won ? 'SECTOR SECURED' : 'SECTOR LOST', hardpoint: won ? 'POSITION SECURED' : 'POSITION LOST', 'kill-confirmed': won ? 'CONFIRMATION COMPLETE' : 'MATCH COMPLETE', 'search-destroy': won ? 'OPERATION COMPLETE' : 'OPERATION FAILED', 'gun-game': won ? 'ARMS RACE COMPLETE' : 'MATCH COMPLETE', 'king-of-the-hill': won ? 'HILL SECURED' : 'HILL LOST' };
+    const cinematicTitle = draw ? 'MATCH DRAW' : (modeEndingTitles[activeMode] || (won ? 'VICTORY' : 'MATCH COMPLETE'));
+    if (!startMatchEndCinematic(replay, cinematicTitle, activeMode.toUpperCase().replaceAll('-', ' ') + ' · ' + activeMap.name + ' · ' + playerKills + ' ELIMINATIONS · ' + playerScore + ' POINTS')) $('ffa-rematch').focus({ preventScroll: true });
   }
 
   function resolvePlayerShot() {
@@ -2515,9 +2517,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         camera.position.set(target.x - Math.sin(target.yaw) * 5.5, target.y + 3.1, target.z - Math.cos(target.yaw) * 5.5); camera.lookAt(target.x, target.y + 1.1, target.z);
       } else if (replayPlayback.cameraMode === 'cinematic') {
         const progress = Math.max(0, Math.min(1, (timeMs - replayPlayback.cinematicStartMs) / Math.max(1, replayPlayback.cinematicDurationMs)));
-        const orbit = target.yaw + (progress - .5) * 1.8;
-        const height = 2.8 + Math.sin(progress * Math.PI) * 1.5;
-        camera.position.set(target.x - Math.sin(orbit) * 6.2, target.y + height, target.z - Math.cos(orbit) * 6.2);
+        const orbit = target.yaw + (progress - .5) * 1.8 * (replayPlayback.cinematicOrbitDirection || 1);
+        const height = (replayPlayback.cinematicCameraHeight || 2.8) + Math.sin(progress * Math.PI) * 1.5;
+        const distance = replayPlayback.cinematicCameraDistance || 6.2;
+        camera.position.set(target.x - Math.sin(orbit) * distance, target.y + height, target.z - Math.cos(orbit) * distance);
         camera.lookAt(target.x, target.y + 1.15, target.z);
       } else {
         camera.position.set(target.x, target.y + 18, target.z + 0.1); camera.lookAt(target.x, target.y, target.z);
@@ -2558,7 +2561,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!record || !record.samples.length) return false;
     clearReplayActors();
     const startMs = Math.max(record.timelineOffsetMs || 0, record.durationMs - 8000);
-    replayPlayback = { record, elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs) };
+    const cinematicCamera = record.mode === 'zombies' ? { distance: 8.2, height: 3.8, direction: -1 } : record.mode === 'search-destroy' ? { distance: 7.1, height: 3.2, direction: 1 } : { distance: 6.2, height: 2.8, direction: 1 };
+    replayPlayback = { record, elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
     player.enabled = false; player.active = false; pauseShown = false; matchActive = false; matchOver = true; running = true;
     $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
     $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.add('visible');
