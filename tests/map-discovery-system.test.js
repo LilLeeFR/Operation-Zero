@@ -57,7 +57,7 @@ test('map consoles persist recovery before changing local discovery state and ar
   assert.match(range, /new MapDiscoverySystem\(activeMap\.id, loadSave\(\)\.profile\.mapIntelFound\)/);
   assert.match(range, /buildMapDiscoveryConsole\(\)/);
   assert.match(range, /activeMode !== 'zombies' && activeMode !== 'training'/);
-  assert.match(range, /mapDiscoverySystem\.nearest\(player\.position, 4\.2\)/);
+  assert.match(range, /mapDiscoverySystem\?\.nearest\(player\.position, 4\.2\)/);
   assert.match(range, /keyboardInteract \|\| controllerInteracting/);
   assert.match(save, /mapIntelFound: \[\]/);
   assert.match(save, /normalizeMapDiscoveries\(data\.profile\.mapIntelFound\)/);
