@@ -48,6 +48,22 @@ test('crane motion clamps elapsed time, ignores invalid deltas and resets determ
   assert.equal(reset.active, false);
 });
 
+test('replay seeking reconstructs Harbor crane motion across activation and deactivation events', () => {
+  const crane = new HarborCraneSystem('harbor');
+  const events = [
+    { timeMs: 0, type: 'environment-control', data: { id: 'harbor-crane-markers', active: true } },
+    { timeMs: 2000, type: 'environment-control', data: { id: 'harbor-crane-markers', active: false } },
+  ];
+  const state = crane.setReplayState(events, 2500);
+  const angleAtStop = 0.72 * (1 - Math.exp(-3.2 * 2));
+  const loadAtStop = 1.15 * (1 - Math.exp(-2.8 * 2));
+  assert.ok(Math.abs(state.angle - angleAtStop * Math.exp(-3.2 * 0.5)) < 1e-9);
+  assert.ok(Math.abs(state.loadDrop - loadAtStop * Math.exp(-2.8 * 0.5)) < 1e-9);
+  assert.equal(state.active, false);
+  const repeated = crane.setReplayState(events, 2500);
+  assert.deepEqual(repeated, state);
+});
+
 test('Harbor switch drives crane motion and replay seeking restores its active state', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   const controls = fs.readFileSync(new URL('../map-control-system.js', import.meta.url), 'utf8');
@@ -57,7 +73,8 @@ test('Harbor switch drives crane motion and replay seeking restores its active s
   assert.match(range, /function buildHarborCrane\(\)/);
   assert.match(range, /function updateHarborCrane\(dt\)/);
   assert.match(range, /harborCraneSystem\?\.setActive\(result\.active\)/);
-  assert.match(range, /harborCraneSystem\?\.setActive\(active\)/);
+  assert.match(range, /harborCraneSystem\.setReplayState\(replayPlayback\.record\.events, timeMs, control\.id\)/);
+  assert.match(range, /updateHarborCrane\(0\)/);
   assert.match(range, /harborCraneSystem\?\.reset\(\)/);
   assert.match(range, /updateHarborCrane\(dt\)/);
   assert.match(range, /addMapObject\(cranePivot\)/);
