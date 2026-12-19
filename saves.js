@@ -107,6 +107,7 @@ export function loadSave() {
   data.unlockedAttachments = Array.isArray(data.unlockedAttachments) ? data.unlockedAttachments : [];
   data.achievements = Array.isArray(data.achievements) ? data.achievements : [];
   data.zombieMatchHistory = Array.isArray(data.zombieMatchHistory) ? data.zombieMatchHistory.slice(-20) : [];
+  data.profile.zombieModifierStats = data.profile.zombieModifierStats && typeof data.profile.zombieModifierStats === 'object' && !Array.isArray(data.profile.zombieModifierStats) ? data.profile.zombieModifierStats : {};
   data.weaponLoadouts = data.weaponLoadouts && typeof data.weaponLoadouts === 'object' && !Array.isArray(data.weaponLoadouts) ? data.weaponLoadouts : {};
   data.loadouts = data.loadouts && typeof data.loadouts === 'object' && !Array.isArray(data.loadouts) ? data.loadouts : {};
   data.profile.deaths ??= 0;
