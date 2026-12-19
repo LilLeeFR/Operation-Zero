@@ -91,7 +91,7 @@ test('pin, delete and clear helpers update only replay history', () => {
 function makeLargeReplay(id, pinned = false) {
   const replay = makeReplay(id, pinned);
   replay.durationMs = 149850;
-  replay.samples = Array.from({ length: 450 }, (_, frame) => [frame * 333, Array.from({ length: 12 }, (_, actor) => ['actor-' + actor, 'red', frame / 10, 0, actor, 0, 'active', 0])]);
+  replay.samples = Array.from({ length: 450 }, (_, frame) => [frame * 333, Array.from({ length: 10 }, (_, actor) => ['actor-' + actor, 'red', frame / 10, 0, actor, 0, 'active', 0])]);
   return replay;
 }
 
