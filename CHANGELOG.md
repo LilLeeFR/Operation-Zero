@@ -428,3 +428,9 @@
 - Lift updates now accept only explicit boolean occupancy blocking and safely ignore malformed options/delta values.
 - Added reset recovery coverage from bottom, mid-travel, top, blocked and replay-restored states for both authored lifts.
 - GitHub Actions passed syntax validation and 550/550 automated tests.
+
+## Unreleased — Stage 100 connector lifecycle integration
+
+- Centralized sequencer/coordinator reset across map rebuild, match reset and actor removal.
+- Actor removal releases AI traversal state without abruptly resetting a physical lift that may still be occupied; map/match reset safely resets the lift and collider.
+- GitHub Actions passed syntax validation and 550/550 automated tests.
