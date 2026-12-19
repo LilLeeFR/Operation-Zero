@@ -354,3 +354,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - AI difficulty (Easy/Normal/Hard) and HUD size (80–120%) are now persistent settings. AI difficulty applies to match AI on the next match; Zombies retain their wave-defined stats.
 - Cloudflare reports Worker version 200 at 100% traffic (created 2026-12-19 02:13:15 UTC). The API metadata does not expose the source commit hash, so exact source-to-deployment correspondence is not claimed.
 - Browser Rendering remains rate-limited until its stated retry wait elapses. Physical GPU, controller, accessibility and real-device checks remain open.
+
+
+## Stage 22 — keyboard rebinding implemented
+- Added a persistent keyboard layout editor for 13 gameplay actions: forward/back/left/right, jump, sprint, crouch, reload, switch weapon, interact, tactical, lethal and pause.
+- Each action can be rebound from Settings; duplicate assignments are rejected with a clear conflict message. Escape cancels a pending remap. A one-click reset restores the default WASD layout.
+- First-person movement, jump, sprint/crouch, weapon/equipment actions and pause now read the saved key map. Existing mouse and controller input paths remain in place.
+- Added five unit tests and source integration checks; export manifest now contains 65 unique files.

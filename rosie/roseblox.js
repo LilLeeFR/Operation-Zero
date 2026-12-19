@@ -31,6 +31,7 @@ class FirstPersonPlayer {
     this.yaw = this.camera.rotation.y || 0;
     this.pitch = this.camera.rotation.x || 0;
     this.keys = new Set();
+    this.keyboardBindings = options.keyboardBindings || { forward: 'KeyW', backward: 'KeyS', left: 'KeyA', right: 'KeyD', jump: 'Space', sprint: 'ShiftLeft', crouch: 'ControlLeft', pause: 'Escape' };
     this.controller = { moveX: 0, moveY: 0, lookX: 0, lookY: 0, actions: {} };
     this.mouseDX = 0;
     this.mouseDY = 0;
@@ -40,8 +41,8 @@ class FirstPersonPlayer {
 
     this._keydown = event => {
       if (!this.enabled) return;
-      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.code)) event.preventDefault();
-      if (event.code === 'Escape') {
+      if (event.code === this.keyboardBindings.jump || event.code === this.keyboardBindings.pause) event.preventDefault();
+      if (event.code === this.keyboardBindings.pause) {
         this.active = false;
         this.keys.clear();
       }
@@ -157,10 +158,10 @@ class FirstPersonPlayer {
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
 
-    const keyForward = (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0)
-      - (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0);
-    const keySide = (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0)
-      - (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0);
+    const keyForward = (this.keys.has(this.keyboardBindings.forward) ? 1 : 0)
+      - (this.keys.has(this.keyboardBindings.backward) ? 1 : 0);
+    const keySide = (this.keys.has(this.keyboardBindings.right) ? 1 : 0)
+      - (this.keys.has(this.keyboardBindings.left) ? 1 : 0);
     const forward = clamp(keyForward + (this.controller.moveY || 0), -1, 1);
     const side = clamp(keySide + (this.controller.moveX || 0), -1, 1);
     const rawLength = Math.hypot(forward, side);
@@ -174,8 +175,8 @@ class FirstPersonPlayer {
     const rightZ = -Math.sin(this.yaw);
     const moveX = forwardX * normForward + rightX * normSide;
     const moveZ = forwardZ * normForward + rightZ * normSide;
-    const isCrouching = this.keys.has('ControlLeft') || this.keys.has('ControlRight') || actions.crouch;
-    const isSprinting = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight') || actions.sprint;
+    const isCrouching = this.keys.has(this.keyboardBindings.crouch) || actions.crouch;
+    const isSprinting = this.keys.has(this.keyboardBindings.sprint) || actions.sprint;
     const speed = isCrouching ? this.walkSpeed * 0.55 : isSprinting ? this.runSpeed : this.walkSpeed;
     const dx = moveX * speed * inputMagnitude * step;
     const dz = moveZ * speed * inputMagnitude * step;
@@ -189,7 +190,7 @@ class FirstPersonPlayer {
     this.velocity.x = step > 0 ? (this.position.x - oldX) / step : 0;
     this.velocity.z = step > 0 ? (this.position.z - oldZ) / step : 0;
 
-    const jumpDown = this.keys.has('Space') || Boolean(actions.jump);
+    const jumpDown = this.keys.has(this.keyboardBindings.jump) || Boolean(actions.jump);
     const oldY = this.position.y;
     if (this.grounded && this.velocity.y <= 0) {
       const stillSupported = this.world.colliders.some(bounds =>

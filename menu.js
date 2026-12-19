@@ -8,6 +8,7 @@ import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQ
 import { audioSystem } from './audio-system.js';
 import { getGraphicsSettings, setGraphicsSetting, applyHudScale } from './settings-system.js';
 import { getAIDifficultySettings, setAIDifficulty } from './ai-settings.js';
+import { KEYBOARD_ACTIONS, getKeyboardBindings, setKeyboardBinding, resetKeyboardBindings, beginKeyboardRemap, cancelKeyboardRemap, getKeyboardRemapping, formatKeyCode } from './keyboard-settings.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
 import { OPERATORS, getSelectedOperator, setSelectedOperator } from './operator-system.js';
 
@@ -75,6 +76,7 @@ function settingsHtml() {
   const audio = audioSystem.getSettings();
   const graphics = getGraphicsSettings();
   const aiSettings = getAIDifficultySettings();
+  const keyboardBindings = getKeyboardBindings();
   const recoveryStatus = getSaveRecoveryStatus();
   const recoveryText = recoveryStatus === 'backup-restored' ? 'LAST VALID BACKUP RESTORED · ORIGINAL SOURCE PRESERVED' : recoveryStatus === 'source-preserved-new-profile' ? 'UNRECOGNIZED SAVE PRESERVED · A NEW PROFILE WAS CREATED' : recoveryStatus === 'storage-unavailable' ? 'BROWSER STORAGE UNAVAILABLE · PROGRESS MAY NOT PERSIST' : getSaveRecoveryData() ? 'ORIGINAL SAVE SOURCE PRESERVED · CURRENT PROFILE ACTIVE' : 'SAVE SYSTEM READY · AUTOMATIC BACKUPS ENABLED';
   const recoveryButton = getSaveRecoveryData() ? '<button class="remap-btn" id="save-recovery-export" type="button">DOWNLOAD PRESERVED ORIGINAL SAVE DATA</button>' : '';
@@ -82,6 +84,7 @@ function settingsHtml() {
     const index = settings.mapping[action];
     return `<button class="remap-btn" type="button" data-remap="${action}">${label}: ${BUTTON_NAMES[index] || `BUTTON ${index}`} · REMAP</button>`;
   }).join('');
+  const keyboardMappings = Object.entries(KEYBOARD_ACTIONS).map(([action, label]) => `<button class="remap-btn" type="button" data-key-remap="${action}">${label}: ${formatKeyCode(keyboardBindings[action])} · REMAP</button>`).join('');
   return `<div class="controller-settings">
     <p class="note">STAGE 20 · SAVING AND SETTINGS · COMPLETE</p>
     <h3>GRAPHICS</h3>
@@ -96,6 +99,11 @@ function settingsHtml() {
     <div class="setting-row"><label for="audio-ambience">ENVIRONMENT AMBIENCE</label><input id="audio-ambience" type="range" min="0" max="1" step="0.05" value="${audio.ambience}"><output id="audio-ambience-value" class="setting-value">${Math.round(audio.ambience * 100)}%</output></div>
     <div class="setting-row"><label for="audio-muted">MUTE ALL AUDIO</label><input id="audio-muted" type="checkbox" ${audio.muted ? 'checked' : ''}><span class="setting-value">${audio.muted ? 'ON' : 'OFF'}</span></div>
     <button class="remap-btn" id="audio-preview" type="button">PREVIEW WEAPON SOUND</button>
+    <h3>KEYBOARD CONFIGURATION</h3>
+    <p>Choose REMAP, then press the key you want to use. Duplicate assignments are blocked. Press Escape to cancel a remap.</p>
+    <div class="remap-list">${keyboardMappings}</div>
+    <button class="remap-btn" id="keyboard-reset" type="button">RESTORE DEFAULT KEYBOARD CONTROLS</button>
+    <p id="keyboard-remap-hint" class="range-note">Default keyboard layout is active.</p>
     <h3>CONTROLLER CONFIGURATION</h3>
     <p id="controller-settings-status">${controllerInput.getStatus()}</p>
     <p>Connect an Xbox-compatible controller by USB or Bluetooth. Menu focus remains available with keyboard and mouse.</p>
@@ -555,6 +563,7 @@ function bindSettings() {
   const graphicsQuality = $('graphics-quality');
   const hudScale = $('hud-scale');
   const aiDifficulty = $('ai-difficulty');
+  const keyboardReset = $('keyboard-reset');
   const recoveryExport = $('save-recovery-export');
   const audioControls = ['master', 'effects', 'ambience'].map(name => ({
     name,
@@ -619,6 +628,51 @@ function bindSettings() {
     controllerInput.setSetting('invertY', invertY.checked);
     invertY.nextElementSibling.textContent = invertY.checked ? 'ON' : 'OFF';
   });
+  const updateKeyboardButtons = () => {
+    $('panel-body').querySelectorAll('[data-key-remap]').forEach(button => {
+      const action = button.dataset.keyRemap;
+      button.textContent = `${KEYBOARD_ACTIONS[action]}: ${formatKeyCode(getKeyboardBindings()[action])} · REMAP`;
+    });
+  };
+  $('panel-body').querySelectorAll('[data-key-remap]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.dataset.keyRemap;
+      if (controllerInput.remappingAction) controllerInput.cancelRemap();
+      beginKeyboardRemap(action);
+      $('keyboard-remap-hint').textContent = `PRESS A KEY FOR ${KEYBOARD_ACTIONS[action]} · ESC TO CANCEL`;
+    });
+  });
+  const onKeyboardRemap = event => {
+    const action = getKeyboardRemapping();
+    if (!action) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.code === 'Escape') {
+      cancelKeyboardRemap();
+      $('keyboard-remap-hint').textContent = 'KEYBOARD REMAP CANCELLED';
+      return;
+    }
+    if (['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight','CapsLock','NumLock','ScrollLock'].includes(event.code)) {
+      $('keyboard-remap-hint').textContent = 'THAT KEY CANNOT BE ASSIGNED · PRESS A DIFFERENT KEY';
+      return;
+    }
+    const result = setKeyboardBinding(action, event.code);
+    if (!result.ok) {
+      $('keyboard-remap-hint').textContent = `${formatKeyCode(event.code)} IS ALREADY ASSIGNED TO ${KEYBOARD_ACTIONS[result.conflict]} · CHOOSE ANOTHER KEY`;
+      return;
+    }
+    $('keyboard-remap-hint').textContent = `${KEYBOARD_ACTIONS[action]} ASSIGNED TO ${formatKeyCode(event.code)}`;
+    updateKeyboardButtons();
+  };
+  addEventListener('keydown', onKeyboardRemap, true);
+  settingsUnsubscribers.push(() => removeEventListener('keydown', onKeyboardRemap, true));
+  keyboardReset?.addEventListener('click', () => {
+    if (getKeyboardRemapping()) cancelKeyboardRemap();
+    resetKeyboardBindings();
+    updateKeyboardButtons();
+    $('keyboard-remap-hint').textContent = 'DEFAULT KEYBOARD CONTROLS RESTORED';
+    toast('DEFAULT KEYBOARD CONTROLS RESTORED');
+  });
   $('panel-body').querySelectorAll('[data-remap]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.remap;
@@ -681,6 +735,11 @@ function select(i) {
 function back() {
   if (confirmOpen) {
     closeResetConfirmation(false);
+    return;
+  }
+  if (getKeyboardRemapping()) {
+    cancelKeyboardRemap();
+    $('keyboard-remap-hint').textContent = 'KEYBOARD REMAP CANCELLED';
     return;
   }
   if (controllerInput?.remappingAction) {

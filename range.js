@@ -16,6 +16,7 @@ import { audioSystem } from './audio-system.js';
 import { CombatFeed } from './ui-system.js';
 import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
+import { getKeyboardBindings } from './keyboard-settings.js';
 
 const $ = id => document.getElementById(id);
 
@@ -270,7 +271,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const player = await world.addPlayer({
     camera, canvas, feet: [activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z], height: 1.8, radius: 0.32,
     view: 'first', speed: 5.2, runSpeed: 8, jumpSpeed: 6.25,
-    sensitivity: 0.0022, touch: false, lockPointer: true,
+    sensitivity: 0.0022, touch: false, lockPointer: true, keyboardBindings: getKeyboardBindings(),
   });
   const basePlayerSpeed = player.walkSpeed;
   const basePlayerRunSpeed = player.runSpeed;
@@ -1579,18 +1580,20 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const onContextMenu = event => { if (running) event.preventDefault(); };
   const onWeaponKeyDown = event => {
     if (!running || pauseShown || event.repeat) return;
-    if (event.code === 'KeyR') keyboardReload = true;
-    if (event.code === 'KeyQ') keyboardSwitch = true;
-    if (event.code === 'KeyE') keyboardInteract = true;
-    if (event.code === 'KeyG') keyboardTactical = true;
-    if (event.code === 'KeyF') keyboardLethal = true;
+    const keys = getKeyboardBindings();
+    if (event.code === keys.reload) keyboardReload = true;
+    if (event.code === keys.switchWeapon) keyboardSwitch = true;
+    if (event.code === keys.interact) keyboardInteract = true;
+    if (event.code === keys.tactical) keyboardTactical = true;
+    if (event.code === keys.lethal) keyboardLethal = true;
   };
   const onWeaponKeyUp = event => {
-    if (event.code === 'KeyR') keyboardReload = false;
-    if (event.code === 'KeyQ') keyboardSwitch = false;
-    if (event.code === 'KeyE') keyboardInteract = false;
-    if (event.code === 'KeyG') keyboardTactical = false;
-    if (event.code === 'KeyF') keyboardLethal = false;
+    const keys = getKeyboardBindings();
+    if (event.code === keys.reload) keyboardReload = false;
+    if (event.code === keys.switchWeapon) keyboardSwitch = false;
+    if (event.code === keys.interact) keyboardInteract = false;
+    if (event.code === keys.tactical) keyboardTactical = false;
+    if (event.code === keys.lethal) keyboardLethal = false;
   };
   addEventListener('mousedown', onMouseDown);
   addEventListener('mouseup', onMouseUp);

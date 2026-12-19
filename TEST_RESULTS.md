@@ -288,3 +288,8 @@
 - Node.js 20 syntax validation: passed.
 - Automated tests: **51 passed, 0 failed**.
 - Includes the new AI difficulty settings and source integration checks, complete 64-entry manifest integrity, and accurate in-game feature status.
+
+## Keyboard rebinding test coverage
+- Added tests for the 13-action default map, saved preference loading, malformed/duplicate normalization, conflict rejection, cancellation, reset and readable key labels.
+- Added source integration guards for movement/jump/pause, weapon and interaction bindings, and the Settings remap UI.
+- Physical keyboard/device behavior still needs live-browser verification.

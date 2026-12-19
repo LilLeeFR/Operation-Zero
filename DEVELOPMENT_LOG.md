@@ -376,3 +376,9 @@ Stage 19 — UI polish.
 - AI difficulty integration test run 50430110859 passed all 51 automated tests with Node.js 20 syntax validation. Updated the in-game Information panel so it no longer claims difficulty selection is unfinished.
 
 - Latest docs/feature CI run 50430194737 passed 51 tests, zero failures, and Node.js 20 syntax validation. Cloudflare deployment metadata reports Worker version 200 at 100% traffic; the API does not expose its source commit hash.
+
+## Stage 22 — keyboard remapping
+- Added keyboard-settings.js with defaults, normalization, persistence, readable labels, conflict prevention and reset/cancel behavior.
+- Added Settings remap buttons and capture-phase key assignment so menu navigation does not also trigger while assigning.
+- Wired saved keys into first-person movement, jump, sprint/crouch, reload, weapon switch, interaction, tactical/lethal equipment and pause.
+- Added tests and updated the GAME CODE export manifest.

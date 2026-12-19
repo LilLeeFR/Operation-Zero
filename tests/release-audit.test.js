@@ -80,6 +80,8 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
 
   const requiredExportFiles = [
     'ai-settings.js',
+    'keyboard-settings.js',
+    'tests/keyboard-settings.test.js',
     'tests/ai-settings.test.js',
     'project-export.js',
     '.github/workflows/verify.yml',
@@ -110,7 +112,7 @@ test('complete GAME CODE manifest contains unique existing repository files', ()
   const manifest = checkpoint.match(/export const PROJECT_FILES = \[([\s\S]*?)\n\];/);
   assert.ok(manifest, 'Project export manifest is declared');
   const paths = [...manifest[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
-  assert.equal(paths.length, 64);
+  assert.equal(paths.length, 65);
   assert.equal(new Set(paths).size, paths.length, 'Manifest paths are unique');
   for (const file of paths) {
     assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
@@ -134,4 +136,20 @@ test('AI difficulty settings are wired to all match AI resets and preserve Zombi
   assert.equal(constructors.length, 3, 'Initial match creation and both match reset paths use saved difficulty');
   assert.match(menu, /id="ai-difficulty"/);
   assert.match(menu, /setAIDifficulty\(aiDifficulty\.value\)/);
+});
+
+test('keyboard bindings are wired into movement, gameplay actions and settings remapping', () => {
+  const settings = fs.readFileSync(path.join(root, 'keyboard-settings.js'), 'utf8');
+  const player = fs.readFileSync(path.join(root, 'rosie/roseblox.js'), 'utf8');
+  const range = fs.readFileSync(path.join(root, 'range.js'), 'utf8');
+  const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
+  assert.match(settings, /DEFAULT_KEYBOARD_BINDINGS/);
+  assert.match(player, /this\.keys\.has\(this\.keyboardBindings\.forward\)/);
+  assert.match(player, /this\.keys\.has\(this\.keyboardBindings\.jump\)/);
+  assert.match(player, /this\.keys\.has\(this\.keyboardBindings\.pause\)/);
+  assert.match(range, /event\.code === keys\.reload/);
+  assert.match(range, /event\.code === keys\.interact/);
+  assert.match(range, /keyboardBindings: getKeyboardBindings\(\)/);
+  assert.match(menu, /data-key-remap/);
+  assert.match(menu, /setKeyboardBinding\(action, event\.code\)/);
 });
