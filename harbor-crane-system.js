@@ -39,6 +39,33 @@ export class HarborCraneSystem {
     return this.snapshot();
   }
 
+  setReplayState(events, timeMs, controlId = 'harbor-crane-markers') {
+    if (!this.available || !Array.isArray(events) || !Number.isFinite(timeMs)) return false;
+    this.reset();
+    let cursor = 0;
+    for (const event of events) {
+      if (!Number.isFinite(event?.timeMs) || event.timeMs > timeMs) break;
+      if (event.type !== 'environment-control' || event.data?.id !== controlId) continue;
+      const eventTime = Math.max(cursor, event.timeMs);
+      this.advanceReplayState((eventTime - cursor) / 1000);
+      this.active = Boolean(event.data.active);
+      cursor = eventTime;
+    }
+    this.advanceReplayState(Math.max(0, timeMs - cursor) / 1000);
+    return this.snapshot();
+  }
+
+  advanceReplayState(deltaSeconds) {
+    const delta = Number.isFinite(deltaSeconds) ? Math.max(0, Math.min(86400, deltaSeconds)) : 0;
+    const rotationBlend = 1 - Math.exp(-delta * this.rotationSpeed);
+    const liftBlend = 1 - Math.exp(-delta * this.liftSpeed);
+    const targetAngle = this.active ? this.activeAngle : 0;
+    const targetDrop = this.active ? this.activeDrop : 0;
+    this.angle += (targetAngle - this.angle) * rotationBlend;
+    this.loadDrop += (targetDrop - this.loadDrop) * liftBlend;
+  }
+
+
   snapshot() {
     return {
       mapId: this.mapId,
