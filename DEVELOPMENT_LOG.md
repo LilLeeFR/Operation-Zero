@@ -523,3 +523,10 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Connected settings to the menu, cinematic subtitle presentation, first-person player controls and audio system. Added `ACCESSIBILITY_STATUS.md` and regression coverage for normalization, persistence, application and routing.
 - Color-vision filters are visual approximations. No camera-shake effect currently exists; screen-reader, WCAG, color-vision user and device QA remain external.
 - GitHub Actions run 50516908714 passed Node.js 20 syntax validation and 239/239 tests (0 failed).
+
+
+## Stage 57 — Color-independent HUD and accessible interaction coverage
+- Added named progressbar semantics and live aria-valuenow/aria-valuetext updates for FFA player condition, Zombies operator condition, Archive Warden condition and training lesson progress.
+- Added explicit Blue/Red textual team score identity and tested existing named status regions/live announcements.
+- Added `tests/accessible-hud.test.js` and included it in the complete project export manifest.
+- GitHub Actions run 50517239259 passed Node.js 20 syntax validation and 244/244 tests (0 failed). Screen-reader/device verification remains external.
