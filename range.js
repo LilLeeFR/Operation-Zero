@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, ZombieAnnexFormationDirector, ZOMBIE_ANNEX_FORMATIONS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -115,6 +115,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem();
   let zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem();
   let zombieSurgeVisual = null;
+  let zombieAnnexFormations = new ZombieAnnexFormationDirector();
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -563,6 +564,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const event of events) {
       zombieProgression?.award(event.reward, event.type === 'operation-complete' ? 'annex-operation-complete' : 'annex-operation-phase');
       if (event.type === 'phase-complete') {
+        if (event.phase.id === 'contract') spawnAnnexFormation('operation-sweep', zombieWaves?.snapshot().wave || 1);
         combatFeed.announce('OPERATION PHASE COMPLETE', event.phase.name + ' · +' + event.reward + ' POINTS', 'success', 4);
         $('aim-status').textContent = event.phase.name + ' COMPLETE · +' + event.reward + ' POINTS';
       } else if (event.type === 'operation-complete') {
@@ -798,7 +800,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     agent.forward.set(player.position.x - agent.position.x, 0, player.position.z - agent.position.z).normalize();
     const visual = makeZombieModel(event.id, { x: spawn.x, y: .08, z: spawn.z }, profile);
     const bossController = profile.id === 'boss' ? new ZombieBossController(profile.maxHealth) : null;
-    const zombie = { agent, ...visual, archetype: profile.id, archetypeName: profile.name, bonusPoints: profile.bonusPoints, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown, bossController, runnerCooldown: 2.2, runnerBurstRemaining: 0, screamerCooldown: 3.5, buffRemaining: 0 };
+    const zombie = { agent, ...visual, formationId: event.formationId || null, formationRewardMultiplier: event.formationRewardMultiplier || 1, archetype: profile.id, archetypeName: profile.name, bonusPoints: profile.bonusPoints, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown, bossController, runnerCooldown: 2.2, runnerBurstRemaining: 0, screamerCooldown: 3.5, buffRemaining: 0 };
     zombies.set(event.id, zombie);
     if (profile.id === 'boss') {
       audioSystem.play('boss-spawn', { intensity: 1.2 });
@@ -813,6 +815,36 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
   }
 
+  function spawnAnnexFormation(type, wave) {
+    const formation = zombieAnnexFormations.trigger(type, wave);
+    if (!formation) return false;
+    const count = formation.count * 3;
+    for (let i = 0; i < formation.count; i++) {
+      const index = (i + 1) * 3;
+      let profile = getZombieSpawnProfile(wave, index, count);
+      if (profile.id === 'boss') profile = { id: 'regular', name: 'Containment Unit', maxHealth: 95, speed: 2.1, damage: 8, attackCooldown: 1.35, bonusPoints: 0 };
+      profile = {
+        ...profile,
+        maxHealth: Math.round(profile.maxHealth * formation.healthMultiplier),
+        speed: profile.speed * formation.speedMultiplier,
+        damage: Math.round(profile.damage * formation.damageMultiplier),
+        name: formation.name + ' · ' + profile.name,
+      };
+      spawnZombie({
+        id: formation.id + '-' + i,
+        wave,
+        index,
+        count,
+        profile,
+        formationId: formation.id,
+        formationRewardMultiplier: formation.rewardMultiplier,
+      });
+    }
+    combatFeed.announce(formation.name, formation.count + ' additional hostiles entered the Records Annex', 'warning', 4);
+    $('aim-status').textContent = formation.name + ' · ' + formation.count + ' ADDITIONAL HOSTILES';
+    return formation;
+  }
+
   function removeZombie(id, { headshot = false } = {}) {
     const zombie = zombies.get(id);
     if (!zombie) return;
@@ -823,9 +855,16 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const pointsMultiplier = zombieMatchModifier.rewardMultiplier || 1;
     const killAward = zombieProgression?.awardKill({ headshot });
     if (pointsMultiplier > 1 && killAward?.amount) zombieProgression?.award(killAward.amount * (pointsMultiplier - 1), 'modifier-bonus');
+    const formationMultiplier = zombie.formationRewardMultiplier || 1;
+    const formationBonus = formationMultiplier > 1 && killAward?.amount ? Math.round(killAward.amount * (formationMultiplier - 1)) : 0;
+    if (formationBonus) zombieProgression?.award(formationBonus, 'annex-formation-bonus');
+    if (zombie.formationId) {
+      const formationResult = zombieAnnexFormations.registerElimination(zombie.formationId, formationBonus);
+      if (formationResult?.completed) combatFeed.announce('ANNEX FORMATION CLEARED', 'All formation hostiles neutralized', 'success', 4);
+    }
     if (zombie.archetype !== 'regular') {
       zombieSpecialKills++;
-      if (zombie.bonusPoints) zombieProgression?.award(zombie.bonusPoints * pointsMultiplier, 'special-elimination');
+      if (zombie.bonusPoints) zombieProgression?.award(zombie.bonusPoints * pointsMultiplier * formationMultiplier, 'special-elimination');
     }
     audioSystem.play('elimination', { intensity: zombie.archetype === 'boss' ? 1.1 : .5 });
     combatFeed.push(zombie.archetypeName.toUpperCase() + ' NEUTRALIZED', headshot ? 'PRECISION HIT' : 'HOSTILE CONTAINMENT UNIT', 'success');
@@ -914,9 +953,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ? nearby.type === 'annex-upgrade' ? 'E / X  ·  INSTALL ' + nearby.name + '  ·  ' + nearby.cost + ' PTS' : nearby.type === 'annex-contract' ? 'E / X  ·  ' + nearby.name : nearby.type === 'annex-mission' || nearby.type === 'annex-operation-board' ? 'E / X  ·  ' + nearby.name : nearby.type === 'boss-recovery' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
     if (zombieAnnexRecovery.contract.accepted) $('zombies-interaction').textContent = 'ANNEX RECOVERY CONTRACT · ' + zombieAnnexRecovery.contract.progress + '/8 HOSTILES';
+    const formationSnapshot = zombieAnnexFormations.snapshot();
     const surgeSnapshot = zombieAnnexContainmentEvents.snapshot();
     const surgeStatus = $('zombies-surge-status');
-    if (surgeStatus) surgeStatus.textContent = surgeSnapshot.status === 'warning'
+    if (surgeStatus) surgeStatus.textContent = formationSnapshot.formationsTriggered ? 'ANNEX FORMATIONS ' + formationSnapshot.formationsCleared + '/' + formationSnapshot.formationsTriggered + ' CLEARED · ' + formationSnapshot.formationHostilesEliminated + ' ELIMINATED · ' + (surgeSnapshot.status === 'active' ? 'SURGE ACTIVE' : surgeSnapshot.status.toUpperCase()) : surgeSnapshot.status === 'warning'
       ? 'CONTAINMENT SURGE WARNING · ' + Math.ceil(surgeSnapshot.remaining) + 's'
       : surgeSnapshot.status === 'active' ? 'CONTAINMENT SURGE ACTIVE · ' + Math.ceil(surgeSnapshot.remaining) + 's'
       : surgeSnapshot.status === 'cooldown' ? 'VENT STABILIZING · ' + Math.ceil(surgeSnapshot.remaining) + 's'
@@ -1017,6 +1057,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       zombieSurgeVisual.light.color.setHex(color);
       zombieSurgeVisual.light.intensity = active ? 2.4 : warning ? 1.2 : .2;
     }
+    if (surgeState.event === 'active') spawnAnnexFormation('surge-response', currentWave);
     if (surgeState.event === 'warning') {
       $('aim-status').textContent = 'ANNEX CONTAINMENT SURGE IMMINENT · CLEAR THE MARKED VENT ZONE';
       combatFeed.announce('CONTAINMENT SURGE WARNING', 'Archive vent pressure rising · leave the marked hazard zone', 'warning', 5);
@@ -1227,7 +1268,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
-    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem(); zombieSectorBossSpawned = false;
+    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem(); zombieAnnexFormations = new ZombieAnnexFormationDirector(); zombieSectorBossSpawned = false;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
@@ -1602,6 +1643,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       annexSurgesCompleted: zombieAnnexContainmentEvents.surgesCompleted,
       annexSurgeExposureDamage: zombieAnnexContainmentEvents.exposureDamage,
       annexSurgePoints: zombieAnnexContainmentEvents.pointsEarned,
+      annexFormationsTriggered: zombieAnnexFormations.formationsTriggered,
+      annexFormationsCleared: zombieAnnexFormations.formationsCleared,
+      annexFormationHostilesEliminated: zombieAnnexFormations.formationHostilesEliminated,
+      annexFormationBonusPoints: zombieAnnexFormations.bonusPoints,
       annexMissionPoints: zombieAnnexMissions.totalReward,
       annexMasteryRewards: zombieAnnexMissions.masteryClaimed ? 2500 : 0,
       annexEliteCycles: zombieAnnexMissions.cyclesCompleted,
