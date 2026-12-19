@@ -2554,6 +2554,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       for (const secret of zombieSecretObjects.values()) { secret.cache.visible = true; secret.beacon.visible = true; secret.light.visible = true; }
       for (const objective of zombieObjectiveObjects.values()) { objective.terminal.visible = true; objective.screen.visible = true; objective.ring.visible = true; }
       for (const gate of zombieDoorMeshes.values()) gate.visible = false;
+      if (zombieRecoveryObject) for (const object of Object.values(zombieRecoveryObject)) if (object?.isObject3D) object.visible = true;
+      if (zombieOperationBoardObject) for (const object of Object.values(zombieOperationBoardObject)) if (object?.isObject3D) object.visible = true;
+      if (zombieCampaignArchiveObject) for (const object of Object.values(zombieCampaignArchiveObject)) if (object?.isObject3D) object.visible = true;
     } else buildMapGeometry(record.mapId);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
