@@ -244,7 +244,7 @@ export class AudioSystem {
 
   setAdaptiveState({ intensity = 0, weather = 'clear', precipitation = 0, wave = 0, boss = false } = {}) {
     const safeWeather = ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm', 'snow'].includes(weather) ? weather : 'clear';
-    this.adaptiveMix = Object.freeze({ intensity: clamp(intensity, 0, 1), weather: safeWeather, precipitation: clamp(precipitation, 0, 1), wave: Math.max(0, Math.floor(Number(wave) || 0)), boss: Boolean(boss) });
+    this.adaptiveMix = Object.freeze({ intensity: clamp(intensity, 0, 1), weather: safeWeather, precipitation: clamp(precipitation, 0, 1), wave: Number.isFinite(Number(wave)) ? Math.min(100000, Math.max(0, Math.floor(Number(wave)))) : 0, boss: Boolean(boss) });
     const weatherLift = safeWeather === 'thunderstorm' ? .09 : safeWeather === 'heavy-rain' ? .055 : safeWeather === 'rain' || safeWeather === 'snow' ? .025 : 0;
     const waveLift = this.scene === 'zombies' ? Math.min(.18, this.adaptiveMix.wave * .012) : 0;
     const intensityLift = this.adaptiveMix.intensity * .16;
