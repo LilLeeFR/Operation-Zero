@@ -1,5 +1,9 @@
 const finite = value => Number.isFinite(value);
-const cleanId = value => typeof value === 'string' ? value.trim().slice(0, 80) : '';
+const cleanId = value => {
+  if (typeof value !== 'string') return '';
+  const id = value.trim();
+  return id.length > 0 && id.length <= 80 ? id : '';
+};
 
 function normalizePoint(point) {
   if (!point || !finite(point.x) || !finite(point.y) || !finite(point.z)) return null;
@@ -12,15 +16,19 @@ function normalizeConnector(value) {
   const to = cleanId(value?.to);
   const entry = normalizePoint(value?.entry);
   const exit = normalizePoint(value?.exit);
-  const travelSeconds = Number(value?.travelSeconds);
+  const travelSeconds = value?.travelSeconds;
+  const flagsValid = (value?.bidirectional === undefined || typeof value.bidirectional === 'boolean') &&
+    (value?.enabled === undefined || typeof value.enabled === 'boolean') &&
+    (value?.blocked === undefined || typeof value.blocked === 'boolean');
+  const kind = value?.kind === undefined ? 'vertical' : cleanId(value.kind);
   const bidirectional = value?.bidirectional !== false;
-  if (!id || !from || !to || from === to || !entry || !exit ||
+  if (!id || !from || !to || from === to || !entry || !exit || !flagsValid || !kind ||
     !finite(travelSeconds) || travelSeconds <= 0 || travelSeconds > 600) return null;
   return Object.freeze({
     id, from, to, entry, exit, travelSeconds, bidirectional,
     enabled: value?.enabled !== false,
-    blocked: Boolean(value?.blocked),
-    kind: cleanId(value?.kind) || 'vertical',
+    blocked: value?.blocked === true,
+    kind,
   });
 }
 
@@ -54,10 +62,12 @@ export class MultiLevelNavigationGraph {
   update(id, patch = {}) {
     const key = cleanId(id);
     const current = this.connectors.get(key);
-    if (!current || !patch || typeof patch !== 'object') return false;
+    if (!current || !patch || typeof patch !== 'object' || Array.isArray(patch)) return false;
     const next = normalizeConnector({ ...current, ...patch, id: key });
     if (!next) return false;
     const changed = next.enabled !== current.enabled || next.blocked !== current.blocked ||
+      next.bidirectional !== current.bidirectional || next.kind !== current.kind ||
+      next.travelSeconds !== current.travelSeconds ||
       next.from !== current.from || next.to !== current.to ||
       next.entry.x !== current.entry.x || next.entry.y !== current.entry.y || next.entry.z !== current.entry.z ||
       next.exit.x !== current.exit.x || next.exit.y !== current.exit.y || next.exit.z !== current.exit.z;
