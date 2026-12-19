@@ -86,11 +86,26 @@ export function createMenuScene(container) {
     }
   }
   addEventListener('resize', resize);
+  const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+  resizeObserver?.observe(container);
+  let contextLost = false;
+  const onContextLost = event => {
+    event.preventDefault();
+    contextLost = true;
+  };
+  const onContextRestored = () => {
+    contextLost = false;
+    resize();
+  };
+  renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
+  renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false);
+  const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') || { matches: false };
   resize();
 
   const timer = new THREE.Timer();
   renderer.setAnimationLoop(time => {
     timer.update(time);
+    if (!shouldRenderFrame({ visible: globalThis.document?.visibilityState !== 'hidden', contextLost })) return;
     const dt = normalizeFrameDelta(timer.getDelta(), 0.1);
     const frameStart = performance.now();
     let updateDuration = 0;
@@ -98,7 +113,7 @@ export function createMenuScene(container) {
       const updateStart = performance.now();
       activeUpdate(dt);
       updateDuration = performance.now() - updateStart;
-    } else {
+    } else if (!reducedMotion.matches) {
       const elapsed = timer.getElapsed();
       const array = emberGeometry.attributes.position.array;
       for (let i = 0; i < emberCount; i++) {
@@ -127,6 +142,17 @@ export function createMenuScene(container) {
   return {
     renderer,
     getPerformanceSnapshot,
+    getRuntimeStatus() {
+      return { contextLost, reducedMotion: Boolean(reducedMotion.matches), visible: globalThis.document?.visibilityState !== 'hidden' };
+    },
+    dispose() {
+      renderer.setAnimationLoop(null);
+      removeEventListener('resize', resize);
+      resizeObserver?.disconnect();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost, false);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored, false);
+      renderer.dispose();
+    },
     setGraphicsQuality(quality) {
       const presets = { low: { pixelRatio: 1, shadows: false }, balanced: { pixelRatio: 1.35, shadows: true }, high: { pixelRatio: 1.75, shadows: true } };
       const preset = presets[quality] || presets.high;
