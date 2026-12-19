@@ -70,7 +70,7 @@ function settingsHtml() {
   const audio = audioSystem.getSettings();
   const graphics = getGraphicsSettings();
   const recoveryStatus = getSaveRecoveryStatus();
-  const recoveryText = recoveryStatus === 'backup-restored' ? 'LAST VALID BACKUP RESTORED · ORIGINAL SOURCE PRESERVED' : recoveryStatus === 'source-preserved-new-profile' ? 'UNRECOGNIZED SAVE PRESERVED · A NEW PROFILE WAS CREATED' : recoveryStatus === 'storage-unavailable' ? 'BROWSER STORAGE UNAVAILABLE · PROGRESS MAY NOT PERSIST' : 'SAVE SYSTEM READY · AUTOMATIC BACKUPS ENABLED';
+  const recoveryText = recoveryStatus === 'backup-restored' ? 'LAST VALID BACKUP RESTORED · ORIGINAL SOURCE PRESERVED' : recoveryStatus === 'source-preserved-new-profile' ? 'UNRECOGNIZED SAVE PRESERVED · A NEW PROFILE WAS CREATED' : recoveryStatus === 'storage-unavailable' ? 'BROWSER STORAGE UNAVAILABLE · PROGRESS MAY NOT PERSIST' : getSaveRecoveryData() ? 'ORIGINAL SAVE SOURCE PRESERVED · CURRENT PROFILE ACTIVE' : 'SAVE SYSTEM READY · AUTOMATIC BACKUPS ENABLED';
   const recoveryButton = getSaveRecoveryData() ? '<button class="remap-btn" id="save-recovery-export" type="button">DOWNLOAD PRESERVED ORIGINAL SAVE DATA</button>' : '';
   const mappings = Object.entries(REMAP_LABELS).map(([action, label]) => {
     const index = settings.mapping[action];
