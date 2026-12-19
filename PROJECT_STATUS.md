@@ -1,3 +1,9 @@
+## Stage 22 — Source browser and ZIP export verification passed
+- Added `project-export.js` with guarded sequential source loading and a dependency-free UTF-8 ZIP writer using stored entries and CRC-32 checksums.
+- GAME CODE now provides a manifest-backed source-file picker and preview, selected-file copy/download, complete project ZIP download, and the existing full text export.
+- GitHub Actions run `50427865918` passed on commit `ca3d0f4f676b79a7714e5a7a40244bcfe36924ea`: Node.js 20 syntax validation and all 39 automated tests passed (39 passed, 0 failed).
+- Browser runtime, screen-reader behavior, physical controller, live Cloudflare deployment and real-device performance remain unverified. Stage 22 remains open.
+
 ## Stage 22 — In-game source browser and ZIP export (CI pending)
 - Added `project-export.js` with guarded sequential source loading and a dependency-free UTF-8 ZIP writer using stored entries and CRC-32 checksums.
 - Replaced the one-action GAME CODE menu entry with a source browser, read-only file preview, selected-file copy, selected-file download, complete project ZIP download and the existing full text export.
