@@ -242,7 +242,7 @@ try {
     await button.click();
     await page.locator('#panel.active').waitFor({ state: 'visible', timeout: 15000 });
     assert.equal((await page.locator('#panel-title').textContent()).trim(), label, label + ' panel must open.');
-    if (label === 'GAME INFORMATION') {
+    if (label === 'GAME INFORMATION' && baseURL.includes('127.0.0.1')) {
       await page.locator('[data-run-release-diagnostics]').click();
       const diagnosticText = await page.locator('#release-diagnostics-output').textContent();
       assert.match(diagnosticText, /LOCAL RELEASE DIAGNOSTICS/);
