@@ -33,9 +33,9 @@ test('Floodgate access gate is physically built, collision-aware and controlled 
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /new MapAccessSystem\(activeMap\.id\)/);
   assert.match(range, /buildFloodgateAccessGate\(\)/);
-  assert.match(range, /world\.addStaticMesh\(floodgateGate\.panel\)/);
+  assert.match(range, /world\.addStaticMesh\(panel\)/);
   assert.match(range, /world\.colliders\.splice\(colliderIndex, 1\)/);
-  assert.match(range, /setFloodgateGateOpen\(result\.active\)/);
+  assert.match(range, /applyFloodgateGateState\(result\.active\)/);
   assert.match(range, /updateFloodgateGateAnimation\(dt\)/);
   assert.match(range, /floodgateGate\.panel\.position\.y/);
   assert.match(range, /applyReplayMapControlState\(timeMs\)/);
