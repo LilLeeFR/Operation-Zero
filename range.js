@@ -628,6 +628,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (event.type === 'wave-start') { applyZombieChallengeEvent('wave-reach', event.wave); audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; combatFeed.announce('WAVE ' + event.wave, 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2); }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
+        const pointsMultiplier = zombieMatchModifier.rewardMultiplier || 1;
         if (pointsMultiplier > 1 && bonus?.amount) zombieProgression?.award(bonus.amount * (pointsMultiplier - 1), 'modifier-bonus');
         applyZombieChallengeEvent('wave');
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
