@@ -65,6 +65,7 @@ test('GAME CODE menu exports every checkpoint-manifest file and uses clipboard/d
     'tests/device-settings.test.js',
     'tests/release-audit.test.js',
     'tests/graphics-settings.test.js',
+    'tests/ui-integrity.test.js',
   ];
   for (const file of requiredExportFiles) {
     assert.ok(checkpoint.includes("'" + file + "'"), 'Export manifest missing ' + file);
