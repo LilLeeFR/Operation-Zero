@@ -1,4 +1,12 @@
-## Stage 22 — Current verified development checkpoint
+## Current project audit — 2026-12-19
+- Development stages 1–38 have committed implementations recorded in `checkpoint.js`; Stage 38's repeatable Annex mission terminal, elite rotation accounting, cumulative mission totals and one-time persistent Containment Crest unlock were specifically corrected during the current audit.
+- Latest Stage 38 gameplay verification: GitHub Actions run `50440534910`, Node.js 20 syntax validation and 123/123 tests passed. The subsequent checkpoint/documentation audit passed in run `50440596076`.
+- Stage 39 has not started. Do not label it complete or treat documentation/release packaging as gameplay implementation.
+- Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
+- Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader and keyboard-only review, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch, and exact source-to-deployment correspondence. These cannot be honestly closed by Node tests or a simulated Gamepad API.
+- Feature polish still open: bespoke weapon-specific first-person meshes/animations and extended balance review. Existing procedural first-person view models are implemented; the earlier blanket claim that weapon view models are unavailable is stale.
+
+## Historical Stage 22 verification records (retain as historical evidence)
 - **45 original fictional weapon profiles** are integrated: 43 primary and 2 secondary. Five starter platforms plus 40 level-gated rewards unlock the complete catalog by Player Level 50.
 - **Six original operator identities** are selectable and saved in the browser profile. The selection appears in Player Profile and the in-game combat HUD; the menu cards expose accessible pressed state and keyboard/controller focus.
 - **GAME CODE** provides a manifest-backed source browser, per-file preview/copy/download, complete text export and dependency-free ZIP export.
