@@ -341,8 +341,22 @@ function bindGunsmith() {
   refresh();
 }
 
-const mapOptionsHtml = MAP_SELECT_OPTIONS.map(map => `<option value="${map.id}">${map.name} · ${map.theme || map.type}</option>`).join('');
-const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-picker-label" for="map-select">COMBAT MAP</label><select class="map-picker" id="map-select" aria-describedby="map-selection-description">${mapOptionsHtml}</select><p class="range-note" id="map-selection-description" role="status" aria-live="polite" aria-atomic="true">TRAINING COMPOUND · TRAINING ONLY</p><p>Every combat mode is a solo match against computer-controlled opponents. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents. Zombies is a separate endless survival arena with escalating waves.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><button class="btn" data-deploy-mode="search-destroy" type="button">SEARCH AND DESTROY · 4 ROUND WINS</button><button class="btn" data-deploy-mode="gun-game" type="button">GUN GAME · 8 WEAPON TIERS</button><label class="map-picker-label" for="zombie-modifier">ZOMBIES MATCH MODIFIER</label><select class="map-picker" id="zombie-modifier">${ZOMBIE_MATCH_MODIFIERS.map(item => `<option value="${item.id}">${item.name}</option>`).join('')}</select><p class="modifier-description" id="zombie-modifier-description">${ZOMBIE_MATCH_MODIFIERS[0].description}</p><button class="btn" data-deploy-mode="zombies" type="button">ZOMBIES · ENDLESS SURVIVAL</button><p class="range-note">Capture and hold objectives to score. Search and Destroy has alternating attack/defend rounds, planting and defusing. Gun Game advances your weapon after each elimination. Zombies sends escalating enemy waves into the Quarantine Yard; survive as long as possible. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X reload / interact · R reload · E interact · Y / Q switch · LB / G tactical · RB / F lethal · MENU / ESC pause.</p>`;
+const DEPLOY_MODE_OPTIONS = Object.freeze([
+  { id: 'training', label: 'TRAINING COMPOUND', description: 'Open the guided practice compound to learn controls, movement and the interface.' },
+  { id: 'ffa', label: 'FREE-FOR-ALL · 4 RIVALS', description: 'Solo match against four AI rivals; each participant competes for the highest individual score.' },
+  { id: 'tdm', label: 'TEAM DEATHMATCH · 3v3', description: 'Blue and Red AI teams compete for the highest team score.' },
+  { id: 'domination', label: 'DOMINATION · 3 ZONES', description: 'Capture and hold three marked zones to build team score.' },
+  { id: 'hardpoint', label: 'HARDPOINT · ROTATING ZONE', description: 'Compete to control a single active zone as its location rotates.' },
+  { id: 'kill-confirmed', label: 'KILL CONFIRMED · DOG TAGS', description: 'Collect confirmation tags after eliminations and deny the opposing team its tags.' },
+  { id: 'king-of-hill', label: 'KING OF THE HILL · CENTRAL HOLD', description: 'Hold the central control area to accumulate team score.' },
+  { id: 'search-destroy', label: 'SEARCH AND DESTROY · 4 ROUND WINS', description: 'Round-based objective mode with alternating objectives and a match decided by round wins.' },
+  { id: 'gun-game', label: 'GUN GAME · 8 WEAPON TIERS', description: 'Advance through eight fictional equipment tiers as match score is earned.' },
+  { id: 'zombies', label: 'ZOMBIES · ENDLESS SURVIVAL', description: 'Survive escalating hostile waves in the Quarantine Yard; the selected modifier changes run conditions.' },
+]);
+const mapOptionsHtml = MAP_SELECT_OPTIONS.map(map => `<option value="${map.id}">${map.name} · ${map.type}</option>`).join('');
+const deployModeButtonsHtml = DEPLOY_MODE_OPTIONS.map(mode => `<button class="btn" data-deploy-mode="${mode.id}" type="button" aria-label="Launch ${mode.label.toLowerCase()}" aria-describedby="mode-description-${mode.id}">${mode.label}</button><span class="sr-only" id="mode-description-${mode.id}">${mode.description}</span>`).join('');
+const playHtml = () => `<section class="deployment-selection" aria-labelledby="deployment-selection-title"><h2 id="deployment-selection-title" class="sr-only">Match deployment selection</h2><p class="note">SELECT DEPLOYMENT</p><label class="map-picker-label" for="map-select">COMBAT MAP</label><select class="map-picker" id="map-select" aria-describedby="map-selection-status">${mapOptionsHtml}</select><p class="map-selection-status" id="map-selection-status" role="status" aria-live="polite" aria-atomic="true">${MAP_SELECT_OPTIONS[0].name} · ${MAP_SELECT_OPTIONS[0].description}</p><p>Every combat mode is a solo match against computer-controlled opponents. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents. Zombies is a separate endless survival arena with escalating waves.</p><div class="deployment-mode-group" role="group" aria-label="Available game modes">${deployModeButtonsHtml}</div><label class="map-picker-label" for="zombie-modifier">ZOMBIES MATCH MODIFIER</label><select class="map-picker" id="zombie-modifier" aria-describedby="zombie-modifier-description">${ZOMBIE_MATCH_MODIFIERS.map(item => `<option value="${item.id}">${item.name}</option>`).join('')}</select><p class="modifier-description" id="zombie-modifier-description" role="status" aria-live="polite" aria-atomic="true">${ZOMBIE_MATCH_MODIFIERS[0].description}</p><p class="range-note">Capture and hold objectives to score. Search and Destroy uses alternating objective rounds. Gun Game advances through weapon tiers. Zombies sends escalating enemy waves into the Quarantine Yard; survive as long as possible. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X reload / interact · R reload · E interact · Y / Q switch · LB / G tactical · RB / F lethal · MENU / ESC pause.</p></section>`;
+
 
 function zombiesCareerHtml() {
   const save = loadSave();
@@ -1083,6 +1097,15 @@ function select(i) {
   };
   mapSelect?.addEventListener('change', updateMapDescription);
   updateMapDescription();
+  const mapSelect = $('map-select');
+  if (mapSelect) {
+    const updateMapDescription = () => {
+      const selected = MAP_SELECT_OPTIONS.find(item => item.id === mapSelect.value) || MAP_SELECT_OPTIONS[0];
+      $('map-selection-status').textContent = selected.name + ' · ' + selected.description;
+    };
+    mapSelect.addEventListener('change', updateMapDescription);
+    updateMapDescription();
+  }
   const modifierSelect = $('zombie-modifier');
   if (modifierSelect) modifierSelect.addEventListener('change', () => {
     const selected = ZOMBIE_MATCH_MODIFIERS.find(item => item.id === modifierSelect.value) || ZOMBIE_MATCH_MODIFIERS[0];
