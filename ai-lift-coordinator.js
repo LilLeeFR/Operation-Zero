@@ -67,7 +67,13 @@ export class AILiftCoordinator {
 
   waitForClearance(agent, liftSystem) {
     if (!agent || agent.id !== this.agentId || !liftSystem?.lift || this.riderId === agent.id) return false;
-    const point = this.state === AI_LIFT_STATES.APPROACH_UPPER_PLATFORM || this.state === AI_LIFT_STATES.WAIT_UPPER
+    const upperStates = [
+      AI_LIFT_STATES.APPROACH_UPPER,
+      AI_LIFT_STATES.UPPER_DWELL,
+      AI_LIFT_STATES.WAIT_UPPER,
+      AI_LIFT_STATES.APPROACH_UPPER_PLATFORM,
+    ];
+    const point = upperStates.includes(this.state)
       ? this.upperLandingPoint(liftSystem) : this.lowerCallPoint(liftSystem);
     this.setGoal(agent, point);
     return true;
