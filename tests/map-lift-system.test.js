@@ -158,7 +158,7 @@ test('live Blacksite lift carries grounded player riders, pauses for AI and sync
   assert.ok(range.includes('new MapLiftSystem(activeMap.id)'));
   assert.ok(range.includes('function buildMapLift()'));
   assert.ok(range.includes('world.addStaticMesh(platform)'));
-  assert.ok(range.includes('mapLiftVisual.collider.setFromObject(mapLiftVisual.platform)'));
+  assert.ok(range.includes('syncLiftPlatformCollider(mapLiftVisual.platform, mapLiftVisual.collider, currentY)'));
   assert.ok(range.includes('player.grounded'));
   assert.ok(range.includes('player.position.y += state.deltaY'));
   assert.ok(range.includes('aiBlocking = [...enemies.values()]'));
