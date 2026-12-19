@@ -192,3 +192,31 @@ test('Foundry maintenance lift has a complete independent travel and replay life
   assert.ok(replay.currentY > lift.lift.lowY && replay.currentY < lift.lift.highY);
   assert.equal(lift.reset().atBottom, true);
 });
+
+test('Blacksite and Foundry lift replay events are isolated by unique connector ID', () => {
+  const blacksite = new MapLiftSystem('blacksite');
+  const foundry = new MapLiftSystem('foundry');
+  const mixedEvents = [
+    { timeMs: 0, type: 'map-lift', data: { id: 'foundry-maintenance-lift', targetY: foundry.lift.highY } },
+    { timeMs: 0, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: blacksite.lift.highY } },
+  ];
+  const blacksiteState = blacksite.setReplayState(mixedEvents, 1000);
+  const foundryState = foundry.setReplayState(mixedEvents, 1000);
+  assert.ok(blacksiteState.currentY > blacksite.lift.lowY);
+  assert.ok(foundryState.currentY > foundry.lift.lowY);
+  assert.notEqual(blacksiteState.currentY, foundryState.currentY);
+  assert.equal(new MapLiftSystem('harbor').setReplayState(mixedEvents, 1000), false);
+});
+
+test('map-specific lift instances never share travel, occupancy or reset state', () => {
+  const blacksite = new MapLiftSystem('blacksite');
+  const foundry = new MapLiftSystem('foundry');
+  foundry.call();
+  foundry.update(0.1, { blocked: true });
+  assert.equal(foundry.snapshot().blocked, true);
+  assert.equal(blacksite.snapshot().blocked, false);
+  assert.equal(blacksite.snapshot().atBottom, true);
+  foundry.reset();
+  assert.equal(foundry.snapshot().atBottom, true);
+  assert.equal(blacksite.snapshot().atBottom, true);
+});
