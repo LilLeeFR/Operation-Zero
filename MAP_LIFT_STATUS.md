@@ -63,3 +63,10 @@
 - When a route becomes unavailable, actor ownership is retained; when the connector reopens, the adapter can start again without replacing the AI actor.
 - Invalid adapter statuses and failed adapter starts are surfaced as explicit blocked reasons.
 - GitHub Actions [50539617990](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539617990) passed syntax validation and 540/540 tests.
+
+## Stage 96 — physical lift clearance validation
+
+- Added reusable shaft footprint and platform support tests for both authored lifts.
+- Shaft occupancy includes a 0.12-unit safety margin; platform rider support uses an inset surface to avoid carrying actors who are merely near the platform.
+- Both upper landings meet the platform edge, overlap across the full platform depth and match the lift's upper travel height.
+- GitHub Actions [50539776657](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539776657) passed syntax validation and 543/543 tests.
