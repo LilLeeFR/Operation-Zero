@@ -31,7 +31,7 @@ function cleanActor(actor) {
   if (Array.isArray(actor)) {
     if (actor.length < 7) return null;
     const id = textValue(actor[0], 24);
-    return id ? [id, textValue(actor[1], 12), quantize(actor[2]), quantize(actor[3]), quantize(actor[4]), quantizeAngle(actor[5]), textValue(actor[6], 16)] : null;
+    return id ? [id, textValue(actor[1], 12), quantize(actor[2]), quantize(actor[3]), quantize(actor[4]), quantizeAngle(actor[5]), textValue(actor[6], 16), quantizeAngle(actor[7])] : null;
   }
   const id = textValue(actor.id, 24);
   if (!id) return null;
@@ -44,6 +44,7 @@ function cleanActor(actor) {
     quantize(position.z),
     quantizeAngle(actor.yaw),
     textValue(actor.state, 16),
+    quantizeAngle(actor.pitch),
   ];
 }
 
