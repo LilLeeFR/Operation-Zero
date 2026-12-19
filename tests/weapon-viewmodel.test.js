@@ -32,7 +32,7 @@ test('all 45 weapons receive stable individual visual signatures and color/mater
   assert.equal(profiles.length, 45);
   assert.equal(new Set(profiles.map(profile => profile.signature)).size, 45);
   assert.equal(new Set(profiles.map(profile => profile.accentColor)).size, 45);
-  assert.ok(profiles.every(profile => profile.seed.length === 8 && profile.recoilScale > 0 && profile.bobScale > 0));
+  assert.ok(profiles.every(profile => profile.seed.length === 8 && profile.recoilScale > 0 && profile.bobScale > 0 && profile.swayScale > 0 && profile.reloadScale > 0));
 });
 
 test('gunsmith optic, cell and module choices alter the visible weapon build signature', () => {
@@ -46,6 +46,8 @@ test('gunsmith optic, cell and module choices alter the visible weapon build sig
   assert.match(source, /profile\.optic === 'flux'/);
   assert.match(source, /profile\.cell === 'expanded'/);
   assert.match(source, /profile\.module === 'pulse'/);
+  assert.match(source, /activeProfile\?\.swayScale/);
+  assert.match(source, /activeProfile\?\.reloadScale/);
 });
 
 test('weapon view model supports recoil, aiming, reload, switching and movement sway', () => {
