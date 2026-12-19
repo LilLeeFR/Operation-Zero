@@ -393,3 +393,11 @@
 - Automated tests: 142 passed, 0 failed.
 - Added coverage for formation stat bounds, anti-overlap and duplicate prevention, delayed spawn telegraphs, formation clearance, career persistence and live range/reward integration.
 - This is source and automated verification. GPU-enabled browser gameplay, physical Xbox hardware, screen-reader review, representative-device performance and production deployment correspondence remain unverified.
+
+
+## Stage 43 verification — 2026-12-19
+- GitHub Actions: [50442314548](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50442314548) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 148 passed, 0 failed.
+- Added coverage for baseline wave stability, combined surge/operation scaling, adaptive challenge progression/rewards, challenge expiration, career persistence and live wave-system integration.
+- This is source and automated verification. GPU-enabled browser gameplay, physical Xbox hardware, screen-reader review, representative-device performance and production deployment correspondence remain unverified.
