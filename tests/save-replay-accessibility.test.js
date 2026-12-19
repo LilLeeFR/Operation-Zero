@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { defaultSave, loadSave, writeSave, getSavePersistenceStatus, getSaveRecoveryStatus, getSaveRecoveryData } from '../saves.js';
+import { loadSave, writeSave, getSavePersistenceStatus, getSaveRecoveryStatus, getSaveRecoveryData } from '../saves.js';
+
+const validSave = () => ({ version: 3, profile: {} });
 
 const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -19,7 +21,7 @@ function withStorage(storage, run) {
 
 test('healthy, recovered and unavailable save states are reported without losing source data', () => {
   withStorage({
-    values: new Map([['operation-zero-save', JSON.stringify(defaultSave())]]),
+    values: new Map([['operation-zero-save', JSON.stringify(validSave())]]),
     getItem(key) { return this.values.get(key) ?? null; },
     setItem(key, value) { this.values.set(key, value); },
   }, () => {
@@ -30,7 +32,7 @@ test('healthy, recovered and unavailable save states are reported without losing
   withStorage({
     values: new Map([
       ['operation-zero-save', '{corrupt'],
-      ['operation-zero-save-backup', JSON.stringify(defaultSave())],
+      ['operation-zero-save-backup', JSON.stringify(validSave())],
     ]),
     getItem(key) { return this.values.get(key) ?? null; },
     setItem(key, value) { this.values.set(key, value); },
@@ -54,15 +56,15 @@ test('save writes expose accurate saved, unavailable, failed and invalid-data st
     getItem(key) { return this.values.get(key) || null; },
     setItem(key, value) { this.values.set(key, value); },
   }, () => {
-    assert.equal(writeSave(defaultSave()), true);
+    assert.equal(writeSave(validSave()), true);
     assert.equal(getSavePersistenceStatus(), 'saved');
   });
   withStorage(null, () => {
-    assert.equal(writeSave(defaultSave()), false);
+    assert.equal(writeSave(validSave()), false);
     assert.equal(getSavePersistenceStatus(), 'storage-unavailable');
   });
   withStorage({ getItem() { return null; }, setItem() { throw new Error('blocked'); } }, () => {
-    assert.equal(writeSave(defaultSave()), false);
+    assert.equal(writeSave(validSave()), false);
     assert.equal(getSavePersistenceStatus(), 'save-failed');
   });
   assert.equal(writeSave(null), false);
