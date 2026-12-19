@@ -74,10 +74,9 @@ export const CHECKPOINT = {
     'Stage 20: settings and save recovery documentation in SETTINGS_AND_SAVES.md',
     'Stage 21: allocation-light AI line-of-sight checks, squared-distance target filtering and one shared per-frame target-candidate list',
     'Stage 21: consolidated Zombies barricade navigation rebuild during startup and throttled Zombies HUD DOM refresh to 0.12-second intervals',
-    'Stage 21: rolling 180-sample frame/update/render-submission diagnostics plus Three.js draw-call, triangle, geometry and texture counters'
+    'Stage 21: rolling 180-sample frame/update/render-submission diagnostics plus Three.js draw-call, triangle, geometry and texture counters',
   ],
   incomplete: [
-    'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, visual notification timing, accessibility, performance and release verification',
     'Stage 22: complete real-browser, gameplay, controller, accessibility, storage and device performance verification; no real-device benchmark has yet been recorded',
     'Stage 23: release and deployment verification',
     'Settings follow-up: keyboard remapping, AI difficulty selection and custom HUD scaling are not implemented; display resolution remains browser/OS controlled.',
