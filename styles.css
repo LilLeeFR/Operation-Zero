@@ -378,3 +378,5 @@ body.playing #toast { display: none; }
 #zombies-operation-chain-status{grid-column:1/-1;color:#9de4cf;font-size:10px;font-weight:700;letter-spacing:.7px;line-height:1.35}
 
 #zombies-surge-status{grid-column:1/-1;color:#ffc17b;font-size:10px;font-weight:800;letter-spacing:.7px;line-height:1.35}
+
+#zombies-adaptive-status{grid-column:1/-1;color:#a8d7ff;font-size:10px;font-weight:800;letter-spacing:.7px;line-height:1.35}
