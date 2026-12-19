@@ -50,8 +50,8 @@ test('browser QA requires all checks passed and no runtime or request errors', (
 });
 
 test('artifact manifest validates safe unique paths and SHA-256 digests', () => {
-  const valid = { files: [{ path: 'index.html', sha256: HASH, size: 100 }, { path: 'src/game.js', sha256: HASH, size: 200 }] };
-  assert.equal(inspectArtifactManifest(valid, ['index.html']).status, 'passed');
+  const valid = { files: [{ path: 'index.html', sha256: HASH, size: 100 }, { path: 'src/game.js', sha256: HASH, size: 200 }, { path: '.github/workflows/verify.yml', sha256: HASH, size: 300 }] };
+  assert.equal(inspectArtifactManifest(valid, ['index.html', '.github/workflows/verify.yml']).status, 'passed');
   assert.equal(inspectArtifactManifest(valid, ['missing.js']).status, 'attention');
   assert.equal(inspectArtifactManifest({ files: [...valid.files, valid.files[0]] }).status, 'attention');
   assert.equal(inspectArtifactManifest({ files: [{ path: '../secret.txt', sha256: HASH }] }).status, 'attention');
