@@ -125,3 +125,10 @@ test('skipping a cinematic announces the action separately without rewriting the
   assert.doesNotMatch(range, /if \(skipped\) \$\('ffa-result-summary'\)\.textContent \+=/);
   assert.match(range, /\$\('match-cinematic-skip'\)\.onclick = \(\) => finishMatchEndCinematic\(true\)/);
 });
+
+test('keyboard and Xbox cinematic skips announce the action without changing the final summary', () => {
+  const range = read('range.js');
+  assert.match(range, /if \(action === 'jump' \|\| action === 'crouch'\) finishMatchEndCinematic\(true\)/);
+  assert.match(range, /event\.preventDefault\(\); finishMatchEndCinematic\(true\); \} return/);
+  assert.match(range, /\$\('match-result-announcement'\)\.textContent = ''/);
+});
