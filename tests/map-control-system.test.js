@@ -8,6 +8,8 @@ test('each multiplayer map has one unique interactive control with an authored e
   const controls = getMapControls();
   assert.equal(controls.length, MULTIPLAYER_MAP_IDS.length);
   assert.equal(new Set(controls.map(item => item.id)).size, controls.length);
+  assert.ok(controls.every(item => Number.isInteger(item.color) && item.color >= 0 && item.color <= 0xffffff));
+  assert.ok(new Set(controls.map(item => item.color)).size >= 8);
   assert.deepEqual(controls.map(item => item.mapId).sort(), [...MULTIPLAYER_MAP_IDS].sort());
   for (const item of controls) {
     assert.ok(item.name && item.title && item.effect);
@@ -63,6 +65,7 @@ test('live range builds the control panel, applies its visual state and records 
   assert.match(range, /visual\.effectMaterial\.emissiveIntensity = result\.active \? 1\.6 : 0\.08/);
   assert.match(range, /effect\.light\.intensity = result\.active \? 1\.25 : 0\.12/);
   assert.match(range, /environmentLamp\.emissiveIntensity = result\.active \? 2\.1 : 0\.18/);
+  assert.match(range, /environmentLamp\.color\.setHex\(result\.active \? result\.color : 0x657276\)/);
   assert.match(range, /function resetMapControl\(\)/);
   assert.match(range, /resetMapControl\(\);/);
   assert.match(range, /environmentLamp\.emissiveIntensity = result\.active \? 2\.1 : 0\.18/);
