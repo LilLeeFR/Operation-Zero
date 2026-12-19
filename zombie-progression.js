@@ -132,7 +132,7 @@ export class ZombieProgressionSystem {
 
   collectSecret(id) {
     const item = this.mapSecrets.find(entry => entry.id === id);
-    if (!item || this.collectedSecrets.has(id)) return false;
+    if (!item || this.collectedSecrets.has(id) || (item.routeId && !this.unlockedDoors.has(item.routeId))) return false;
     this.collectedSecrets.add(id);
     const reward = this.award(item.reward, 'map-secret');
     this.secretPointsEarned += reward.amount;
