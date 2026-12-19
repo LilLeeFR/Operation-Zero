@@ -1311,12 +1311,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const boss = [...zombies.values()].find(item => item.archetype === 'boss');
     $('zombies-boss-panel').classList.toggle('visible', Boolean(boss));
     if (boss) {
-      $('zombies-boss-health-fill').style.width = Math.max(0, boss.health / boss.maxHealth * 100) + '%';
+      const bossHealthPercent = Math.max(0, Math.min(100, boss.health / boss.maxHealth * 100));
+      $('zombies-boss-health-fill').style.width = bossHealthPercent + '%';
+      $('zombies-boss-health-fill').parentElement?.setAttribute('aria-valuenow', String(Math.round(bossHealthPercent)));
+      $('zombies-boss-health-fill').parentElement?.setAttribute('aria-valuetext', Math.ceil(bossHealthPercent) + ' percent boss condition');
       $('zombies-boss-phase').textContent = boss.bossController?.snapshot().label || 'WARDEN';
     }
     $('zombies-warning').textContent = zombieBossWarning;
     $('zombies-health').textContent = Math.ceil(playerHealth) + '%';
     $('zombies-health-fill').style.width = playerHealth + '%';
+    $('zombies-health-fill').parentElement?.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(100, playerHealth)))));
+    $('zombies-health-fill').parentElement?.setAttribute('aria-valuetext', Math.ceil(playerHealth) + ' percent operator condition');
     $('zombies-phase').textContent = state.phase === 'intermission'
       ? 'AREA SECURE · NEXT WAVE IN ' + Math.ceil(state.intermissionRemaining)
       : state.phase === 'spawning' ? 'HOSTILE SIGNALS DETECTED' : 'CONTAINMENT ACTIVE';
@@ -1944,6 +1949,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const healthFill = $('ffa-health-fill');
     if (!healthFill) return;
     healthFill.style.width = playerHealth + '%';
+    healthFill.parentElement?.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(100, playerHealth)))));
+    healthFill.parentElement?.setAttribute('aria-valuetext', Math.ceil(playerHealth) + ' percent condition');
     $('ffa-health-value').textContent = Math.ceil(playerHealth) + '%';
     $('ffa-kills').textContent = String(activeMode === 'tdm' || objectiveSystem || searchDestroy ? (searchDestroy?.roundWins.blue ?? objectiveSystem?.scores.blue ?? blueTeamScore) : playerKills).padStart(2, '0');
     $('ffa-deaths').textContent = String(playerDeaths).padStart(2, '0');
@@ -2806,7 +2813,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('training-progress-label').textContent = state.completedCount + ' / ' + state.totalLessons + ' COMPLETE';
     $('training-lesson-title').textContent = lesson ? lesson.name : 'SELECT A TRAINING STATION';
     $('training-lesson-instruction').textContent = lesson ? lesson.instruction : 'Approach a marked station and press E or X to begin. Completed lessons can be replayed at any time.';
-    $('training-progress-fill').style.width = Math.round((lesson ? state.progress : 0) * 100) + '%';
+    const trainingProgress = Math.round((lesson ? state.progress : 0) * 100);
+    $('training-progress-fill').style.width = trainingProgress + '%';
+    $('training-progress-fill').parentElement?.setAttribute('aria-valuenow', String(trainingProgress));
+    $('training-progress-fill').parentElement?.setAttribute('aria-valuetext', trainingProgress + ' percent lesson progress');
     $('training-station-prompt').textContent = lesson ? 'LESSON ACTIVE · FOLLOW THE GUIDANCE ABOVE' : nearest ? 'E / X · ' + (state.completed.includes(nearest.id) ? 'REPLAY ' : 'START ') + nearest.name : 'APPROACH A MARKED STATION TO BEGIN';
   }
 
