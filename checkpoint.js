@@ -332,8 +332,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions verification run 50551732900 passed syntax validation and npm test. Browser QA run 50551733001 passed 32 local checks, 31 live Worker checks and the 211-file source manifest audit; artifact 17334469962 uploaded (18,602 bytes). Source commit: 3893ab2ed9096c35f757f74d7576f9dfca3b9c99.',
-  lastTestResults: 'Run 50551732900 passed npm run check:syntax and npm test. Browser QA run 50551733001: 32/32 local checks, 31/31 live Worker checks, zero skipped checks, zero failed checks, zero page errors and zero failed same-origin requests. Source manifest validated 211 tracked files. Moderate axe region landmark violations remain in the main menu and settings audits; manual physical GPU, Xbox controller/vibration, screen-reader and representative-device gates remain open.',
+  lastVerifiedBuild: 'GitHub Actions verification 50552305359 passed syntax validation and 640/640 automated tests. Browser QA 50552508872 passed 32 local and 31 live Worker checks with a 211-file source audit. Objective source commit: 5b98147523b6e38887b07098e243c967ab15c61a; checkpoint/documentation commit: 612bfb0f25195edc4f76d9879f6407e4dfbb2328.',
+  lastTestResults: '640/640 automated tests passed; latest browser QA 32/32 local and 31/31 live Worker checks passed, with zero skipped/failed checks, page errors or failed same-origin requests; 211-file source manifest validated.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -351,8 +351,8 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'Cloudflare API inspection observed operation-zero Worker version 694 receiving 100% traffic. Browser QA run 50549019629 and release-candidate run 50549105222 passed against the live Worker after version 694 became active. Deployment annotations expose no source Git SHA; provenance remains unknown. No Worker deployment or routing was changed by Stages 143–152.',
-  finalReleaseStatus: 'Automated Stage 22 browser verification passed locally and against the live Cloudflare Worker. Physical GPU, real Xbox hardware, screen-reader and representative-device checks remain open. Stage 23 release-candidate packaging now requires local and production browser QA and creates SHA-256 checksummed artifacts; no final public release or source-SHA-proven deployment sign-off has been made.'
+  deploymentStatus: 'No Cloudflare deployment performed. Last observed Worker version 710 receives 100% traffic; deployment metadata exposes no source Git SHA, so source-to-Worker provenance remains unknown.',
+  finalReleaseStatus: 'Not released. Automated syntax, 640 tests and browser QA passed, but the moderate Axe region landmark violations and manual GPU, real Xbox controller/vibration, screen-reader/assistive-technology and representative-device performance gates remain open. Cloudflare source-to-deployment provenance is unknown.'
 };
 
 export const PROJECT_FILES = [
