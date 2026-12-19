@@ -1,6 +1,6 @@
 # Operation Zero — Current project checkpoint
 
-- Latest implemented development stage: **Stage 202 — objective HUD and terminal-result verification**.
+- Latest implemented development stage: **Stage 212 — objective AI integration and verification**
 - Stages 173–182 hardened AI participant snapshots, unique ID handling, bounded scans, objective processing with missing player-position frames, AI-only objective capture/scoring and Kill Confirmed tag collection. Stages 183–192 isolated player/AI state accessor failures, made AI team snapshots single-read, preserved elapsed objective time across slow frames with bounded substeps, and retained Hardpoint rotation overshoot. Regression coverage includes hostile accessors, sparse records, immutable snapshots, non-finite coordinate coercion and slow-frame catch-up.
 - Stages 163–172 hardened the existing objective engine: safe numeric coercion for score/tag/zone inputs; guarded agent records and property accessors; safe null update states; deeply immutable built-in and custom zone definitions; defensive active-zone copies; immutable event payloads; callback-error isolation and diagnostics; bounded event reason text; no additional zone mutations or Hardpoint rotation after match completion; and correct Kill Confirmed tag-confirmation event ordering.
 - Stages 193–202 corrected active-map Domination HUD zone labels, added reusable safe score/timer/zone/result formatting, stopped Kill Confirmed tag collection at the score limit, and exposed objective finish reasons in final match results and history. Focused regression coverage: `tests/objective-mode-integrity.test.js` and `tests/objective-feedback.test.js`.
@@ -16,3 +16,12 @@
 
 ---
 
+
+
+## Latest verified development — Stages 203–212
+- Hardened AI objective assignment configuration, hostile accessor handling, duplicate participant/objective filtering, eligibility checks and bounded deterministic scans.
+- Objective-support AI now takes stable flank approach points around control zones; Kill Confirmed tag approaches remain exact. Invalid vertical targets are rejected and stale navigation paths are reset on reassignment.
+- Shared objective target construction is used by the live range loop, refreshing the active Hardpoint/King of the Hill zone and safely filtering Kill Confirmed tags.
+- Verification [50554318353](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318353): syntax passed; **658/658 automated tests passed**.
+- Browser QA [50554318336](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336): **32 local and 31 live Worker checks passed**; 213 tracked source files audited. Artifact [17336552223](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336/artifacts/17336552223).
+- Next stage: **213 — objective match lifecycle and respawn regression review**. Production deployment was not performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.
