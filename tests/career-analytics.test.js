@@ -26,6 +26,7 @@ test('career analytics derives per-mode totals, rates and trends from validated 
   assert.equal(result.zombies.bestSurvivalSeconds, 720);
   assert.equal(result.replayLinkedCount, 1);
   assert.deepEqual(result.recent.map(item => item.id), ['a', 'b', 'c', 'd']);
+  assert.deepEqual(result.trends.map(item => item.mode), ['ffa', 'ffa', 'zombies', 'tdm']);
 });
 
 test('career analytics handles empty, malformed, duplicate and retention-limited history without fabricated values', () => {
