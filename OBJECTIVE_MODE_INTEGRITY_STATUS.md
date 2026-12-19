@@ -61,3 +61,12 @@
 - Source manifest validated **213 tracked files**. QA artifact: `17336286280`.
 - The existing moderate Axe `region` landmark violations and physical-device/accessibility/deployment-provenance gates remain open.
 - No Cloudflare deployment was performed.
+
+
+## Stages 203–212 — live objective AI integration
+- The coordinator now safely normalizes configuration and isolates throwing accessors, deduplicates agent/objective IDs, bounds scans and applies deterministic assignment ordering.
+- Friendly Kill Confirmed tags are not assigned to same-team AI; retention does not preserve an ineligible target.
+- AI target updates reject non-finite vertical coordinates and clear stale path state. Support agents use stable flank approaches around control zones, while tag approaches remain exact.
+- `buildObjectiveTargets` centralizes mode-specific target snapshots and is used by the live range loop. Active rotating objectives are refreshed from the current objective system state.
+- Automated verification: [50554318353](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318353), **658/658 tests passed**. Browser QA: [50554318336](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336), 32 local and 31 live Worker checks passed.
+- No production deployment was performed. Physical-device, screen-reader and Worker source-provenance gates remain open.
