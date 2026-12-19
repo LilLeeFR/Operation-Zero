@@ -86,7 +86,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI:</b> Match agents are computer-controlled. Easy, Normal and Hard difficulty is selectable in Settings and applies to the next match; advanced tactics remain in development.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 67 accessible objective and route discovery feedback · <b>VERIFICATION:</b> 336 automated tests passed; live GPU, physical-controller, screen-reader and accessibility QA remain outstanding`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>COMPLETED:</b> ${CHECKPOINT.lastCompletedStage} · <b>NEXT:</b> ${CHECKPOINT.nextStage}<br><b>RELEASE STATUS:</b> ${CHECKPOINT.finalReleaseStatus}`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -770,8 +770,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v2.1.0 · STAGE 72 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v2.1.0 · STAGE 72 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v${CHECKPOINT.version} · STAGE ${CHECKPOINT.currentStage.split(' — ')[0]} · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v${CHECKPOINT.version} · STAGE ${CHECKPOINT.currentStage.split(' — ')[0]} · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function ensurePanelControlNames() {
