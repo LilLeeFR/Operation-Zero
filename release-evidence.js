@@ -144,7 +144,7 @@ export function inspectArchiveEntries(entries, requiredPaths = []) {
   for (const entry of entries) {
     const raw = typeof entry === 'string' ? entry : entry?.path;
     const type = typeof entry === 'object' ? entry?.type : 'file';
-    const path = typeof raw === 'string' ? raw.replace(/\\/$/, '') : '';
+    const path = typeof raw === 'string' ? (raw.endsWith('/') ? raw.slice(0, -1) : raw) : '';
     if (!path || !safeArtifactPath(path)) unsafe.push(path || '(missing path)');
     if (path && names.has(path)) duplicates.push(path);
     if (path) names.add(path);
