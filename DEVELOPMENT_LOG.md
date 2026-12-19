@@ -444,3 +444,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Added adaptive Annex elimination challenges, completion rewards and expired-challenge accounting; challenge progress is driven by actual Annex hostile eliminations.
 - Persisted adaptive event counts, extra hostiles, challenge completions/expirations and reward points in match history, modifier career records and lifetime Zombies career totals.
 - GitHub Actions run 50442314548 passed Node.js 20 syntax validation and 148/148 tests (0 failed).
+
+
+## Stage 44 — Zombies Annex operation-specific events and reward contracts
+- Added three replayable event contracts tied to live Annex systems: Vent Stabilization, Operation Sweep and Adaptive Containment.
+- Contract progress starts from an acceptance-time baseline; earlier match progress cannot satisfy a newly accepted contract. Only one contract can be active at a time.
+- Contract completion awards points once, supports repeat acceptance with scaled rewards, and records acceptance/completion/points/per-contract totals in match, modifier and lifetime career records.
+- Added operation-board contract selection and live contract progress/status in the Zombies HUD and Zombies Career.
+- GitHub Actions run 50442523335 passed Node.js 20 syntax validation and 154/154 tests (0 failed).
