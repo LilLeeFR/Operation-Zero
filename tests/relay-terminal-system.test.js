@@ -89,7 +89,7 @@ test('live Relay terminal builds a readable display and uses accessible E/X inte
   assert.match(range, /mapOwnedTextures\.push\(texture\)/);
   assert.match(range, /world\.addStaticMesh\(base\)/);
   assert.match(range, /for \(const texture of mapOwnedTextures\) texture\.dispose\?\.\(\)/);
-  assert.match(range, /relayTerminalSystem\.nearest\(player\.position/);
+  assert.match(range, /relayTerminalSystem\?\.nearest\(player\.position/);
   assert.match(range, /interactRelayTerminal\(\)/);
   assert.match(range, /replayRecorder\.event\('relay-terminal'/);
   assert.match(range, /setReplayState\(replayPlayback\.record\.events, timeMs\)/);
