@@ -570,7 +570,17 @@ function updateNavigationPrompts() {
     : 'v2.1.0 · STAGE 59 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
+function ensurePanelControlNames() {
+  for (const element of $('panel-body').querySelectorAll('button, input, select, textarea')) {
+    if (element.getAttribute('aria-label') || element.labels?.length || element.closest('label')) continue;
+    const visibleText = element.tagName === 'BUTTON' ? element.textContent.trim() : '';
+    const fallback = visibleText || element.getAttribute('placeholder') || element.getAttribute('title') || element.name || element.id;
+    if (fallback) element.setAttribute('aria-label', fallback.replace(/[-_]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim());
+  }
+}
+
 function panelFocusables() {
+  ensurePanelControlNames();
   const candidates = [...$('panel-body').querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')];
   const elements = candidates.filter(element =>
     !element.disabled &&
