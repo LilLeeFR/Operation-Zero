@@ -26,7 +26,6 @@ import { DynamicWeatherSystem } from './weather-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
 import { MapDiscoverySystem, normalizeMapDiscoveries } from './map-discovery-system.js';
 import { MapControlSystem } from './map-control-system.js';
-import { MapGateSystem } from './map-gate-system.js';
 import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
@@ -158,10 +157,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const trainingStations = new Map();
   const mapDiscoveryObjects = new Map();
   const mapControlObjects = new Map();
-  const mapGateObjects = new Map();
   let mapDiscoverySystem = null;
   let mapControlSystem = null;
-  let mapGateSystem = null;
   let mapAccessSystem = null;
   let floodgateGate = null;
   let floodgateGateAnimation = null;
@@ -414,51 +411,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapControlObjects.set(control.id, { housing, panel, indicator, lever, light, statusMaterial, effectMaterial, effectLights });
   }
 
-  function buildMapGate() {
-    const gate = mapGateSystem?.gate;
-    if (!gate) return;
-    const material = new THREE.MeshStandardMaterial({ color: 0x48545a, metalness: 0.78, roughness: 0.34, emissive: 0x10191d, emissiveIntensity: 0.18 });
-    const trim = new THREE.MeshStandardMaterial({ color: 0x6b9a9d, metalness: 0.66, roughness: 0.3, emissive: 0x1b5559, emissiveIntensity: 0.4 });
-    mapOwnedMaterials.push(material, trim);
-    const gateMesh = new THREE.Mesh(new THREE.BoxGeometry(gate.width, gate.height, gate.depth), material);
-    gateMesh.position.set(gate.position.x, gate.position.y, gate.position.z);
-    gateMesh.userData.mapGateId = gate.id;
-    addMapObject(gateMesh);
-    const warningBar = new THREE.Mesh(new THREE.BoxGeometry(gate.width * 0.88, 0.12, gate.depth + 0.035), trim);
-    warningBar.position.set(gate.position.x, gate.position.y + 0.82, gate.position.z);
-    warningBar.userData.mapGateId = gate.id;
-    addMapObject(warningBar);
-    world.addStaticMesh(gateMesh);
-    const collider = world.colliders[world.colliders.length - 1];
-    mapGateObjects.set(gate.id, { mesh: gateMesh, warningBar, collider, closedY: gate.position.y });
-  }
-
-  function syncMapGateCollider(active) {
-    const gate = mapGateSystem?.gate;
-    const visual = gate ? mapGateObjects.get(gate.id) : null;
-    if (!visual) return false;
-    const index = world.colliders.indexOf(visual.collider);
-    let changed = false;
-    if (active && index < 0) { world.colliders.push(visual.collider); changed = true; }
-    else if (!active && index >= 0) { world.colliders.splice(index, 1); changed = true; }
-    if (changed && aiSystem) aiSystem.navigation = new AINavigationGrid(world.colliders);
-    return changed;
-  }
-
-  function updateMapGate(dt) {
-    const state = mapGateSystem?.update(dt);
-    if (!state?.available) return;
-    const visual = mapGateObjects.get(mapGateSystem.gate.id);
-    if (visual) {
-      const offset = state.progress * mapGateSystem.openHeight;
-      visual.mesh.position.y = visual.closedY + offset;
-      visual.warningBar.position.y = visual.closedY + 0.82 + offset;
-      visual.mesh.updateMatrixWorld(true);
-      visual.warningBar.updateMatrixWorld(true);
-    }
-    if (state.colliderChanged) syncMapGateCollider(state.colliderActive);
-  }
-
   function applyMapControlVisualState(active, id = mapControlSystem?.control?.id, color = mapControlSystem?.control?.color || 0xd18b42) {
     const visual = mapControlObjects.get(id);
     if (visual) {
@@ -481,10 +433,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function resetMapControl() {
     if (!mapControlSystem) return;
     mapControlSystem.reset();
-    mapGateSystem?.reset();
     applyMapControlVisualState(false);
-    const gateVisual = mapGateSystem?.gate ? mapGateObjects.get(mapGateSystem.gate.id) : null;
-    if (gateVisual) { gateVisual.mesh.position.y = gateVisual.closedY; gateVisual.warningBar.position.y = gateVisual.closedY + 0.82; syncMapGateCollider(true); }
     if (mapAccessSystem?.mechanism) applyFloodgateGateState(false, false, true);
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
@@ -501,7 +450,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       return false;
     }
     applyMapControlVisualState(result.active, result.id, result.color);
-    mapGateSystem?.setOpen(result.active);
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
     combatFeed.announce(result.title, result.effect + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY'), result.active ? 'success' : 'neutral', 4);
     audioSystem.play('ui-select', { intensity: .7 });
@@ -522,7 +470,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (mapControlSystem.active === active) return;
     mapControlSystem.reset();
     if (active) mapControlSystem.toggle(control.id);
-    mapGateSystem?.setOpen(active);
     applyMapControlVisualState(active, control.id, control.color);
     if (mapAccessSystem?.mechanism) applyFloodgateGateState(active, false, true);
   }
@@ -714,7 +661,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     activeMap = getMapDefinition(mapId);
     mapDiscoverySystem = includeMapIntel ? new MapDiscoverySystem(activeMap.id, loadSave().profile.mapIntelFound) : null;
     mapControlSystem = includeMapIntel ? new MapControlSystem(activeMap.id) : null;
-    mapGateSystem = includeMapIntel ? new MapGateSystem(activeMap.id) : null;
     mapAccessSystem = includeMapIntel ? new MapAccessSystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
@@ -805,7 +751,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
     if (activeMap.id === 'training') buildTrainingStations();
-    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); buildMapGate(); }
+    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); }
   }
   buildMapGeometry('training');
 
