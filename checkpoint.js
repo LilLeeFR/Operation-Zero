@@ -4,10 +4,10 @@ export const CHECKPOINT = {
   currentStage: '84 — interactive map machinery and terminals',
   lastCompletedStage: '83 — Blacksite powered security shutter',
   nextStage: '84 — interactive map machinery and terminals',
-  lastCompletedTask: 'Stage 83 extended the shared map access system with a second, distinct mechanism: a powered, vertically retracting security shutter at the Blacksite laboratory south entrance. Rebuilt the central lab as collidable side/rear walls and roof with a real doorway opening; the shutter now blocks that passage when closed and clears it when raised. The Blacksite switch controls the shutter and local lab lighting. Threshold occupancy prevents closure over the player or AI, and the system preserves collision/AI navigation, match reset and replay-seek state. GitHub Actions run 50533963530 passed Node.js 20 syntax validation and 472/472 automated tests.',
+  lastCompletedTask: 'Stage 83 extended the shared map access system with a second, distinct mechanism: a powered, vertically retracting security shutter at the Blacksite laboratory south entrance. Rebuilt the central lab as collidable side/rear walls and roof with a real doorway opening; the shutter now blocks that passage when closed and clears it when raised. The Blacksite switch controls the shutter and local lab lighting. Threshold occupancy prevents closure over the player or AI, and the system preserves collision/AI navigation, match reset and replay-seek state. GitHub Actions run 50533990432 passed Node.js 20 syntax validation and 472/472 automated tests.',
   nextRequiredTask: 'Stage 84 — implement a distinct interactive machinery/terminal system on another multiplayer map. It must have an actual visible state transition beyond a simple light toggle, use contextual E/X interaction, avoid breaking navigation/collision, reset between matches, record and restore replay state, and include automated state/integration/regression tests.',
   completed: [
-    'Stage 83: extended the shared access system with a powered, vertically retracting Blacksite laboratory security shutter. Rebuilt the central lab with collidable side/rear walls and roof plus a real south doorway opening. The Blacksite switch now controls the shutter and local lab lighting; closing is refused while the player or AI occupies the threshold. Collision and AI navigation, match reset and replay seeking are integrated. GitHub Actions run 50533963530 passed Node.js 20 syntax validation and 472/472 automated tests. Rendered door motion and player/AI traversal remain Stage 22 QA.',
+    'Stage 83: extended the shared access system with a powered, vertically retracting Blacksite laboratory security shutter. Rebuilt the central lab with collidable side/rear walls and roof plus a real south doorway opening. The Blacksite switch now controls the shutter and local lab lighting; closing is refused while the player or AI occupies the threshold. Collision and AI navigation, match reset and replay seeking are integrated. GitHub Actions run 50533990432 passed Node.js 20 syntax validation and 472/472 automated tests. Rendered door motion and player/AI traversal remain Stage 22 QA.',
     'Stage 82: added a vertically retracting steel canal gate to Floodgate, controlled by the existing map switch. The 0.85-second gate animation is tied to a real world collider: collision is removed when open and restored before closing finishes; AI navigation refreshes when the collider changes. Closure is refused while the player or an AI agent occupies the canal threshold, with switch-state rollback and accessible warning. Gate state resets between matches and is reconstructed during replay seeking. GitHub Actions run 50533516048 passed Node.js 20 syntax validation and 472/472 automated tests. Browser-rendered motion and traversal remain Stage 22 QA.',
     'Stage 81: Stage 81 implemented one authored, proximity-based switch console on each of the ten multiplayer maps. Each switch changes its own distinct-color local three-lamp circuit, lever, panel indicator and point-light output; E/X interaction uses the shared contextual prompt, events are recorded in replay, and replay seeking restores the recorded switch state. Switch state resets between matches. Lamp placements are clear of authored cover, and switch visuals no longer mutate shared environment lamp materials. GitHub Actions run 50533120249 passed Node.js 20 syntax validation and 466/466 automated tests. Browser-rendered lighting, physical-device interaction and actual replay playback remain Stage 22 QA.',
     'Stage 80: added one original proximity-based map intel console to each of the ten multiplayer arenas. Each record has a distinct title and narrative; E/X interaction requires a successful durable save before local collection state changes. Map intel IDs are validated and deduplicated in profile.mapIntelFound. Player Profile now contains an accessible archive with recovered story text and sealed records. Training and Zombies are excluded. GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests. Rendered console readability and physical-device interaction remain Stage 22 QA.',
@@ -163,8 +163,11 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 80: GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests.',
+  tests: 'Stage 83: GitHub Actions run 50533990432 passed Node.js 20 syntax validation and 472/472 automated tests.',
   completedFeatures: [
+    'Stage 83: second, powered Blacksite laboratory shutter with collidable doorway walls, threshold occupancy protection, AI navigation rebuilds, match reset and replay-seek restoration; 472/472 CI tests passed.',
+    'Stage 82: Floodgate retracting canal gate controlled by its map switch, with collision and AI navigation synchronization, occupied-threshold closure protection, match reset and replay restoration; 472/472 CI tests passed.',
+    'Stage 81: distinct per-map interactive switch consoles and local three-lamp circuits on all ten multiplayer maps, with replay event restoration; 466/466 CI tests passed.',
     'Stage 80: persistent map intel consoles, story recovery, and Player Profile archive across all ten multiplayer maps',
     'Stage 79: smoothed gait start/stop, idle breathing/head movement, blended idle/moving/alert/engage/stunned poses, live AI/Zombies/replay integration and dependency-free regression tests; 447/447 CI tests passed.',
     'Stage 78: per-weapon viewmodel profiles, seven silhouettes, unique seeded materials/details, attachment geometry and animation scales; 439/439 CI tests passed.',
@@ -186,8 +189,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50532080157 — Node.js 20 syntax validation passed.',
-  lastTestResults: '472/472 automated tests passed; 0 failed in GitHub Actions run 50533963530.',
+  lastVerifiedBuild: 'GitHub Actions run 50533990432 — Node.js 20 syntax validation passed.',
+  lastTestResults: '472/472 automated tests passed; 0 failed in GitHub Actions run 50533990432.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -196,7 +199,7 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'No Stage 80 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
+  deploymentStatus: 'No Stage 83 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
   finalReleaseStatus: 'Not released. Stage 22 external runtime/device QA and Stage 23 release sign-off remain open.'
 };
 
