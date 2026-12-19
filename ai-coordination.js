@@ -1,37 +1,85 @@
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+function finiteNumber(value, fallback) {
+  try {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function readObjective(item) {
+  try {
+    if (!item || typeof item !== 'object') return null;
+    const rawId = item.id;
+    const id = typeof rawId === 'string' ? rawId.trim().slice(0, 48) : '';
+    if (!id) return null;
+    const position = item.position;
+    const x = finiteNumber(item.x ?? position?.x, NaN);
+    const z = finiteNumber(item.z ?? position?.z, NaN);
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+    const rawTeam = item.team;
+    return { id, x, z, team: rawTeam === 'blue' || rawTeam === 'red' ? rawTeam : null };
+  } catch {
+    return null;
+  }
+}
+
+function readAgent(agent) {
+  try {
+    if (!agent || typeof agent !== 'object') return null;
+    const rawId = agent.id;
+    if (typeof rawId !== 'string' || !rawId.trim()) return null;
+    const position = agent.position;
+    if (!position || typeof position !== 'object') return null;
+    const x = finiteNumber(position.x, NaN);
+    const z = finiteNumber(position.z, NaN);
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+    const rawTeam = agent.team;
+    if (rawTeam !== 'blue' && rawTeam !== 'red') return null;
+    const objectiveId = typeof agent.objectiveId === 'string' ? agent.objectiveId : null;
+    return { id: rawId.trim().slice(0, 64), team: rawTeam, x, z, objectiveId };
+  } catch {
+    return null;
+  }
+}
+
 export class AIObjectiveCoordinator {
-  constructor({ maxObjectives = 8, loadPenalty = 18, retentionBonus = 4 } = {}) {
-    this.maxObjectives = Math.max(1, Math.min(16, Math.floor(Number(maxObjectives) || 8)));
-    this.loadPenalty = clamp(Number.isFinite(Number(loadPenalty)) ? Number(loadPenalty) : 18, 0, 100);
-    this.retentionBonus = clamp(Number.isFinite(Number(retentionBonus)) ? Number(retentionBonus) : 4, 0, 20);
+  constructor(options = {}) {
+    let settings = options;
+    try {
+      if (!settings || typeof settings !== 'object') settings = {};
+    } catch { settings = {}; }
+    this.maxObjectives = Math.max(1, Math.min(16, Math.floor(finiteNumber(settings.maxObjectives, 8)) || 8));
+    this.loadPenalty = clamp(finiteNumber(settings.loadPenalty, 18), 0, 100);
+    this.retentionBonus = clamp(finiteNumber(settings.retentionBonus, 4), 0, 20);
   }
 
   assign(agents = [], objectives = []) {
     if (!Array.isArray(agents) || !Array.isArray(objectives)) return [];
-    const validObjectives = objectives
-      .filter(item => item && typeof item.id === 'string' && item.id.trim() &&
-        Number.isFinite(Number(item.x ?? item.position?.x)) && Number.isFinite(Number(item.z ?? item.position?.z)))
-      .map(item => ({
-        id: item.id.trim().slice(0, 48),
-        x: Number(item.x ?? item.position.x),
-        z: Number(item.z ?? item.position.z),
-        team: typeof item.team === 'string' ? item.team : null,
-      }))
+    const objectiveById = new Map();
+    for (const item of objectives) {
+      const objective = readObjective(item);
+      if (objective && !objectiveById.has(objective.id)) objectiveById.set(objective.id, objective);
+    }
+    const validObjectives = [...objectiveById.values()]
       .sort((a, b) => a.id.localeCompare(b.id))
       .slice(0, this.maxObjectives);
     if (!validObjectives.length) return [];
 
-    const validAgents = agents
-      .filter(agent => agent && typeof agent.id === 'string' && agent.position &&
-        Number.isFinite(agent.position.x) && Number.isFinite(agent.position.z))
-      .slice(0, 64)
-      .sort((a, b) => String(a.team || '').localeCompare(String(b.team || '')) || a.id.localeCompare(b.id));
+    const agentById = new Map();
+    const scanLimit = Math.min(agents.length, 256);
+    for (let index = 0; index < scanLimit && agentById.size < 64; index++) {
+      const agent = readAgent(agents[index]);
+      if (agent && !agentById.has(agent.id)) agentById.set(agent.id, agent);
+    }
+    const validAgents = [...agentById.values()].sort((a, b) =>
+      a.team.localeCompare(b.team) || a.id.localeCompare(b.id));
     const teams = new Map();
     for (const agent of validAgents) {
-      const team = typeof agent.team === 'string' ? agent.team : '';
-      if (!teams.has(team)) teams.set(team, []);
-      teams.get(team).push(agent);
+      if (!teams.has(agent.team)) teams.set(agent.team, []);
+      teams.get(agent.team).push(agent);
     }
 
     const assignments = [];
@@ -43,15 +91,15 @@ export class AIObjectiveCoordinator {
         let selected = null;
         let selectedScore = Infinity;
         for (const objective of eligible) {
-          const measuredDistance = Math.hypot(agent.position.x - objective.x, agent.position.z - objective.z);
-          const distance = Number.isFinite(measuredDistance) ? measuredDistance : 1_000_000_000;
+          const distance = Math.hypot(agent.x - objective.x, agent.z - objective.z);
           const retained = agent.objectiveId === objective.id ? this.retentionBonus : 0;
           const score = distance + occupancy.get(objective.id) * this.loadPenalty - retained;
-          if (score < selectedScore || (score === selectedScore && objective.id < selected.id)) {
+          if (score < selectedScore || (score === selectedScore && (!selected || objective.id < selected.id))) {
             selected = objective;
             selectedScore = score;
           }
         }
+        if (!selected) continue;
         const count = occupancy.get(selected.id);
         occupancy.set(selected.id, count + 1);
         assignments.push({
