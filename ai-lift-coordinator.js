@@ -57,6 +57,8 @@ export class AILiftCoordinator {
 
   setGoal(agent, point) {
     agent.externalMovement = false;
+    const current = agent.externalGoal;
+    if (current && Math.hypot(current.x - point.x, current.z - point.z) < 0.05) return;
     agent.setExternalGoal(point, this.navigation);
   }
 
