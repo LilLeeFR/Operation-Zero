@@ -58,3 +58,6 @@ Stage 57 — Color-independent HUD and accessible interaction coverage ✔. Adde
 
 
 Stage 58 — Accessible modal navigation and focus management ✔. Added reusable focus entry, focus containment, Escape close/cancel behavior and focus restoration for major modal overlays, with regression tests for keyboard behavior and markup. Verified with 249/249 automated tests and Node.js 20 syntax checks. Stage 59 — accessible menu and keyboard/controller navigation audit.
+
+
+Stage 59 — Accessible menu and keyboard/controller navigation ✔. Added aria-current selection state, accessible names for dynamic controls, visible/eligible focus filtering, text-edit-safe keyboard navigation, bounded range controls, Xbox A activation for radio/checkbox/range controls and reduced-motion-aware scrolling. Verified with 260/260 automated tests and Node.js 20 syntax checks. Stage 60 — gameplay and training accessibility/input consistency.
