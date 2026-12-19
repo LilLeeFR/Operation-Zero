@@ -28,7 +28,10 @@ test('Annex hold mission advances only while inside and upgrade mission grants o
   assert.equal(result.reward, 1800);
   assert.equal(result.masteryReward, 2500);
   assert.equal(result.mastery, true);
-  assert.equal(missions.acceptNext(), false);
+  const elite = missions.acceptNext();
+  assert.equal(elite.accepted, true);
+  assert.equal(elite.mission.elite, true);
+  assert.equal(elite.mission.cycle, 2);
 });
 
 test('Annex mission rewards and mastery are saved to run, modifier and lifetime career totals', () => {
