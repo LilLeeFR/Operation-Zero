@@ -226,3 +226,13 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - Verification: GitHub Actions [50539432437](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539432437) passed JavaScript syntax validation and **538/538 automated tests**.
 - Browser/device/replay runtime checks remain Stage 22 verification.
 
+
+## Stage 95 — connector obstruction recovery and adapter failure diagnostics (complete)
+
+- The traversal sequencer now exposes explicit blocked reasons for unavailable adapters, failed adapter starts, blocked adapters, invalid adapter results and unavailable routes.
+- Adapter results are validated against the supported active/complete/blocked states; malformed results no longer silently leave an AI route marked as traversing.
+- Added safe-replanning recovery coverage: a connector cannot be detached while unsafe, a blocked route is reset once at a safe staging point, the actor remains owned while no route exists, and the adapter restarts after the connector becomes available.
+- Added retry coverage for failed adapter starts and invalid adapter result recovery.
+- Verification: GitHub Actions [50539617990](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539617990) passed syntax validation and **540/540 automated tests**; implementation run [50539594435](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539594435) also passed.
+- Browser-rendered traversal, replay playback and physical-device checks remain Stage 22 runtime verification.
+
