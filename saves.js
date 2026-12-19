@@ -1,5 +1,6 @@
 import { normalizeProgression } from './progression-system.js';
 import { normalizeReplayHistory, normalizeReplaySettings } from './replay-system.js';
+import { normalizeMatchHistory } from './match-history.js';
 const KEY = 'operation-zero-save';
 const BACKUP_KEY = 'operation-zero-save-backup';
 const RECOVERY_KEY = 'operation-zero-save-recovery';
@@ -25,6 +26,7 @@ function defaultSave() {
     },
     achievements: [],
     zombieMatchHistory: [],
+    matchHistory: [],
     replayHistory: [],
     replaySettings: { retentionCount: 4, maxStorageKB: 850, autoCleanup: true },
     zombieCareerMilestones: [],
@@ -115,6 +117,9 @@ export function loadSave() {
   data.unlockedAttachments = Array.isArray(data.unlockedAttachments) ? data.unlockedAttachments : [];
   data.achievements = Array.isArray(data.achievements) ? data.achievements : [];
   data.zombieMatchHistory = Array.isArray(data.zombieMatchHistory) ? data.zombieMatchHistory.slice(-20) : [];
+  const normalizedMatchHistory = normalizeMatchHistory(data.matchHistory);
+  const matchHistoryChanged = !Array.isArray(data.matchHistory) || JSON.stringify(data.matchHistory) !== JSON.stringify(normalizedMatchHistory);
+  data.matchHistory = normalizedMatchHistory;
   const normalizedReplayHistory = normalizeReplayHistory(data.replayHistory);
   const replayHistoryChanged = !Array.isArray(data.replayHistory) || JSON.stringify(data.replayHistory) !== JSON.stringify(normalizedReplayHistory);
   data.replayHistory = normalizedReplayHistory;
@@ -179,7 +184,7 @@ export function loadSave() {
     writeSave(data);
   }
   const progression = normalizeProgression(data);
-  if (progression.changed || profileFieldsChanged || replayHistoryChanged || replaySettingsChanged) writeSave(data);
+  if (progression.changed || profileFieldsChanged || replayHistoryChanged || replaySettingsChanged || matchHistoryChanged) writeSave(data);
   if (savePersistenceStatus === 'unknown') savePersistenceStatus = 'loaded';
   return data;
 }
