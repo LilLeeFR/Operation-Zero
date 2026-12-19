@@ -7,7 +7,7 @@ import { setAccessibilitySetting, getAccessibilitySaveStatus, loadAccessibilityS
 const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
 test('important gameplay audio cues have concise visual alternatives while routine effects stay uncaptained', () => {
-  for (const id of ['wave-start', 'wave-clear', 'boss-spawn', 'boss-warning', 'boss-slam', 'phase-change', 'purchase-confirm', 'victory-sting', 'defeat-sting', 'prop-break']) {
+  for (const id of ['wave-start', 'wave-clear', 'boss-spawn', 'boss-warning', 'boss-slam', 'runner-surge', 'screamer-pulse', 'brute-impact', 'phase-change', 'purchase-confirm', 'victory-sting', 'defeat-sting', 'prop-break']) {
     assert.ok(AUDIO_CUE_CAPTIONS[id]?.label, 'Missing caption label for ' + id);
     assert.ok(AUDIO_CUE_CAPTIONS[id]?.detail, 'Missing caption detail for ' + id);
   }
