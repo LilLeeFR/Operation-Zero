@@ -62,5 +62,5 @@ test('Replay Library is connected to range playback through the main application
   assert.match(main, /setReplayHandler\(replay => range\?\.playReplay\(replay\)\)/);
   assert.match(range, /return \{ enter, returnToMenu, playReplay,/);
   assert.match(range, /function clearReplayActors/);
-  assert.match(range, /disposeZombieModel\(actor\).*disposeEnemyModel\(actor\)/);
+  assert.match(range, /disposeZombieModel\(actor\.group\).*disposeEnemyModel\(actor\.group\)/);
 });
