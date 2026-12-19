@@ -47,8 +47,8 @@ test('cinematic completion and skip reveal the existing results screen without r
 
 test('cinematic auto-completes at replay end and supports keyboard and Xbox skip controls', () => {
   assert.match(range, /if \(replayPlayback\.cinematic\) \{ finishMatchEndCinematic\(\); return; \}/);
-  assert.match(range, /if \(action === 'jump' \|\| action === 'crouch'\) finishMatchEndCinematic\(\)/);
-  assert.match(range, /event\.code === 'Space' \|\| event\.key === 'Enter'\) \{ event\.preventDefault\(\); finishMatchEndCinematic\(\)/);
+  assert.match(range, /if \(action === 'jump' \|\| action === 'crouch'\) finishMatchEndCinematic\(true\)/);
+  assert.match(range, /event\.code === 'Space' \|\| event\.key === 'Enter'\) \{ event\.preventDefault\(\); finishMatchEndCinematic\(true\)/);
 });
 
 test('cinematic audio transitions and menu exit clean up replay-only resources', () => {
