@@ -41,3 +41,8 @@ OPERATION ZERO keeps independent browser-local preferences and player progressio
 ## Verification boundaries
 
 Source-level and isolated storage/controller/renderer tests passed for Stage 20. Actual browser quota behavior, private-browsing restrictions, physical controller operation, visual quality on real GPUs, and cross-browser persistence still require Stage 22. No cloud-save behavior is claimed.
+
+## Explicit browser/platform limitations
+
+- Browser JavaScript cannot switch the user's operating-system display mode or force a monitor resolution; the game responds to browser viewport resizing instead.
+- Keyboard key rebinding, an AI difficulty selector and a custom HUD scale control are not yet implemented. Existing keyboard controls, AI behavior and HUD layout remain unchanged; these are not represented as completed settings.
