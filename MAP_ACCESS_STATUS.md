@@ -15,7 +15,7 @@
 - Pure state tests cover Floodgate and Blacksite availability, their different travel offsets, open/closed toggles, idempotent state changes, invalid input and reset behavior.
 - Occupancy tests cover players/agents inside the threshold, clear positions, invalid positions and custom bounds.
 - Range integration tests cover both map-specific doorway/gate builds, world-collider insertion/removal, animated movement, switch integration, AI navigation refresh, replay restoration and occupied-threshold close refusal.
-- GitHub Actions [50533963530](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533963530) passed Node.js 20 syntax validation and 472/472 automated tests. This is source and automated-test verification, not rendered browser verification.
+- GitHub Actions [50533990432](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533990432) passed Node.js 20 syntax validation and 472/472 automated tests. This is source and automated-test verification, not rendered browser verification.
 
 ## Remaining runtime checks
 
