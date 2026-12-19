@@ -71,12 +71,21 @@ export function createMenuScene(container) {
       gpuTimerQueries: false,
     };
   }
+  function viewportSize() {
+    const width = Number(container?.clientWidth) || Number(innerWidth) || 1;
+    const height = Number(container?.clientHeight) || Number(innerHeight) || 1;
+    return {
+      width: Number.isFinite(width) && width > 0 ? width : 1,
+      height: Number.isFinite(height) && height > 0 ? height : 1,
+    };
+  }
   function resize() {
-    renderer.setSize(innerWidth, innerHeight);
-    menuCamera.aspect = innerWidth / innerHeight;
+    const { width, height } = viewportSize();
+    renderer.setSize(width, height, false);
+    menuCamera.aspect = width / height;
     menuCamera.updateProjectionMatrix();
     if (activeCamera !== menuCamera) {
-      activeCamera.aspect = innerWidth / innerHeight;
+      activeCamera.aspect = width / height;
       activeCamera.updateProjectionMatrix();
     }
   }
