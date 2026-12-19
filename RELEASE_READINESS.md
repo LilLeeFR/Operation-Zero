@@ -2,16 +2,16 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 132 is the latest implemented source stage; Stage 133 is next. Its automated verification passed 578/578 tests in run 50546195601; browser QA run 50546195352 passed 32 local-source checks and 31 live Worker checks. Stage 23 release preparation exists, but final release sign-off remains blocked by external gates.
+- Development checkpoint: Stage 142 is the latest implemented source stage; Stage 143 is next. Stage 133–142 CI verification is pending. Stage 23 release preparation now validates QA reports, generates a SHA-256 source manifest and verifies the ZIP checksum, but final release sign-off remains blocked by external gates.
 - Latest automated verification: GitHub Actions run [50546195601](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546195601) passed Node.js 20 syntax validation and 578/578 automated tests.
 - Latest browser QA: run [50546195352](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546195352) passed 32 checks against local source and 31 checks against the live Cloudflare Worker.
-- Cloudflare currently routes 100% traffic to Worker version 655, restored as the last browser-verified version after a later production QA startup error. Stages 123–132 have not been deployed. Deployment metadata does not expose the source Git SHA, so exact source-to-production provenance remains unverified.
+- Cloudflare API inspection observed Worker version 670 receiving 100% traffic in the latest deployment record. Deployment metadata did not expose a source Git SHA, so exact source-to-production provenance remains unknown. Stages 133–142 did not alter deployment or traffic.
 - No public GitHub Release has been created by this work.
 
 ## Release candidate packaging
 The `.github/workflows/release-candidate.yml` workflow is manually triggerable and runs when a `release-candidate/**` branch or `v*` tag is pushed. It first runs the same syntax and automated test suite as normal CI. Only after that succeeds does it create a ZIP of the repository source and upload it as a GitHub Actions artifact.
 
-The workflow deliberately does not publish a GitHub Release, change DNS, or deploy the Cloudflare Worker. Those actions require an explicit final release decision after the release gates below are closed.
+The workflow now validates local and production browser reports, hashes tracked source files, verifies archive checksums and records open physical/manual gates. It deliberately does not publish a GitHub Release, change DNS, or deploy the Cloudflare Worker. Those actions require an explicit final release decision after the release gates below are closed.
 
 ## Release gates — not yet satisfied
 - [ ] GPU-enabled browser launch and full 3D gameplay smoke test.
