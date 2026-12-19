@@ -1,13 +1,15 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–55 have committed game implementations recorded in `checkpoint.js`. Stage 55 adds match-scoped environmental destruction for crates, glass panels, light fixtures and barriers.
-- Props receive damage from in-game hits, show progressive material damage, and break once. Breaks spawn bounded debris, play type-specific audio and record a replay event.
-- Destruction removes the prop's collision collider and rebuilds AI navigation when active. Debris is capped and cleaned up; all prop damage resets on a new match and is cleared on menu return.
-- Latest Stage 55 verification: GitHub Actions run [50447542711](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447542711), Node.js 20 syntax validation and 231/231 automated tests passed.
-- Stage 56 is next: advanced accessibility settings and consistent in-game application.
+- Development stages 1–56 have committed game implementations recorded in `checkpoint.js`. Stage 56 adds persistent accessibility settings and live application across the menu, cinematic subtitle area, first-person look controls and audio routing.
+- Added standard/protanopia/deuteranopia/tritanopia 3D-view filters, high-contrast interface/focus styling, scalable interface and subtitle text, subtitle background/contrast, reduced interface motion and reduced mouse/controller look sensitivity.
+- Added independent master, effects, environment ambience, music and dialogue channels. The music/dialogue routing controls are available, but this build has no authored music tracks or voiced dialogue content.
+- The current game has no camera-shake effect; the reduced-shake setting disables explicitly marked interface shake effects if present.
+- Stage 56 verification: GitHub Actions run [50516908714](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50516908714), Node.js 20 syntax validation and 239/239 automated tests passed.
+- Stage 57 is next: color-independent HUD and accessible interaction coverage across modes, training, results, replay and Zombies.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
+- Color-vision filters are approximations and have not been validated with users. Full WCAG/screen-reader, keyboard-only, physical controller, mobile/tablet and representative-device QA remain outstanding.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
 - Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader audit, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch and exact source-to-deployment correspondence.
-- Additional feature work remains: advanced accessibility polish, bespoke weapon-specific first-person meshes/animations, licensed/original audio integration and extended balance review. Existing procedural first-person view models, training lessons, dynamic weather and match-scoped environmental destruction are implemented.
+- Additional feature work remains: bespoke weapon-specific first-person meshes/animations, authored music/dialogue integration, extended balance review and full accessibility QA. Existing procedural first-person view models and sound-effect/ambience systems are present.
 
 ## Historical Stage 22 verification records (retain as historical evidence)
 - **45 original fictional weapon profiles** are integrated: 43 primary and 2 secondary. Five starter platforms plus 40 level-gated rewards unlock the complete catalog by Player Level 50.
