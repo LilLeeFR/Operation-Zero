@@ -176,7 +176,7 @@ test('live Blacksite lift carries grounded player riders, pauses for AI and sync
 
 test('Foundry maintenance lift has a complete independent travel and replay lifecycle', () => {
   const lift = new MapLiftSystem('foundry');
-  assert.equal(lift.nearest({ x: -22, z: 16 }).canCall, true);
+  assert.equal(lift.nearest({ x: 24, z: 8 }).canCall, true);
   const call = lift.call();
   assert.equal(call.liftId, 'foundry-maintenance-lift');
   let state;
