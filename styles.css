@@ -434,3 +434,12 @@ body.playing #toast { display: none; }
 .replay-library-settings input { accent-color:#64d8c2; }
 .replay-cleanup-preview { margin:8px 0; padding:9px; border-left:2px solid #d4b46b; background:rgba(70,54,27,.2); color:#e8d9b8; font-size:11px; }
 @media(max-width:640px) { .replay-library-settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); } .replay-library-settings label,.replay-library-settings select { min-width:0; width:100%; } }
+/* Stage 52 — recorded match-ending cinematic */
+#match-cinematic { display:none; position:fixed; inset:0; z-index:31; align-items:flex-end; justify-content:center; padding:clamp(16px,4vw,48px); background:linear-gradient(180deg,rgba(3,7,9,.04) 15%,rgba(3,7,9,.52) 55%,rgba(3,7,9,.94)); pointer-events:auto; }
+#match-cinematic.visible { display:flex; animation:cinematic-fade-in .65s ease both; }
+@keyframes cinematic-fade-in { from { opacity:0; } to { opacity:1; } }
+.match-cinematic-card { width:min(760px,100%); padding:clamp(18px,3vw,30px); border-left:3px solid #64d8c2; background:linear-gradient(110deg,rgba(7,16,18,.94),rgba(7,16,18,.72)); box-shadow:0 18px 65px rgba(0,0,0,.45); }
+.match-cinematic-card h2 { margin:5px 0 7px; color:#f2ecdc; font:700 clamp(28px,5vw,48px) 'Rajdhani',sans-serif; letter-spacing:3px; text-shadow:0 2px 16px #000; }
+.match-cinematic-card p { margin:0 0 14px; color:#c1d0c7; font-size:12px; letter-spacing:1.2px; line-height:1.5; }
+.match-cinematic-card button { font-size:17px; }
+@media(max-width:640px) { #match-cinematic { padding:10px; } .match-cinematic-card { padding:15px; } .match-cinematic-card h2 { font-size:30px; } }
