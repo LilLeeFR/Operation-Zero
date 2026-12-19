@@ -1,13 +1,16 @@
 # Operation Zero — Current project checkpoint
 
-- Latest implemented development stage: **Stage 172 — objective event and state integrity**.
+- Latest implemented development stage: **Stage 182 — objective AI participant regression verification**.
+- Stages 173–182 hardened AI participant snapshots, unique ID handling, bounded scans, objective processing with missing player-position frames, AI-only objective capture/scoring and Kill Confirmed tag collection. Regression coverage includes hostile accessors, sparse records, immutable snapshots and non-finite coordinate coercion.
 - Stages 163–172 hardened the existing objective engine: safe numeric coercion for score/tag/zone inputs; guarded agent records and property accessors; safe null update states; deeply immutable built-in and custom zone definitions; defensive active-zone copies; immutable event payloads; callback-error isolation and diagnostics; bounded event reason text; no additional zone mutations or Hardpoint rotation after match completion; and correct Kill Confirmed tag-confirmation event ordering.
 - Focused regression coverage: `tests/objective-mode-integrity.test.js`.
 - GitHub Actions verification [50550738790](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550738790) passed syntax validation and **623/623 automated tests**.
 - Browser QA [50550738848](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550738848) passed **32 local-source checks**, **31 live Cloudflare Worker checks**, and the **211-file source evidence audit**. QA artifact: 17334729110.
 - Cloudflare was not deployed by this development pass. Current observed Worker version: **710**, 100% traffic; its deployment metadata does not expose a Git source SHA, so source-to-deployment provenance remains unverified.
 - Open release gates remain: physical GPU testing, Xbox/controller vibration testing, screen-reader review, representative-device performance and Cloudflare source-to-deployment provenance.
-- Next development checkpoint: **Stage 173 — objective-mode regression follow-through**.
+- Verification [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900) passed syntax validation and `npm test`. Browser QA [50551733001](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551733001) passed 32 local and 31 live checks, with zero skipped/failed checks, page errors or failed same-origin requests; 211 source files audited. Artifact: 17334469962.
+- Automated Axe still identifies a moderate `region` landmark violation in the main menu and settings; manual device/accessibility gates remain open.
+- Next development checkpoint: **Stage 183 — objective engine follow-through**.
 - Final/public release remains incomplete.
 
 ---
