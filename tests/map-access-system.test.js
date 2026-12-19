@@ -42,7 +42,10 @@ test('Floodgate access gate is physically built, collision-aware and controlled 
   assert.match(range, /new MapAccessSystem\(activeMap\.id\)/);
   assert.match(range, /buildFloodgateAccessGate\(\)/);
   assert.match(range, /world\.addStaticMesh\(panel\)/);
-  assert.match(range, /world\.colliders\.splice\(colliderIndex, 1\)/);
+  assert.match(range, /world\.addStaticMesh\(floodgateGate\.panel\)/);
+  assert.match(range, /rebuildAINavigationForMapAccess\(\)/);
+  assert.match(range, /duration: 0\.85/);
+  assert.match(range, /world\.colliders\.splice\(index, 1\)/);
   assert.match(range, /applyFloodgateGateState\(result\.active\)/);
   assert.match(range, /updateFloodgateGateAnimation\(dt\)/);
   assert.match(range, /floodgateGate\.panel\.position\.y/);
