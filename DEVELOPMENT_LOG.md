@@ -1,3 +1,11 @@
+## Stage 22 — 45 weapon platforms, operator identities and source export
+- Expanded the fictional weapon catalog from 8 to 45 unique profiles: 43 primary and 2 secondary platforms. Added 37 progression unlocks at Levels 9–45; the five starter weapons and 40 rewards cover all 45 profiles by Level 50.
+- Reused one loaded save snapshot while initializing all weapon builds to avoid reparsing localStorage for each catalog entry.
+- Added six original selectable operator identities with persistent selection, accessible menu cards, Player Profile identity summary and combat HUD label.
+- Added tests for catalog uniqueness, loadout coverage, Level 50 unlock completeness, operator persistence and menu/profile/HUD integration.
+- GitHub Actions run `50429101385` passed Node.js 20 syntax validation and all 43 tests.
+- Stage 22 remains open for GPU-enabled gameplay, physical controller, assistive-technology and real-device checks.
+
 ## Stage 22 — Xbox controller simulation
 - Used Playwright to inject a standard-layout simulated Xbox Wireless Controller through `navigator.getGamepads()`.
 - Verified controller detection/status, A menu activation, D-pad navigation to WEAPONS, A panel activation and B back navigation.
