@@ -31,26 +31,36 @@ test('selected Annex variants change real objective targets and rewards', () => 
 });
 
 test('hold-focused variant changes the hold duration while retaining elite cycle scaling', () => {
-  const system = new ZombieAnnexMissionSystem();
-  for (let i = 0; i < 3; i++) {
-    const mission = system.acceptNext(0, 'standard').mission;
-    if (mission.event === 'kill') for (let k = 0; k < mission.target; k++) system.registerKill();
-    else if (mission.event === 'hold') system.update(mission.target, { insideAnnex: true });
-    else system.registerUpgrade(mission.target);
+  const standard = new ZombieAnnexMissionSystem();
+  const containment = new ZombieAnnexMissionSystem();
+  for (const system of [standard, containment]) {
+    for (let i = 0; i < 3; i++) {
+      const mission = system.acceptNext(0, 'standard').mission;
+      if (mission.event === 'kill') for (let k = 0; k < mission.target; k++) system.registerKill();
+      else if (mission.event === 'hold') system.update(mission.target, { insideAnnex: true });
+      else system.registerUpgrade(mission.target);
+    }
+    const firstElite = system.acceptNext(0, 'standard').mission;
+    for (let k = 0; k < firstElite.target; k++) system.registerKill();
   }
-  const base = system.acceptNext(0, 'standard').mission;
-  const second = new ZombieAnnexMissionSystem();
-  for (let i = 0; i < 3; i++) {
-    const mission = second.acceptNext(0, 'standard').mission;
-    if (mission.event === 'kill') for (let k = 0; k < mission.target; k++) second.registerKill();
-    else if (mission.event === 'hold') second.update(mission.target, { insideAnnex: true });
-    else second.registerUpgrade(mission.target);
-  }
-  const eliteHold = second.acceptNext(0, 'containment').mission;
-  assert.equal(base.event, 'hold');
+  const baseHold = standard.acceptNext(0, 'standard').mission;
+  const eliteHold = containment.acceptNext(0, 'containment').mission;
+  assert.equal(baseHold.event, 'hold');
   assert.equal(eliteHold.event, 'hold');
-  assert.ok(eliteHold.target > base.target);
+  assert.ok(eliteHold.target > baseHold.target);
   assert.equal(eliteHold.variantId, 'containment');
+});
+
+test('operation board UI is wired to live gameplay and keyboard/controller actions', async () => {
+  const fs = await import('node:fs');
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="zombies-operation-board"/);
+  assert.match(html, /id="zombies-operation-options"/);
+  assert.match(range, /launchAnnexOperationVariant/);
+  assert.match(range, /zombieAnnexMissions\.acceptNext\(zombieAnnexRecovery\.upgrades\.size, variant\.id\)/);
+  assert.match(range, /controller\.on\('buttonpress'/);
+  assert.match(range, /zombieAnnexOperationBoardOpen\) return/);
 });
 
 test('operation variant completion totals persist in match history and career records', () => {
