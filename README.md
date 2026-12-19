@@ -3,8 +3,8 @@
 A solo first-person action game built with Three.js and browser-native JavaScript modules.
 
 ## Current build
-- Source version: 1.8.0
-- Current stage: Stage 18 audio complete at source/mock-audio-test level; Stage 19 UI polish is next.
+- Source version: 1.9.0
+- Current stage: Stage 19 HUD and interface complete at source/isolated-test level; Stage 20 saving and settings is next.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
