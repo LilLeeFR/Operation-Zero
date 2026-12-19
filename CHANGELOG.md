@@ -213,3 +213,9 @@
 - Added persistent per-run Zombies match records with wave, kills, survival time, points earned/spent, purchases, route unlocks, barricade repairs, special eliminations, and boss defeats.
 - Added personal-best tracking for kills, survival time, points earned, and highest wave; the match results screen now displays the best kill and survival records.
 - Bounded local match history to the latest 20 runs and added regression coverage.
+
+
+## Unreleased — Stage 56 accessibility
+- Added persistent color-vision filters, high-contrast UI/focus, scalable interface and subtitle text, subtitle background/contrast controls, reduced UI motion and reduced first-person look sensitivity.
+- Added independent master, effects, environment, music and dialogue audio channels and corresponding settings.
+- Added accessibility regression coverage and `ACCESSIBILITY_STATUS.md`; documented color-filter approximation and missing authored music/dialogue content.
