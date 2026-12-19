@@ -48,6 +48,18 @@
         <aside id="combat-feed" aria-label="Recent combat events"></aside>
         <div id="combat-announcement" role="status" aria-live="polite"></div>
       </section>
+      <section id="training-hud" aria-label="Training lesson guidance">
+        <div class="training-hud-panel"><div class="tag">OPERATION ZERO // TRAINING FACILITY</div>
+          <div class="training-hud-top"><h2 id="training-lesson-title">SELECT A TRAINING STATION</h2><span id="training-progress-label">0 / 5 COMPLETE</span></div>
+          <p id="training-lesson-instruction">Approach a marked station and press E or X to begin a lesson. Completed lessons can be replayed.</p>
+          <div class="training-progress-track"><div id="training-progress-fill"></div></div>
+          <p id="training-station-prompt" class="training-station-prompt">E / X · INTERACT WITH A STATION</p>
+          <p id="training-control-guide">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
+        </div>
+      </section>
+      <section id="training-complete" role="dialog" aria-modal="true" aria-labelledby="training-complete-title">
+        <div class="training-complete-card"><div class="tag">OPERATION ZERO // TRAINING RECORD</div><h2 id="training-complete-title">TRAINING CERTIFIED</h2><p>ALL FIVE FACILITY LESSONS COMPLETED. YOUR TRAINING RECORD HAS BEEN SAVED.</p><button type="button" class="btn" id="training-complete-return">RETURN TO MAIN MENU</button></div>
+      </section>
       <section id="match-cinematic" role="region" aria-label="Match ending cinematic" aria-live="polite">
         <div class="match-cinematic-card">
           <div class="tag">OPERATION ZERO // MISSION DEBRIEF</div>
