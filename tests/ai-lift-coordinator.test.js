@@ -161,6 +161,20 @@ test('AI route is refreshed when map access changes and the navigation grid is r
   assert.deepEqual(agent.path, []);
 });
 
+test('AI waits at the correct staging landing while a player or another AI occupies the shaft', () => {
+  const coordinator = new AILiftCoordinator();
+  const lift = new MapLiftSystem('blacksite');
+  const agent = makeAgent();
+  coordinator.start(agent, lift, {});
+  coordinator.state = AI_LIFT_STATES.APPROACH_PLATFORM;
+  assert.equal(coordinator.waitForClearance(agent, lift), true);
+  assert.deepEqual(agent.externalGoal, coordinator.lowerCallPoint(lift));
+  coordinator.state = AI_LIFT_STATES.APPROACH_UPPER_PLATFORM;
+  assert.equal(coordinator.waitForClearance(agent, lift), true);
+  assert.deepEqual(agent.externalGoal, coordinator.upperLandingPoint(lift));
+  assert.equal(coordinator.riderId, null);
+});
+
 test('reset releases the AI rider and restores the original patrol behavior', () => {
   const coordinator = new AILiftCoordinator();
   const agent = makeAgent();
@@ -193,6 +207,10 @@ test('live Blacksite AI lift integration carries the rider and refreshes its pri
   assert.ok(range.includes('aiLiftCoordinator.riderId'));
   assert.ok(range.includes('rider.agent.position.y += state.deltaY'));
   assert.ok(range.includes('aiLiftCoordinator.setNavigation(liftNavigation, liftAgent)'));
+  assert.ok(range.includes('aiLiftCoordinator.waitForClearance(enemy.agent, mapLiftSystem)'));
+  assert.ok(range.includes('const playerInShaft = playerAlive && isInsideMapLiftFootprint(player.position)'));
+  assert.ok(range.includes('const otherAIInShaft = [...enemies.values()]'));
+  assert.ok(range.includes('playerInside && (!playerRiding || Boolean(aiLiftCoordinator.riderId))'));
   assert.ok(range.includes('world.colliders.filter(collider => collider !== mapLiftVisual.collider)'));
   assert.ok(range.includes("replayRecorder.event('map-lift', { id: mapLiftSystem.lift.id, targetY: result.targetY })"));
   assert.ok(range.includes('aiLiftCoordinator.reset(liftAgent)'));
