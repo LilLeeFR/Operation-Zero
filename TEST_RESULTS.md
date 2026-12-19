@@ -250,3 +250,11 @@
 6. Verify 3v3 team targeting, teammate protection, respawns, score/timer endings, result screens and rematches.
 7. Verify objective profile counters persist and appear in Player Profile.
 
+
+
+## Latest automated run — 50429615423
+- Commit: `e14899211fc18b20019be0d0d511a0767d0ef07e`
+- Node.js 20 repository syntax/integrity job: passed.
+- Automated tests: **44 passed, 0 failed**.
+- New coverage: HUD scale defaults, range clamping, persistence, live CSS variable application and no-renderer safety.
+- This run validates the repository source and automated tests; it does not replace physical GPU, hardware controller, accessibility or real-device verification.

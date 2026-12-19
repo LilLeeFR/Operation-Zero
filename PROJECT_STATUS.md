@@ -312,3 +312,12 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added `STAGE22_HANDOFF.md` with verified CI evidence, explicit unverified deployment/browser/device items, and a short owner-only checklist limited to launch reliability, menus, settings, persistence, accessibility and general performance observation.
 - Latest verified automated baseline remains 35/35 tests passing on `fa61ed32390c9dd59b71daa1708133bbcaf36ea7`. Handoff documentation commit is `a6da7ca34337d8bab409b184c68010e536aa607e`; its CI result is pending.
 - Stage 22 and Stage 23 remain open until live-site and device checks can be performed.
+
+
+## Stage 22 verification update — 19 December 2026
+- HUD size control is implemented in Settings with an 80–120% range, live application, normalization/clamping and local persistence.
+- GitHub Actions run [50429615423](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50429615423) passed on commit `e14899211fc18b20019be0d0d511a0767d0ef07e`: Node.js 20 syntax validation and **44/44 automated tests**.
+- Cloudflare deployment metadata reports Worker version `c2c75843-15c8-4c59-ba13-42f8668880a1` receiving 100% traffic. Deployment metadata alone does not prove that the served bundle exactly matches the latest Git commit; that source-to-deployment correspondence remains to be checked.
+- Previously completed browser smoke test and simulated Gamepad API navigation remain valid for the tested build. Current 62-file manifest still needs a fresh complete fetch smoke test.
+- Physical GPU gameplay, physical controller, complete screen-reader behavior and real-device performance are not verified in the available remote environment.
+- Stage 22 remains open; Stage 23 has not begun.

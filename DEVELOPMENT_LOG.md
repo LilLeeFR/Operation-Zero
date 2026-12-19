@@ -353,3 +353,10 @@ Test first-gesture unlock in supported desktop browsers; verify Safari/WebKit be
 
 ## Next task
 Stage 19 — UI polish.
+
+
+## Stage 22 continuation — configurable HUD scale
+- Added a persistent 80–120% HUD scale control to Settings. The value is applied live and normalized before storage/application.
+- Expanded graphics-settings regression coverage. An initial test run exposed stale expectations and a duplicate import; these were corrected in follow-up commits.
+- Final CI run 50429615423 passed on e14899211fc18b20019be0d0d511a0767d0ef07e: 44 tests passed, zero failed; Node.js 20 syntax validation passed.
+- Cloudflare deployment API reports version c2c75843-15c8-4c59-ba13-42f8668880a1 at 100% traffic. This is deployment metadata, not proof that the current latest source commit is the exact deployed bundle.
