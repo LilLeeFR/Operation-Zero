@@ -245,3 +245,37 @@ test('map rebuild releases the previous connector adapter and AI lift ownership 
   assert.match(setup, /mapLiftSystem\?\.reset\(\)/);
   assert.ok(setup.indexOf('aiConnectorSequencer.reset()') < setup.indexOf('mapLiftSystem?.reset()'));
 });
+
+test('Foundry AI completes a full round trip through its own lift and upper landing', () => {
+  const coordinator = new AILiftCoordinator({ dwellSeconds: 0 });
+  const lift = new MapLiftSystem('foundry');
+  const agent = makeAgent();
+  assert.equal(coordinator.start(agent, lift, {}), true);
+  place(agent, coordinator.lowerCallPoint(lift));
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_PLATFORM);
+  place(agent, coordinator.platformPoint(lift));
+  assert.equal(coordinator.update(agent, lift, 0.1).state, AI_LIFT_STATES.RIDING_UP);
+  ride(lift, coordinator, agent);
+  assert.equal(lift.snapshot().atTop, true);
+  assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_UPPER);
+  const upper = coordinator.upperLandingPoint(lift);
+  assert.equal(upper.y, lift.lift.upperLanding.y + lift.lift.upperLanding.thickness / 2);
+  place(agent, upper);
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.UPPER_DWELL);
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.WAIT_UPPER);
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_UPPER_PLATFORM);
+  place(agent, coordinator.platformPoint(lift));
+  assert.equal(coordinator.update(agent, lift, 0.1).state, AI_LIFT_STATES.RIDING_DOWN);
+  ride(lift, coordinator, agent);
+  assert.equal(lift.snapshot().atBottom, true);
+  place(agent, coordinator.lowerCallPoint(lift));
+  assert.equal(coordinator.update(agent, lift, 0.1).state, AI_LIFT_STATES.COMPLETE);
+  assert.equal(agent.externalGoal, null);
+  assert.equal(agent.state, 'patrol');
+  assert.equal(coordinator.agentId, null);
+  assert.equal(coordinator.riderId, null);
+});
