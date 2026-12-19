@@ -10,6 +10,8 @@
 
 ## Automated verification
 
+GitHub Actions [50535008809](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535008809) passed Node.js 20 syntax validation and 493/493 automated tests.
+
 The Relay terminal tests cover map availability, placement clearance, proximity, invalid inputs, one-time start, bounded progress, exact completion, reset, replay seeking, accessible integration, texture disposal, static pedestal collision and the save-free interaction path.
 
 ## Runtime checks still required
