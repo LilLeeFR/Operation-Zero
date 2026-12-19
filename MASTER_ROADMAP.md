@@ -341,3 +341,7 @@ The release evidence audit validates the source manifest's exact commit identity
 
 ## Stages 143–152 — source-bound release candidate integrity
 Implemented source-manifest commit binding, ZIP path/duplicate/symlink checks, tracked-file completeness, extracted member byte-size/SHA-256 verification, archive checksum validation and source/archive release metadata. Automated tests passed 589/589. Browser QA and actual candidate packaging are not complete until their workflows pass.
+
+
+## Stages 143–152 — verification outcome
+589/589 automated tests passed; 32 local and 31 live Worker browser checks passed; 207 tracked source files were audited. Release-candidate workflow 50548569338 passed archive integrity and SHA-256 checks and uploaded artifact 17333987581. The candidate is verified, not publicly released. Cloudflare source-SHA provenance and physical-device/assistive-technology checks remain open.

@@ -142,3 +142,10 @@
 - GitHub Actions run [50547882113](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547882113) passed Node.js syntax validation and **589/589 automated tests** (0 failures).
 - Browser QA run [50547882123](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547882123) was still in progress when this checkpoint was recorded.
 - The release-candidate packaging workflow has not yet run; ZIP entry safety, archive member byte identity and checksum evidence remain pending runtime verification.
+
+
+## Final Stages 143–152 verification
+- Automated verification [50548558142](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50548558142): **589/589 passed**.
+- Browser QA [50548558152](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50548558152): **32 local / 31 live Worker checks passed**, 207 tracked source files audited.
+- Release-candidate workflow [50548569338](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50548569338): passed ZIP integrity, archive entry safety, tracked source completeness, per-file SHA-256/size validation and archive SHA-256 validation.
+- Uploaded artifact ID 17333987581; 5,551,929 bytes; GitHub artifact digest sha256:93f2d2a00abbaca195c6c498a3634eaea2c2e5524b864e943d6de0a2d749a315.

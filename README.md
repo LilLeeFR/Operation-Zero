@@ -104,3 +104,7 @@ Release packaging binds the generated source manifest to the checked-out commit,
 
 ### Current development checkpoint
 Stages 143–152 add commit-bound source manifests, safe ZIP-entry checks, full tracked-file archive coverage, extracted per-file SHA-256/size verification, and archive checksum metadata. The latest automated run passed 589/589 tests. Browser QA and release-candidate packaging are still awaiting their final workflow results. No production deployment is performed by release packaging.
+
+
+### Verified release candidate
+Stages 143–152 produced a verified release-candidate artifact (GitHub Actions artifact ID 17333987581, run 50548569338). Automated verification passed 589/589 tests, browser QA passed 32 local and 31 live Worker checks, and the 207-file source inventory plus ZIP contents/checksums were validated. This is not a public release; hardware, assistive-technology and deployment-source provenance gates remain open.
