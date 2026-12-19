@@ -107,6 +107,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieSecretObjects = new Map();
   const zombieSectorObjects = new Map();
   const zombieObjectiveObjects = new Map();
+  let zombieRecoveryObject = null;
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -316,7 +317,16 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         for (const object of [gas, ring, warningLamp]) object.visible = false;
         hazardVisual = { gas, ring, warningLamp };
       }
-      for (const objective of ZOMBIE_SECTOR_OBJECTIVES) {
+      const recoveryBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, .9, .65), steel);
+    recoveryBase.position.set(-5.2, .65, -25.2); recoveryBase.castShadow = true; addMapObject(recoveryBase);
+    const recoveryScreenMaterial = new THREE.MeshBasicMaterial({ color: 0x5d6970 }); mapOwnedMaterials.push(recoveryScreenMaterial);
+    const recoveryScreen = new THREE.Mesh(new THREE.BoxGeometry(1.05, .48, .06), recoveryScreenMaterial);
+    recoveryScreen.position.set(-5.2, 1.35, -25.56); addMapObject(recoveryScreen);
+    const recoveryBeaconMaterial = new THREE.MeshBasicMaterial({ color: 0x75838a }); mapOwnedMaterials.push(recoveryBeaconMaterial);
+    const recoveryBeacon = new THREE.Mesh(new THREE.TorusGeometry(.72, .05, 6, 24), recoveryBeaconMaterial);
+    recoveryBeacon.rotation.x = Math.PI / 2; recoveryBeacon.position.set(-5.2, .08, -25.2); addMapObject(recoveryBeacon);
+    zombieRecoveryObject = { base: recoveryBase, screen: recoveryScreen, beacon: recoveryBeacon };
+    for (const objective of ZOMBIE_SECTOR_OBJECTIVES) {
         const terminalMaterial = new THREE.MeshStandardMaterial({ color: 0x334d50, roughness: .42, metalness: .72, emissive: 0x102a2b });
         const screenMaterial = new THREE.MeshBasicMaterial({ color: 0x64d8c2, emissive: 0x237e70 });
         mapOwnedMaterials.push(terminalMaterial, screenMaterial);
@@ -722,7 +732,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-count').textContent = String(state.pending + state.active).padStart(2, '0');
     $('zombies-kills').textContent = String(zombieMatchKills).padStart(3, '0');
     $('zombies-points').textContent = String(zombieProgression?.points || 0).padStart(5, '0');
-    const nearby = zombieProgression?.nearestInteractable(player.position, 5.8);
+    const nearbyBase = zombieProgression?.nearestInteractable(player.position, 5.8);
+    const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
+    const nearby = zombieSectorBossEncounter.status === 'secured' && !zombieSectorBossEncounter.recoveryClaimed && recoveryDistance <= 5.8
+      ? { type: 'boss-recovery', name: 'RESTORE ANNEX SYSTEMS', reward: 1800, distance: recoveryDistance }
+      : nearbyBase;
+    if (zombieRecoveryObject) { const unlocked = zombieSectorBossEncounter.status === 'secured'; zombieRecoveryObject.base.visible = unlocked; zombieRecoveryObject.screen.visible = unlocked; zombieRecoveryObject.beacon.visible = unlocked; }
     $('zombies-interaction').textContent = nearby
       ? nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
@@ -1336,6 +1351,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       secretsFound: runProgress?.secretsFound || 0,
       secretPointsEarned: runProgress?.secretPointsEarned || 0,
       sectorObjectivesCompleted: runProgress?.sectorObjectivesCompleted || 0,
+      bossRecoveryClaims: zombieSectorBossEncounter.recoveryClaimed ? 1 : 0,
+      bossRecoveryPoints: zombieSectorBossEncounter.recoveryClaimed ? 1800 : 0,
+      bossRecoveryClaims: zombieSectorBossEncounter.recoveryClaimed ? 1 : 0,
+      bossRecoveryPoints: zombieSectorBossEncounter.recoveryClaimed ? 1800 : 0,
       sectorDefenseWins: runProgress?.sectorDefenseWins || 0,
       sectorsControlled: runProgress?.sectorsControlled || 0,
       sectorControlPoints: runProgress?.sectorControlPoints || 0,
@@ -1897,7 +1916,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const effectivePressed = { ...gameplayInput.pressed };
     const effectiveActions = { ...gameplayInput.actions, fire: Boolean(gameplayInput.actions.fire && playerAlive) };
     const nearSearchSite = Boolean(searchDestroy && playerAlive && searchSites.some(site => Math.hypot(player.position.x - site.x, player.position.z - site.z) <= 3.6));
-    const nearestZombieInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
+    const nearestZombieBaseInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
+    const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
+    const nearestZombieInteraction = activeMode === 'zombies' && zombieSectorBossEncounter.status === 'secured' && !zombieSectorBossEncounter.recoveryClaimed && recoveryDistance <= 5.8
+      ? { type: 'boss-recovery', name: 'RESTORE ANNEX SYSTEMS', reward: 1800, distance: recoveryDistance }
+      : nearestZombieBaseInteraction;
     const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
