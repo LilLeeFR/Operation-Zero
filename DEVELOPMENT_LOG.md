@@ -460,3 +460,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Added once-only completion rewards and a 12% reward scale for each subsequent accepted operation; repeat runs require fresh objective progress.
 - Persisted starts, completions, points and per-package totals in match history, modifier career records and lifetime Zombies career totals; surfaced progress in the operation board and Zombies Career.
 - GitHub Actions run 50442708800 passed Node.js 20 syntax validation and 159/159 tests (0 failed).
+
+
+## Stage 46 — Zombies Annex campaign milestones and long-term operation rewards
+- Added four lifetime Annex milestones: Annex Commander, Vent Warden, Annex Strategist and Quarantine Legend.
+- Milestones award 800–3,000 progression XP and one-time cosmetic-only profile collection rewards (command patch, vent warden emblem, strategist crest and quarantine legend banner).
+- Connected milestone XP to existing match-finish progression; added duplicate-unlock protection and career milestone/cosmetic collection UI.
+- Added save defaults and migration validation for lifetime Zombies career totals, milestone records and the Annex campaign cosmetic collection.
+- GitHub Actions run 50443020912 passed Node.js 20 syntax validation and 165/165 tests (0 failed).
