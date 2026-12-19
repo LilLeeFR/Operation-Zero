@@ -11,7 +11,7 @@ import { getAIDifficultySettings, setAIDifficulty } from './ai-settings.js';
 import { KEYBOARD_ACTIONS, getKeyboardBindings, setKeyboardBinding, resetKeyboardBindings, beginKeyboardRemap, cancelKeyboardRemap, getKeyboardRemapping, formatKeyCode } from './keyboard-settings.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
 import { OPERATORS, getSelectedOperator, setSelectedOperator } from './operator-system.js';
-import { getZombieCareerMilestones, ZOMBIE_MATCH_MODIFIERS } from './zombie-progression.js';
+import { getZombieCareerMilestones, getZombieAnnexCampaignChapters, ZOMBIE_MATCH_MODIFIERS } from './zombie-progression.js';
 
 const $ = id => document.getElementById(id);
 let playHandler = null;
@@ -316,6 +316,19 @@ function zombiesCareerHtml() {
     try { return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp); }
     catch { return new Date(timestamp).toISOString(); }
   };
+  const annexChapters = getZombieAnnexCampaignChapters(save);
+  const annexChapterTotals = profile.zombieCareerTotals || {};
+  const completedChapterIds = new Set(Array.isArray(profile.zombieAnnexCampaignChapters) ? profile.zombieAnnexCampaignChapters : []);
+  const chapterRows = annexChapters.map(chapter => {
+    const ready = Object.entries(chapter.requirements).every(([key, target]) => number(annexChapterTotals[key]) >= target);
+    const prerequisiteMet = !chapter.requiresChapter || completedChapterIds.has(chapter.requiresChapter);
+    const state = chapter.completed ? 'COMPLETE' : ready && prerequisiteMet ? 'READY TO AWARD' : 'IN PROGRESS';
+    const requirements = Object.entries(chapter.requirements).map(([key, target]) => {
+      const label = key.replace(/([A-Z])/g, ' $1').replaceAll('_', ' ').toUpperCase();
+      return '<div><dt>' + label + '</dt><dd>' + Math.min(target, number(annexChapterTotals[key])) + ' / ' + target + '</dd></div>';
+    }).join('');
+    return '<article class="zombie-campaign-chapter ' + (chapter.completed ? 'complete' : 'locked') + '"><header><span>' + state + '</span><b>+' + chapter.rewardXP.toLocaleString() + ' XP</b></header><h4>' + chapter.title + '</h4><p>' + chapter.description + '</p><dl>' + requirements + '</dl><blockquote>' + (chapter.intelRecovered ? chapter.intel : 'STORY INTEL SEALED · COMPLETE THIS CHAPTER TO RECOVER ITS RECORD.') + '</blockquote></article>';
+  }).join('');
   const milestones = getZombieCareerMilestones(save);
   const unlockedMilestones = milestones.filter(item => item.unlocked);
   const annexCosmeticNames = { 'annex-command-patch': 'ANNEX COMMAND PATCH', 'vent-warden-emblem': 'VENT WARDEN EMBLEM', 'annex-strategist-crest': 'ANNEX STRATEGIST CREST', 'quarantine-legend-banner': 'QUARANTINE LEGEND BANNER' };
@@ -444,6 +457,8 @@ function zombiesCareerHtml() {
     <div class="zombie-career-milestones">${milestones.map(item => `<article class="zombie-career-milestone ${item.unlocked ? 'unlocked' : 'locked'}"><span>${item.unlocked ? 'UNLOCKED' : 'LOCKED'} · +${item.xp} XP</span><strong>${item.name}</strong><small>${item.description}${item.cosmeticId ? ' · COSMETIC REWARD: ' + annexCosmeticNames[item.cosmeticId] : ''}</small></article>`).join('')}</div>
     <div class="zombie-career-history-heading"><h3>ANNEX CAMPAIGN COSMETICS</h3><span>${annexCosmetics.length} / ${Object.keys(annexCosmeticNames).length} UNLOCKED</span></div>
     <div class="zombie-career-milestones">${annexCosmetics.map(id => `<article class="zombie-career-milestone unlocked"><span>UNLOCKED · COSMETIC ONLY</span><strong>${annexCosmeticNames[id]}</strong><small>Permanent Annex campaign collection reward.</small></article>`).join('') || '<p class="zombie-career-empty">NO ANNEX CAMPAIGN COSMETICS UNLOCKED YET.</p>'}</div>
+    <div class="zombie-career-history-heading"><h3>ANNEX CAMPAIGN TIMELINE</h3><span>${annexChapters.filter(item => item.completed).length} / ${annexChapters.length} CHAPTERS COMPLETE</span></div>
+    <div class="zombie-campaign-chapters">${chapterRows}</div>
     ${runRows || '<p class="zombie-career-empty">NO COMPLETED ZOMBIES RUNS YET. DEPLOY INTO QUARANTINE YARD TO START YOUR CAREER RECORD.</p>'}
   </section>`;
 }
