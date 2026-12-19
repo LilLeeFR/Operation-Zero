@@ -412,3 +412,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Saved per-variant completed mission totals in match history, match-modifier career records and lifetime Zombies career totals; surfaced variant counts in Zombies Career.
 - Corrected elite-cycle accounting so cycle totals increment only when the elite rotation is completed.
 - GitHub Actions run 50441220554 passed Node.js 20 syntax validation and 128/128 tests (0 failed).
+
+
+## Stage 40 — Zombies Annex multi-phase operation chains and escalating objectives
+- Added the repeatable Containment Recovery Sequence with three live phases: install both Annex security upgrades, complete a recovery contract, and eliminate the required number of Annex hostiles.
+- Phase rewards and a completion bonus are awarded through the existing Zombies points economy. The operation board starts and displays chain progress; existing gameplay events advance the chain.
+- Repeat operations scale the hostile sweep target and reward values while keeping the permanent two-upgrade requirement achievable.
+- Added match, modifier-career and lifetime tracking for chains started/completed, points earned and variant completion counts; surfaced the records in Zombies Career.
+- GitHub Actions run 50441499657 passed Node.js 20 syntax validation and 132/132 tests (0 failed).
