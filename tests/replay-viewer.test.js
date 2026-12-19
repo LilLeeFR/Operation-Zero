@@ -22,7 +22,7 @@ test('Replay viewer markup provides timeline, transport, speed, camera and acces
   assert.match(html, /id="replay-restart"/);
   assert.match(html, /id="replay-speed"/);
   assert.match(html, /id="replay-camera"/);
-  assert.match(html, /id="replay-event-feed"[^>]*aria-live="polite"/);
+  assert.match(html, /id="replay-event-feed"[^>]*aria-live="off"[^>]*aria-label="Recorded replay events"/);
 });
 
 test('playback reconstructs recorded actor transforms and interpolates between saved frames', () => {
