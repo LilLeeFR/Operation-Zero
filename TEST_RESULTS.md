@@ -4,7 +4,7 @@
 - Graphics settings tests passed for High default, persisted Balanced/Low selection, invalid-value normalization, and renderer pixel-ratio/shadow-map behavior for each tested quality preset.
 - Controller tests passed for default non-inverted look, persisted invert-Y selection, and correct vertical-axis direction in both modes.
 - Static checks passed for settings UI nodes and handlers, startup renderer application, immediate quality changes, save recovery status/export, controller settings integration, unique HTML IDs and checkpoint manifest.
-- Actual browser storage/quota/private-mode behavior, real GPU visual comparison, physical controller operation, cross-browser persistence and live-host deployment were not tested; defer these to Stage 22.
+- Actual browser storage/quota/private-mode behavior, real GPU visual comparison, physical controller operation, cross-browser persistence and live-host deployment were not tested; defer these to Stage 22. The repository has no package.json or configured build script; this static native-module project was verified with source syntax, import/integration and isolated behavior tests rather than a nonexistent bundler build.
 
 ## Stage 19 — HUD and interface
 - V8 syntax parsing passed for `ui-system.js`, `range.js`, `menu.js` and `checkpoint.js` after module syntax normalization.
