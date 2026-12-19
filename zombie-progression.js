@@ -39,6 +39,12 @@ export function getZombieSectorEncounter(sectorId, wave, unlockedRoutes = []) {
   return encounter;
 }
 
+export const ZOMBIE_SECTOR_OBJECTIVES = Object.freeze([
+  Object.freeze({ id: 'restore-archive-relay', name: 'RESTORE ARCHIVE RELAY', description: 'Restore power to the Records Annex relay.', position: Object.freeze({ x: -4.2, z: -26.4 }), reward: 450 }),
+  Object.freeze({ id: 'recover-archive-index', name: 'RECOVER ARCHIVE INDEX', description: 'Recover the encrypted archive index after the relay is secured.', position: Object.freeze({ x: 4.2, z: -26.4 }), reward: 650, requiresDefense: true }),
+]);
+export const ZOMBIE_SECTOR_DEFENSE = Object.freeze({ id: 'annex-relay-defense', name: 'DEFEND THE ARCHIVE RELAY', duration: 25, radius: 8, reward: 1200, controlReward: 1500 });
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
@@ -49,7 +55,7 @@ export const ZOMBIE_MAP_SECRETS = Object.freeze([
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export class ZombieProgressionSystem {
-  constructor({ startingPoints = 750, wallBuys = ZOMBIE_WALL_BUYS, ammoStation = ZOMBIE_AMMO_STATION, routeGates = ZOMBIE_ROUTE_GATES, barricades = ZOMBIE_BARRICADES, mapSecrets = ZOMBIE_MAP_SECRETS } = {}) {
+  constructor({ startingPoints = 750, wallBuys = ZOMBIE_WALL_BUYS, ammoStation = ZOMBIE_AMMO_STATION, routeGates = ZOMBIE_ROUTE_GATES, barricades = ZOMBIE_BARRICADES, mapSecrets = ZOMBIE_MAP_SECRETS, sectorObjectives = ZOMBIE_SECTOR_OBJECTIVES } = {}) {
     this.points = Math.max(0, Math.floor(startingPoints));
     this.totalEarned = 0;
     this.totalSpent = 0;
@@ -60,6 +66,12 @@ export class ZombieProgressionSystem {
     this.routeGates = routeGates;
     this.barricadeDefinitions = barricades;
     this.mapSecrets = mapSecrets;
+    this.sectorObjectives = sectorObjectives;
+    this.completedSectorObjectives = new Set();
+    this.sectorDefense = { status: 'locked', remaining: ZOMBIE_SECTOR_DEFENSE.duration, rewardPaid: false };
+    this.sectorDefenseWins = 0;
+    this.sectorControlPoints = 0;
+    this.sectorsControlled = 0;
     this.collectedSecrets = new Set();
     this.secretPointsEarned = 0;
     this.purchasedWeapons = new Set();
@@ -140,6 +152,7 @@ export class ZombieProgressionSystem {
       ...this.routeGates.filter(item => !this.unlockedDoors.has(item.id)).map(item => ({ ...item, type: 'route', cost: item.cost })),
       ...this.barricadeDefinitions.filter(item => (this.barricadeBoards.get(item.id) || 0) < item.maxBoards).map(item => ({ ...item, type: 'barricade', cost: item.costPerBoard, boards: this.barricadeBoards.get(item.id) || 0, maxBoards: item.maxBoards })),
       ...this.mapSecrets.filter(item => !this.collectedSecrets.has(item.id) && (!item.routeId || this.unlockedDoors.has(item.routeId))).map(item => ({ ...item, type: 'secret', cost: 0 })),
+      ...this.sectorObjectives.filter(item => !this.completedSectorObjectives.has(item.id) && this.unlockedDoors.has('north-gate') && (!item.requiresDefense || this.sectorDefense.status === 'secured')).map(item => ({ ...item, type: 'sector-objective', cost: 0 })),
     ];
     let nearest = null;
     for (const item of candidates) {
@@ -147,6 +160,50 @@ export class ZombieProgressionSystem {
       if (distance <= maxDistance && (!nearest || distance < nearest.distance)) nearest = { ...item, distance };
     }
     return nearest;
+  }
+
+  completeSectorObjective(id) {
+    const item = this.sectorObjectives.find(entry => entry.id === id);
+    if (!item || !this.unlockedDoors.has('north-gate') || this.completedSectorObjectives.has(id)
+      || (item.requiresDefense && this.sectorDefense.status !== 'secured')) return false;
+    this.completedSectorObjectives.add(id);
+    const reward = this.award(item.reward, 'sector-objective');
+    if (this.completedSectorObjectives.size === this.sectorObjectives.length && this.sectorDefense.status === 'secured' && !this.sectorDefense.rewardPaid) {
+      this.sectorDefense.rewardPaid = true;
+      this.sectorsControlled++;
+      this.sectorControlPoints += ZOMBIE_SECTOR_DEFENSE.controlReward;
+      this.award(ZOMBIE_SECTOR_DEFENSE.controlReward, 'sector-control');
+    }
+    return { ...item, reward: reward.amount, points: this.points, completed: this.completedSectorObjectives.size, total: this.sectorObjectives.length, sectorControlled: this.sectorDefense.rewardPaid };
+  }
+
+  startSectorDefense() {
+    if (!this.unlockedDoors.has('north-gate') || !this.completedSectorObjectives.has('restore-archive-relay') || this.sectorDefense.status !== 'locked') return false;
+    this.sectorDefense.status = 'active';
+    this.sectorDefense.remaining = ZOMBIE_SECTOR_DEFENSE.duration;
+    return this.getSectorDefenseSnapshot();
+  }
+
+  updateSectorDefense(deltaSeconds, { playerInZone = false, hostilesNearby = 0 } = {}) {
+    if (this.sectorDefense.status !== 'active') return this.getSectorDefenseSnapshot();
+    const dt = clamp(Number(deltaSeconds) || 0, 0, 0.25);
+    if (playerInZone) {
+      const pressure = Math.min(0.65, Math.max(0, Number(hostilesNearby) || 0) * 0.12);
+      this.sectorDefense.remaining = Math.max(0, this.sectorDefense.remaining - dt * (1 - pressure));
+      if (this.sectorDefense.remaining <= 1e-6) {
+        this.sectorDefense.remaining = 0;
+        this.sectorDefense.status = 'secured';
+        this.sectorDefenseWins++;
+        this.award(ZOMBIE_SECTOR_DEFENSE.reward, 'sector-defense');
+      }
+    }
+    return this.getSectorDefenseSnapshot();
+  }
+
+  getSectorDefenseSnapshot() {
+    return { ...this.sectorDefense, duration: ZOMBIE_SECTOR_DEFENSE.duration, radius: ZOMBIE_SECTOR_DEFENSE.radius,
+      objectivesCompleted: this.completedSectorObjectives.size, objectivesTotal: this.sectorObjectives.length,
+      sectorControlled: this.sectorDefense.rewardPaid };
   }
 
   collectSecret(id) {
@@ -165,6 +222,9 @@ export class ZombieProgressionSystem {
       purchasedWeapons: [...this.purchasedWeapons], unlockedDoors: [...this.unlockedDoors],
       barricades: Object.fromEntries(this.barricadeBoards), barricadeRepairs: this.barricadeRepairs,
       collectedSecrets: [...this.collectedSecrets], secretsFound: this.collectedSecrets.size, secretPointsEarned: this.secretPointsEarned,
+      completedSectorObjectives: [...this.completedSectorObjectives], sectorObjectivesCompleted: this.completedSectorObjectives.size,
+      sectorDefense: this.getSectorDefenseSnapshot(), sectorDefenseWins: this.sectorDefenseWins,
+      sectorsControlled: this.sectorsControlled, sectorControlPoints: this.sectorControlPoints,
     };
   }
 }
@@ -286,6 +346,8 @@ export function recordZombieMatch(save, result = {}) {
     secretsFound: number(result.secretsFound),
     secretPointsEarned: number(result.secretPointsEarned),
     sectorsUnlocked: number(result.sectorsUnlocked),
+    sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), sectorDefenseWins: number(result.sectorDefenseWins),
+    sectorsControlled: number(result.sectorsControlled), sectorControlPoints: number(result.sectorControlPoints),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
     challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
   };
@@ -306,6 +368,10 @@ export function recordZombieMatch(save, result = {}) {
   stats.secretsFound = number(stats.secretsFound) + record.secretsFound;
   stats.secretPointsEarned = number(stats.secretPointsEarned) + record.secretPointsEarned;
   stats.sectorsUnlocked = number(stats.sectorsUnlocked) + record.sectorsUnlocked;
+  stats.sectorObjectivesCompleted = number(stats.sectorObjectivesCompleted) + record.sectorObjectivesCompleted;
+  stats.sectorDefenseWins = number(stats.sectorDefenseWins) + record.sectorDefenseWins;
+  stats.sectorsControlled = number(stats.sectorsControlled) + record.sectorsControlled;
+  stats.sectorControlPoints = number(stats.sectorControlPoints) + record.sectorControlPoints;
   save.profile.zombieModifierStats[record.modifierId] = stats;
   save.zombieMatchHistory.push(record);
   if (save.zombieMatchHistory.length > 20) save.zombieMatchHistory.splice(0, save.zombieMatchHistory.length - 20);
@@ -318,6 +384,10 @@ export function recordZombieMatch(save, result = {}) {
   for (const field of ['kills', 'bossesDefeated', 'weaponsPurchased', 'barricadesRepaired']) {
     totals[field] = number(totals[field]) + record[field];
   }
+  totals.sectorObjectivesCompleted = number(totals.sectorObjectivesCompleted) + record.sectorObjectivesCompleted;
+  totals.sectorDefenseWins = number(totals.sectorDefenseWins) + record.sectorDefenseWins;
+  totals.sectorsControlled = number(totals.sectorsControlled) + record.sectorsControlled;
+  totals.sectorControlPoints = number(totals.sectorControlPoints) + record.sectorControlPoints;
   totals.highestWave = Math.max(number(totals.highestWave), record.wave);
   save.profile.zombieCareerTotals = totals;
   record.newMilestones = awardZombieCareerMilestones(save);
