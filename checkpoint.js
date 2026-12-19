@@ -4,7 +4,7 @@ export const CHECKPOINT = {
   currentStage: '77 — advanced AI coordination',
   lastCompletedStage: '76 — multi-event combat attribution',
   nextStage: '77 — advanced AI coordination',
-  lastCompletedTask: 'Stage 73 adds three original 32-bar Operation Zero soundtrack compositions (menu, standard combat and Zombies) as committed MP3 loops and editable MIDI sources. MIT attribution and a manifest with exact duration, byte size and SHA-256 are included. AudioSystem routes tracks by scene with looping playback, separate music gain, pause attenuation, 1.6-second crossfades, mute/zero-volume handling, gesture-unlocked autoplay, blocked/unavailable status and teardown. Existing weather rain/wind/thunder ambience and match victory/defeat stingers remain wired. The GAME CODE export manifest includes all soundtrack assets, MIDI sources, license, manifest and reproducible renderer. GitHub Actions run 50526821376 passed Node.js 20 syntax validation and 418/418 tests.',
+  lastCompletedTask: 'Stage 76 implemented and integrated bounded multi-event damage attribution for standard combat: player weapon, AI and area-equipment damage are tracked; qualifying assists are announced; replay elimination events preserve nested killer/assist/contribution details. GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests.'
   nextRequiredTask: 'Stage 77 — implement and integrate advanced, coordinated AI opponent behaviors that improve team/objective awareness while preserving readable game rules, bounded update cost and non-transferable fictional behavior; add regression coverage and verify before completion.',
   completed: [
     'Stage 76: implemented bounded multi-event combat damage attribution for standard combat modes. Player weapon hits, AI damage and player area-equipment damage feed a per-target ledger recording actor, damage, hits, headshots, weapon and recency. Contributions expire after 12 seconds; each target is capped at eight contributors; resolving an elimination consumes its ledger once. Qualifying assists (20+ damage) are announced and killer/assist/contribution data is stored with replay elimination events. Replay payload normalization now preserves bounded nested attribution data. GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests. Browser-rendered combat and replay playback remain Stage 22 runtime QA.',
@@ -156,7 +156,30 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 76: GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests.'
+  tests: 'Stage 76: GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests.',
+  completedFeatures: [
+    'Stage 76: multi-event combat damage attribution for player weapon, AI and area-equipment damage',
+    'Stage 76: bounded killer/assist/contribution details in replay elimination events',
+    'Stage 76: live assist announcements and regression coverage for expiry, caps and invalid input',
+  ],
+  incompleteFeatures: [
+    'Advanced coordinated AI tactics remain future gameplay work.',
+    'Stage 22 browser/GPU/controller/accessibility/device verification remains outstanding.',
+    'Recorded character dialogue and bespoke per-weapon first-person models/animations are not included.',
+  ],
+  knownBugs: [
+    'AI navigation remains flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
+    'Equipment/perk balance and rendered effects require extended live gameplay review.',
+    'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
+  ],
+  lastVerifiedBuild: 'GitHub Actions run 50530559959 — Node.js 20 syntax validation passed.',
+  lastTestResults: '431/431 automated tests passed; 0 failed in GitHub Actions run 50530559959.',
+  unverifiedFeatures: [
+    'Browser-rendered combat and replay playback for Stage 76.',
+    'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
+  ],
+  deploymentStatus: 'No Stage 76 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
+  finalReleaseStatus: 'Not released. Stage 22 external runtime/device QA and Stage 23 release sign-off remain open.'
 };
 
 export const PROJECT_FILES = [
