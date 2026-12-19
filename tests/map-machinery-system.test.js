@@ -57,14 +57,14 @@ test('reset clears the rotor and invalid mechanisms cannot be activated', () => 
 
 test('live Foundry rotor is built, animated, switch-controlled and replay-restorable', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
-  assert.match(range, /new MapMachinerySystem(activeMap.id)/);
-  assert.match(range, /function buildMapMachinery()/);
+  assert.ok(range.includes('new MapMachinerySystem(activeMap.id)'));
+  assert.ok(range.includes('function buildMapMachinery()'));
   assert.ok(range.includes('new THREE.TorusGeometry(mechanism.radius'));
   assert.ok(range.includes('rotor.rotation.z = Number.isFinite(angle) ? angle : 0'));
   assert.ok(range.includes('mapMachinerySystem?.setActive(result.active)'));
-  assert.match(range, /function updateMapMachinery(dt)/);
+  assert.ok(range.includes('function updateMapMachinery(dt)'));
   assert.ok(range.includes('mapMachinerySystem?.setReplayState(active, elapsedSeconds)'));
   assert.ok(range.includes('replayPlayback ? mapMachinerySystem?.snapshot() : mapMachinerySystem?.update(dt)'));
   assert.ok(range.includes('mapMachinerySystem?.reset()'));
-  assert.match(range, /updateMapMachinery(dt)/);
+  assert.ok(range.includes('updateMapMachinery(dt)'));
 });
