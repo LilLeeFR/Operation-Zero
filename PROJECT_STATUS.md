@@ -1,3 +1,9 @@
+## Stage 78 — weapon-specific first-person presentation (complete)
+- Added deterministic individual visual profiles for all 45 catalog weapons across seven silhouette families: melee, pistol, scatter, precision, heavy, compact and carbine.
+- Per-weapon seeded geometry proportions, barrel dimensions, shell/accent colors and detail variants distinguish weapons while keeping geometry bounded. Family-specific recoil and movement-bob scales differentiate presentation.
+- Saved Gunsmith optic, cell and module selections now alter the first-person model's optic, magazine/cell and module details. The viewmodel rebuilds only when the weapon/build signature changes and retains existing fire, aim, reload, switch, visibility and disposal behavior.
+- Automated verification: GitHub Actions [50531224878](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531224878) passed Node.js 20 syntax validation and 439/439 tests. Actual browser-rendered model quality, GPU cost and physical-device presentation remain Stage 22 verification.
+
 ## Stage 77 — coordinated AI objective behavior (complete)
 - Added deterministic team-aware AI objective assignment with distance/load balancing and retention hysteresis. Domination agents distribute across control zones; Hardpoint/King of the Hill agents follow the active objective; Kill Confirmed agents pursue eligible opposing-team tags and ignore friendly tags.
 - Agent snapshots expose objective ID and lead/support role. Objective routing replaces the active patrol route while retaining and restoring the original patrol path when objectives are no longer available.
