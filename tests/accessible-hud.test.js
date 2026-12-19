@@ -41,7 +41,7 @@ test('training and match status areas expose named interface regions and status 
   assert.match(html, /id="combat-announcement" role="status" aria-live="polite"/);
   assert.match(html, /id="zombies-warning" role="status" aria-live="polite"/);
   assert.match(html, /id="toast" role="status" aria-live="polite"/);
-  assert.match(html, /aria-label="Objective match status"/);
+  assert.match(html, /id="objective-hud" role="region" aria-labelledby="objective-title" aria-describedby="objective-score objective-state objective-time"/);
 });
 
 test('progress semantics are bounded and use readable percentage text', () => {
