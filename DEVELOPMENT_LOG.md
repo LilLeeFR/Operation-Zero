@@ -1,3 +1,10 @@
+## Stage 22 — Graphics settings and source-export regression follow-up
+- Added five isolated graphics-settings tests for default normalization, malformed/inaccessible storage, listener snapshot isolation and unsubscribe behavior, unsupported setting rejection, renderer pixel-ratio caps and shadow toggling.
+- Added the new test to the COPY ALL GAME CODE manifest and strengthened the release audit so it fails if the graphics-settings test is omitted from the export.
+- GitHub Actions run 50423615308 passed on commit `dd087c73ddcb0dd58ed1ab6ab7bee59b4da508e1`; Node.js 20 syntax validation and all automated tests passed at that commit.
+- Refreshed the checkpoint to record the verified result and the remaining browser/device/deployment limitations.
+- Browser gameplay, physical controller, Cloudflare live deployment and real-device performance remain unverified. Stage 22 remains open.
+
 ## Stage 22 — Verification infrastructure and source QA (in progress)
 - Added a focused release-audit test for actual menu/combat DOM lookups and uniqueness of the current weapon catalog; this closes a weakness in the earlier broad selector check by directly matching literal `$()` references against HTML and generated templates.
 - Added controller/audio regression coverage for settings persistence and bounds, action remapping, dead-zone input, listener cleanup, and missing-browser-audio fallback.
