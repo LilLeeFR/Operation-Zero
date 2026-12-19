@@ -2463,7 +2463,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('replay-speed').value = String(replayPlayback.speed);
     $('replay-camera').value = replayPlayback.cameraMode;
     $('replay-viewer-title').textContent = (record.mode || 'MATCH').replaceAll('-', ' ').toUpperCase() + ' REPLAY';
-    $('replay-viewer-summary').textContent = (record.mapId || 'UNKNOWN MAP').toUpperCase() + ' · ' + String(record.result?.outcome || 'RECORDED').toUpperCase() + ' · ' + (record.events?.length || 0) + ' EVENTS' + (record.truncated ? ' · LATEST WINDOW ONLY' : '');
+    const replayStats = [record.result?.kills != null ? 'KILLS ' + record.result.kills : '', record.result?.deaths != null ? 'DEATHS ' + record.result.deaths : ''].filter(Boolean).join(' · ');
+    $('replay-viewer-summary').textContent = (record.mapId || 'UNKNOWN MAP').toUpperCase() + ' · ' + String(record.result?.outcome || 'RECORDED').toUpperCase() + ' · ' + (record.events?.length || 0) + ' EVENTS' + (replayStats ? ' · ' + replayStats : '') + (record.truncated ? ' · LATEST WINDOW ONLY' : '');
     const recent = record.events.filter(item => item.timeMs <= replayPlayback.elapsedMs).slice(-4);
     $('replay-event-feed').textContent = recent.length ? recent.map(item => replayTimeLabel(item.timeMs) + '  ' + item.type.replaceAll('-', ' ').toUpperCase()).join('   ·   ') : 'REPLAY READY · NO RECORDED EVENTS YET';
   }
