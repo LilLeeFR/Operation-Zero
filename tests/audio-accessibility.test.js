@@ -104,9 +104,10 @@ test('objective-critical event announcements remain visible independently of aud
   assert.match(range, /combatFeed\.announce\('HIDDEN INTEL RECOVERED'/);
 });
 
-test('settings explicitly disclose the absence of authored music tracks and voiced dialogue', () => {
+test('settings accurately disclose integrated original music and the absence of recorded dialogue', () => {
   const menu = read('menu.js');
-  assert.match(menu, /no authored music tracks or voiced dialogue are currently included in this build/);
+  assert.match(menu, /Original looping menu, standard-match and Zombies soundtracks crossfade between scenes/);
+  assert.match(menu, /recorded voice acting is not included/);
   assert.match(menu, /DIALOGUE CHANNEL/);
 });
 
