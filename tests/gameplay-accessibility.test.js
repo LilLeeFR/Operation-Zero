@@ -39,7 +39,7 @@ test('missed browser disconnect events are recovered by the controller polling p
 test('gameplay control prompts are announced when the active input source changes', () => {
   const html = read('index.html');
   const range = read('range.js');
-  assert.match(html, /id="control-prompts" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /id="control-prompts"[^>]*role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(range, /function updatePrompts\(\)/);
   assert.match(range, /controller\.on\('connection', event =>/);
   assert.match(range, /controller\.on\('inputsource', updatePrompts\)/);
