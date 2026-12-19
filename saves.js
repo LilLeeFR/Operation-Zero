@@ -101,9 +101,11 @@ export function loadSave() {
   recoveryStatus = 'none';
   // Migrate older profile shapes without discarding existing statistics or equipment.
   data.profile ||= {};
-  data.unlockedWeapons ||= [];
-  data.unlockedAttachments ||= [];
-  data.achievements ||= [];
+  data.unlockedWeapons = Array.isArray(data.unlockedWeapons) ? data.unlockedWeapons : [];
+  data.unlockedAttachments = Array.isArray(data.unlockedAttachments) ? data.unlockedAttachments : [];
+  data.achievements = Array.isArray(data.achievements) ? data.achievements : [];
+  data.weaponLoadouts = data.weaponLoadouts && typeof data.weaponLoadouts === 'object' && !Array.isArray(data.weaponLoadouts) ? data.weaponLoadouts : {};
+  data.loadouts = data.loadouts && typeof data.loadouts === 'object' && !Array.isArray(data.loadouts) ? data.loadouts : {};
   data.profile.deaths ??= 0;
   data.profile.teamMatches ??= 0;
   data.profile.teamWins ??= 0;
@@ -159,7 +161,7 @@ export function writeSave(data) {
     if (current) {
       try {
         const parsed = JSON.parse(current);
-        if (supportedSave(parsed)) storage.setItem(BACKUP_KEY, current);
+        if (supportedSave(parsed)) { try { storage.setItem(BACKUP_KEY, current); } catch {} }
         else preserveRecovery(current, storage);
       } catch { preserveRecovery(current, storage); }
     }
