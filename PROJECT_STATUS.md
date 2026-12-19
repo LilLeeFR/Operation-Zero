@@ -1,10 +1,10 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–49 have committed game implementations recorded in `checkpoint.js`. Stage 49 adds bounded replay capture and persistence to the standard match modes and Zombies.
-- Each supported match starts a recorder that samples player and AI/Zombies transforms and state at approximately 3 Hz. Each frame stores up to 12 actors, and the rolling sample window retains the latest 450 frames (about 150 seconds).
-- Captured events include match start/end, actor spawns, shots, eliminations, objective updates, Search and Destroy round results, Zombies wave starts and player-down events. Replay metadata includes mode, map, timing, truncation and match result.
-- Replay records are validated and normalized during save load; corrupted/unsupported records are dropped. Storage is limited to four recent records and approximately 850 KB, with older records removed first.
-- Latest Stage 49 verification: GitHub Actions run [50444399746](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50444399746), Node.js 20 syntax validation and 182/182 automated tests passed.
-- Stage 50 is next. Playback reconstruction, replay library, timeline controls, camera perspectives and replay deletion are not yet implemented; do not describe the replay system as complete.
+- Development stages 1–50 have committed game implementations recorded in `checkpoint.js`. Stage 50 adds a Replay Library and a reconstruction viewer for saved match records.
+- Saved replay samples are interpolated into actual recorded player/AI/Zombies actor transforms and procedural operator/zombie models. Three camera perspectives are available: first-person, chase and tactical overview.
+- Playback controls include pause/resume, restart, timeline seek, 0.5×–4× speed, keyboard and Xbox controls, an event timeline, match summary, replay deletion and clear-all storage management.
+- Zombies playback reveals the route-gated Annex environment so recorded actor positions remain visible in the full map. Replay exit disposes replay-only actor models and returns to the main menu.
+- Latest Stage 50 verification: GitHub Actions run [50445085803](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445085803), Node.js 20 syntax validation and 188/188 automated tests passed.
+- Stage 51 is next: configurable replay retention and cleanup controls. Actual GPU/browser rendering, camera quality and physical-controller playback remain unverified external QA.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
 - Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader and keyboard-only review, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch, and exact source-to-deployment correspondence.
