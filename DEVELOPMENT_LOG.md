@@ -403,3 +403,12 @@ Stage 19 — UI polish.
 ## Stage 24 — Persistent Zombies run records
 
 Implemented in the game code: completed Zombies matches now append a detailed local record, update personal best kills/survival time/points/highest wave, and display the personal-best kill and survival figures on the match result screen. The save keeps at most 20 recent runs. Added regression tests for record creation, non-regression of personal bests, bounded history, and invalid save rejection. Automated verification is pending for commit `ded63affd56fc5acb434b8de9708241e65403394`.
+
+
+## Stage 39 — Zombies Annex operation board and tactical mission variants
+- Added a physical Records Annex operation board that becomes available after the Archive Warden is defeated.
+- Added four selectable variants: Standard Containment, Rapid Response, High Pressure and Containment Hold. Variant multipliers change the existing kill/hold/upgrade mission targets and point rewards; the system continues to use the existing sequential and elite mission rotation.
+- Added an accessible full-screen board with keyboard, mouse and Xbox controller navigation. Gameplay simulation pauses while the board is open.
+- Saved per-variant completed mission totals in match history, match-modifier career records and lifetime Zombies career totals; surfaced variant counts in Zombies Career.
+- Corrected elite-cycle accounting so cycle totals increment only when the elite rotation is completed.
+- GitHub Actions run 50441220554 passed Node.js 20 syntax validation and 128/128 tests (0 failed).
