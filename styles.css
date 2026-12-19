@@ -443,3 +443,21 @@ body.playing #toast { display: none; }
 .match-cinematic-card p { margin:0 0 14px; color:#c1d0c7; font-size:12px; letter-spacing:1.2px; line-height:1.5; }
 .match-cinematic-card button { font-size:17px; }
 @media(max-width:640px) { #match-cinematic { padding:10px; } .match-cinematic-card { padding:15px; } .match-cinematic-card h2 { font-size:30px; } }
+/* Stage 53 — guided training facility */
+#training-hud { display:none; position:fixed; top:14px; left:50%; z-index:12; width:min(640px,calc(100% - 24px)); transform:translateX(-50%); pointer-events:none; }
+#training-hud.visible { display:block; }
+.training-hud-panel { padding:12px 15px; border:1px solid rgba(100,216,194,.45); border-top:2px solid #64d8c2; background:rgba(6,14,16,.88); box-shadow:0 8px 28px rgba(0,0,0,.28); }
+.training-hud-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.training-hud-top h2 { margin:4px 0; color:#f2ecdc; font:700 19px 'Rajdhani',sans-serif; letter-spacing:1.5px; }
+#training-progress-label { color:#7fd7c1; font-size:10px; letter-spacing:1px; white-space:nowrap; }
+#training-lesson-instruction { margin:5px 0 8px; color:#d2ded6; font-size:12px; line-height:1.5; }
+.training-progress-track { height:5px; overflow:hidden; background:#243431; }
+#training-progress-fill { width:0; height:100%; background:#64d8c2; transition:width .15s linear; }
+.training-station-prompt { margin:8px 0 4px; color:#8ce7d1; font-size:10px; letter-spacing:1px; }
+#training-control-guide { margin:0; color:#90a39a; font-size:9px; line-height:1.45; }
+#training-complete { display:none; position:fixed; inset:0; z-index:35; align-items:center; justify-content:center; padding:18px; background:rgba(2,8,9,.88); }
+#training-complete.visible { display:flex; }
+.training-complete-card { width:min(560px,100%); padding:28px; border:1px solid rgba(100,216,194,.55); border-top:3px solid #64d8c2; background:#0a1516; text-align:center; box-shadow:0 18px 60px rgba(0,0,0,.55); }
+.training-complete-card h2 { margin:8px 0; color:#f2ecdc; font:700 clamp(28px,5vw,42px) 'Rajdhani',sans-serif; letter-spacing:2px; }
+.training-complete-card p { color:#bdcec4; font-size:12px; line-height:1.6; }
+@media(max-width:640px) { #training-hud { top:8px; } .training-hud-panel { padding:9px 10px; } .training-hud-top h2 { font-size:16px; } #training-control-guide { font-size:8px; } .training-complete-card { padding:18px; } }
