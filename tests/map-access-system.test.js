@@ -46,12 +46,12 @@ test('map access mechanisms are physically built, collision-aware and controlled
   assert.match(range, /new MapAccessSystem\(activeMap\.id\)/);
   assert.match(range, /buildMapAccessMechanism\(\)/);
   assert.match(range, /world\.addStaticMesh\(panel\)/);
-  assert.match(range, /world\.addStaticMesh\(floodgateGate\.panel\)/);
+  assert.match(range, /world\.addStaticMesh\(mapAccessVisual\.panel\)/);
   assert.match(range, /rebuildAINavigationForMapAccess\(\)/);
   assert.match(range, /duration: 0\.85/);
   assert.match(range, /world\.colliders\.splice\(index, 1\)/);
   assert.match(range, /applyMapAccessMechanismState\(result\.active\)/);
-  assert.match(range, /updateFloodgateGateAnimation\(dt\)/);
+  assert.match(range, /updateMapAccessAnimation\(dt\)/);
   assert.match(range, /mapAccessVisual\.panel\.position\.y/);
   assert.match(range, /applyReplayMapControlState\(timeMs\)/);
   assert.match(range, /applyMapAccessMechanismState\(active, false, true\)/);
@@ -59,8 +59,9 @@ test('map access mechanisms are physically built, collision-aware and controlled
 
 test('gate close is refused while a player or AI agent occupies the canal threshold', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
-  assert.match(range, /function isFloodgateThresholdOccupied\(\)/);
+  assert.match(range, /function isMapAccessThresholdOccupied\(\)/);
   assert.match(range, /isAccessThresholdOccupied\(/);
+  assert.match(range, /mapAccessSystem\.mechanism\.threshold/);
   assert.match(range, /player\.position/);
   assert.match(range, /enemy\.agent\.position/);
   assert.match(range, /ACCESS CLOSURE BLOCKED/);
