@@ -1,9 +1,11 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–48 have committed game implementations recorded in `checkpoint.js`. Stage 48 adds a physical campaign archive terminal inside the route-gated Records Annex.
-- The terminal opens a read-only archive dialog backed by the persistent four-chapter campaign state. Players can navigate chapter records, inspect lifetime objective totals, see chapter status and read recovered story intel; sealed intel remains hidden until earned.
-- The archive supports keyboard Tab/Enter/Escape and Xbox D-pad/A/B navigation, traps keyboard focus while open, pauses match simulation while displayed, and returns focus to the game when closed. The terminal beacon changes to reflect chapter state.
-- Latest Stage 48 verification: GitHub Actions run [50443757115](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50443757115), Node.js 20 syntax validation and 174/174 automated tests passed.
-- Stage 49 is next. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; automated tests do not close those gates.
+- Development stages 1–49 have committed game implementations recorded in `checkpoint.js`. Stage 49 adds bounded replay capture and persistence to the standard match modes and Zombies.
+- Each supported match starts a recorder that samples player and AI/Zombies transforms and state at approximately 3 Hz. Each frame stores up to 12 actors, and the rolling sample window retains the latest 450 frames (about 150 seconds).
+- Captured events include match start/end, actor spawns, shots, eliminations, objective updates, Search and Destroy round results, Zombies wave starts and player-down events. Replay metadata includes mode, map, timing, truncation and match result.
+- Replay records are validated and normalized during save load; corrupted/unsupported records are dropped. Storage is limited to four recent records and approximately 850 KB, with older records removed first.
+- Latest Stage 49 verification: GitHub Actions run [50444399746](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50444399746), Node.js 20 syntax validation and 182/182 automated tests passed.
+- Stage 50 is next. Playback reconstruction, replay library, timeline controls, camera perspectives and replay deletion are not yet implemented; do not describe the replay system as complete.
+- Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
 - Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader and keyboard-only review, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch, and exact source-to-deployment correspondence.
 - Feature polish still open: bespoke weapon-specific first-person meshes/animations and extended balance review. Existing procedural first-person view models are implemented; the earlier blanket claim that weapon view models are unavailable is stale.
