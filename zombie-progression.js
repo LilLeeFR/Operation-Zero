@@ -135,9 +135,9 @@ export const ZOMBIE_ANNEX_OPERATION_CHAIN = Object.freeze({
   name: 'CONTAINMENT RECOVERY SEQUENCE',
   description: 'Stabilize Annex systems, complete a recovery contract, then clear the remaining hostiles.',
   phases: Object.freeze([
-    Object.freeze({ id: 'systems', name: 'STABILIZE ANNEX SYSTEMS', event: 'upgrade', target: 2, reward: 600 }),
-    Object.freeze({ id: 'contract', name: 'COMPLETE A RECOVERY CONTRACT', event: 'contract', target: 1, reward: 1000 }),
-    Object.freeze({ id: 'sweep', name: 'CLEAR ANNEX HOSTILES', event: 'kill', target: 12, reward: 1400 }),
+    Object.freeze({ id: 'systems', name: 'STABILIZE ANNEX SYSTEMS', description: 'Install both permanent Annex security upgrades.', event: 'upgrade', target: 2, reward: 600 }),
+    Object.freeze({ id: 'contract', name: 'COMPLETE A RECOVERY CONTRACT', description: 'Finish one eight-hostile Annex recovery contract.', event: 'contract', target: 1, reward: 1000 }),
+    Object.freeze({ id: 'sweep', name: 'CLEAR ANNEX HOSTILES', description: 'Eliminate the required number of hostiles inside the Records Annex.', event: 'kill', target: 12, reward: 1400 }),
   ]),
   completionReward: 2500,
 });
@@ -154,7 +154,7 @@ export class ZombieAnnexOperationChainSystem {
     this.status = 'active'; this.phaseIndex = 0; this.progress = 0; this.runsStarted++; this.variantId = getZombieAnnexOperationVariant(variantId).id;
     const scale = 1 + (this.runsStarted - 1) * .15;
     const variant = getZombieAnnexOperationVariant(this.variantId);
-    this.currentTarget = Math.max(1, Math.ceil(ZOMBIE_ANNEX_OPERATION_CHAIN.phases[0].target * scale * variant.targetMultiplier));
+    this.currentTarget = ZOMBIE_ANNEX_OPERATION_CHAIN.phases[0].target;
     this.progress = Math.min(this.currentTarget, Math.max(0, Math.floor(upgradeCount)));
     const events = [];
     if (this.progress >= this.currentTarget) events.push(...this.advancePhase());
@@ -191,7 +191,7 @@ export class ZombieAnnexOperationChainSystem {
       const next = ZOMBIE_ANNEX_OPERATION_CHAIN.phases[this.phaseIndex];
       const scale = 1 + (this.runsStarted - 1) * .15;
       const variant = getZombieAnnexOperationVariant(this.variantId);
-      this.currentTarget = Math.max(1, Math.ceil(next.target * scale * (next.event === 'kill' ? variant.targetMultiplier : 1)));
+      this.currentTarget = Math.max(1, Math.ceil(next.target * (next.event === 'kill' ? scale * variant.targetMultiplier : 1)));
     }
     return events;
   }
