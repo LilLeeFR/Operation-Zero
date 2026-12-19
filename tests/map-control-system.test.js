@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { MAPS, MULTIPLAYER_MAP_IDS } from '../map-system.js';
+import { getMapControl, getMapControls, MapControlSystem } from '../map-control-system.js';
+
+test('each multiplayer map has one unique interactive control with an authored environmental effect', () => {
+  const controls = getMapControls();
+  assert.equal(controls.length, MULTIPLAYER_MAP_IDS.length);
+  assert.equal(new Set(controls.map(item => item.id)).size, controls.length);
+  assert.deepEqual(controls.map(item => item.mapId).sort(), [...MULTIPLAYER_MAP_IDS].sort());
+  for (const item of controls) {
+    assert.ok(item.name && item.title && item.effect);
+    assert.ok(Math.abs(item.position.x) < 31 && Math.abs(item.position.z) < 31);
+    const map = MAPS[item.mapId];
+    assert.ok(map);
+    const overlapsCover = map.cover.some(([x, z, width, depth]) =>
+      Math.abs(item.position.x - x) < width / 2 + 0.75 &&
+      Math.abs(item.position.z - z) < depth / 2 + 0.75);
+    assert.equal(overlapsCover, false, item.mapId + ' control panel overlaps authored cover');
+  }
+  assert.equal(getMapControl('training'), null);
+});
+
+test('control interaction is proximity-limited and ignores invalid positions', () => {
+  const control = getMapControl('dustline');
+  const system = new MapControlSystem('dustline');
+  assert.equal(system.nearest(null), null);
+  assert.equal(system.nearest({ x: NaN, z: 0 }), null);
+  assert.equal(system.nearest({ x: control.position.x + 5, z: control.position.z }, 3.6), null);
+  assert.equal(system.nearest(control.position, 3.6).id, control.id);
+});
+
+test('environment switch toggles on and off and rejects controls from another map', () => {
+  const dustline = getMapControl('dustline');
+  const floodgate = getMapControl('floodgate');
+  const system = new MapControlSystem('dustline');
+  assert.equal(system.snapshot().active, false);
+  assert.equal(system.toggle(floodgate.id), null);
+  assert.equal(system.toggle(dustline.id).action, 'activated');
+  assert.equal(system.nearest(dustline.position).active, true);
+  assert.equal(system.toggle(dustline.id).action, 'deactivated');
+  assert.equal(system.snapshot().active, false);
+});
+
+test('live range builds the control panel, applies its visual state and records replay events', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /new MapControlSystem\(activeMap\.id\)/);
+  assert.match(range, /buildMapControlConsole\(\)/);
+  assert.match(range, /interactMapControl\(nearestMapControl\.id\)/);
+  assert.match(range, /replayRecorder\.event\('environment-control'/);
+  assert.match(range, /nearestMapControl = playerAlive/);
+  assert.match(range, /mapControlObjects\.get\(result\.id\)/);
+  assert.match(range, /includeMapIntel: false/);
+});
+
+test('map controls use the shared contextual interaction prompt and keyboard/controller paths', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(range, /nearestMapControl ? 'E \/ X/);
+  assert.match(range, /Boolean\(nearestMapDiscovery \|\| nearestMapControl\)/);
+  assert.match(range, /keyboardInteract \|\| controllerInteracting/);
+  assert.match(html, /id="map-intel-interaction"/);
+});
