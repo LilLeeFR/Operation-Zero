@@ -1,3 +1,8 @@
+## Stage 22 — Published Worker smoke-check evidence
+- Browser Rendering returned HTTP 200 and the Operation Zero document title; generated menu markup included GAME CODE.
+- Accessibility tree returned only a root web-area node; full assistive-technology behavior remains unverified.
+- Screenshot endpoint returned a PNG payload, but visual inspection was unavailable in this run.
+
 ## Stage 22 — Source browser and ZIP export verification passed
 - Added four focused tests for ZIP local/central directory structure, UTF-8 paths and exact contents, CRC-32 checksums, unsafe/duplicate paths, sequential source loading and missing-file errors.
 - Updated the release audit to verify GAME CODE source preview, selected-file copy/download, complete ZIP wiring, manifest coverage, and keyboard/controller focus for the source preview and selector.
