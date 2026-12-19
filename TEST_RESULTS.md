@@ -69,3 +69,11 @@
 - Automated tests: 543 passed, 0 failed, 0 skipped.
 - Coverage includes both lift landing alignments, platform/landing overlap, height matching, expanded shaft occupancy bounds, inset platform rider support and live range integration.
 - Rendered collision and actual player/AI traversal remain Stage 22 runtime checks.
+
+## Stage 97 verification — 2026-12-19
+- GitHub Actions implementation run: [50539910628](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539910628) — success, 543/543 tests.
+- GitHub Actions full regression run: [50539922650](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539922650) — success.
+- JavaScript syntax validation: passed.
+- Automated tests: 545 passed, 0 failed, 0 skipped.
+- Coverage includes chronological sorting of out-of-order events, stable event order, reverse seeking, strict blocked flag validation and cross-lift event filtering.
+- Rendered replay playback remains Stage 22 runtime verification.
