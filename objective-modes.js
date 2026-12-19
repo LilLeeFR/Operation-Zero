@@ -149,7 +149,7 @@ export class ObjectiveModeSystem {
 
   _collectTags(playerPosition, agents) {
     const collectors = [
-      { id: 'player', team: 'blue', position: playerPosition },
+      ...(isFiniteObjectiveVector(playerPosition) ? [{ id: 'player', team: 'blue', position: playerPosition }] : []),
       ...agents.map(agent => ({ id: agent.id, team: agent.team, position: agent.position })),
     ];
     for (let index = this.tags.length - 1; index >= 0; index--) {
@@ -172,7 +172,10 @@ export class ObjectiveModeSystem {
   }
 
   _updateDomination(dt, playerPosition, agents) {
-    const participants = [{ team: 'blue', position: playerPosition }, ...agents.map(agent => ({ team: agent.team, position: agent.position }))];
+    const participants = [
+      ...(isFiniteObjectiveVector(playerPosition) ? [{ team: 'blue', position: playerPosition }] : []),
+      ...agents.map(agent => ({ team: agent.team, position: agent.position })),
+    ];
     for (const zone of this.definition.zones) {
       if (this.finished) break;
       const center = new ObjectiveVector(zone.x, 0.08, zone.z);
@@ -234,22 +237,38 @@ export class ObjectiveModeSystem {
 
   update(deltaSeconds, state = {}) {
     if (this.finished) return this.snapshot();
-    const playerPosition = state && typeof state === 'object' ? state.playerPosition : null;
-    let agents = state && typeof state === 'object' ? state.agents ?? [] : [];
+    let playerPosition = null;
+    let rawAgents = [];
+    try {
+      if (state && typeof state === 'object') {
+        playerPosition = state.playerPosition ?? null;
+        rawAgents = state.agents ?? [];
+      }
+    } catch {
+      // A transient or hostile state accessor must not stop the objective clock.
+      playerPosition = null;
+      rawAgents = [];
+    }
+    const playerIsValid = isFiniteObjectiveVector(playerPosition);
+    if (playerIsValid) {
+      try {
+        playerPosition = new ObjectiveVector(Number(playerPosition.x), Number(playerPosition.y), Number(playerPosition.z));
+      } catch {
+        playerPosition = null;
+      }
+    } else {
+      playerPosition = null;
+    }
+    const agents = normalizeObjectiveAgents(rawAgents);
     const dt = normalizeObjectiveDeltaSeconds(deltaSeconds, 0.1);
     this.remaining = Math.max(0, this.remaining - dt);
     if (this.remaining <= 0) {
       this._finish('time-limit');
       return this.snapshot();
     }
-    if (isFiniteObjectiveVector(playerPosition)) {
-      agents = normalizeObjectiveAgents(agents);
-      if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
-      else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
-      else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
-    } else if (this.mode === 'hardpoint') {
-      this._updateSinglePoint(dt, null, []);
-    }
+    if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
+    else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
+    else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
     if (this.scores.blue >= this.definition.scoreLimit || this.scores.red >= this.definition.scoreLimit) this._finish('score-limit');
     else if (this.remaining <= 0) this._finish('time-limit');
     return this.snapshot();
