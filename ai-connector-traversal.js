@@ -75,7 +75,8 @@ export class AIConnectorTraversalSequencer {
     }
     if (this.state === 'blocked') return this.snapshot();
     const step = this.route.steps[this.stepIndex];
-    const result = this.activeAdapter?.update(this.agent, deltaSeconds, step) || { status: 'blocked' };
+    const dt = Number.isFinite(deltaSeconds) ? Math.max(0, Math.min(0.1, deltaSeconds)) : 0;
+    const result = this.activeAdapter?.update(this.agent, dt, step) || { status: 'blocked' };
     if (!result || !['active', 'complete', 'blocked'].includes(result.status)) {
       this.state = 'blocked';
       this.blockedReason = 'invalid-adapter-result';
