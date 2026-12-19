@@ -3061,7 +3061,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const saved = writeSave(save);
     const modeLabel = activeMode.toUpperCase().replaceAll('-', ' ');
     const zombieMode = activeMode === 'zombies';
-    const wave = zombieWaves?.snapshot?.().wave || 1;
     const summary = zombieMode
       ? 'ZOMBIES · INCOMPLETE RUN · WAVE ' + wave + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · NO COMPLETION XP OR SURVIVAL RECORD AWARDED'
       : modeLabel + ' · INCOMPLETE MATCH · ' + playerKills + ' ELIMINATIONS · ' + playerDeaths + ' DEATHS · NO WIN/LOSS OR MATCH XP AWARDED';
