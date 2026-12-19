@@ -7,7 +7,7 @@ import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 import { audioSystem } from './audio-system.js';
-import { getGraphicsSettings, setGraphicsSetting, applyHudScale, getAccessibilitySettings, setAccessibilitySetting, applyAccessibilitySettings } from './settings-system.js';
+import { getGraphicsSettings, setGraphicsSetting, applyHudScale, getAccessibilitySettings, getAccessibilitySaveStatus, setAccessibilitySetting, applyAccessibilitySettings } from './settings-system.js';
 import { getAIDifficultySettings, setAIDifficulty } from './ai-settings.js';
 import { KEYBOARD_ACTIONS, getKeyboardBindings, setKeyboardBinding, resetKeyboardBindings, beginKeyboardRemap, cancelKeyboardRemap, getKeyboardRemapping, formatKeyCode } from './keyboard-settings.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
