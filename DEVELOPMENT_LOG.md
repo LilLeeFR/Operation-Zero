@@ -384,3 +384,5 @@ Stage 19 — UI polish.
 - Added tests and updated the GAME CODE export manifest.
 
 - Follow-up correction: release audit now expects the actual 66-file manifest and checks the player's pause-key event against the saved pause binding. Initial CI found these two test expectation mismatches; rerun required.
+
+- Follow-up source review caught that the range/player is initialized before the user can open Settings. Added a binding refresh at every match entry and a source regression assertion. CI run 50430588248 passed 57 tests, zero failures.

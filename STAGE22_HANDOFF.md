@@ -85,3 +85,7 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Settings now supports remapping 13 gameplay actions, with saved bindings, duplicate-key rejection, Escape-to-cancel and restore-defaults.
 - The player movement controller and range weapon/equipment handlers use the shared binding store; mouse and Gamepad input remain separate and preserved.
 - Five focused keyboard settings tests and source integration assertions were added. The project export manifest now tracks 66 unique files.
+
+- Latest CI run 50430588248 passed: 57/57 automated tests and Node.js 20 syntax validation on c16ae70a6be5b11ab5033df501a7ca6ccbfd9afc.
+- Keyboard bindings are refreshed before each match; this fixes the early-boot snapshot issue where the range is created before the player changes Settings.
+- Export manifest: 66 unique existing repository files. Bespoke first-person weapon meshes/animations and live/physical QA remain outstanding.

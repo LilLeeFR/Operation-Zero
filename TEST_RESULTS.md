@@ -293,3 +293,10 @@
 - Added tests for the 13-action default map, saved preference loading, malformed/duplicate normalization, conflict rejection, cancellation, reset and readable key labels.
 - Added source integration guards for movement/jump/pause, weapon and interaction bindings, and the Settings remap UI.
 - Physical keyboard/device behavior still needs live-browser verification.
+
+
+## Keyboard rebinding integration verification — 50430588248
+- Commit: `c16ae70a6be5b11ab5033df501a7ca6ccbfd9afc`
+- Node.js 20 syntax validation: passed.
+- Automated tests: **57 passed, 0 failed**.
+- Coverage includes persisted 13-action bindings, malformed/duplicate normalization, conflict rejection, reset/cancel, readable key labels, player movement/action integration, match-entry binding refresh, Settings UI wiring and 66-file manifest integrity.

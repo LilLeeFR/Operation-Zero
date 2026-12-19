@@ -21,3 +21,5 @@ Latest verified feature checkpoint: AI difficulty selection is implemented and s
 Latest CI run 50430194737 passed 51/51 tests and Node.js 20 syntax validation on ee6d0ee25fa9081be2c52dd490a3082f4ada40d2. Cloudflare reports Worker version 200 at 100% traffic, but deployment metadata has no source commit hash. Browser Rendering was rate-limited; physical GPU/controller/accessibility/device verification remains pending.
 
 Keyboard rebinding is implemented for 13 gameplay actions, persists in browser storage, rejects duplicate assignments and supports reset/cancel. Player movement and gameplay action handlers consume the same saved map. The 66-entry GAME CODE manifest includes the module and tests.
+
+Latest verified Stage 22 CI run 50430588248 passed all 57 automated tests and Node.js 20 syntax validation. Keyboard rebinding is persistent for 13 actions and refreshed before every match; malformed duplicate saves normalize to unique assignments. The GAME CODE manifest now has 66 entries. Bespoke first-person weapon meshes/animations and physical/live-browser QA remain open.

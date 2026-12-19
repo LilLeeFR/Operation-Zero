@@ -363,3 +363,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added five unit tests and source integration checks; export manifest now contains 66 unique files.
 
 - The first keyboard-rebinding CI run exposed two audit expectations that were stale (manifest count and pause-key implementation form). Both assertions were corrected; no runtime feature failure was identified by those failures.
+
+
+## Stage 22 — keyboard rebinding verified
+- GitHub Actions run [50430588248](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50430588248) passed on commit `c16ae70a6be5b11ab5033df501a7ca6ccbfd9afc`: Node.js 20 syntax validation and **57/57 automated tests**.
+- Keyboard remapping covers 13 actions, persists, prevents duplicate assignments, handles malformed/duplicate stored mappings without creating conflicts, and can restore defaults.
+- The player receives the latest saved bindings when each match starts, avoiding stale bindings from the early application boot.
+- The 66-entry GAME CODE manifest and in-game Information panel are updated. Bespoke first-person weapon meshes/animations and physical/live browser verification remain outstanding.
