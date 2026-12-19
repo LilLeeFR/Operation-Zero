@@ -29,3 +29,5 @@ A procedural first-person weapon view model is now attached to the player camera
 Latest automated Stage 22 checkpoint: run 50430873623 passed 62/62 tests and Node.js 20 syntax validation on 1df8e4c363d40e69638610e47bd4ace0b9942ff5. The 68-file export manifest is integrity-checked. Persistent keyboard remapping, AI difficulty, HUD scaling and procedural animated first-person weapon models are implemented. Stage 22 remains open for live WebGL, hardware, accessibility and real-device verification; Stage 23 is not yet signed off.
 
 Latest source-integrity run 50431030607 passed 62/62 tests and Node.js 20 syntax validation on bcb303e60a4b633474aeb785e22c920e4b49e419. The gameplay camera is explicitly attached to the scene, ensuring its first-person weapon child is included in scene traversal. Live WebGL and physical-device verification remain open.
+
+Keyboard and controller remap capture are mutually exclusive, preventing one pending assignment from consuming input intended for the other.

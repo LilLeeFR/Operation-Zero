@@ -391,3 +391,5 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - GitHub Actions run [50431030607](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431030607) passed on commit `bcb303e60a4b633474aeb785e22c920e4b49e419`: Node.js 20 syntax validation and **62/62 automated tests**.
 - Source review caught that the gameplay camera was not a child of the active scene. Added it to the scene so the camera-attached weapon model is traversed and rendered with the player camera; added a regression assertion for this wiring.
 - The 68-entry manifest remains unique and complete. Real WebGL visual quality, physical hardware and accessibility checks remain outstanding.
+
+- Keyboard and controller remap sessions are mutually exclusive; switching remap types cancels the previous pending assignment, and Back cancels either active remap.

@@ -154,6 +154,8 @@ test('keyboard bindings are wired into movement, gameplay actions and settings r
   assert.match(player, /setKeyboardBindings\(bindings\)/);
   assert.match(menu, /data-key-remap/);
   assert.match(menu, /setKeyboardBinding\(action, event\.code\)/);
+  assert.match(menu, /if \(getKeyboardRemapping\(\)\) cancelKeyboardRemap\(\)/);
+  assert.match(menu, /controllerInput\?\.cancelRemap\(\)/);
 });
 
 test('first-person weapon view model is integrated with weapon events and match lifecycle', () => {

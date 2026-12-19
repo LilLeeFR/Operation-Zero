@@ -320,3 +320,5 @@
 - Automated tests: **62 passed, 0 failed**.
 - Regression coverage confirms the gameplay camera is added to the active scene and the procedural weapon view model is attached to that camera and updated from WeaponSystem state.
 - Actual WebGL rendering and GPU performance still require a supported browser/device.
+
+- Source integration guard covers mutual exclusion between keyboard and controller remap sessions and cancellation when leaving Settings.
