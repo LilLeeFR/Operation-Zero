@@ -1,3 +1,12 @@
+## Stage 68 — accessible audio, subtitles and sound cues
+
+- Added a reusable audio cue caption catalog for important wave, boss, special-hostile, equipment, purchase, environmental destruction and match-end sounds.
+- Audio cue captions are emitted even when muted or when browser audio is unavailable, respect saved subtitle size/contrast/background preferences and are rate-limited for repeated identical cues.
+- Caption subscriptions and timers are cleaned up when returning to the menu.
+- Audio volume/mute and subtitle/accessibility settings now report whether local persistence succeeded; objective-critical visual event announcements remain independent of audio.
+- The settings UI continues to disclose that authored music and voiced dialogue are not yet included.
+- GitHub Actions run `50522134936` passed Node.js 20 syntax validation and 347/347 tests.
+
 ## Stage 67 — accessible objective and route discovery feedback
 
 - Objective HUD is a named region with labelled score, state and timer; continuously changing score/time values are non-live to avoid repetitive announcements.
