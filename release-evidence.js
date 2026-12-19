@@ -1,11 +1,11 @@
 const SHA = /^[a-f0-9]{40}$/i;
 const DIGEST = /^[a-f0-9]{64}$/i;
 function safeArtifactPath(path) {
-  if (typeof path !== 'string' || !path || path.startsWith('/') || path.includes('\\\\')) return false;
+  if (typeof path !== 'string' || !path || path.startsWith('/') || path.includes('\\')) return false;
   const segments = path.split('/');
   return segments.every(segment => segment && segment !== '.' && segment !== '..' &&
     segment !== '.git' && segment !== 'node_modules' &&
-    !/^\\.env(?:\\.|$)/i.test(segment) &&
+    !/^\.env(?:\.|$)/i.test(segment) &&
     !/^(?:secrets?|credentials?)$/i.test(segment) &&
     /^[A-Za-z0-9._-]+$/.test(segment));
 }
