@@ -2,15 +2,15 @@
 
 ## Verified remotely
 - Repository: https://github.com/LilLeeFR/Operation-Zero (main)
-- Latest code change: `4b314f89f4dfb0507abac3c4ea971dab55a13903`
-- Latest automated verification: GitHub Actions run `50429101385` — successful.
+- Latest code change: `c2c20514c408441c5dbc55ade864e926fd00598e`
+- Latest automated verification: GitHub Actions run `50429237500` — successful.
 - Node.js 20 syntax validation passed.
 - Automated tests: 43 passed, 0 failed.
 - GAME CODE includes source browsing, selected-file preview/copy/download, complete text export and project ZIP export.
 - The fictional weapon catalog now has 45 unique profiles (43 primary, 2 secondary), five starters and 40 level-based unlock rewards; all 45 unlock by Level 50.
 - Six persistent original operator identities are selectable; the chosen identity appears in Player Profile and the combat HUD.
 - Keyboard and controller focus handling includes the source preview and file selector.
-- Cloudflare deployment API reports the latest `operation-zero` Worker deployment at 100% traffic. Published Worker Playwright smoke check returned HTTP 200, opened GAME CODE and verified all 59 manifest files.
+- Cloudflare deployment API reports Worker version 188 at 100% traffic. Published Worker Playwright smoke check returned HTTP 200, opened GAME CODE and verified all 59 then-listed manifest files.
 - The in-game Information panel displays Stage 22 Verification and distinguishes automated checks from outstanding manual checks.
 - Documentation/checkpoint follow-up commits also passed CI:
   - `007a65b3e7fea4a9bc8e7370ba8ac33405091fe4`

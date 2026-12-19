@@ -1,4 +1,12 @@
 ## Stage 22 — 45 weapon platforms, operator identities and source export
+- Expanded the fictional weapon catalog to 45 unique profiles: 43 primary and 2 secondary. Five starter platforms plus 40 level-based rewards unlock the full catalog by Level 50.
+- Added six original operator identities with persistent selection, accessible menu cards, Player Profile summary and combat HUD identity.
+- Added the GAME CODE source browser, selected-file preview/copy/download, complete text export and dependency-free ZIP export.
+- GitHub Actions run `50429237500` passed: Node.js 20 syntax validation and 43/43 tests.
+- Published Worker smoke test verified 59 manifest paths at the time. Current manifest is 62 entries; three later-added paths are not separately browser-fetched. Worker version 188 is deployed at 100% traffic.
+- Simulated Xbox controller navigation passed. Physical hardware, GPU gameplay, full screen-reader behavior and real-device performance remain open.
+
+## Stage 22 — 45 weapon platforms, operator identities and source export
 - Expanded the fictional weapon catalog from 8 to 45 unique profiles: 43 primary and 2 secondary platforms. Added 37 progression unlocks at Levels 9–45; the five starter weapons and 40 rewards cover all 45 profiles by Level 50.
 - Reused one loaded save snapshot while initializing all weapon builds to avoid reparsing localStorage for each catalog entry.
 - Added six original selectable operator identities with persistent selection, accessible menu cards, Player Profile identity summary and combat HUD label.
