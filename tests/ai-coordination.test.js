@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { AIAgent, AIObjectiveCoordinator } from '../ai-system.js';
 
 test('AI objective coordinator distributes a team across objectives deterministically', () => {
-  const coordinator = new AIObjectiveCoordinator({ loadPenalty: 18, retentionBonus: 0 });
+  const coordinator = new AIObjectiveCoordinator({ loadPenalty: 24, retentionBonus: 0 });
   const agents = [
     { id: 'bot-1', team: 'red', position: { x: 0, z: 0 } },
     { id: 'bot-2', team: 'red', position: { x: 0, z: 0 } },
