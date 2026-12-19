@@ -717,7 +717,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         }
       }
     }
-    zombieHudRefreshRemaining = 0.12;
+    zombieHudRefreshRemaining -= dt;
+    if (zombieHudRefreshRemaining <= 0) {
+      renderZombiesHud();
+      zombieHudRefreshRemaining = 0.12;
+    }
   }
 
   function startZombiesMatch() {
