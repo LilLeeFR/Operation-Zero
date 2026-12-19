@@ -64,20 +64,20 @@
           <p id="training-control-guide">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
         </div>
       </section>
-      <section id="training-complete" role="dialog" aria-modal="true" aria-labelledby="training-complete-title">
-        <div class="training-complete-card"><div class="tag">OPERATION ZERO // TRAINING RECORD</div><h2 id="training-complete-title">TRAINING CERTIFIED</h2><p>ALL FIVE FACILITY LESSONS COMPLETED. YOUR TRAINING RECORD HAS BEEN SAVED.</p><button type="button" class="btn" id="training-complete-return">RETURN TO MAIN MENU</button></div>
+      <section id="training-complete" role="dialog" aria-modal="true" aria-labelledby="training-complete-title" tabindex="-1">
+        <div class="training-complete-card"><div class="tag">OPERATION ZERO // TRAINING RECORD</div><h2 id="training-complete-title">TRAINING CERTIFIED</h2><p>ALL FIVE FACILITY LESSONS COMPLETED. YOUR TRAINING RECORD HAS BEEN SAVED.</p><button type="button" class="btn" id="training-complete-return" data-dialog-escape>RETURN TO MAIN MENU</button></div>
       </section>
-      <section id="match-cinematic" role="region" aria-label="Match ending cinematic" aria-live="polite">
+      <section id="match-cinematic" role="dialog" aria-modal="true" aria-labelledby="match-cinematic-title" aria-describedby="match-cinematic-subtitle" tabindex="-1" aria-live="polite">
         <div class="match-cinematic-card">
           <div class="tag">OPERATION ZERO // MISSION DEBRIEF</div>
           <h2 id="match-cinematic-title">MISSION COMPLETE</h2>
           <p id="match-cinematic-subtitle"></p>
-          <button type="button" class="btn" id="match-cinematic-skip">SKIP TO RESULTS</button>
+          <button type="button" class="btn" id="match-cinematic-skip" data-dialog-escape>SKIP TO RESULTS</button>
         </div>
       </section>
-      <section id="replay-viewer" role="region" aria-label="Match replay viewer">
+      <section id="replay-viewer" role="dialog" aria-modal="true" aria-labelledby="replay-viewer-title" aria-describedby="replay-viewer-summary" tabindex="-1">
         <div class="replay-viewer-panel">
-          <header><div><div class="tag">OPERATION ZERO // RECORDED MATCH</div><h2 id="replay-viewer-title">REPLAY REVIEW</h2><p id="replay-viewer-summary"></p></div><button type="button" class="remap-btn" id="replay-exit">EXIT REPLAY</button></header>
+          <header><div><div class="tag">OPERATION ZERO // RECORDED MATCH</div><h2 id="replay-viewer-title">REPLAY REVIEW</h2><p id="replay-viewer-summary"></p></div><button type="button" class="remap-btn" id="replay-exit" data-dialog-escape>EXIT REPLAY</button></header>
           <div id="replay-event-feed" class="replay-event-feed" aria-live="polite">REPLAY READY</div>
           <label for="replay-timeline">MATCH TIMELINE <span id="replay-time">00:00 / 00:00</span></label>
           <input id="replay-timeline" type="range" min="0" max="1" value="0" step="1" aria-label="Replay timeline seek">
@@ -118,7 +118,7 @@
         <small id="zombies-adaptive-status">ADAPTIVE WAVE DIRECTOR · STANDBY</small>
         <small id="zombies-event-contract-status">EVENT CONTRACT BOARD · AVAILABLE AFTER ARCHIVE WARDEN DEFEAT</small>
         <small id="zombies-tactical-operation-status">TACTICAL OPERATIONS · AVAILABLE AFTER ARCHIVE WARDEN DEFEAT</small>
-        <section id="zombies-operation-board" role="dialog" aria-modal="true" aria-labelledby="zombies-operation-title">
+        <section id="zombies-operation-board" role="dialog" aria-modal="true" aria-labelledby="zombies-operation-title" tabindex="-1">
           <div class="operation-board-card">
             <div class="tag">RECORDS ANNEX // OPERATIONS</div>
             <h2 id="zombies-operation-title">TACTICAL OPERATION BOARD</h2>
@@ -127,18 +127,18 @@
             <div id="zombies-operation-chain"></div>
             <div id="zombies-event-contracts"></div>
             <div id="zombies-tactical-operations"></div>
-            <button type="button" class="btn operation-board-close" id="zombies-operation-close">CLOSE BOARD</button>
+            <button type="button" class="btn operation-board-close" id="zombies-operation-close" data-dialog-escape>CLOSE BOARD</button>
             <small>KEYBOARD: TAB / ENTER / ESC · CONTROLLER: D-PAD / A / B</small>
           </div>
         </section>
-        <section id="zombies-campaign-archive" role="dialog" aria-modal="true" aria-labelledby="zombies-campaign-archive-title">
+        <section id="zombies-campaign-archive" role="dialog" aria-modal="true" aria-labelledby="zombies-campaign-archive-title" tabindex="-1">
           <div class="campaign-archive-card">
             <div class="tag">RECORDS ANNEX // CLASSIFIED ARCHIVE</div>
             <h2 id="zombies-campaign-archive-title">ANNEX CAMPAIGN ARCHIVE</h2>
             <p>Review unlocked chapters, lifetime objectives and recovered story records. Career totals update when a Zombies run is recorded.</p>
             <nav id="zombies-campaign-archive-tabs" class="campaign-archive-tabs" aria-label="Campaign chapters"></nav>
             <div id="zombies-campaign-archive-detail" class="campaign-archive-detail" aria-live="polite"></div>
-            <button type="button" class="btn campaign-archive-close" id="zombies-campaign-archive-close">CLOSE ARCHIVE</button>
+            <button type="button" class="btn campaign-archive-close" id="zombies-campaign-archive-close" data-dialog-escape>CLOSE ARCHIVE</button>
             <small>KEYBOARD: TAB / ENTER / ESC · CONTROLLER: D-PAD / A / B</small>
           </div>
         </section>
@@ -149,33 +149,33 @@
         <small id="objective-state">CAPTURE THE OBJECTIVE</small>
         <b id="objective-time">4:00</b>
       </section>
-      <section id="ffa-result" role="dialog" aria-modal="true" aria-labelledby="ffa-result-title">
+      <section id="ffa-result" role="dialog" aria-modal="true" aria-labelledby="ffa-result-title" tabindex="-1">
         <div class="pause-card">
           <div class="tag">OPERATION ZERO // MATCH RESULTS</div>
           <h2 id="ffa-result-title">MATCH COMPLETE</h2>
           <p id="ffa-result-summary">MATCH RESULTS</p>
           <button class="btn" id="ffa-rematch" type="button">PLAY AGAIN</button>
-          <button class="btn" id="ffa-menu" type="button">RETURN TO MAIN MENU</button>
+          <button class="btn" id="ffa-menu" data-dialog-escape type="button">RETURN TO MAIN MENU</button>
           <div class="range-note">A SELECT · B RETURN · MENU PAUSE</div>
         </div>
       </section>
-      <section id="range-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <section id="range-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" tabindex="-1">
         <div class="pause-card">
           <div class="tag">OPERATION ZERO // STAGE 23</div>
           <h2 id="pause-title">RANGE PAUSED</h2>
           <p>Movement is suspended. Resume when ready.</p>
-          <button class="btn" id="resume-range" type="button">RESUME FIELD TEST&nbsp; ►</button>
+          <button class="btn" id="resume-range" data-dialog-escape type="button">RESUME FIELD TEST&nbsp; ►</button>
           <button class="btn" id="exit-range" type="button">RETURN TO MAIN MENU</button>
           <div class="range-note">CONTROLLER: A RESUME · B RETURN · MENU PAUSE</div>
         </div>
       </section>
-      <section id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <section id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirm-title" tabindex="-1">
         <div class="pause-card">
           <div class="tag">OPERATION ZERO // CONFIRM</div>
           <h2 id="confirm-title">RESET SAVE DATA?</h2>
           <p>This permanently clears local profile progress.</p>
           <button class="btn" id="confirm-yes" type="button">CONFIRM RESET</button>
-          <button class="btn" id="confirm-no" type="button">CANCEL</button>
+          <button class="btn" id="confirm-no" data-dialog-escape type="button">CANCEL</button>
           <div class="range-note">A CONFIRM · B CANCEL</div>
         </div>
       </section>
