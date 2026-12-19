@@ -101,7 +101,7 @@ test('replay cleanup requires explicit confirmation and restores focus when canc
   assert.match(menu, /data-replay-cleanup-cancel/);
   assert.match(menu, /if \(!preview\.removeCount\) \{ \$\('replay-cleanup-preview'\)/);
   assert.match(menu, /cleanupCancel/);
-  assert.match(menu, /\(apply \|\| preview \|\| \\$\('replay-cleanup-preview'\)\)\?\.focus/);
+  assert.match(menu, /\(apply \|\| preview \|\| \$\('replay-cleanup-preview'\)\)\?\.focus/);
 });
 
 test('Replay Library exposes an explicitly labelled estimated storage value', () => {
