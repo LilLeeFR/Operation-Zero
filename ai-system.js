@@ -49,21 +49,23 @@ class MinHeap {
 }
 
 function segmentIntersectsBox(start, end, box) {
-  const direction = new THREE.Vector3().subVectors(end, start);
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const dz = end.z - start.z;
   let low = 0;
   let high = 1;
-  for (const axis of ['x', 'y', 'z']) {
-    const origin = start[axis];
-    const delta = direction[axis];
-    const min = box.min[axis];
-    const max = box.max[axis];
+  for (let axis = 0; axis < 3; axis++) {
+    const origin = axis === 0 ? start.x : axis === 1 ? start.y : start.z;
+    const delta = axis === 0 ? dx : axis === 1 ? dy : dz;
+    const min = axis === 0 ? box.min.x : axis === 1 ? box.min.y : box.min.z;
+    const max = axis === 0 ? box.max.x : axis === 1 ? box.max.y : box.max.z;
     if (Math.abs(delta) < 1e-8) {
       if (origin < min || origin > max) return false;
       continue;
     }
     let a = (min - origin) / delta;
     let b = (max - origin) / delta;
-    if (a > b) [a, b] = [b, a];
+    if (a > b) { const swap = a; a = b; b = swap; }
     low = Math.max(low, a);
     high = Math.min(high, b);
     if (low > high) return false;
@@ -177,16 +179,23 @@ export class AIAgent {
     this.pathIndex = 0;
     this.goalCell = null;
     this.disposed = false;
+    this._eye = new THREE.Vector3();
+    this._targetPoint = new THREE.Vector3();
+    this._toTarget = new THREE.Vector3();
+    this._direction = new THREE.Vector3();
   }
 
   canSee(target, colliders) {
-    const eye = this.position.clone().add(new THREE.Vector3(0, 1.55, 0));
-    const targetPoint = target.clone().add(new THREE.Vector3(0, 1.1, 0));
-    const toTarget = targetPoint.clone().sub(eye);
-    const distance = toTarget.length();
-    if (distance > this.viewDistance || distance < 0.01) return false;
-    const facing = this.forward.clone().normalize();
-    if (facing.dot(toTarget.normalize()) < Math.cos(this.viewAngle * 0.5)) return false;
+    const eye = this._eye.set(this.position.x, this.position.y + 1.55, this.position.z);
+    const targetPoint = this._targetPoint.set(target.x, target.y + 1.1, target.z);
+    const toTarget = this._toTarget.subVectors(targetPoint, eye);
+    const distanceSq = toTarget.lengthSq();
+    if (distanceSq > this.viewDistance * this.viewDistance || distanceSq < 0.0001) return false;
+    const inverseDistance = 1 / Math.sqrt(distanceSq);
+    const facingDot = this.forward.x * toTarget.x * inverseDistance +
+      this.forward.y * toTarget.y * inverseDistance +
+      this.forward.z * toTarget.z * inverseDistance;
+    if (facingDot < Math.cos(this.viewAngle * 0.5)) return false;
     return !colliders.some(box => segmentIntersectsBox(eye, targetPoint, box));
   }
 
@@ -238,7 +247,7 @@ export class AIAgent {
     this.think(dt, target, navigation, colliders);
     const waypoint = this.path[this.pathIndex];
     if (!waypoint) { this.velocity.set(0, 0, 0); return; }
-    const direction = waypoint.clone().sub(this.position);
+    const direction = this._direction.subVectors(waypoint, this.position);
     direction.y = 0;
     const distance = direction.length();
     if (distance < 0.32) {
