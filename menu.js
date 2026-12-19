@@ -326,9 +326,9 @@ function zombiesCareerHtml() {
   ];
   const modifierStats = ZOMBIE_MATCH_MODIFIERS.map(modifier => {
     const stats = profile.zombieModifierStats?.[modifier.id] || {};
-    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP) };
+    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned) };
   });
-  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP }) => `
+  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned }) => `
     <article class="zombie-modifier-stat">
       <header><strong>${modifier.name}</strong><span>${matches} RUN${matches === 1 ? '' : 'S'}</span></header>
       <div><span>BEST WAVE</span><b>${highestWave}</b></div>
@@ -336,6 +336,8 @@ function zombiesCareerHtml() {
       <div><span>LONGEST RUN</span><b>${duration(bestSurvivalSeconds)}</b></div>
       <div><span>TOTAL KILLS</span><b>${totalKills.toLocaleString()}</b></div>
       <div><span>CAREER XP</span><b>${totalXP.toLocaleString()}</b></div>
+      <div><span>SECRETS FOUND</span><b>${secretsFound}</b></div>
+      <div><span>SECRET POINTS</span><b>${secretPointsEarned.toLocaleString()}</b></div>
     </article>`).join('');
   const runRows = history.map(({ record, timestamp }, index) => {
     const wave = Math.max(1, number(record.wave));
@@ -355,6 +357,8 @@ function zombiesCareerHtml() {
           <div><dt>Challenges completed</dt><dd>${number(record.challengesCompleted)}</dd></div>
           <div><dt>Challenge XP earned</dt><dd>${number(record.challengeXP)}</dd></div>
           <div><dt>Career XP awarded</dt><dd>${number(record.xpEarned).toLocaleString()}</dd></div>
+          <div><dt>Hidden secrets recovered</dt><dd>${number(record.secretsFound)}</dd></div>
+          <div><dt>Secret bonus points</dt><dd>${number(record.secretPointsEarned).toLocaleString()}</dd></div>
           <div><dt>Match modifier</dt><dd>${String(record.modifierId || 'standard').replaceAll('-', ' ').toUpperCase()}</dd></div>
           ${Array.isArray(record.challenges) ? record.challenges.map(item => `<div><dt>${item.title || 'Challenge'}</dt><dd>${item.completed ? 'COMPLETE' : number(item.progress) + ' / ' + number(item.target)}</dd></div>`).join('') : ''}
         </dl>
