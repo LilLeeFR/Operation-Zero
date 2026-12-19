@@ -115,6 +115,7 @@ test('Search and Destroy round and Gun Game tier changes are announced without f
 
 test('match and Zombies results expose concise live summaries to assistive technology', () => {
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(html, /id="ffa-result-summary" aria-live="polite" aria-atomic="true"/);
-  assert.match(html, /id="zombies-result-summary" aria-live="polite" aria-atomic="true"/);
+  assert.match(range, /\$\('ffa-result-summary'\)\.textContent = 'ZOMBIES · '/);
 });
