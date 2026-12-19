@@ -2516,7 +2516,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!matchActive || matchOver || searchDestroy || typeof id !== 'string' || !id.trim()) return false;
     let delay = Number.NaN;
     try { delay = Number(delaySeconds); } catch {}
-    if (!Number.isFinite(delay) || delay <= 0) return false;
+    if (!Number.isFinite(delay) || delay <= 0 || respawnTimers.has(id)) return false;
     respawnTimers.set(id, Math.min(30, delay));
     return true;
   }
@@ -3075,6 +3075,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mouseFire = false;
     keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     clearObjectiveTagMeshes();
+    objectiveMarkerGroup.visible = false;
     player.stop();
     audioSystem.setScene('paused');
     const teamScores = searchDestroy?.roundWins || objectiveSystem?.scores || { blue: blueTeamScore, red: redTeamScore };
