@@ -80,6 +80,7 @@ export function normalizeReplayHistory(value) {
   if (!Array.isArray(value)) return [];
   const records = value.map(normalizeReplayRecord).filter(Boolean).slice(-REPLAY_LIMITS.maxRecords);
   while (records.length > 1 && JSON.stringify(records).length > REPLAY_LIMITS.maxStoredBytes) records.shift();
+  if (records.length === 1 && JSON.stringify(records).length > REPLAY_LIMITS.maxStoredBytes) return [];
   return records;
 }
 
