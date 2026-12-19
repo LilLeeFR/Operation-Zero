@@ -206,7 +206,7 @@ export class GamepadController {
       ? pads[this.gamepad.index]
       : null;
     if (!pad) pad = Array.from(pads).find(candidate => candidate?.connected) || null;
-    if (pad && (!this.gamepad || this.gamepad.index !== pad.index)) {
+    if (pad && (!this.gamepad || this.gamepad.index !== pad.index || this.gamepad.id !== pad.id)) {
       this.gamepad = pad;
       this.emit('connection', { connected: true, id: pad.id });
     } else if (!pad && this.gamepad) {
