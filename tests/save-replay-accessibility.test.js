@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { defaultSave, writeSave, getSavePersistenceStatus } from '../saves.js';
+import { defaultSave, loadSave, writeSave, getSavePersistenceStatus, getSaveRecoveryStatus, getSaveRecoveryData } from '../saves.js';
 
 const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 
@@ -15,6 +15,38 @@ function withStorage(storage, run) {
     else delete globalThis.localStorage;
   }
 }
+
+
+test('healthy, recovered and unavailable save states are reported without losing source data', () => {
+  withStorage({
+    values: new Map([['operation-zero-save', JSON.stringify(defaultSave())]]),
+    getItem(key) { return this.values.get(key) ?? null; },
+    setItem(key, value) { this.values.set(key, value); },
+  }, () => {
+    loadSave();
+    assert.equal(getSaveRecoveryStatus(), 'none');
+    assert.equal(getSavePersistenceStatus(), 'unknown');
+  });
+  withStorage({
+    values: new Map([
+      ['operation-zero-save', '{corrupt'],
+      ['operation-zero-save-backup', JSON.stringify(defaultSave())],
+    ]),
+    getItem(key) { return this.values.get(key) ?? null; },
+    setItem(key, value) { this.values.set(key, value); },
+  }, storage => {
+    const restored = loadSave();
+    assert.equal(getSaveRecoveryStatus(), 'backup-restored');
+    assert.equal(restored.version, 3);
+    assert.equal(getSaveRecoveryData(), '{corrupt');
+    assert.equal(storage.values.get('operation-zero-save-recovery'), '{corrupt');
+  });
+  withStorage(null, () => {
+    loadSave();
+    assert.equal(getSaveRecoveryStatus(), 'storage-unavailable');
+    assert.equal(getSavePersistenceStatus(), 'storage-unavailable');
+  });
+});
 
 test('save writes expose accurate saved, unavailable, failed and invalid-data states', () => {
   withStorage({
@@ -50,7 +82,7 @@ test('save recovery health and export controls are labelled and announce honest 
 test('replay library summary exposes storage and pin estimates as a polite status', () => {
   const menu = read('menu.js');
   assert.match(menu, /id="replay-library-summary" role="status" aria-live="polite" aria-atomic="true"/);
-  assert.match(menu, /SAVED REPLAYS · ' \+ Math\.round\(storageBytes \/ 1000\)/);
+  assert.match(menu, /SAVED REPLAYS · ' \+ Math\.round\(storageBytes \/ 1024\)/);
   assert.match(menu, /report\.pinnedCount \+ ' PINNED/);
   assert.match(menu, /id="replay-filter-status" role="status" aria-live="polite" aria-atomic="true"/);
 });
@@ -101,4 +133,19 @@ test('empty replay library and empty filters retain readable status and list str
   assert.match(menu, /NO SAVED MATCH REPLAYS\. COMPLETE A MATCH TO CREATE A REPLAY/);
   assert.match(menu, /id="replay-filter-empty" class="replay-library-empty" role="status"/);
   assert.match(menu, /id="replay-library-records" role="list" aria-label="Saved match replays"/);
+});
+
+test('profile reset explains the full destructive scope and reports persistence honestly', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /Resetting replaces the current profile, career statistics, unlocks, saved settings and replay library with a new profile/);
+  assert.match(menu, /const persisted = getSavePersistenceStatus\(\) === 'saved'/);
+  assert.match(menu, /SAVE RESET COULD NOT BE SAVED · EXISTING BROWSER DATA MAY REMAIN/);
+  assert.match(menu, /SAVE DATA RESET AND SAVED LOCALLY/);
+});
+
+test('pinning never silently applies cleanup that could delete other recordings', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /const cleanupPreview = changed && save\.replaySettings\?\.autoCleanup !== false \? previewReplayCleanup\(save\) : null/);
+  assert.match(menu, /RECORDS NEED CLEANUP · PREVIEW BEFORE DELETING/);
+  assert.doesNotMatch(menu, /const cleanup = changed && save\.replaySettings\?\.autoCleanup !== false \? applyReplayCleanup/);
 });
