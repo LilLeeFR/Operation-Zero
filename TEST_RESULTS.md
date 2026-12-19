@@ -54,3 +54,11 @@
 - Automated tests: 538 passed, 0 failed, 0 skipped.
 - Coverage includes malformed connector registration/update, overlong IDs, strict numeric/boolean fields, immutable connector endpoints, revision increments for route-cost/direction/kind changes and one-way route behavior.
 - Browser/device/replay runtime checks remain Stage 22 verification.
+
+## Stage 95 verification — 2026-12-19
+- GitHub Actions implementation run: [50539594435](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539594435) — success.
+- GitHub Actions regression run: [50539617990](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539617990) — success.
+- JavaScript syntax validation: passed.
+- Automated tests: 540 passed, 0 failed, 0 skipped.
+- Coverage includes adapter status validation, missing/failed adapter starts, blocked route reasons, safe versus unsafe detachment, single adapter reset, actor ownership through route loss and route restoration/retry.
+- Browser-rendered traversal, replay playback and physical-device checks remain Stage 22 runtime verification.
