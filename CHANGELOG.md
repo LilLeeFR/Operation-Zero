@@ -1,5 +1,9 @@
 ## Stage 22 verification update
-- Added focused DOM-reference and weapon-catalog integrity tests; 16 automated tests and repository-wide syntax validation passed in GitHub Actions run 50420661582 on commit 17a7fdbb9e29881770994f9d1f26ad559d1f811a.
+- Added controller/audio settings regression tests covering persistence, bounds, remapping, dead-zone behavior, listener cleanup and missing-browser-audio fallback.
+- Corrected a test-only signed-zero assertion after the first expanded run; GitHub Actions run 50420931723 passed all 22 tests and repository-wide syntax validation on commit 27a45838d6da8e3a3b0bd5612f728f178c3e34bd.
+
+## Stage 22 verification update
+- Added focused DOM-reference and weapon-catalog integrity tests; The earlier 16-test source suite passed in GitHub Actions run 50420661582 on commit 17a7fdbb9e29881770994f9d1f26ad559d1f811a.
 - Recorded outstanding release blockers: 45-weapon target not met, operator selection unavailable, and GAME CODE source viewer/copy/export not implemented. Browser/controller/device/live-host QA remains outstanding.
 
 ## 2.1.0 — Stage 22 verification infrastructure
