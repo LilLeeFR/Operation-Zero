@@ -8,7 +8,7 @@
 - Browser QA [50550738848](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550738848) passed **32 local-source checks**, **31 live Cloudflare Worker checks**, and the **211-file source evidence audit**. QA artifact: 17334729110.
 - Cloudflare was not deployed by this development pass. Current observed Worker version: **710**, 100% traffic; its deployment metadata does not expose a Git source SHA, so source-to-deployment provenance remains unverified.
 - Open release gates remain: physical GPU testing, Xbox/controller vibration testing, screen-reader review, representative-device performance and Cloudflare source-to-deployment provenance.
-- Verification [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900) passed syntax validation and `npm test`. Browser QA [50551733001](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551733001) passed 32 local and 31 live checks, with zero skipped/failed checks, page errors or failed same-origin requests; 211 source files audited. Artifact: 17334469962.
+- Verification [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900) passed syntax validation and **633/633 automated tests**. Browser QA [50551733001](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551733001) passed 32 local and 31 live checks, with zero skipped/failed checks, page errors or failed same-origin requests; 211 source files audited. Artifact: 17334469962.
 - Automated Axe still identifies a moderate `region` landmark violation in the main menu and settings; manual device/accessibility gates remain open.
 - Next development checkpoint: **Stage 183 — objective engine follow-through**.
 - Final/public release remains incomplete.
