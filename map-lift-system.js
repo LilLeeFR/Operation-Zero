@@ -102,12 +102,13 @@ export class MapLiftSystem {
     return this.snapshot();
   }
 
-  update(deltaSeconds, { blocked = false } = {}) {
+  update(deltaSeconds, options = {}) {
     if (!this.lift) return { ...this.snapshot(), previousY: 0, deltaY: 0, completed: true, navigationChanged: false };
+    const blocked = Boolean(options && typeof options === 'object' && !Array.isArray(options) && options.blocked === true);
     const previousY = this.currentY;
     const previousNavigationBlocked = this.navigationBlocked;
     const previousBlocked = this.blocked;
-    this.blocked = Boolean(blocked && Math.abs(this.currentY - this.targetY) >= 1e-6);
+    this.blocked = blocked && Math.abs(this.currentY - this.targetY) >= 1e-6;
     const delta = Number.isFinite(deltaSeconds) ? clamp(deltaSeconds, 0, 0.1) : 0;
     if (!this.blocked && delta > 0 && Math.abs(this.currentY - this.targetY) > 1e-6) {
       const distance = this.targetY - this.currentY;
