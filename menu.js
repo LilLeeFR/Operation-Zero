@@ -56,7 +56,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI:</b> All match opponents are computer-controlled. Difficulty selection and advanced tactics remain unfinished.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 19 UI polish · <b>VERIFICATION:</b> browser, controller and gameplay QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 21 Performance · <b>VERIFICATION:</b> browser, controller and gameplay QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -289,8 +289,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v2.0.0 · STAGE 20 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v2.0.0 · STAGE 20 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v2.1.0 · STAGE 21 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v2.1.0 · STAGE 21 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
