@@ -1,3 +1,9 @@
+## Stage 79 — character animation and operator presentation (complete)
+- Added smoothed gait transitions for movement start/stop, subtle idle breathing and head motion, and bounded transitions between idle, moving, alert, engage and stunned poses.
+- Operator and Zombies model rigs now expose head pivots to the shared animation controller. Live opponent AI, Zombies and replay actors pass state-derived poses into the same animation system.
+- Extracted animation logic into dependency-free `character-animation.js` and retained the existing Three.js model builders through a compatibility re-export. This permits deterministic Node-based testing without importing the renderer.
+- Verification: GitHub Actions [50531515020](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531515020) passed Node.js 20 syntax validation and 444/444 automated tests. Browser-rendered character quality, animation clipping and replay seek appearance remain Stage 22 checks.
+
 ## Stage 78 — weapon-specific first-person presentation (complete)
 - Added deterministic individual visual profiles for all 45 catalog weapons across seven silhouette families: melee, pistol, scatter, precision, heavy, compact and carbine.
 - Per-weapon seeded geometry proportions, barrel dimensions, shell/accent colors and detail variants distinguish weapons while keeping geometry bounded. Family-specific recoil and movement-bob scales differentiate presentation.
