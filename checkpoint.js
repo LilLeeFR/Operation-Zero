@@ -290,7 +290,7 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'Cloudflare API reports operation-zero Worker version 655 at 100% traffic (deployment created 2026-12-19T21:59:18Z). The live Worker passed 31/31 browser QA checks. Cloudflare version metadata does not expose a source Git SHA, so exact repository-commit-to-Worker provenance remains unverified.',
+  deploymentStatus: 'Cloudflare API reports operation-zero Worker version 655 at 100% traffic. The latest deployment annotation says it restored the last browser-verified version after production browser QA detected a JavaScript startup error. Stages 123–132 source changes have not been deployed; exact source Git SHA provenance is unavailable.',
   finalReleaseStatus: 'Automated Stage 22 browser verification passed locally and against the live Cloudflare Worker. Physical GPU, real Xbox hardware, screen-reader and representative-device checks remain open. Stage 23 release-candidate packaging now requires local and production browser QA and creates SHA-256 checksummed artifacts; no final public release or source-SHA-proven deployment sign-off has been made.'
 };
 
