@@ -7,8 +7,8 @@ import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
-import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, ZombieAnnexFormationDirector, ZOMBIE_ANNEX_FORMATIONS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
+import { ZombieWaveSystem, ZOMBIE_WAVE_CONFIG } from './zombie-system.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, ZombieAnnexFormationDirector, ZOMBIE_ANNEX_FORMATIONS, ZombieAnnexWaveDirector, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -116,6 +116,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem();
   let zombieSurgeVisual = null;
   let zombieAnnexFormations = new ZombieAnnexFormationDirector();
+  let zombieAnnexWaveDirector = new ZombieAnnexWaveDirector();
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -856,7 +857,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     disposeZombieModel(zombie.group);
     zombies.delete(id);
     zombieWaves?.registerKill();
-    const pointsMultiplier = zombieMatchModifier.rewardMultiplier || 1;
+    const pointsMultiplier = (zombieMatchModifier.rewardMultiplier || 1) * zombieAnnexWaveDirector.rewardMultiplier;
     const killAward = zombieProgression?.awardKill({ headshot });
     if (pointsMultiplier > 1 && killAward?.amount) zombieProgression?.award(killAward.amount * (pointsMultiplier - 1), 'modifier-bonus');
     const formationMultiplier = zombie.formationRewardMultiplier || 1;
@@ -892,6 +893,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (missionResult?.completed) completeAnnexMission(missionResult);
       const contract = zombieAnnexRecovery.registerAnnexKill();
       if (contract && !contract.completed) combatFeed.push('ANNEX CONTRACT PROGRESS', contract.progress + ' / 8 ARCHIVE HOSTILES ELIMINATED', 'info');
+      const adaptiveChallenge = zombieAnnexWaveDirector.registerAnnexElimination();
+      if (adaptiveChallenge?.completed) {
+        zombieProgression?.award(adaptiveChallenge.reward, 'annex-adaptive-challenge');
+        combatFeed.announce('ADAPTIVE CHALLENGE COMPLETE', adaptiveChallenge.title + ' · +' + adaptiveChallenge.reward + ' POINTS', 'success', 4);
+      }
       const chainKillUpdate = zombieAnnexOperationChain.registerKill();
       if (Array.isArray(chainKillUpdate)) applyAnnexOperationChainEvents(chainKillUpdate);
       if (contract?.completed) {
@@ -957,6 +963,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ? nearby.type === 'annex-upgrade' ? 'E / X  ·  INSTALL ' + nearby.name + '  ·  ' + nearby.cost + ' PTS' : nearby.type === 'annex-contract' ? 'E / X  ·  ' + nearby.name : nearby.type === 'annex-mission' || nearby.type === 'annex-operation-board' ? 'E / X  ·  ' + nearby.name : nearby.type === 'boss-recovery' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
     if (zombieAnnexRecovery.contract.accepted) $('zombies-interaction').textContent = 'ANNEX RECOVERY CONTRACT · ' + zombieAnnexRecovery.contract.progress + '/8 HOSTILES';
+    const adaptiveSnapshot = zombieAnnexWaveDirector.snapshot();
     const formationSnapshot = zombieAnnexFormations.snapshot();
     const surgeSnapshot = zombieAnnexContainmentEvents.snapshot();
     const surgeStatus = $('zombies-surge-status');
@@ -965,6 +972,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       : surgeSnapshot.status === 'active' ? 'CONTAINMENT SURGE ACTIVE · ' + Math.ceil(surgeSnapshot.remaining) + 's'
       : surgeSnapshot.status === 'cooldown' ? 'VENT STABILIZING · ' + Math.ceil(surgeSnapshot.remaining) + 's'
       : surgeSnapshot.surgesCompleted ? 'SURGES CONTAINED · ' + surgeSnapshot.surgesCompleted : 'ANNEX VENT SYSTEMS STABLE';
+    const adaptiveStatus = $('zombies-adaptive-status');
+    if (adaptiveStatus) adaptiveStatus.textContent = adaptiveSnapshot.challenge && !adaptiveSnapshot.challenge.completed
+      ? 'ADAPTIVE CHALLENGE · ' + adaptiveSnapshot.challenge.title + ' · ' + adaptiveSnapshot.challenge.progress + '/' + adaptiveSnapshot.challenge.target
+      : adaptiveSnapshot.adaptiveEventsTriggered ? 'ADAPTIVE EVENTS ' + adaptiveSnapshot.adaptiveEventsTriggered + ' · CHALLENGES ' + adaptiveSnapshot.challengesCompleted + '/' + adaptiveSnapshot.adaptiveEventsTriggered
+      : 'ADAPTIVE WAVE DIRECTOR · STANDBY';
     const chainSnapshot = zombieAnnexOperationChain.snapshot();
     const chainStatus = $('zombies-operation-chain-status');
     if (chainStatus) chainStatus.textContent = chainSnapshot.status === 'active'
@@ -1001,8 +1013,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
       if (event.type === 'wave-start') {
         applyZombieChallengeEvent('wave-reach', event.wave); audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 });
+        const adaptive = zombieAnnexWaveDirector.startWave({
+          wave: event.wave,
+          surgeActive: zombieAnnexContainmentEvents.status === 'active',
+          operationSweep: zombieAnnexOperationChain.phase?.id === 'sweep',
+          formationsCleared: zombieAnnexFormations.formationsCleared,
+        });
+        zombieWaves.config.spawnInterval = ZOMBIE_WAVE_CONFIG.spawnInterval * adaptive.spawnIntervalMultiplier;
+        zombieWaves.config.maxAlive = ZOMBIE_WAVE_CONFIG.maxAlive + adaptive.aliveLimitBonus;
+        zombieWaves.pending += adaptive.extraHostiles;
+        if (adaptive.challenge) combatFeed.announce('ADAPTIVE ANNEX CHALLENGE', adaptive.challenge.title + ' · ELIMINATE ' + adaptive.challenge.target + ' ANNEX HOSTILES · +' + adaptive.challenge.reward + ' POINTS', 'warning', 4);
         const annexEncounter = getZombieSectorEncounter('records-annex', event.wave, zombieProgression ? [...zombieProgression.unlockedDoors] : []);
-        $('aim-status').textContent = annexEncounter ? 'WAVE ' + event.wave + ' · ARCHIVE BREACH' : 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
+        $('aim-status').textContent = adaptive.extraHostiles ? 'WAVE ' + event.wave + ' · ADAPTIVE ANNEX PRESSURE' : annexEncounter ? 'WAVE ' + event.wave + ' · ARCHIVE BREACH' : 'WAVE ' + event.wave + ' · HOSTILES INBOUND';
         combatFeed.announce(annexEncounter ? annexEncounter.name : 'WAVE ' + event.wave, annexEncounter ? annexEncounter.description : 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2);
       }
       if (event.type === 'wave-clear') {
@@ -1273,7 +1295,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
-    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem(); zombieAnnexFormations = new ZombieAnnexFormationDirector(); zombieSectorBossSpawned = false;
+    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem(); zombieAnnexFormations = new ZombieAnnexFormationDirector(); zombieAnnexWaveDirector = new ZombieAnnexWaveDirector(); zombieSectorBossSpawned = false;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
@@ -1652,6 +1674,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       annexFormationsCleared: zombieAnnexFormations.formationsCleared,
       annexFormationHostilesEliminated: zombieAnnexFormations.formationHostilesEliminated,
       annexFormationBonusPoints: zombieAnnexFormations.bonusPoints,
+      annexAdaptiveEvents: zombieAnnexWaveDirector.adaptiveEventsTriggered,
+      annexAdaptiveHostiles: zombieAnnexWaveDirector.adaptiveHostilesAdded,
+      annexAdaptiveChallengesCompleted: zombieAnnexWaveDirector.challengesCompleted,
+      annexAdaptiveChallengesExpired: zombieAnnexWaveDirector.challengesExpired,
+      annexAdaptiveRewardPoints: zombieAnnexWaveDirector.challengeRewardPoints,
       annexMissionPoints: zombieAnnexMissions.totalReward,
       annexMasteryRewards: zombieAnnexMissions.masteryClaimed ? 2500 : 0,
       annexEliteCycles: zombieAnnexMissions.cyclesCompleted,
