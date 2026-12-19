@@ -126,10 +126,11 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
 
 test('game information panel reports the current verification stage accurately', () => {
   const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
-  assert.match(menu, /STAGE:<\/b> 67 accessible objective and route discovery feedback/);
-  assert.match(menu, /336 automated tests passed; live GPU, physical-controller, screen-reader and accessibility QA remain outstanding/);
+  assert.match(menu, /CHECKPOINT\.lastCompletedStage/);
+  assert.match(menu, /CHECKPOINT\.nextStage/);
+  assert.match(menu, /CHECKPOINT\.finalReleaseStatus/);
   assert.match(menu, /Easy, Normal and Hard difficulty is selectable in Settings/);
-  assert.doesNotMatch(menu, /STAGE:<\/b> 22 Verification/);
+  assert.doesNotMatch(menu, /336 automated tests passed/);
 });
 
 test('complete GAME CODE manifest contains unique existing repository files', () => {
@@ -207,12 +208,15 @@ test('Stage 23 release packaging is verification-gated and does not deploy or pu
   assert.ok(workflow.includes('release-candidate/**'));
   assert.ok(workflow.includes('tags:'));
   assert.ok(workflow.includes('npm run verify'));
+  assert.ok(workflow.includes('node scripts/browser-qa.mjs'));
+  assert.ok(workflow.includes('sha256sum'));
+  assert.ok(workflow.includes('unzip -t'));
   assert.ok(workflow.includes('actions/upload-artifact@v4'));
-  assert.ok(workflow.includes('retention-days: 30'));
+  assert.ok(workflow.includes('retention-days: 90'));
   assert.ok(!/cloudflare|wrangler|gh release create/i.test(workflow));
   assert.ok(readiness.includes('GPU-enabled browser launch'));
   assert.ok(readiness.includes('Physical Xbox controller'));
   assert.ok(readiness.includes('Screen-reader'));
   assert.ok(readiness.includes('Real-device performance'));
-  assert.ok(readme.includes('Stage 23 adds a manually triggered release-candidate packaging workflow'));
+  assert.ok(readme.includes('Stage 23 release candidates are gated by browser QA and checksummed source packaging'));
 });
