@@ -3,6 +3,7 @@ import { createWorld } from './rosie/roseblox.js';
 import { WeaponSystem } from './weapon-system.js';
 import { AISystem, AINavigationGrid, AI_STATES, selectEnemyTarget } from './ai-system.js';
 import { loadSave, writeSave } from './saves.js';
+import { recordMatchHistory } from './match-history.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
@@ -683,6 +684,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let matchActive = false;
   let matchOver = false;
   let matchRecorded = false;
+  let matchStartedAt = null;
   let matchRemaining = 240;
   let playerHealth = 100;
   let playerKills = 0;
@@ -1707,6 +1709,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     aiSystem.navigation = new AINavigationGrid(world.colliders);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
+    matchStartedAt = new Date().toISOString();
     replayRecorder.start({ mode: activeMode, mapId: activeMap.id });
     playerSpawn.set(0, .08, 18);
     player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
@@ -2174,6 +2177,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const replay = replayRecorder.finish({ outcome: 'containment-lost', wave: state?.wave || 1, kills: zombieMatchKills, survivalSeconds: Math.floor(zombieElapsed), modifierId: zombieMatchModifier.id });
     const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
     if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
+    const historyResult = recordMatchHistory(save, { mode: activeMode, mapId: activeMap.id, startedAt: matchStartedAt || new Date().toISOString(), endedAt: new Date().toISOString(), outcome: 'containment-lost', scoreLabel: 'WAVE ' + (state?.wave || 1) + ' · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0'), kills: zombieMatchKills, deaths: playerDeaths, xpEarned: progression.earned, replayId: replayStored.stored ? replayStored.replayId : null, modifierId: zombieMatchModifier.id, wave: state?.wave || 1, survivalSeconds: Math.floor(zombieElapsed) });
     const saveSucceeded = writeSave(save);
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
@@ -2201,6 +2205,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ['NEW CAMPAIGN CHAPTERS', zombieRecord.newChapters.map(item => item.title + ' +' + item.rewardXP + ' XP').join(', ') || 'NONE'],
       ['PROGRESSION', progressionText],
       ['CAREER SAVE', saveSucceeded ? 'SAVED LOCALLY' : 'SAVE FAILED · CAREER UPDATE MAY NOT PERSIST'],
+      ['MATCH HISTORY', historyResult.recorded ? 'RECORDED' : 'NOT RECORDED'],
       ['REPLAY', replayText],
     ]);
     $('zombies-hud').classList.remove('visible');
@@ -2310,18 +2315,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     const progression = awardProgressionXP(save, xpEarned);
     const replay = replayRecorder.finish({ outcome: draw ? 'draw' : won ? 'win' : 'loss', kills: playerKills, deaths: playerDeaths, score: playerKills, blueScore: teamMode ? teamScores.blue : 0, redScore: teamMode ? teamScores.red : 0 });
-    const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
-    if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
-    const saveSucceeded = writeSave(save);
-    const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
-    const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
-    matchRecorded = true;
-    const outcomeText = draw ? 'DRAW' : won ? 'VICTORY' : 'DEFEAT';
     const modeLabel = activeMode.toUpperCase().replaceAll('-', ' ');
     const scoreLabel = searchDestroy ? 'BLUE ' + teamScores.blue + ' ROUNDS · RED ' + teamScores.red + ' ROUNDS'
       : gunGame ? 'YOUR TIER ' + (playerTier + 1) + '/' + gunGame.ladder.length + ' · LEAD TIER ' + (leader + 1) + '/' + gunGame.ladder.length
       : teamMode ? 'BLUE ' + teamScores.blue.toFixed(0) + ' · RED ' + teamScores.red.toFixed(0)
       : 'ELIMINATIONS ' + playerKills + ' · RIVAL LEAD ' + leader;
+    const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
+    if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
+    const historyResult = recordMatchHistory(save, { mode: activeMode, mapId: activeMap.id, startedAt: matchStartedAt || new Date().toISOString(), endedAt: new Date().toISOString(), outcome: draw ? 'draw' : won ? 'win' : 'loss', scoreLabel, kills: playerKills, deaths: playerDeaths, xpEarned: progression.earned, replayId: replayStored.stored ? replayStored.replayId : null });
+    const saveSucceeded = writeSave(save);
+    const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
+    const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
+    matchRecorded = true;
+    const outcomeText = draw ? 'DRAW' : won ? 'VICTORY' : 'DEFEAT';
     const replayText = getReplayResultLabel(replay, replayStored, saveSucceeded);
     $('ffa-result-title').textContent = outcomeText;
     $('ffa-result-summary').textContent = outcomeText + ' · ' + modeLabel + ' · ' + scoreLabel + ' · ' + playerKills + ' ELIMINATIONS · ' + playerDeaths + ' DEATHS · +' + progression.earned + ' XP';
@@ -2336,6 +2342,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ['GUN GAME TIER', gunGame ? (playerTier + 1) + '/' + gunGame.ladder.length + ' · LEADER ' + (leader + 1) : 'NOT APPLICABLE'],
       ['PROGRESSION', progressionText],
       ['CAREER SAVE', saveSucceeded ? 'SAVED LOCALLY' : 'SAVE FAILED · CAREER UPDATE MAY NOT PERSIST'],
+      ['MATCH HISTORY', historyResult.recorded ? 'RECORDED' : 'NOT RECORDED'],
       ['REPLAY', replayText],
     ]);
     $('ffa-result').classList.add('visible');
