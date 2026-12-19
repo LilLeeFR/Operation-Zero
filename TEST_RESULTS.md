@@ -181,3 +181,11 @@
 - Browser QA: [run 50550738848](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550738848) — **32 local checks passed**, **31 live Worker checks passed**.
 - Release evidence audit: **211 tracked source files** validated.
 - QA artifact: **17334729110** (18,593 bytes).
+
+
+## Stages 173–182 — objective AI participant regression and browser verification
+- GitHub Actions verification [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900): syntax validation and automated test suite passed.
+- Browser QA [50551733001](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551733001): 32/32 local and 31/31 live Worker checks passed; no skipped checks, failed checks, page errors or failed same-origin requests.
+- Source evidence audit validated 211 tracked files. Artifact 17334469962 (18,602 bytes).
+- Axe audits retain a moderate landmark-region violation on the main menu and settings panel; automated QA passing does not close manual accessibility review.
+- No production deployment was performed; Cloudflare source-to-deployment provenance remains unknown.
