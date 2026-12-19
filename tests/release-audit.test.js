@@ -102,8 +102,8 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
 
 test('game information panel reports the current verification stage accurately', () => {
   const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
-  assert.match(menu, /STAGE:<\/b> 39 Zombies Annex operation board and tactical mission variants/);
-  assert.match(menu, /128 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding/);
+  assert.match(menu, /STAGE:<\/b> 40 Zombies Annex multi-phase operation chains and escalating objectives/);
+  assert.match(menu, /132 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding/);
   assert.match(menu, /Easy, Normal and Hard difficulty is selectable in Settings/);
   assert.match(menu, /128 automated tests passed/);
   assert.doesNotMatch(menu, /STAGE:<\/b> 22 Verification/);
@@ -114,7 +114,7 @@ test('complete GAME CODE manifest contains unique existing repository files', ()
   const manifest = checkpoint.match(/export const PROJECT_FILES = \[([\s\S]*?)\n\];/);
   assert.ok(manifest, 'Project export manifest is declared');
   const paths = [...manifest[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
-  assert.equal(paths.length, 87);
+  assert.equal(paths.length, 88);
   assert.equal(new Set(paths).size, paths.length, 'Manifest paths are unique');
   for (const file of paths) {
     assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
