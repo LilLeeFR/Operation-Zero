@@ -1,5 +1,5 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
-import { loadSave, resetSave, writeSave, getSaveRecoveryStatus, getSaveRecoveryData } from './saves.js';
+import { loadSave, resetSave, writeSave, getSaveRecoveryStatus, getSaveRecoveryData, getSavePersistenceStatus } from './saves.js';
 import { normalizeReplaySettings, getReplayStorageReport, previewReplayCleanup, applyReplayCleanup, setReplayPinned, deleteReplayRecord, clearReplayHistory } from './replay-system.js';
 import { PROGRESSION_REWARDS, getProgressionSnapshot, getUpcomingRewards, normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
@@ -85,8 +85,10 @@ function settingsHtml() {
   const aiSettings = getAIDifficultySettings();
   const keyboardBindings = getKeyboardBindings();
   const recoveryStatus = getSaveRecoveryStatus();
-  const recoveryText = recoveryStatus === 'backup-restored' ? 'LAST VALID BACKUP RESTORED · ORIGINAL SOURCE PRESERVED' : recoveryStatus === 'source-preserved-new-profile' ? 'UNRECOGNIZED SAVE PRESERVED · A NEW PROFILE WAS CREATED' : recoveryStatus === 'storage-unavailable' ? 'BROWSER STORAGE UNAVAILABLE · PROGRESS MAY NOT PERSIST' : getSaveRecoveryData() ? 'ORIGINAL SAVE SOURCE PRESERVED · CURRENT PROFILE ACTIVE' : 'SAVE SYSTEM READY · AUTOMATIC BACKUPS ENABLED';
-  const recoveryButton = getSaveRecoveryData() ? '<button class="remap-btn" id="save-recovery-export" type="button">DOWNLOAD PRESERVED ORIGINAL SAVE DATA</button>' : '';
+  const persistenceStatus = getSavePersistenceStatus();
+  const persistenceText = persistenceStatus === 'saved' ? ' · LAST SAVE VERIFIED LOCALLY' : persistenceStatus === 'storage-unavailable' ? ' · BROWSER STORAGE UNAVAILABLE' : persistenceStatus === 'save-failed' ? ' · LAST SAVE FAILED' : persistenceStatus === 'invalid-data' ? ' · SAVE DATA INVALID' : '';
+  const recoveryText = (recoveryStatus === 'backup-restored' ? 'LAST VALID BACKUP RESTORED · ORIGINAL SOURCE PRESERVED' : recoveryStatus === 'source-preserved-new-profile' ? 'UNRECOGNIZED SAVE PRESERVED · A NEW PROFILE WAS CREATED' : recoveryStatus === 'storage-unavailable' ? 'BROWSER STORAGE UNAVAILABLE · PROGRESS MAY NOT PERSIST' : getSaveRecoveryData() ? 'ORIGINAL SAVE SOURCE PRESERVED · CURRENT PROFILE ACTIVE' : 'SAVE SYSTEM READY · AUTOMATIC BACKUPS ENABLED') + persistenceText;
+  const recoveryButton = getSaveRecoveryData() ? '<p id="save-recovery-export-warning" class="sr-only">Downloads a copy of the preserved original save data. This does not replace or reset the current profile.</p><button class="remap-btn" id="save-recovery-export" type="button" aria-label="Download preserved original save data" aria-describedby="save-recovery-export-warning">DOWNLOAD PRESERVED ORIGINAL SAVE DATA</button>' : '';
   const mappings = Object.entries(REMAP_LABELS).map(([action, label]) => {
     const index = settings.mapping[action];
     return `<button class="remap-btn" type="button" data-remap="${action}">${label}: ${BUTTON_NAMES[index] || `BUTTON ${index}`} · REMAP</button>`;
@@ -100,7 +102,7 @@ function settingsHtml() {
     <div class="setting-row"><label for="weather-effects">DYNAMIC WEATHER EFFECTS</label><input id="weather-effects" type="checkbox" ${graphics.weatherEffects ? "checked" : ""}><output id="weather-effects-value" class="setting-value">${graphics.weatherEffects ? "ON" : "OFF"}</output></div>
     <div class="setting-row"><label for="weather-intensity">WEATHER INTENSITY</label><input id="weather-intensity" type="range" min="0" max="1.5" step="0.1" value="${graphics.weatherIntensity}"><output id="weather-intensity-value" class="setting-value">${Math.round(graphics.weatherIntensity * 100)}%</output></div>
     <div class="setting-row"><label for="ai-difficulty">AI DIFFICULTY</label><select id="ai-difficulty"><option value="easy" ${aiSettings.difficulty === "easy" ? "selected" : ""}>EASY</option><option value="normal" ${aiSettings.difficulty === "normal" ? "selected" : ""}>NORMAL</option><option value="hard" ${aiSettings.difficulty === "hard" ? "selected" : ""}>HARD</option></select></div><p class="range-note">Difficulty applies to computer-controlled match agents in the next match. Zombies keep their wave-defined archetype stats.</p>
-    <h3>PLAYER SAVE</h3><p id="save-recovery-status">${recoveryText}</p>${recoveryButton}
+    <h3>PLAYER SAVE</h3><p id="save-recovery-status" role="status" aria-live="polite" aria-atomic="true">${recoveryText}</p>${recoveryButton}
     <h3>AUDIO MIXER</h3>
     <p>Procedural gameplay sounds and low-level environmental ambience. Audio begins after your first click or key press.</p>
     <div class="setting-row"><label for="audio-master">MASTER VOLUME</label><input id="audio-master" type="range" min="0" max="1" step="0.05" value="${audio.master}"><output id="audio-master-value" class="setting-value">${Math.round(audio.master * 100)}%</output></div>
