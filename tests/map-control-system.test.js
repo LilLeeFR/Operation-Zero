@@ -30,6 +30,20 @@ test('each map control has a distinct authored environment-light identity', () =
   assert.ok(controls.every(item => Number.isInteger(item.color) && item.color > 0 && item.color <= 0xffffff));
 });
 
+test('environment light posts are positioned clear of each map\'s authored cover', () => {
+  for (const control of getMapControls()) {
+    const map = MAPS[control.mapId];
+    const lightZ = control.position.z + (control.position.z >= 0 ? 5.5 : -5.5);
+    for (const offset of [-3.5, 0, 3.5]) {
+      const x = control.position.x + offset;
+      const overlapsCover = map.cover.some(([cx, cz, width, depth]) =>
+        Math.abs(x - cx) < width / 2 + 0.75 &&
+        Math.abs(lightZ - cz) < depth / 2 + 0.75);
+      assert.equal(overlapsCover, false, control.mapId + ' effect light overlaps cover');
+    }
+  }
+});
+
 test('control interaction is proximity-limited and ignores invalid positions', () => {
   const control = getMapControl('dustline');
   const system = new MapControlSystem('dustline');
