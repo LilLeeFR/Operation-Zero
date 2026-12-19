@@ -1,5 +1,5 @@
 import { normalizeProgression } from './progression-system.js';
-import { normalizeReplayHistory } from './replay-system.js';
+import { normalizeReplayHistory, normalizeReplaySettings } from './replay-system.js';
 const KEY = 'operation-zero-save';
 const BACKUP_KEY = 'operation-zero-save-backup';
 const RECOVERY_KEY = 'operation-zero-save-recovery';
@@ -24,6 +24,7 @@ function defaultSave() {
     achievements: [],
     zombieMatchHistory: [],
     replayHistory: [],
+    replaySettings: { retentionCount: 4, maxStorageKB: 850, autoCleanup: true },
     zombieCareerMilestones: [],
   };
 }
@@ -113,6 +114,9 @@ export function loadSave() {
   const normalizedReplayHistory = normalizeReplayHistory(data.replayHistory);
   const replayHistoryChanged = !Array.isArray(data.replayHistory) || JSON.stringify(data.replayHistory) !== JSON.stringify(normalizedReplayHistory);
   data.replayHistory = normalizedReplayHistory;
+  const normalizedReplaySettings = normalizeReplaySettings(data.replaySettings);
+  const replaySettingsChanged = JSON.stringify(data.replaySettings || null) !== JSON.stringify(normalizedReplaySettings);
+  data.replaySettings = normalizedReplaySettings;
   data.profile.zombieModifierStats = data.profile.zombieModifierStats && typeof data.profile.zombieModifierStats === 'object' && !Array.isArray(data.profile.zombieModifierStats) ? data.profile.zombieModifierStats : {};
   let profileFieldsChanged = false;
   if (!data.profile.zombieCareerTotals || typeof data.profile.zombieCareerTotals !== 'object' || Array.isArray(data.profile.zombieCareerTotals)) { data.profile.zombieCareerTotals = {}; profileFieldsChanged = true; }
@@ -168,7 +172,7 @@ export function loadSave() {
     writeSave(data);
   }
   const progression = normalizeProgression(data);
-  if (progression.changed || profileFieldsChanged || replayHistoryChanged) writeSave(data);
+  if (progression.changed || profileFieldsChanged || replayHistoryChanged || replaySettingsChanged) writeSave(data);
   return data;
 }
 
