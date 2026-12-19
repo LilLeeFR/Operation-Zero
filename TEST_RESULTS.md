@@ -184,7 +184,7 @@
 
 
 ## Stages 173–182 — objective AI participant regression and browser verification
-- GitHub Actions verification [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900): syntax validation and automated test suite passed.
+- GitHub Actions verification [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900): syntax validation passed; **633/633 tests passed**, 0 failed, 0 skipped.
 - Browser QA [50551733001](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551733001): 32/32 local and 31/31 live Worker checks passed; no skipped checks, failed checks, page errors or failed same-origin requests.
 - Source evidence audit validated 211 tracked files. Artifact 17334469962 (18,602 bytes).
 - Axe audits retain a moderate landmark-region violation on the main menu and settings panel; automated QA passing does not close manual accessibility review.
