@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '88 — reusable multi-level AI navigation',
-  lastCompletedStage: '87 — AI lift-aware navigation',
-  nextStage: '88 — reusable multi-level AI navigation',
-  lastCompletedTask: 'Stage 87 added lift-aware AI routing on Blacksite. A designated patrol AI uses its own route grid to approach the lower call point, boards only at a safe landing, rides with the moving platform, walks onto the rooftop landing, waits, returns to the upper platform, rides down and exits to the lower floor without horizontal teleporting. The coordinator waits at safe staging points when the player or another AI occupies the shaft, refreshes its route when map-access/navigation changes, carries the AI model with the platform, and resets cleanly when the match/map changes. Replay uses the recorded AI actor samples plus lift target/occupancy events. GitHub Actions run 50536642929 passed Node.js 20 syntax validation and 513/513 automated tests.',
-  nextRequiredTask: 'Stage 88 — generalize the Blacksite lift route into reusable multi-level AI navigation connectors. Preserve the existing flat-navigation fallback on maps without vertical routes; support multiple connector definitions, safe staging/boarding/exit, dynamic obstruction updates, match/replay lifecycle and deterministic regression tests before enabling additional map connectors.',
+  currentStage: '89 — multi-connector AI traversal sequencing',
+  lastCompletedStage: '88 — reusable multi-level AI navigation',
+  nextStage: '89 — multi-connector AI traversal sequencing',
+  lastCompletedTask: 'Stage 88 added a reusable multi-level connector graph with validated unique lift/stair/ramp definitions, directed or bidirectional routing, lowest-travel-time multi-hop plans, level-aware safe staging lookup, dynamic blocked/disabled connector handling and revisioned reset behavior. Blacksite registers its service lift in the graph; AI assignment requires a valid route and staging point before the existing physical coordinator starts. Live obstruction and replay seeking synchronize connector availability. Maps without connectors preserve the existing A* flat-navigation fallback. GitHub Actions run 50537982618 passed Node.js syntax validation and 521/521 automated tests. Stage 87 added lift-aware AI routing on Blacksite. A designated patrol AI uses its own route grid to approach the lower call point, boards only at a safe landing, rides with the moving platform, walks onto the rooftop landing, waits, returns to the upper platform, rides down and exits to the lower floor without horizontal teleporting. The coordinator waits at safe staging points when the player or another AI occupies the shaft, refreshes its route when map-access/navigation changes, carries the AI model with the platform, and resets cleanly when the match/map changes. Replay uses the recorded AI actor samples plus lift target/occupancy events. GitHub Actions run 50536642929 passed Node.js 20 syntax validation and 513/513 automated tests.',
+  nextRequiredTask: 'Stage 89 — add a reusable physical traversal sequencer for multi-hop connector routes. Keep each connector adapter responsible for its own collision, occupancy, boarding, rider motion, disembarkation and replay events; safely advance between connector steps, re-plan when a connector becomes blocked, restore the AI patrol state on completion/reset, and keep the current Blacksite lift behavior and flat-navigation fallback unchanged. Do not enable additional map connectors until their physical geometry and runtime systems are authored and tested.',
   completed: [
+    'Stage 88: added MultiLevelNavigationGraph for validated unique connector definitions, directed/bidirectional and multi-hop lowest-cost route planning, level-aware staging, blocked/disabled state, revision tracking and deterministic reset. Registered the Blacksite lift in the live graph; AI assignment validates a route/staging point, live obstruction and replay seek update connector availability, and maps without connectors retain flat A* navigation. GitHub Actions run 50537982618 passed Node.js syntax validation and 521/521 automated tests. Browser-rendered traversal and additional physical connector adapters remain unverified/future stages.',
     'Stage 87: added a designated AI lift patrol that routes to Blacksite lift staging points, boards only at the correct safe landing, rides the moving platform, exits to the rooftop deck, returns and disembarks without horizontal teleporting. Occupied shafts trigger safe waits, route refresh follows map-access changes, and match reset releases the external movement goal. GitHub Actions run 50536642929 passed Node.js 20 syntax validation and 513/513 automated tests.',
     'Stage 86: implemented a physically collidable Blacksite service lift with lower/upper landings, an open roof shaft and elevated service walkway. Grounded player riders are carried; movement pauses if the player is in the shaft but not riding or an AI agent occupies the footprint. The dynamic collider follows the platform, AI navigation refreshes when clearance changes, and match reset/replay preserve the lift state including pauses. GitHub Actions run 50535723054 passed Node.js 20 syntax validation and 502/502 automated tests. Browser traversal and physical-device checks remain Stage 22 QA.',
     'Stage 85: implemented the Relay communications terminal with a collidable pedestal, readable CanvasTexture status display, local status light, contextual keyboard/controller interaction, match-local transmission progress, accessible announcements and audio. Replay events restore idle/transmitting/completed states; match reset clears progress and the operation does not write player-save data. GitHub Actions run 50535008809 passed Node.js 20 syntax validation and 493/493 automated tests. Browser-rendered display legibility and physical-device interaction remain Stage 22 QA.',
@@ -167,9 +168,11 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 87: GitHub Actions run 50536642929 passed Node.js 20 syntax validation and 513/513 automated tests.',
+  tests: 'Stage 88: GitHub Actions run 50537982618 passed Node.js syntax validation and 521/521 automated tests. Stage 87: run 50536642929 passed Node.js 20 syntax validation and 513/513 automated tests.',
   completedFeatures: [
+    'Stage 88: reusable multi-level connector graph, multi-hop route planning, safe staging lookup, dynamic obstruction/revision lifecycle, Blacksite lift integration, replay synchronization and flat-navigation fallback; 521/521 CI tests passed.',
     'Stage 87: AI lift-aware Blacksite patrol with safe staging/boarding, rider carry, rooftop exit, return trip, occupied-shaft waiting, navigation refresh, map reset and replay integration; 513/513 CI tests passed.',
+    'Stage 88: reusable multi-level connector graph with multi-hop route planning, safe staging lookup, live obstruction/replay synchronization and flat-navigation fallback; 521/521 CI tests passed.',
     'Stage 86: Blacksite rooftop service lift with grounded player riding, dynamic collider synchronization, occupancy pause, AI navigation threshold refresh, match reset and replay pause/seek reconstruction; 504/504 CI tests passed.',
     'Stage 85: Relay communications terminal with readable CanvasTexture display, accessible E/X interaction, match-local transmission progress, replay restoration and save-free reset; 493/493 CI tests passed.',
     'Stage 84: Harbor cargo crane boom swing/load lowering and Foundry exhaust rotor spin, with switch control, match reset and replay restoration; 485/485 CI tests passed.',
@@ -193,12 +196,12 @@ export const CHECKPOINT = {
     'Recorded character dialogue is not included.',
   ],
   knownBugs: [
-    'AI navigation remains flat and four-directional on maps without explicit vertical connectors; general multi-floor and jumping navigation are not yet supported.',
+    'AI ground navigation remains flat and four-directional on maps without authored vertical connectors. The multi-level graph plans connector routes, but physical multi-hop traversal adapters are not yet implemented; only the Blacksite lift has a physical AI traversal coordinator.',
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50536642929 — Node.js 20 syntax validation passed.',
-  lastTestResults: '513/513 automated tests passed; 0 failed in GitHub Actions run 50536642929.',
+  lastVerifiedBuild: 'GitHub Actions run 50537982618 — Node.js syntax validation passed.',
+  lastTestResults: '521/521 automated tests passed; 0 failed in GitHub Actions run 50537982618.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -208,10 +211,11 @@ export const CHECKPOINT = {
     'Browser-rendered Relay terminal screen legibility, physical-device E/X interaction and replay progress restoration for Stage 85.',
     'Browser-rendered Blacksite lift boarding/riding, upper landing clearance, AI shaft safety and replay pause reconstruction for Stage 86.',
     'Browser-rendered AI lift patrol route, boarding/disembarking animation and replay actor synchronization for Stage 87.',
+    'Browser-rendered multi-level route selection, dynamic connector obstruction behavior, AI lift traversal and replay seeking for Stage 88.',
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'No Stage 87 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
+  deploymentStatus: 'No Stage 88 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
   finalReleaseStatus: 'Not released. Stage 22 external runtime/device QA and Stage 23 release sign-off remain open.'
 };
 
