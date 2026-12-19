@@ -1145,7 +1145,19 @@ function select(i) {
   focusPanel();
 }
 
+function cancelReplayDeleteConfirmation() {
+  const pending = pendingReplayDelete;
+  if (!pending) return false;
+  pendingReplayDelete = null;
+  const confirmation = $('replay-delete-confirmation');
+  if (confirmation) confirmation.hidden = true;
+  const target = [...$('panel-body').querySelectorAll('[data-replay-delete], [data-replay-clear-all]')].find(button => button === pending.trigger);
+  (target || $('replay-filter-status'))?.focus({ preventScroll: true });
+  return true;
+}
+
 function back() {
+  if (pendingReplayDelete) { cancelReplayDeleteConfirmation(); return; }
   if (confirmOpen) {
     closeResetConfirmation(false);
     return;
@@ -1269,12 +1281,7 @@ export function initMenu(controller, options = {}) {
     }
     const cancelButton = event.target.closest('[data-replay-delete-cancel]');
     if (cancelButton && pendingReplayDelete) {
-      const pending = pendingReplayDelete;
-      pendingReplayDelete = null;
-      const confirmation = $('replay-delete-confirmation');
-      if (confirmation) confirmation.hidden = true;
-      const target = [...$('panel-body').querySelectorAll('[data-replay-delete], [data-replay-clear-all]')].find(button => button === pending.trigger);
-      (target || $('replay-filter-status'))?.focus({ preventScroll: true });
+      cancelReplayDeleteConfirmation();
       return;
     }
     const remove = event.target.closest('[data-replay-delete]');
