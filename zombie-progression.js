@@ -111,35 +111,13 @@ export const ZOMBIE_ANNEX_MISSIONS = Object.freeze([
 ]);
 
 export class ZombieAnnexMissionSystem {
-  constructor() { this.completed = new Set(); this.activeId = null; this.progress = 0; this.totalReward = 0; this.masteryClaimed = false; }
-  get activeMission() { return ZOMBIE_ANNEX_MISSIONS.find(item => item.id === this.activeId) || null; }
-  acceptNext(upgradeCount = 0) {
-    if (this.activeId || this.completed.size >= ZOMBIE_ANNEX_MISSIONS.length) return false;
-    const mission = ZOMBIE_ANNEX_MISSIONS.find(item => !this.completed.has(item.id));
-    if (!mission) return false;
-    this.activeId = mission.id;
-    this.progress = mission.event === 'upgrade' ? Math.min(mission.target, Math.max(0, Math.floor(upgradeCount))) : 0;
-    if (this.progress >= mission.target) return this.complete();
-    return { accepted: true, mission, progress: this.progress, target: mission.target };
-  }
-  registerKill() { return this.advance('kill', 1); }
-  registerUpgrade(count) { return this.advance('upgrade', Math.max(0, Math.floor(Number(count) || 0)) - this.progress); }
-  update(deltaSeconds, { insideAnnex = false } = {}) { return insideAnnex ? this.advance('hold', Math.max(0, Number(deltaSeconds) || 0)) : false; }
-  advance(event, amount) {
-    const mission = this.activeMission;
-    if (!mission || mission.event !== event || amount <= 0) return false;
-    this.progress = Math.min(mission.target, this.progress + amount);
-    return this.progress >= mission.target ? this.complete() : { completed: false, missionId: mission.id, progress: Math.floor(this.progress), target: mission.target };
-  }
-  complete() {
-    const mission = this.activeMission;
-    if (!mission || this.completed.has(mission.id)) return false;
-    this.completed.add(mission.id); this.totalReward += mission.reward; this.activeId = null; this.progress = 0;
-    const mastery = this.completed.size === ZOMBIE_ANNEX_MISSIONS.length && !this.masteryClaimed;
-    if (mastery) this.masteryClaimed = true;
-    return { completed: true, mission, reward: mission.reward, mastery, masteryReward: mastery ? 2500 : 0, completedCount: this.completed.size, total: ZOMBIE_ANNEX_MISSIONS.length };
-  }
-  snapshot() { const mission = this.activeMission; return { activeId: this.activeId, progress: this.progress, completedIds: [...this.completed], completedCount: this.completed.size, totalReward: this.totalReward, masteryClaimed: this.masteryClaimed, activeMission: mission ? { ...mission } : null }; }
+ constructor(){this.completed=new Set();this.activeId=null;this.progress=0;this.totalReward=0;this.masteryClaimed=false;this.cyclesCompleted=0;this.missionsCompleted=0;this.elitePoints=0;}
+ get activeMission(){const base=ZOMBIE_ANNEX_MISSIONS.find(x=>x.id===this.activeId);if(!base)return null;const scale=this.cyclesCompleted;return {...base,target:base.target+(base.event==='kill'?scale*2:base.event==='hold'?scale*5:0),reward:Math.round(base.reward*(1+scale*.2)),elite:scale>0,cycle:scale+1};}
+ acceptNext(upgradeCount=0){if(this.activeId)return false;if(this.completed.size>=ZOMBIE_ANNEX_MISSIONS.length){this.completed.clear();this.cyclesCompleted++;}const base=ZOMBIE_ANNEX_MISSIONS.find(x=>!this.completed.has(x.id));if(!base)return false;this.activeId=base.id;const mission=this.activeMission;this.progress=base.event==='upgrade'?Math.min(mission.target,Math.max(0,Math.floor(upgradeCount))):0;if(this.progress>=mission.target)return this.complete();return {accepted:true,mission,progress:this.progress,target:mission.target};}
+ registerKill(){return this.advance('kill',1);} registerUpgrade(count){return this.advance('upgrade',Math.max(0,Math.floor(Number(count)||0))-this.progress);} update(dt,{insideAnnex=false}={}){return insideAnnex?this.advance('hold',Math.max(0,Number(dt)||0)):false;}
+ advance(event,amount){const mission=this.activeMission;if(!mission||mission.event!==event||amount<=0)return false;this.progress=Math.min(mission.target,this.progress+amount);return this.progress>=mission.target?this.complete():{completed:false,missionId:mission.id,progress:Math.floor(this.progress),target:mission.target,cycle:mission.cycle};}
+ complete(){const mission=this.activeMission;if(!mission||this.completed.has(mission.id))return false;this.completed.add(mission.id);this.totalReward+=mission.reward;this.elitePoints+=mission.elite?mission.reward:0;this.missionsCompleted++;this.activeId=null;this.progress=0;const cycleComplete=this.completed.size===ZOMBIE_ANNEX_MISSIONS.length;const mastery=cycleComplete&&!this.masteryClaimed;if(mastery)this.masteryClaimed=true;return {completed:true,mission,reward:mission.reward,mastery,masteryReward:mastery?2500:0,cycleComplete,cycle:this.cyclesCompleted+1,completedCount:this.completed.size,total:ZOMBIE_ANNEX_MISSIONS.length};}
+ snapshot(){const mission=this.activeMission;return {activeId:this.activeId,progress:this.progress,completedIds:[...this.completed],completedCount:this.completed.size,totalReward:this.totalReward,masteryClaimed:this.masteryClaimed,cyclesCompleted:this.cyclesCompleted,missionsCompleted:this.missionsCompleted,elitePoints:this.elitePoints,cosmeticUnlocked:this.masteryClaimed,activeMission:mission?{...mission}:null};}
 }
 
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
@@ -443,7 +421,7 @@ export function recordZombieMatch(save, result = {}) {
     secretsFound: number(result.secretsFound),
     secretPointsEarned: number(result.secretPointsEarned),
     sectorsUnlocked: number(result.sectorsUnlocked),
-    sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), annexUpgradesPurchased: number(result.annexUpgradesPurchased), annexContractsCompleted: number(result.annexContractsCompleted), annexContractPoints: number(result.annexContractPoints), annexMissionsCompleted: number(result.annexMissionsCompleted), annexMissionPoints: number(result.annexMissionPoints), annexMasteryRewards: number(result.annexMasteryRewards), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
+    sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), annexUpgradesPurchased: number(result.annexUpgradesPurchased), annexContractsCompleted: number(result.annexContractsCompleted), annexContractPoints: number(result.annexContractPoints), annexMissionsCompleted: number(result.annexMissionsCompleted), annexMissionPoints: number(result.annexMissionPoints), annexMasteryRewards: number(result.annexMasteryRewards), annexEliteCycles: number(result.annexEliteCycles), annexElitePoints: number(result.annexElitePoints), annexMasteryCosmetics: number(result.annexMasteryCosmetics), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
     sectorsControlled: number(result.sectorsControlled), sectorControlPoints: number(result.sectorControlPoints),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
     challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
@@ -472,6 +450,9 @@ export function recordZombieMatch(save, result = {}) {
   stats.annexMissionsCompleted = number(stats.annexMissionsCompleted) + record.annexMissionsCompleted;
   stats.annexMissionPoints = number(stats.annexMissionPoints) + record.annexMissionPoints;
   stats.annexMasteryRewards = number(stats.annexMasteryRewards) + record.annexMasteryRewards;
+  stats.annexEliteCycles = number(stats.annexEliteCycles) + record.annexEliteCycles;
+  stats.annexElitePoints = number(stats.annexElitePoints) + record.annexElitePoints;
+  stats.annexMasteryCosmetics = number(stats.annexMasteryCosmetics) + record.annexMasteryCosmetics;
   stats.bossRecoveryClaims = number(stats.bossRecoveryClaims) + record.bossRecoveryClaims;
   stats.bossRecoveryPoints = number(stats.bossRecoveryPoints) + record.bossRecoveryPoints;
   stats.sectorDefenseWins = number(stats.sectorDefenseWins) + record.sectorDefenseWins;
@@ -496,6 +477,9 @@ export function recordZombieMatch(save, result = {}) {
   totals.annexMissionsCompleted = number(totals.annexMissionsCompleted) + record.annexMissionsCompleted;
   totals.annexMissionPoints = number(totals.annexMissionPoints) + record.annexMissionPoints;
   totals.annexMasteryRewards = number(totals.annexMasteryRewards) + record.annexMasteryRewards;
+  totals.annexEliteCycles = number(totals.annexEliteCycles) + record.annexEliteCycles;
+  totals.annexElitePoints = number(totals.annexElitePoints) + record.annexElitePoints;
+  totals.annexMasteryCosmetics = number(totals.annexMasteryCosmetics) + record.annexMasteryCosmetics;
   totals.bossRecoveryClaims = number(totals.bossRecoveryClaims) + record.bossRecoveryClaims;
   totals.bossRecoveryPoints = number(totals.bossRecoveryPoints) + record.bossRecoveryPoints;
   totals.sectorDefenseWins = number(totals.sectorDefenseWins) + record.sectorDefenseWins;
