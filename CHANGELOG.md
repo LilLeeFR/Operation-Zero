@@ -1,9 +1,9 @@
-## Stage 73 — original soundtrack and licensed audio integration (in progress)
+## Stage 73 — original soundtrack and licensed audio integration ✔
 
 - Committed original 32-bar menu, combat and Zombies compositions as editable MIDI sources and rendered looping MP3 assets, with MIT license notice and manifest SHA-256/duration/size metadata.
 - Integrated scene-aware looping playback, separate music volume routing, pause attenuation, smooth crossfades, gesture-based autoplay unlock, mute handling and explicit player teardown.
 - Updated audio settings copy and added the full soundtrack, source MIDI, license, manifest, renderer and integration test to the project export manifest.
-- Added regression tests for asset integrity, licensing/build provenance, scene routing, loop/crossfade/cleanup and saved audio preferences. Automated CI verification remains pending; Stage 73 is not yet complete.
+- Added regression tests for asset integrity, licensing/build provenance, scene routing, loop/crossfade/cleanup, weather ambience, cinematic stingers and saved audio preferences. GitHub Actions run [50526821376](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50526821376) passed Node.js 20 syntax validation and 418/418 automated tests. Actual browser/device playback and mix evaluation remain external QA.
 
 ## Stage 72 — career archive analytics and performance trends
 
