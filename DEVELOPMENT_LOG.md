@@ -721,3 +721,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Added polite live status for gameplay controls, training lesson/station changes and Zombies wave phase. Nearby Zombies interaction instructions are labelled but kept out of the live region to avoid repetitive announcements.
 - Verified controller disconnect/reconnect announcements, stale-input clearing and remap cancellation; retained polling recovery when the browser misses a disconnect event.
 - Applied accessibility text scaling and high-contrast styling to gameplay, training, results and replay overlays. GitHub Actions run 50518257219 passed Node.js 20 syntax validation and 265/265 tests (0 failed).
+
+
+## Stage 80 — persistent multiplayer map intel discovery
+- Added ten original story-intel records and physical console props, one in each multiplayer arena. Each console uses the existing E / Xbox X interaction and a proximity prompt; it is omitted from Training and Zombies.
+- Added validated, deduplicated profile persistence. The console only changes to recovered state after the save write succeeds; failures preserve the opportunity to retry. The Player Profile now displays an accessible archive of recovered story text and sealed records.
+- Added regression tests for map coverage, unique records, clear-of-cover placement, proximity and one-time collection, safe save normalization, durable-write ordering, Zombies exclusion, HUD prompt and profile archive integration.
+- Verification: GitHub Actions [50532080157](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532080157) passed Node.js 20 syntax validation and 459/459 automated tests. Browser rendering and physical-device interaction remain Stage 22 QA.
+
