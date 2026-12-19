@@ -1,3 +1,11 @@
+## Stage 47 — persistent Zombies Annex campaign chapters and narrative intel
+- Connected the four existing campaign chapter definitions to the actual Zombies match-recording path; lifetime totals now include recovered secrets and sectors opened as well as the existing Annex activity counters.
+- Added ordered, one-time chapter completion and story-intel unlocks across matches. Chapter rewards grant 600 / 1,000 / 1,500 / 2,200 progression XP through the existing match-finish progression path.
+- Normalized duplicate and unknown chapter/intel IDs to protect saved profile state.
+- Added the Zombies Career campaign timeline with objective progress, chapter status and recovered story intel; saved run details now identify chapters unlocked in that run.
+- Added regression coverage for all four chapter thresholds, sequential prerequisites, cross-run progression, one-time rewards, malformed legacy collections and career UI integration.
+- GitHub Actions run `50443386772` passed Node.js 20 syntax validation and all 169 tests (169 passed, 0 failed). Browser/GPU, physical-controller, assistive-technology, device-performance and production-deployment checks remain external release gates.
+
 ## Stage 22 — 45 weapon platforms, operator identities and source export
 - Expanded the fictional weapon catalog to 45 unique profiles: 43 primary and 2 secondary. Five starter platforms plus 40 level-based rewards unlock the full catalog by Level 50.
 - Added six original operator identities with persistent selection, accessible menu cards, Player Profile summary and combat HUD identity.
