@@ -450,3 +450,9 @@
 - Hardened responsive renderer sizing, frame timing and pixel ratio; added WebGL recovery, hidden-tab suspension, reduced-motion handling and cleanup.
 - Hardened malformed Gamepad input and stale controller disconnect handling.
 - Expanded local and live production browser QA to 31 passing checks each; retained failure screenshots and audited project export coverage.
+
+
+## Stages 123–132 — Local release diagnostics
+- Added a non-destructive browser capability report to Game Information, covering WebGL, viewport, storage, Gamepad API, haptic exposure, accessibility preferences, keyboard and Web Audio API.
+- Added explicit manual-review markers for physical controller/vibration and screen-reader validation; diagnostic output cannot claim release certification.
+- Added automated and browser QA coverage and included diagnostics source/tests/docs in GAME CODE export.
