@@ -1,6 +1,21 @@
-Current development checkpoint: **Stage 91 complete** (533/533 automated tests passed in [run 50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866)); **Stage 92 — map-specific connector traversal validation** is next. Map rebuilds now release the active AI connector adapter, restore the agent's prior state and external movement goal, and reset the outgoing lift before replacing map geometry. Blacksite and Foundry lift travel/replay state is isolated by map and unique connector ID. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
+Current development checkpoint: **Stage 142 complete in source**; **Stage 143 — post-batch verification and deployment provenance reconciliation** is next. Stages 133–142 added strict release evidence validation, Cloudflare deployment traffic/provenance inspection, browser QA report validation, source manifest hashing, checksum verification and release-candidate workflow integration. Current-batch CI is pending; external physical GPU, Xbox, assistive-technology and representative-device checks remain open. Cloudflare's latest observed deployment routed 100% to Worker version 670; its metadata did not expose a source Git SHA. No deployment was changed.
 
 # Operation Zero Roadmap
+
+
+## Stages 133–142 — release evidence and source provenance (implemented; CI pending)
+
+- **Stage 133:** inspected the live Worker script, deployments and versions through the Cloudflare API. The latest observed deployment used Worker version 670 at 100% traffic; deployment annotations contained no source Git SHA. Production routing was not changed.
+- **Stage 134:** added full Git SHA normalization and Worker deployment traffic validation, including unique version IDs and exact 100% traffic totals.
+- **Stage 135:** added deployment-to-source provenance comparison; missing SHA metadata is explicitly unknown rather than inferred.
+- **Stage 136:** added strict browser QA report validation for target URL, complete checks, skipped/failed checks, runtime errors and failed same-origin requests.
+- **Stage 137:** added source manifest validation for safe paths, duplicate detection, required files, SHA-256 digests and file sizes.
+- **Stage 138:** added checksum record validation for SHA-256 and expected archive filename.
+- **Stage 139:** added release gate aggregation; manual gates remain manual and blocked/unknown gates cannot pass.
+- **Stage 140:** added a combined release evidence builder for traffic, provenance, QA, artifacts, checksums and manual gates.
+- **Stage 141:** added a CI audit script that hashes tracked source files, validates local/production QA and verifies the release ZIP checksum.
+- **Stage 142:** integrated the audit into release-candidate packaging and added source/evidence artifacts and documentation.
+- Current-batch CI and browser QA have not yet completed; no test pass count is claimed for this batch.
 
 ## Stage 91 — cross-map connector regression and lifecycle coverage (complete)
 
