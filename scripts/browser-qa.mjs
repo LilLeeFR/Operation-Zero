@@ -113,12 +113,52 @@ try {
   await page.locator('#panel.active').waitFor({ state: 'visible', timeout: 10000 });
   assert.equal((await page.locator('#panel-title').textContent()).trim(), 'PLAY', 'Simulated Xbox A must select the focused menu item.');
   await page.evaluate(() => {
-    const button = window.__operationZeroTestGamepad.buttons[0];
-    button.pressed = false;
-    button.value = 0;
-    window.__operationZeroTestGamepad.timestamp++;
+    const pad = window.__operationZeroTestGamepad;
+    pad.buttons[0].pressed = false;
+    pad.buttons[0].value = 0;
+    pad.buttons[1].pressed = true;
+    pad.buttons[1].value = 1;
+    pad.timestamp++;
   });
-  await page.locator('#back-btn').click();
+  await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 10000 });
+  await page.evaluate(() => {
+    const pad = window.__operationZeroTestGamepad;
+    pad.buttons[1].pressed = false;
+    pad.buttons[1].value = 0;
+    pad.buttons[13].pressed = true;
+    pad.buttons[13].value = 1;
+    pad.timestamp++;
+  });
+  await page.waitForFunction(() => document.activeElement?.textContent?.trim() === 'WEAPONS', null, { timeout: 10000 });
+  await page.evaluate(() => {
+    const pad = window.__operationZeroTestGamepad;
+    pad.buttons[13].pressed = false;
+    pad.buttons[13].value = 0;
+    pad.buttons[0].pressed = true;
+    pad.buttons[0].value = 1;
+    pad.timestamp++;
+  });
+  await page.locator('#panel.active').waitFor({ state: 'visible', timeout: 10000 });
+  assert.equal((await page.locator('#panel-title').textContent()).trim(), 'WEAPONS', 'D-pad Down and A must open WEAPONS.');
+  await page.evaluate(() => {
+    const pad = window.__operationZeroTestGamepad;
+    pad.buttons[0].pressed = false;
+    pad.buttons[0].value = 0;
+    pad.buttons[1].pressed = true;
+    pad.buttons[1].value = 1;
+    pad.timestamp++;
+  });
+  await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 10000 });
+  await page.evaluate(() => {
+    const pad = window.__operationZeroTestGamepad;
+    pad.buttons[1].pressed = false;
+    pad.buttons[1].value = 0;
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [] });
+    const disconnected = new Event('gamepaddisconnected');
+    Object.defineProperty(disconnected, 'gamepad', { value: pad });
+    window.dispatchEvent(disconnected);
+  });
+  await page.waitForFunction(() => document.getElementById('menu-controller')?.textContent.includes('NO CONTROLLER DETECTED'), null, { timeout: 10000 });
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [] });
     const disconnected = new Event('gamepaddisconnected');
