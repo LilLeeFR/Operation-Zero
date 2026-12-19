@@ -51,6 +51,7 @@ test('live range builds the control panel, applies its visual state and records 
   assert.match(range, /replayRecorder\.event\('environment-control'/);
   assert.match(range, /nearestMapControl = playerAlive/);
   assert.match(range, /mapControlObjects\.get\(result\.id\)/);
+  assert.match(range, /environmentLamp\.emissiveIntensity = result\.active \? 2\.1 : 0\.18/);
   assert.match(range, /includeMapIntel: false/);
 });
 
