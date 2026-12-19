@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 52 — cinematic match endings and result presentation. GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445981228) passed Node.js 20 syntax validation and all 207 automated tests (207 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 53 — guided training facility and lesson progression. GitHub Actions run [50446574857](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50446574857) passed Node.js 20 syntax validation and all 216 automated tests (216 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -21,6 +21,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Replay Library and 3D reconstruction viewer with actor interpolation, first-person/chase/tactical cameras, timeline seek, pause/resume, restart, speed controls and replay deletion
 - Configurable replay retention and storage budgets, pinned-record protection, automatic cleanup and safe cleanup previews
 - Skippable match-ending cinematics reconstructed from actual recorded match samples, with mode-specific titles, orbiting cameras, character animation, audio transitions and saved results
+- Interactive 3D training stations with movement, camera, controller, interface and objective lessons; saved completion and individual lesson replay
 - Unlockable Records Annex tactical operation board with four playable objective variants, live objective scaling, keyboard/Xbox selection and persistent variant career statistics
 - Multi-phase Containment Recovery operation chain requiring live Annex upgrades, completed recovery contracts and hostile eliminations; repeat runs scale objectives/rewards and persist per-variant career totals
 - Dynamic Records Annex containment surges with warning/active/cooldown phases, marked vent hazard, player exposure damage, temporary hostile speed pressure and survival rewards; persistent surge career statistics
