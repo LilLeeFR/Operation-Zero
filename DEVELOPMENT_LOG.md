@@ -1,3 +1,9 @@
+## Stage 22 — Live GAME CODE browser test
+- Cloudflare Playwright against the published Worker confirmed the app reaches READY, the main menu opens on Enter, and GAME CODE opens.
+- All 59 paths in `PROJECT_FILES` returned HTTP 200. The panel loaded `index.html` into the preview and exposed all six expected controls in focus order.
+- No page-level JavaScript errors were reported. The remote browser explicitly disables WebGL; Three.js could not create a context, so 3D gameplay could not be validated in that environment.
+- Accessibility-tree response was root-only; physical controller and real-device checks remain open.
+
 ## Stage 22 — Published Worker smoke check
 - Retrieved the deployed Worker page through Cloudflare Browser Rendering: HTTP 200, title `Operation Zero`, generated menu list present with GAME CODE.
 - Queried the deployed Worker settings and deployment history: workers.dev is enabled and a 100% deployment record exists for version 174.
