@@ -63,7 +63,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI:</b> Match agents are computer-controlled. Easy, Normal and Hard difficulty is selectable in Settings and applies to the next match; advanced tactics remain in development.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 23 Release Preparation · <b>VERIFICATION:</b> 63 automated tests passed; 70-file manifest integrity checked; release candidate ZIP built and checked; live GPU, physical-controller and accessibility QA remain outstanding`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 33 Zombies sector objectives, defense events and sector control rewards · <b>VERIFICATION:</b> Automated Stage 33 verification is in progress; live GPU, physical-controller and accessibility QA remain outstanding`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -326,9 +326,9 @@ function zombiesCareerHtml() {
   ];
   const modifierStats = ZOMBIE_MATCH_MODIFIERS.map(modifier => {
     const stats = profile.zombieModifierStats?.[modifier.id] || {};
-    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked) };
+    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked), sectorObjectivesCompleted: number(stats.sectorObjectivesCompleted), sectorDefenseWins: number(stats.sectorDefenseWins), sectorsControlled: number(stats.sectorsControlled), sectorControlPoints: number(stats.sectorControlPoints) };
   });
-  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked }) => `
+  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked, sectorObjectivesCompleted, sectorDefenseWins, sectorsControlled, sectorControlPoints }) => `
     <article class="zombie-modifier-stat">
       <header><strong>${modifier.name}</strong><span>${matches} RUN${matches === 1 ? '' : 'S'}</span></header>
       <div><span>BEST WAVE</span><b>${highestWave}</b></div>
@@ -339,6 +339,10 @@ function zombiesCareerHtml() {
       <div><span>SECRETS FOUND</span><b>${secretsFound}</b></div>
       <div><span>SECRET POINTS</span><b>${secretPointsEarned.toLocaleString()}</b></div>
       <div><span>SECTORS OPENED</span><b>${sectorsUnlocked}</b></div>
+      <div><span>OBJECTIVES COMPLETE</span><b>${sectorObjectivesCompleted}</b></div>
+      <div><span>DEFENSE WINS</span><b>${sectorDefenseWins}</b></div>
+      <div><span>SECTORS CONTROLLED</span><b>${sectorsControlled}</b></div>
+      <div><span>CONTROL POINTS</span><b>${sectorControlPoints.toLocaleString()}</b></div>
     </article>`).join('');
   const runRows = history.map(({ record, timestamp }, index) => {
     const wave = Math.max(1, number(record.wave));
@@ -361,6 +365,10 @@ function zombiesCareerHtml() {
           <div><dt>Hidden secrets recovered</dt><dd>${number(record.secretsFound)}</dd></div>
           <div><dt>Secret bonus points</dt><dd>${number(record.secretPointsEarned).toLocaleString()}</dd></div>
           <div><dt>New sectors opened</dt><dd>${number(record.sectorsUnlocked)}</dd></div>
+          <div><dt>Sector objectives completed</dt><dd>${number(record.sectorObjectivesCompleted)}</dd></div>
+          <div><dt>Relay defense wins</dt><dd>${number(record.sectorDefenseWins)}</dd></div>
+          <div><dt>Sectors controlled</dt><dd>${number(record.sectorsControlled)}</dd></div>
+          <div><dt>Sector control points</dt><dd>${number(record.sectorControlPoints).toLocaleString()}</dd></div>
           <div><dt>Match modifier</dt><dd>${String(record.modifierId || 'standard').replaceAll('-', ' ').toUpperCase()}</dd></div>
           ${Array.isArray(record.challenges) ? record.challenges.map(item => `<div><dt>${item.title || 'Challenge'}</dt><dd>${item.completed ? 'COMPLETE' : number(item.progress) + ' / ' + number(item.target)}</dd></div>`).join('') : ''}
         </dl>
@@ -424,7 +432,7 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v2.1.0 · STAGE 32 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    ? 'v2.1.0 · STAGE 33 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
     : 'v2.1.0 · STAGE 32 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
