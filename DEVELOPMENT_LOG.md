@@ -452,3 +452,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Contract completion awards points once, supports repeat acceptance with scaled rewards, and records acceptance/completion/points/per-contract totals in match, modifier and lifetime career records.
 - Added operation-board contract selection and live contract progress/status in the Zombies HUD and Zombies Career.
 - GitHub Actions run 50442523335 passed Node.js 20 syntax validation and 154/154 tests (0 failed).
+
+
+## Stage 45 — Zombies Annex tactical operations and linked mission rewards
+- Added Containment Command, Archive Purge and Full Annex Recovery tactical operation packages combining event contracts, operation chains, containment surges, adaptive challenges and formation clears.
+- Tactical operation acceptance captures an event-counter baseline, so previous progress cannot satisfy a new package. Only one package can be active at a time.
+- Added once-only completion rewards and a 12% reward scale for each subsequent accepted operation; repeat runs require fresh objective progress.
+- Persisted starts, completions, points and per-package totals in match history, modifier career records and lifetime Zombies career totals; surfaced progress in the operation board and Zombies Career.
+- GitHub Actions run 50442708800 passed Node.js 20 syntax validation and 159/159 tests (0 failed).
