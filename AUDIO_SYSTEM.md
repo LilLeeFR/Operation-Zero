@@ -1,4 +1,4 @@
-# Audio System — Stage 18
+# Audio System — Stages 18, 56 and 73
 
 ## Implementation
 `audio-system.js` provides a shared browser-native Web Audio engine. It contains no external file dependencies and does not change the existing save schema.
@@ -14,6 +14,7 @@
 - Effects gain controls one-shot sound cues.
 - Ambience gain controls the persistent low-level procedural sound bed.
 - Optional stereo panning is applied to spatialized opponent sounds.
+- A separate music bus routes original menu, standard-combat and Zombies MP3 loops through a smoothed scene fade and per-track crossfade.
 - The ambience scene changes among menu, combat, Zombies and paused states with smoothed gain/frequency transitions.
 
 ### Sound palette
@@ -27,14 +28,17 @@ The current engine contains **31 original synthesized one-shot presets**, plus e
 - Equipment/world: tactical pulse, lethal pulse, purchase confirmation and barricade impact.
 - Results: victory and defeat stings.
 
-The sound palette uses short envelopes, oscillator pitch sweeps, filtered noise and modest gain levels. It is intentionally stylized and original rather than a claim of recorded or photorealistic sound recordings. No recorded character dialogue or licensed soundtrack is included.
+The sound palette uses short envelopes, oscillator pitch sweeps, filtered noise and modest gain levels. It is intentionally stylized and original rather than a claim of recorded or photorealistic sound recordings. No recorded character dialogue is included. The original Operation Zero soundtrack is now included under the MIT license; source and attribution are documented in `ASSET_REGISTER.md`.
 
 ### Controls and persistence
 A separate `operation-zero-audio-settings` localStorage record stores:
 - `master`: 0–1
 - `effects`: 0–1
 - `ambience`: 0–1
+- `dialogue`: 0–1
 - `muted`: boolean
+
+The music channel is independently adjustable and persisted alongside the effects and ambience settings.
 
 The Settings panel updates each value immediately and includes a generated weapon-sound preview. These preferences do not alter profile progress, loadouts or save schema v3.
 
@@ -52,3 +56,14 @@ V8 syntax parsing, isolated mocked-Web-Audio tests, preset coverage, weapon-prof
 - Added independent persisted `music` and `dialogue` gain settings and routing alongside existing master, effects and environment ambience channels.
 - `audioSystem.play(name, { channel: 'music' | 'dialogue' })` routes supported sound-bank events through the corresponding independent gain node.
 - The current build contains no authored music tracks or voiced dialogue; these controls prepare channel routing but do not create missing content.
+
+
+## Stage 73 — Original soundtrack integration
+- `assets/audio/music/menu-theme.mp3`: original 32-bar main-menu theme.
+- `assets/audio/music/combat-theme.mp3`: original 32-bar standard-match score.
+- `assets/audio/music/zombies-theme.mp3`: original 32-bar Zombies score.
+- Each composition has an editable MIDI source in `assets/audio/source/` and an entry in `assets/audio/music/manifest.json` with duration, byte count and SHA-256.
+- FluidR3 GM attribution and the MIT notice are included in `assets/audio/music/LICENSE.txt`; the SoundFont is used by the build renderer and is not shipped as a game dependency.
+- `AudioSystem` starts tracks only after a trusted gesture, loops them, crossfades scene changes over 1.6 seconds, attenuates the active score while paused and releases old media elements after the fade. Mute and the separate music gain remain authoritative.
+- Existing procedural rain, wind and thunder ambience plus victory/defeat stingers remain integrated. Recorded voice acting is not included.
+- GitHub Actions run [50526821376](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50526821376) passed Node.js 20 syntax validation and 418/418 tests. Actual speaker/headphone mix and browser/device playback still require external listening QA.
