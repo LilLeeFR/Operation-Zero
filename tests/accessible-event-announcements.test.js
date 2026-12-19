@@ -64,11 +64,11 @@ test('announcement queue is bounded and protects higher-priority success or warn
   const { system, restore } = makeFeed();
   try {
     system.announce('CURRENT', '', 'neutral');
-    for (let i = 1; i <= 4; i++) system.announce('NOTICE ' + i, '', 'neutral');
+    for (let i = 1; i <= 4; i++) system.announce('NOTICE ' + i, '', 'warning');
     assert.equal(system.announcementQueue.length, 4);
-    assert.equal(system.announce('IMPORTANT WARNING', '', 'warning'), true);
+    assert.equal(system.announce('IMPORTANT SUCCESS', '', 'success'), true);
     assert.equal(system.announcementQueue.length, 4);
-    assert.deepEqual(system.announcementQueue.map(item => item.title), ['NOTICE 2', 'NOTICE 3', 'NOTICE 4', 'IMPORTANT WARNING']);
+    assert.deepEqual(system.announcementQueue.map(item => item.title), ['NOTICE 2', 'NOTICE 3', 'NOTICE 4', 'IMPORTANT SUCCESS']);
     assert.equal(system.announce('LOW PRIORITY', '', 'neutral'), false);
   } finally { restore(); }
 });
