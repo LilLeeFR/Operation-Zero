@@ -83,3 +83,10 @@ Stage 69 — Accessible save recovery and replay storage ✔. Save writes and re
 - Save reset discloses its destructive scope and clears stale backup/recovery copies only after the new profile is successfully saved.
 - Replay storage accounting uses UTF-8 bytes and consistent KiB budgets. The Replay Library labels storage as estimated, cleanup requires a consequence-labelled confirmation and restores focus; pin/unpin previews potential cleanup rather than silently deleting other recordings.
 - GitHub Actions run 50523042267 passed Node.js 20 syntax validation and 365/365 automated tests. Stage 70 — accessible match results and cinematic flow.
+
+
+## Stage 70 — Accessible match results and cinematic flow ✔
+- Standard and Zombies results show concise atomic live summaries plus structured mode-specific details, including outcome, final score, combat/survival statistics, progression, career-save and replay status.
+- Win, defeat, draw and incomplete outcomes are distinct. Abandoning an active match records an incomplete exit without incrementing completed matches, wins/losses or completion XP, and without creating a completed replay.
+- Cinematic skip has an explicit accessible name and keyboard/Xbox support. Skip feedback uses a separate polite status rather than rewriting the final result summary; focus returns to the results actions.
+- GitHub Actions run 50523666450 passed Node.js 20 syntax validation and 379/379 automated tests. Stage 71 — persistent match history and career archive.
