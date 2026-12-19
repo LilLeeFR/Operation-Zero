@@ -177,6 +177,7 @@ test('connector obstruction waits for a safe staging point, then recovers withou
   safe = true;
   assert.equal(sequence.notifyConnectorChanged(), false);
   assert.equal(sequence.snapshot().state, 'blocked');
+  assert.equal(sequence.snapshot().blockedReason, 'route-unavailable');
   assert.equal(sequence.snapshot().agentId, agent.id);
   assert.equal(calls.resets, 1);
   assert.equal(calls.starts, 1);
@@ -184,10 +185,49 @@ test('connector obstruction waits for a safe staging point, then recovers withou
   graph.update('service-lift', { blocked: false });
   assert.equal(sequence.notifyConnectorChanged(), true);
   assert.equal(sequence.snapshot().state, 'traversing');
+  assert.equal(sequence.snapshot().blockedReason, '');
   assert.equal(sequence.snapshot().activeConnectorId, 'service-lift');
   assert.equal(sequence.snapshot().agentId, agent.id);
   assert.equal(calls.resets, 1);
   assert.equal(calls.starts, 2);
   sequence.reset();
   assert.equal(calls.resets, 2);
+});
+
+test('sequencer reports invalid adapter results and retries a failed adapter start after graph change', () => {
+  const graph = new MultiLevelNavigationGraph([connector('lift', 'lower', 'upper')]);
+  let starts = 0;
+  const adapterWithInvalidResult = {
+    start() { starts++; return true; },
+    update() { return { status: 'finished-ish' }; },
+    reset() {},
+    safeToReplan() { return true; },
+  };
+  const sequence = new AIConnectorTraversalSequencer();
+  const agent = { id: 'status-agent' };
+  assert.equal(sequence.start(agent, graph, new Map([['lift', adapterWithInvalidResult]]), 'lower', 'upper'), true);
+  assert.equal(sequence.update(0.1).blockedReason, 'invalid-adapter-result');
+  assert.equal(sequence.snapshot().state, 'blocked');
+  graph.update('lift', { kind: 'maintenance-lift' });
+  assert.equal(sequence.notifyConnectorChanged(), true);
+  assert.equal(sequence.snapshot().state, 'traversing');
+  assert.equal(sequence.snapshot().blockedReason, '');
+  assert.equal(starts, 2);
+
+  const retryGraph = new MultiLevelNavigationGraph([connector('retry-lift', 'lower', 'upper')]);
+  let attempts = 0;
+  const retryAdapter = {
+    start() { attempts++; return attempts > 1; },
+    update() { return { status: 'active' }; },
+    reset() {},
+    safeToReplan() { return true; },
+  };
+  const retrySequence = new AIConnectorTraversalSequencer();
+  assert.equal(retrySequence.start(agent, retryGraph, new Map([['retry-lift', retryAdapter]]), 'lower', 'upper'), false);
+  assert.equal(retrySequence.snapshot().blockedReason, 'adapter-start-failed');
+  retryGraph.update('retry-lift', { travelSeconds: 2 });
+  assert.equal(retrySequence.notifyConnectorChanged(), true);
+  assert.equal(retrySequence.snapshot().state, 'traversing');
+  assert.equal(retrySequence.snapshot().blockedReason, '');
+  assert.equal(attempts, 2);
 });
