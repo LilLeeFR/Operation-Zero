@@ -232,3 +232,16 @@ test('Foundry map receives the second authored lift through shared map geometry 
   assert.match(source, /buildRelayTerminal\(\); buildMapLift\(\);/);
   assert.match(source, /aiConnectorSequencer\.start\(enemy\.agent, multiLevelNavigation/);
 });
+
+test('map rebuild releases the previous connector adapter and AI lift ownership before replacing geometry', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const start = source.indexOf("function buildMapGeometry(");
+  const end = source.indexOf("clearWeatherVisuals();", start);
+  assert.ok(start >= 0 && end > start);
+  const setup = source.slice(start, end);
+  assert.match(setup, /previousLiftAgent = aiLiftCoordinator\.agentId/);
+  assert.match(setup, /aiConnectorSequencer\.reset\(\)/);
+  assert.match(setup, /aiLiftCoordinator\.reset\(previousLiftAgent\)/);
+  assert.match(setup, /mapLiftSystem\?\.reset\(\)/);
+  assert.ok(setup.indexOf('aiConnectorSequencer.reset()') < setup.indexOf('mapLiftSystem?.reset()'));
+});
