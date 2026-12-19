@@ -641,6 +641,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateHarborCrane(0);
     mapMachinerySystem?.reset();
     applyMapMachineryVisualState(false, 0);
+    relayTerminalSystem?.reset();
+    updateRelayTerminalVisual();
+    nearestRelayTerminal = null;
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
   }
@@ -695,6 +698,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       mapMachinerySystem.setReplayState(active, elapsedSeconds);
       applyMapMachineryVisualState(active, mapMachinerySystem.angle);
     }
+    relayTerminalSystem?.setReplayState(replayPlayback.record.events, timeMs);
+    updateRelayTerminalVisual();
   }
 
   function updateMapDiscoveryPrompt() {
@@ -874,9 +879,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
     clearWeatherVisuals();
     for (const object of mapObjects) { scene.remove(object); object.traverse?.(child => child.geometry?.dispose()); }
+    for (const texture of mapOwnedTextures) texture.dispose?.();
+    mapOwnedTextures.length = 0;
     for (const material of mapOwnedMaterials) material.dispose?.();
     zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear(); zombieCampaignArchiveObject = null;
-    mapDiscoveryObjects.clear(); mapControlObjects.clear(); mapAccessVisual = null; mapAccessAnimation = null; mapMachineryVisual = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
+    mapDiscoveryObjects.clear(); mapControlObjects.clear(); mapAccessVisual = null; mapAccessAnimation = null; mapMachineryVisual = null; relayTerminalVisual = null; nearestRelayTerminal = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -888,6 +895,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     harborCraneSystem = includeMapIntel ? new HarborCraneSystem(activeMap.id) : null;
     harborCraneVisual = null;
     mapMachinerySystem = includeMapIntel ? new MapMachinerySystem(activeMap.id) : null;
+    relayTerminalSystem = includeMapIntel ? new RelayTerminalSystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
     block([0,-0.5,0],[64,1,64],activeFloorMaterial);
@@ -987,7 +995,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
     if (activeMap.id === 'training') buildTrainingStations();
-    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); }
+    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); buildRelayTerminal(); }
   }
   buildMapGeometry('training');
 
@@ -3708,6 +3716,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateMapAccessAnimation(dt);
     updateHarborCrane(dt);
     updateMapMachinery(dt);
+    updateRelayTerminal(dt);
     updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting)) {
       if (nearestMapControl) interactMapControl(nearestMapControl.id);
