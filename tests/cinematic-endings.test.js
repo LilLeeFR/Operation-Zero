@@ -4,6 +4,7 @@ import fs from 'node:fs';
 
 const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const readAudio = () => fs.readFileSync(new URL('../audio-system.js', import.meta.url), 'utf8');
 
 test('match-ending cinematic overlay has mode title, subtitle and an accessible skip action', () => {
   assert.match(html, /id="match-cinematic"[^>]*aria-label="Match ending cinematic"/);
@@ -53,6 +54,8 @@ test('cinematic auto-completes at replay end and supports keyboard and Xbox skip
 
 test('cinematic audio transitions and menu exit clean up replay-only resources', () => {
   assert.match(range, /audioSystem\.setScene\(record\.mode === 'zombies' \? 'zombies' : 'combat'\)/);
+  assert.match(range, /audioSystem\.play\('cinematic-transition', \{ intensity: \.82 \}\)/);
+  assert.match(readAudio(), /'cinematic-transition': \{ frequency:/);
   assert.match(range, /audioSystem\.setScene\('paused'\)/);
   assert.match(range, /\$\('match-cinematic'\)\.classList\.remove\('visible'\)/);
   assert.match(range, /clearReplayActors\(\)/);
