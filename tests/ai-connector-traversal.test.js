@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { MultiLevelNavigationGraph } from '../multi-level-navigation.js';
 import { AIConnectorTraversalSequencer } from '../ai-connector-traversal.js';
 
@@ -100,4 +101,14 @@ test('same-level request completes without invoking any physical adapter', () =>
   assert.equal(sequence.start({ id: 'ai' }, new MultiLevelNavigationGraph(), new Map(), 'ground', 'ground'), true);
   assert.equal(sequence.snapshot().state, 'complete');
   assert.equal(sequence.snapshot().stepCount, 0);
+});
+
+test('live Blacksite AI lift uses the reusable traversal sequencer and safe reset lifecycle', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(source, /new AIConnectorTraversalSequencer\(\)/);
+  assert.match(source, /aiConnectorSequencer\.start\(/);
+  assert.match(source, /aiConnectorSequencer\.notifyConnectorChanged\(\)/);
+  assert.match(source, /aiConnectorSequencer\.update\(dt\)/);
+  assert.match(source, /aiConnectorSequencer\.reset\(\)/);
+  assert.match(source, /safeToReplan: agent =>[\s\S]*AI_LIFT_STATES\.APPROACH_LOWER/);
 });
