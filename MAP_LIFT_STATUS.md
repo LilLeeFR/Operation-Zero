@@ -1,3 +1,9 @@
+## Stage 90 — second map-specific lift
+- Added Foundry Maintenance Lift (`foundry-maintenance-lift`) as the second authored vertical connector. Its service-bay position, travel height, platform dimensions, travel speed and upper landing are distinct from the Blacksite Lab Service Lift.
+- Shared Three.js map construction creates the platform, rails, landing, call panels and status light, registers the moving platform collider and updates collision during travel.
+- The active map's lift is registered into the multi-level graph and uses the existing AI connector sequencer/lift coordinator. Occupancy blocking, AI navigation updates, replay events and reset remain integrated.
+- GitHub Actions [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641) passed syntax validation and 530/530 tests. Browser-rendered Foundry operation remains unverified.
+
 # Blacksite Service Lift Status
 
 ## Implemented
