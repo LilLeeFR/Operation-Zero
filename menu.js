@@ -1,5 +1,6 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
 import { loadSave, resetSave, writeSave, getSaveRecoveryStatus, getSaveRecoveryData } from './saves.js';
+import { normalizeReplaySettings, getReplayStorageReport, previewReplayCleanup, applyReplayCleanup, setReplayPinned, deleteReplayRecord, clearReplayHistory } from './replay-system.js';
 import { PROGRESSION_REWARDS, getProgressionSnapshot, getUpcomingRewards, normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
@@ -477,7 +478,9 @@ function replayDuration(milliseconds) {
 function replayLibraryHtml() {
   const save = loadSave();
   const replays = Array.isArray(save.replayHistory) ? save.replayHistory : [];
-  const storageBytes = JSON.stringify(replays).length;
+  const settings = normalizeReplaySettings(save.replaySettings);
+  const report = getReplayStorageReport(save);
+  const storageBytes = report.bytes;
   const cards = [...replays].reverse().map(record => {
     const id = escapeReplayText(record.id);
     const mode = escapeReplayText((record.mode || 'unknown').replaceAll('-', ' ').toUpperCase());
@@ -485,9 +488,10 @@ function replayLibraryHtml() {
     const date = record.startedAt && Number.isFinite(Date.parse(record.startedAt)) ? new Date(record.startedAt).toLocaleString() : 'DATE UNAVAILABLE';
     const result = escapeReplayText(record.result?.outcome || 'RECORDED');
     const stats = [record.result?.kills != null ? 'KILLS ' + record.result.kills : '', record.result?.deaths != null ? 'DEATHS ' + record.result.deaths : ''].filter(Boolean).join(' · ');
-    return '<article class="replay-library-card"><div class="replay-library-meta"><span>' + mode + '</span><span>' + map + '</span><span>' + date + '</span></div><h3>' + mode + ' · ' + map + '</h3><p>' + replayDuration(record.durationMs) + ' · ' + (record.events?.length || 0) + ' EVENTS · ' + (record.samples?.length || 0) + ' SAMPLES · ' + result + (stats ? ' · ' + escapeReplayText(stats) : '') + '</p><small>' + (record.truncated ? 'LATEST 150-SECOND WINDOW' : 'RECORDED MATCH') + '</small><div class="replay-library-actions"><button type="button" class="btn" data-replay-play="' + id + '">PLAY REPLAY</button><button type="button" class="remap-btn" data-replay-delete="' + id + '">DELETE</button></div></article>';
+    return '<article class="replay-library-card"><div class="replay-library-meta"><span>' + mode + '</span><span>' + map + '</span><span>' + date + '</span>' + (record.pinned ? '<span>PINNED</span>' : '') + '</div><h3>' + mode + ' · ' + map + '</h3><p>' + replayDuration(record.durationMs) + ' · ' + (record.events?.length || 0) + ' EVENTS · ' + (record.samples?.length || 0) + ' SAMPLES · ' + result + (stats ? ' · ' + escapeReplayText(stats) : '') + '</p><small>' + (record.truncated ? 'LATEST 150-SECOND WINDOW' : 'RECORDED MATCH') + '</small><div class="replay-library-actions"><button type="button" class="btn" data-replay-play="' + id + '">PLAY REPLAY</button><button type="button" class="remap-btn" data-replay-pin="' + id + '">' + (record.pinned ? 'UNPIN' : 'PIN') + '</button><button type="button" class="remap-btn" data-replay-delete="' + id + '">DELETE</button></div></article>';
   }).join('');
-  return '<section class="replay-library"><p class="range-note">' + replays.length + ' / 4 SAVED REPLAYS · ' + Math.round(storageBytes / 1024) + ' KB USED · OLDEST RECORDS ARE REMOVED FIRST WHEN STORAGE IS FULL.</p>' + (cards || '<p class="replay-library-empty">NO SAVED MATCH REPLAYS. COMPLETE A MATCH TO CREATE A REPLAY.</p>') + (replays.length ? '<button type="button" class="remap-btn replay-clear-all" data-replay-clear-all>DELETE ALL REPLAYS</button>' : '') + '</section>';
+  const settingsHtml = '<div class="replay-library-settings"><label>KEEP RECORDS<select data-replay-retention><option value="1"' + (settings.retentionCount === 1 ? ' selected' : '') + '>1</option><option value="2"' + (settings.retentionCount === 2 ? ' selected' : '') + '>2</option><option value="4"' + (settings.retentionCount === 4 ? ' selected' : '') + '>4</option></select></label><label>STORAGE BUDGET<select data-replay-budget><option value="256"' + (settings.maxStorageKB === 256 ? ' selected' : '') + '>256 KB</option><option value="512"' + (settings.maxStorageKB === 512 ? ' selected' : '') + '>512 KB</option><option value="850"' + (settings.maxStorageKB === 850 ? ' selected' : '') + '>850 KB</option></select></label><label class="replay-auto-cleanup"><input type="checkbox" data-replay-auto-cleanup' + (settings.autoCleanup ? ' checked' : '') + '> AUTO CLEANUP</label><button type="button" class="remap-btn" data-replay-preview-cleanup>PREVIEW CLEANUP</button></div>';
+  return '<section class="replay-library"><p class="range-note">' + replays.length + ' / 4 SAVED REPLAYS · ' + Math.round(storageBytes / 1024) + ' / ' + settings.maxStorageKB + ' KB USED · ' + report.pinnedCount + ' PINNED · AUTO CLEANUP ' + (settings.autoCleanup ? 'ON' : 'OFF') + '</p>' + settingsHtml + '<div id="replay-cleanup-preview" aria-live="polite"></div>' + (cards || '<p class="replay-library-empty">NO SAVED MATCH REPLAYS. COMPLETE A MATCH TO CREATE A REPLAY.</p>') + (replays.length ? '<button type="button" class="remap-btn replay-clear-all" data-replay-clear-all>DELETE ALL REPLAYS</button>' : '') + '</section>';
 }
 
 const ITEMS = [
@@ -983,17 +987,39 @@ export function initMenu(controller, options = {}) {
       replayHandler(replay);
       return;
     }
+    const pin = event.target.closest('[data-replay-pin]');
+    if (pin) {
+      const save = loadSave(); const record = save.replayHistory?.find(item => item.id === pin.dataset.replayPin);
+      if (record) { setReplayPinned(save, record.id, !record.pinned); if (save.replaySettings?.autoCleanup !== false) applyReplayCleanup(save); writeSave(save); }
+      $('panel-body').innerHTML = replayLibraryHtml(); panelFocus = 0; focusPanel(); return;
+    }
+    const previewButton = event.target.closest('[data-replay-preview-cleanup]');
+    if (previewButton) {
+      const preview = previewReplayCleanup(loadSave());
+      $('replay-cleanup-preview').innerHTML = preview.removeCount || preview.overBudget ? '<p class="replay-cleanup-preview">CLEANUP WILL REMOVE ' + preview.removeCount + ' RECORDS · FREE ' + Math.round(preview.bytesFreed / 1024) + ' KB · KEEP ' + preview.remainingCount + (preview.overBudget ? ' · PINNED RECORDS STILL EXCEED BUDGET' : '') + '</p><button type="button" class="btn" data-replay-apply-cleanup>APPLY CLEANUP</button>' : '<p class="replay-cleanup-preview">NO CLEANUP REQUIRED.</p>';
+      return;
+    }
+    const applyButton = event.target.closest('[data-replay-apply-cleanup]');
+    if (applyButton) { const save = loadSave(); const result = applyReplayCleanup(save); writeSave(save); $('panel-body').innerHTML = replayLibraryHtml(); panelFocus = 0; focusPanel(); toast('Replay cleanup removed ' + result.removeCount + ' records.'); return; }
     const remove = event.target.closest('[data-replay-delete]');
     const clearAll = event.target.closest('[data-replay-clear-all]');
     if (remove || clearAll) {
       const save = loadSave();
-      save.replayHistory = clearAll ? [] : (save.replayHistory || []).filter(item => item.id !== remove.dataset.replayDelete);
+      if (clearAll) clearReplayHistory(save); else deleteReplayRecord(save, remove.dataset.replayDelete);
       writeSave(save);
       $('panel-body').innerHTML = replayLibraryHtml();
       panelFocus = 0;
       focusPanel();
       toast(clearAll ? 'All replays deleted.' : 'Replay deleted.');
     }
+  });
+    $('panel-body').addEventListener('change', event => {
+    if (!event.target.matches('[data-replay-retention], [data-replay-budget], [data-replay-auto-cleanup]')) return;
+    const save = loadSave(); save.replaySettings = normalizeReplaySettings(save.replaySettings);
+    if (event.target.matches('[data-replay-retention]')) save.replaySettings.retentionCount = Number(event.target.value);
+    if (event.target.matches('[data-replay-budget]')) save.replaySettings.maxStorageKB = Number(event.target.value);
+    if (event.target.matches('[data-replay-auto-cleanup]')) save.replaySettings.autoCleanup = event.target.checked;
+    writeSave(save); $('panel-body').innerHTML = replayLibraryHtml(); panelFocus = 0; focusPanel();
   });
     $('panel-body').addEventListener('focusin', event => {
     const indexOfFocused = panelFocusables().indexOf(event.target);
