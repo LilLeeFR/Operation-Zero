@@ -58,7 +58,7 @@ test('live range builds the control panel, applies its visual state and records 
 test('map controls use the shared contextual interaction prompt and keyboard/controller paths', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-  assert.match(range, /nearestMapControl ? 'E \/ X/);
+  assert.match(range, /nearestMapControl \\? 'E \/ X/);
   assert.match(range, /Boolean\(nearestMapDiscovery \|\| nearestMapControl\)/);
   assert.match(range, /keyboardInteract \|\| controllerInteracting/);
   assert.match(html, /id="map-intel-interaction"/);
