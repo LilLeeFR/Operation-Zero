@@ -111,7 +111,7 @@ export function loadSave() {
   data.achievements = Array.isArray(data.achievements) ? data.achievements : [];
   data.zombieMatchHistory = Array.isArray(data.zombieMatchHistory) ? data.zombieMatchHistory.slice(-20) : [];
   const normalizedReplayHistory = normalizeReplayHistory(data.replayHistory);
-  const replayHistoryChanged = JSON.stringify(Array.isArray(data.replayHistory) ? data.replayHistory : []) !== JSON.stringify(normalizedReplayHistory);
+  const replayHistoryChanged = !Array.isArray(data.replayHistory) || JSON.stringify(data.replayHistory) !== JSON.stringify(normalizedReplayHistory);
   data.replayHistory = normalizedReplayHistory;
   data.profile.zombieModifierStats = data.profile.zombieModifierStats && typeof data.profile.zombieModifierStats === 'object' && !Array.isArray(data.profile.zombieModifierStats) ? data.profile.zombieModifierStats : {};
   let profileFieldsChanged = false;
