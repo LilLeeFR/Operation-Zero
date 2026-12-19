@@ -118,10 +118,10 @@ export function loadSave() {
   const normalizedReplaySettings = normalizeReplaySettings(data.replaySettings);
   const replaySettingsChanged = JSON.stringify(data.replaySettings || null) !== JSON.stringify(normalizedReplaySettings);
   data.replaySettings = normalizedReplaySettings;
+  let profileFieldsChanged = false;
   if (!data.profile.trainingLessons || typeof data.profile.trainingLessons !== 'object' || Array.isArray(data.profile.trainingLessons)) { data.profile.trainingLessons = {}; profileFieldsChanged = true; }
   if (typeof data.profile.trainingCompleted !== 'boolean') { data.profile.trainingCompleted = false; profileFieldsChanged = true; }
   data.profile.zombieModifierStats = data.profile.zombieModifierStats && typeof data.profile.zombieModifierStats === 'object' && !Array.isArray(data.profile.zombieModifierStats) ? data.profile.zombieModifierStats : {};
-  let profileFieldsChanged = false;
   if (!data.profile.zombieCareerTotals || typeof data.profile.zombieCareerTotals !== 'object' || Array.isArray(data.profile.zombieCareerTotals)) { data.profile.zombieCareerTotals = {}; profileFieldsChanged = true; }
   if (!Array.isArray(data.profile.zombieAnnexCampaignCosmetics)) { data.profile.zombieAnnexCampaignCosmetics = []; profileFieldsChanged = true; }
   if (!Array.isArray(data.profile.zombieAnnexCampaignChapters)) { data.profile.zombieAnnexCampaignChapters = []; profileFieldsChanged = true; }
