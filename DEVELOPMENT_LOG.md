@@ -1,4 +1,8 @@
 ## Stage 22 — Verification infrastructure and source QA (in progress)
+- Added a focused release-audit test for actual menu/combat DOM lookups and uniqueness of the current weapon catalog; this closes a weakness in the earlier broad selector check by directly matching literal `$()` references against HTML and generated templates.
+- GitHub Actions run 50420661582 passed on commit `17a7fdbb9e29881770994f9d1f26ad559d1f811a`; Node.js syntax validation and all 16 tests passed.
+- Audited the visible release requirements against source: the weapon catalog currently has eight entries, operator customization is unavailable, and the GAME CODE menu entry has no working source viewer/copy/export action. Keyboard rebinding, AI difficulty selection and custom HUD scale are also not implemented.
+- The Cloudflare Worker URL could not be inspected with available web access. No browser play, physical controller, accessibility, browser-storage, GPU or live deployment result is claimed.
 - Reviewed the current repository root, project checkpoint, source manifest, HTML entry points, save/recovery module, graphics settings, progression module, map catalog, controller event loop and performance diagnostics.
 - Confirmed the root repository has no previous package manifest or test runner. Added a minimal Node.js 20 package configuration without changing the browser's native-module loading model.
 - Added a core-integrity suite for save recovery/migration, graphics settings, XP progression, map catalog shape, source manifest existence, HTML ID uniqueness and relative import resolution.
