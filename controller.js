@@ -78,13 +78,18 @@ export class GamepadController {
       this.emit('connection', { connected: true, id: event.gamepad.id });
     };
     this._onDisconnected = event => {
-      if (!this.gamepad || event.gamepad.index === this.gamepad.index) {
+      const disconnected = event?.gamepad;
+      const matchesCurrent = !this.gamepad || (
+        disconnected?.index === this.gamepad.index &&
+        (!disconnected?.id || !this.gamepad.id || disconnected.id === this.gamepad.id)
+      );
+      if (matchesCurrent) {
         this.gamepad = null;
         this.state = this.emptyState();
         this.previousButtons = [];
         this.cancelRemap();
         this.setInputSource('keyboard');
-        this.emit('connection', { connected: false, id: event.gamepad.id });
+        this.emit('connection', { connected: false, id: disconnected?.id || '' });
       }
     };
   }
