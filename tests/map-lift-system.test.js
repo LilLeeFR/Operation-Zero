@@ -348,3 +348,49 @@ test('both lift maps clear navigation obstruction when rising and restore it whe
     assert.equal(lift.snapshot().navigationBlocked, true, mapId);
   }
 });
+
+test('lift update safely normalizes malformed delta and occupancy options', () => {
+  const lift = new MapLiftSystem('blacksite');
+  lift.call();
+  for (const delta of [NaN, Infinity, -Infinity, -1, '0.1', null]) {
+    const state = lift.update(delta, null);
+    assert.equal(state.deltaY, 0);
+    assert.equal(Number.isFinite(state.currentY), true);
+    assert.equal(state.blocked, false);
+  }
+  const moving = lift.update(0.1, { blocked: 'false' });
+  assert.ok(moving.deltaY > 0);
+  assert.equal(moving.blocked, false);
+  const paused = lift.update(0.1, { blocked: true });
+  assert.equal(paused.deltaY, 0);
+  assert.equal(paused.blocked, true);
+  assert.equal(lift.update(0.1, []).blocked, false);
+  assert.equal(lift.update(0.1, 'blocked').blocked, false);
+});
+
+test('lift reset restores canonical lower state after bottom, mid-travel, top, blocked and replay states', () => {
+  for (const mapId of ['blacksite', 'foundry']) {
+    const lift = new MapLiftSystem(mapId);
+    assert.equal(lift.reset().atBottom, true);
+    lift.call();
+    lift.update(0.1);
+    assert.equal(lift.reset().atBottom, true);
+    lift.call();
+    for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) lift.update(0.1);
+    assert.equal(lift.snapshot().atTop, true);
+    assert.equal(lift.reset().atBottom, true);
+    lift.call();
+    lift.update(0.1, { blocked: true });
+    assert.equal(lift.snapshot().blocked, true);
+    assert.equal(lift.reset().blocked, false);
+    const replay = lift.setReplayState([
+      { timeMs: 0, type: 'map-lift', data: { id: lift.lift.id, targetY: lift.lift.highY } },
+      { timeMs: 500, type: 'map-lift-block', data: { id: lift.lift.id, blocked: true } },
+    ], 1000);
+    assert.equal(replay.blocked, true);
+    const reset = lift.reset();
+    assert.equal(reset.atBottom, true);
+    assert.equal(reset.blocked, false);
+    assert.equal(reset.navigationBlocked, true);
+  }
+});
