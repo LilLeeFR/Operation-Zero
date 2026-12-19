@@ -64,7 +64,8 @@ export class AIObjectiveCoordinator {
         let selected = null;
         let selectedScore = Infinity;
         for (const objective of eligible) {
-          const distance = Math.hypot(agent.position.x - objective.x, agent.position.z - objective.z);
+          const measuredDistance = Math.hypot(agent.position.x - objective.x, agent.position.z - objective.z);
+          const distance = Number.isFinite(measuredDistance) ? measuredDistance : 1_000_000_000;
           const retained = agent.objectiveId === objective.id ? this.retentionBonus : 0;
           const score = distance + occupancy.get(objective.id) * this.loadPenalty - retained;
           if (score < selectedScore || (score === selectedScore && objective.id < selected.id)) {
