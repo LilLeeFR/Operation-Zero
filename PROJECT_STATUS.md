@@ -1,3 +1,11 @@
+## Stage 90 — second authored vertical AI connector (complete)
+- Added the Foundry Maintenance Lift as a second physical vertical connector, separate from Blacksite's Lab Service Lift.
+- Authored its Foundry service-bay position, platform dimensions, shaft height, travel speed, upper landing and interaction radius. Shared map construction creates the platform, shaft rails, landing, call panels and status light; the moving platform collider is updated during travel.
+- The active map's lift definition is registered in the multi-level navigation graph. Existing AI connector sequencing and lift coordination handle boarding, rider carry, occupancy pauses, safe disembarkation and cleanup. Maps without a lift retain flat A* navigation.
+- Replay reconstructs movement and blocked intervals using the Foundry lift's unique connector ID.
+- Verification: GitHub Actions [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641) passed JavaScript syntax validation and 530/530 automated tests.
+- Browser-rendered Foundry traversal and replay playback remain unverified and are tracked for Stage 22.
+
 ## Stage 89 — multi-connector AI traversal sequencing (complete)
 - Added a reusable AI traversal sequencer that executes multi-hop connector routes through connector-owned physical adapters. It validates all route adapters, advances only after each step completes, tracks current level and handles lifecycle reset.
 - Dynamic changes trigger replanning only at adapter-approved safe staging points; active riders are not detached from moving or occupied connectors. Blocked routes can recover when connector availability changes.
