@@ -18,15 +18,26 @@ const serializedBytes = value => new TextEncoder().encode(JSON.stringify(value))
 const quantize = value => Math.round(finite(value) * 10) / 10;
 const quantizeAngle = value => Math.round(finite(value) * 100) / 100;
 
+function cleanPayloadValue(value, depth = 0) {
+  if (typeof value === 'string') return value.slice(0, 48);
+  if (typeof value === 'boolean') return value;
+  if (typeof value === 'number' && Number.isFinite(value)) return Math.round(Math.max(-1_000_000_000, Math.min(1_000_000_000, value)) * 100) / 100;
+  if (depth >= 4 || !value || typeof value !== 'object') return undefined;
+  if (Array.isArray(value)) {
+    const clean = value.slice(0, 8).map(item => cleanPayloadValue(item, depth + 1)).filter(item => item !== undefined);
+    return clean.length ? clean : undefined;
+  }
+  const clean = {};
+  for (const [key, item] of Object.entries(value).slice(0, 8)) {
+    const safeValue = cleanPayloadValue(item, depth + 1);
+    if (safeValue !== undefined) clean[String(key).slice(0, 32)] = safeValue;
+  }
+  return Object.keys(clean).length ? clean : undefined;
+}
+
 function cleanPayload(payload = {}) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {};
-  const clean = {};
-  for (const [key, value] of Object.entries(payload).slice(0, 8)) {
-    if (typeof value === 'string') clean[key.slice(0, 32)] = value.slice(0, 48);
-    else if (typeof value === 'boolean') clean[key.slice(0, 32)] = value;
-    else if (Number.isFinite(value)) clean[key.slice(0, 32)] = Math.round(value * 100) / 100;
-  }
-  return clean;
+  return cleanPayloadValue(payload) || {};
 }
 
 function cleanActor(actor) {
