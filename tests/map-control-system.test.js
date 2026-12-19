@@ -110,7 +110,7 @@ test('map controls use the shared contextual interaction prompt and keyboard/con
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.ok(range.includes("nearestRelayTerminal ?"));
   assert.ok(range.includes("nearestMapControl ? 'E / X"));
-  assert.match(range, /Boolean\(nearestMapDiscovery \|\| nearestMapControl \|\| nearestRelayTerminal\?\.canStart\)/);
+  assert.match(range, /Boolean\(nearestMapDiscovery \|\| nearestMapControl \|\| nearestRelayTerminal\?\.canStart \|\| nearestMapLift\?\.canCall\)/);
   assert.match(range, /keyboardInteract \|\| controllerInteracting/);
   assert.match(html, /id="map-intel-interaction"/);
 });
