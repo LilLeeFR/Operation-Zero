@@ -9,6 +9,7 @@ test('match result dialog has a concise atomic status and a separate structured 
   assert.match(html, /id="ffa-result" role="dialog" aria-modal="true" aria-labelledby="ffa-result-title" aria-describedby="ffa-result-summary"/);
   assert.match(html, /id="ffa-result-summary" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /id="ffa-result-details" class="result-details" role="group" aria-label="Detailed match results"/);
+  assert.match(html, /id="match-result-announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"/);
   assert.doesNotMatch(html, /id="ffa-result-details"[^>]*aria-live/);
 });
 
