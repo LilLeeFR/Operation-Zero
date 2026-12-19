@@ -58,6 +58,7 @@ function cleanFrame(frame) {
 export function normalizeReplayRecord(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1) return null;
   const samples = Array.isArray(value.samples) ? value.samples.slice(-REPLAY_LIMITS.maxFrames).map(cleanFrame).filter(Boolean) : [];
+  if (!samples.length) return null;
   const events = Array.isArray(value.events) ? value.events.slice(-REPLAY_LIMITS.maxEvents).filter(item => item && typeof item === 'object' && typeof item.type === 'string').map(item => ({
     timeMs: Math.max(0, Math.floor(finite(item.timeMs))),
     type: textValue(item.type, 32),
