@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { animateCharacter } from '../visual-system.js';
+import fs from 'node:fs';
+import { animateCharacter } from '../character-animation.js';
 
 function makeRig() {
   const pivot = () => ({ rotation: { x: 0, y: 0, z: 0 } });
@@ -56,9 +57,10 @@ test('animation handles missing rigs and invalid time/speed/stride values safely
 });
 
 test('operator and zombie model builders attach their head to the shared animation rig', async () => {
-  const fs = await import('node:fs');
   const source = fs.readFileSync(new URL('../visual-system.js', import.meta.url), 'utf8');
+  const animation = fs.readFileSync(new URL('../character-animation.js', import.meta.url), 'utf8');
   assert.match(source, /animation\.head = head;/g);
-  assert.match(source, /state\.gait \+= \(targetGait - state\.gait\) \* blend/);
-  assert.match(source, /Math\.exp\(-delta \* 10\)/);
+  assert.match(source, /export \{ animateCharacter \}/);
+  assert.match(animation, /state\.gait \+= \(targetGait - state\.gait\) \* blend/);
+  assert.match(animation, /Math\.exp\(-delta \* 10\)/);
 });
