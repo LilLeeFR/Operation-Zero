@@ -500,3 +500,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Incomplete exits update a separate counter and are excluded from completed match history.
 - Match History is a main-menu destination with search, mode filtering, accessible per-record details, empty/filter states and replay links only for retained recordings.
 - GitHub Actions run [50524311642](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524311642) passed Node.js 20 syntax validation and 395/395 tests.
+
+
+## Stage 71 verification — 2026-12-19
+- GitHub Actions run [50524385750](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524385750) passed Node.js 20 syntax validation and 395/395 automated tests.
+- Added a validated 20-record completed-match history for all standard modes and Zombies. Records include real mode/map/date/outcome/score/eliminations/deaths/XP; Zombies adds modifier, wave and survival time.
+- Replay links are preserved only while the referenced replay remains in the saved replay library. Match History is searchable and filterable, exposes detailed accessible record cards and empty states, and opens retained replays through the existing replay handler.
+- Incomplete exits remain separately counted and are not added to completed history. Stage 72 is planned for career archive analytics and historical performance trends.
