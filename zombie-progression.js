@@ -259,17 +259,32 @@ export const ZOMBIE_ANNEX_FORMATIONS = Object.freeze({
 });
 
 export class ZombieAnnexFormationDirector {
-  constructor() { this.triggered = new Set(); this.active = new Map(); this.sequence = 0; this.formationsTriggered = 0; this.formationsCleared = 0; this.formationHostilesEliminated = 0; this.bonusPoints = 0; }
+  constructor() { this.triggered = new Set(); this.pending = new Map(); this.active = new Map(); this.sequence = 0; this.formationsTriggered = 0; this.formationsCleared = 0; this.formationHostilesEliminated = 0; this.bonusPoints = 0; }
   trigger(type, wave) {
     const definition = ZOMBIE_ANNEX_FORMATIONS[type];
     const key = String(type) + ':' + Math.max(1, Math.floor(Number(wave) || 1));
-    if (!definition || this.triggered.has(key) || this.active.size) return false;
+    if (!definition || this.triggered.has(key) || this.active.size || this.pending.size) return false;
     this.triggered.add(key);
     const id = 'annex-formation-' + type + '-' + wave + '-' + (++this.sequence);
-    const formation = { ...definition, id, wave, remaining: definition.count };
-    this.active.set(id, formation);
+    const formation = { ...definition, id, wave, remaining: definition.count, warningRemaining: 2.5 };
+    this.pending.set(id, formation);
     this.formationsTriggered++;
     return { ...formation };
+  }
+  update(dt) {
+    const delta = Math.max(0, Number(dt) || 0);
+    const ready = [];
+    for (const [id, formation] of this.pending) {
+      formation.warningRemaining = Math.max(0, formation.warningRemaining - delta);
+      if (formation.warningRemaining <= 0) {
+        this.pending.delete(id);
+        const active = { ...formation };
+        delete active.warningRemaining;
+        this.active.set(id, active);
+        ready.push({ ...active });
+      }
+    }
+    return ready;
   }
   registerElimination(id, bonus = 0) {
     const formation = this.active.get(id);
@@ -282,7 +297,7 @@ export class ZombieAnnexFormationDirector {
     this.formationsCleared++;
     return { completed: true, formationId: id, bonusPoints: this.bonusPoints };
   }
-  snapshot() { return { formationsTriggered: this.formationsTriggered, formationsCleared: this.formationsCleared, formationHostilesEliminated: this.formationHostilesEliminated, bonusPoints: this.bonusPoints, active: [...this.active.values()].map(item => ({ ...item })) }; }
+  snapshot() { return { formationsTriggered: this.formationsTriggered, formationsCleared: this.formationsCleared, formationHostilesEliminated: this.formationHostilesEliminated, bonusPoints: this.bonusPoints, pending: [...this.pending.values()].map(item => ({ ...item })), active: [...this.active.values()].map(item => ({ ...item })) }; }
 }
 
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
