@@ -3097,7 +3097,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     // alive to leak into the results screen or a later rematch.
     clearCombatRuntimeActors();
     clearObjectiveTagMeshes();
-    objectiveMarkerGroup.visible = false;
+    clearObjectiveMarkers();
     player.stop();
     audioSystem.setScene('paused');
     const teamScores = searchDestroy?.roundWins || objectiveSystem?.scores || { blue: blueTeamScore, red: redTeamScore };
