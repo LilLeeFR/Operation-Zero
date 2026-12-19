@@ -18,6 +18,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
+import { MatchReplayRecorder, storeMatchReplay } from './replay-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -400,6 +401,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   });
   const basePlayerSpeed = player.walkSpeed;
   const basePlayerRunSpeed = player.runSpeed;
+  const replayRecorder = new MatchReplayRecorder();
 
 
   // Free-For-All runtime state. AI is instantiated only for an FFA deployment.
@@ -924,6 +926,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const bossController = profile.id === 'boss' ? new ZombieBossController(profile.maxHealth) : null;
     const zombie = { agent, ...visual, formationId: event.formationId || null, formationRewardMultiplier: event.formationRewardMultiplier || 1, archetype: profile.id, archetypeName: profile.name, bonusPoints: profile.bonusPoints, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown, bossController, runnerCooldown: 2.2, runnerBurstRemaining: 0, screamerCooldown: 3.5, buffRemaining: 0 };
     zombies.set(event.id, zombie);
+    if (event.index === 0) replayRecorder.event('wave-start', { wave: event.wave, count: event.count || 0 });
+    replayRecorder.event('actor-spawn', { actorId: event.id, team: 'zombies', actorType: profile.id, wave: event.wave });
     if (profile.id === 'boss') {
       audioSystem.play('boss-spawn', { intensity: 1.2 });
       zombieBossWarning = 'WARDEN BREACH · BOSS UNIT DETECTED';
@@ -974,6 +978,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function removeZombie(id, { headshot = false } = {}) {
     const zombie = zombies.get(id);
     if (!zombie) return;
+    replayRecorder.event('elimination', { actorId: 'player', targetId: id, actorType: zombie.archetype, headshot });
     aiSystem?.removeAgent(id);
     disposeZombieModel(zombie.group);
     zombies.delete(id);
@@ -1439,6 +1444,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     aiSystem.navigation = new AINavigationGrid(world.colliders);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
+    replayRecorder.start({ mode: activeMode, mapId: activeMap.id });
     playerSpawn.set(0, .08, 18);
     player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     player.yaw = Math.PI; player.pitch = 0; camera.rotation.set(0, Math.PI, 0);
@@ -1484,6 +1490,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     agent.forward.set(playerSpawn.x - agent.position.x, 0, playerSpawn.z - agent.position.z).normalize();
     const visual = makeEnemyModel(definition.id, definition.position, team);
     enemies.set(definition.id, { agent, team, ...visual });
+    replayRecorder.event('actor-spawn', { actorId: definition.id, team, actorType: 'operator' });
     if (!botRecords.has(definition.id)) botRecords.set(definition.id, { kills: 0, deaths: 0, team, tier: 0 });
     gunGame?.register(definition.id);
   }
@@ -1496,6 +1503,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function resolveSearchDestroyRound(result) {
     if (!result) return;
+    replayRecorder.event('round-result', { round: searchDestroy.round, team: result.team, reason: result.reason || 'round-complete' });
     $('aim-status').textContent = `${result.team.toUpperCase()} TEAM WON ROUND ${searchDestroy.round}`;
     if (searchDestroy.finished) finishMatch();
     else {
@@ -1607,6 +1615,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const enemy = enemies.get(id);
     if (!enemy) return;
     const defeatedTeam = enemy.team;
+    replayRecorder.event('elimination', { actorId: attackerId, targetId: id, team: defeatedTeam });
     if (objectiveSystem?.mode === 'kill-confirmed') objectiveSystem.addEliminationTag(defeatedTeam, enemy.agent.position);
     if (attackerId === 'player') {
       audioSystem.play('elimination');
@@ -1666,6 +1675,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
     objectiveSystem = OBJECTIVE_DEFINITIONS[activeMode]
       ? new ObjectiveModeSystem({ mode: activeMode, zoneOverrides: activeMap.objectives[activeMode], onEvent: event => {
+          replayRecorder.event('objective', event);
           if (event.type === 'zone-captured') $('aim-status').textContent = `${event.team.toUpperCase()} CAPTURED ZONE ${event.zone}`;
           if (event.type === 'zone-neutralized') $('aim-status').textContent = `${event.team.toUpperCase()} NEUTRALIZED ZONE ${event.zone}`;
           if (event.type === 'tag-confirmed') $('aim-status').textContent = 'DOG TAG CONFIRMED';
@@ -1728,6 +1738,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = true;
     matchOver = false;
     matchRecorded = false;
+    replayRecorder.start({ mode: activeMode, mapId: activeMap.id });
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     pendingPlayerShot = null;
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
@@ -1846,6 +1857,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const modifierAdjustedXP = calculateZombieModifierXP(xpEarned + milestoneXP + chapterXP + zombieChallengeXP, zombieMatchModifier.id);
     const progression = awardProgressionXP(save, modifierAdjustedXP);
     addZombieModifierXP(save, zombieMatchModifier.id, progression.earned, zombieRecord);
+    const replay = replayRecorder.finish({ outcome: 'containment-lost', wave: state?.wave || 1, kills: zombieMatchKills, survivalSeconds: Math.floor(zombieElapsed), modifierId: zombieMatchModifier.id });
+    const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
+    if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
     writeSave(save);
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
@@ -1914,6 +1928,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       xpEarned = playerKills * 75 + (draw ? 50 : 0);
     }
     const progression = awardProgressionXP(save, xpEarned);
+    const replay = replayRecorder.finish({ outcome: draw ? 'draw' : won ? 'win' : 'loss', kills: playerKills, deaths: playerDeaths, score: teamMode ? { blue: teamScores.blue, red: teamScores.red } : playerKills });
+    const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
+    if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
     writeSave(save);
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
@@ -1927,6 +1944,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           ? `BLUE TEAM ${teamScores.blue.toFixed(0)} · RED TEAM ${teamScores.red.toFixed(0)} · YOUR ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · ${draw ? 'DRAW' : won ? 'TEAM WIN' : 'TEAM LOSS'}`
           : `ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · RIVAL LEAD ${leader} · ${won ? 'WIN' : 'LOSS'}`;
     $('ffa-result-summary').textContent += progressionText;
+    if (replayStored.stored) $('ffa-result-summary').textContent += ' · REPLAY SAVED';
     $('ffa-result').classList.add('visible');
     $('ffa-hud').classList.remove('visible');
     $('objective-hud').classList.remove('visible');
@@ -1944,6 +1962,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     scene.updateMatrixWorld(true);
     const intersections = raycaster.intersectObjects(scene.children, true);
     const hit = intersections[0];
+    replayRecorder.event('shot', { weaponId: shot.id, targetId: hit?.object?.userData?.enemyId || '', hit: Boolean(hit?.object?.userData?.enemyId) });
     if (!hit?.object.userData.enemyId) return;
     if (activeMode === 'zombies') {
       const zombie = zombies.get(hit.object.userData.enemyId);
@@ -2386,6 +2405,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     canvas.focus();
   }
 
+  function collectReplayActors() {
+    const actors = [{ id: 'player', team: 'blue', position: player.position, yaw: player.yaw, state: playerAlive ? 'active' : 'downed' }];
+    if (activeMode === 'zombies') {
+      const hostiles = [...zombies.values()].sort((a, b) => (a.archetype === 'boss' ? 0 : a.archetype === 'regular' ? 2 : 1) - (b.archetype === 'boss' ? 0 : b.archetype === 'regular' ? 2 : 1));
+      for (const hostile of hostiles) { const forward = hostile.agent.forward; actors.push({ id: hostile.agent.id, team: 'zombies', position: hostile.agent.position, yaw: forward ? Math.atan2(forward.x, forward.z) : hostile.group.rotation.y, state: hostile.archetype }); }
+    } else {
+      for (const enemy of enemies.values()) { const forward = enemy.agent.forward; actors.push({ id: enemy.agent.id, team: enemy.team, position: enemy.agent.position, yaw: forward ? Math.atan2(forward.x, forward.z) : enemy.group.rotation.y, state: String(enemy.agent.state || 'active') }); }
+    }
+    return actors.slice(0, 12);
+  }
+
   function update(dt) {
     if (!running) return;
     if (player.enabled && !player.active && !pauseShown) showPause(true);
@@ -2453,6 +2483,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       resolvePlayerShot();
       updateCombatMode(dt, gameplayInput);
     }
+    if (matchActive) replayRecorder.update(dt, collectReplayActors());
     combatFeed.update(dt);
     hudClock += dt;
     if (hudClock > 0.12) {
@@ -2512,6 +2543,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function returnToMenu() {
+    replayRecorder.cancel();
     resetEquipmentCharges();
     clearZombies();
     running = false;
