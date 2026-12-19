@@ -1770,6 +1770,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     player.start();
     for (const definition of enemySpawns) spawnEnemy(definition);
     $('aim-status').textContent = `ROUND ${searchDestroy.round} · ${searchDestroy.attackerTeam.toUpperCase()} ATTACK`;
+    combatFeed.announce('ROUND START', 'Round ' + searchDestroy.round + ' · ' + searchDestroy.attackerTeam.toUpperCase() + ' attack · ' + searchDestroy.defenderTeam.toUpperCase() + ' defend.', 'info', 2.6);
   }
 
   function renderGunGameHud() {
@@ -1813,7 +1814,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     const beforePhase = searchDestroy.phase;
+    const beforeBombState = searchDestroy.bombState;
     const state = searchDestroy.update(dt, { interactionTeam, site: siteId });
+    if (beforeBombState !== 'planted' && state.bombState === 'planted') {
+      $('aim-status').textContent = 'OBJECTIVE PLANTED · SITE ' + state.site;
+      combatFeed.announce('OBJECTIVE PLANTED', 'Site ' + state.site + ' is active. The opposing team must respond before the timer expires.', 'warning', 3.4);
+    }
     matchRemaining = state.bombState === 'planted' ? state.bombRemaining : state.remaining;
     if (state.bombState === 'planted' && lastObjectiveTargetId !== `bomb-${state.site}`) {
       lastObjectiveTargetId = `bomb-${state.site}`;
@@ -1897,6 +1903,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     resetEquipmentCharges();
     clearZombies();
     searchDestroy = activeMode === 'search-destroy' ? new SearchDestroyMatch() : null;
+    if (searchDestroy) combatFeed.announce('ROUND START', 'Round 1 · ' + searchDestroy.attackerTeam.toUpperCase() + ' attack · ' + searchDestroy.defenderTeam.toUpperCase() + ' defend.', 'info', 2.6);
     gunGame = activeMode === 'gun-game' ? new GunGameProgression({ players: ['player', ...enemySpawns.map(item => item.id)] }) : null;
     if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
     playerAlive = true;
