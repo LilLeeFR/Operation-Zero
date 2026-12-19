@@ -750,3 +750,10 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Replaced the former solid-box lab landmark with collidable side/rear walls and roof and a real front doorway opening. The shutter's closed collider blocks the doorway; raising the panel removes the collider and rebuilds AI navigation.
 - Applied per-mechanism threshold occupancy bounds so the player or an AI agent cannot be trapped by closing the shutter. The same mechanism state is reset between matches and reconstructed when replay seeking crosses recorded switch events.
 - Verification: GitHub Actions [50533990432](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533990432) passed Node.js 20 syntax validation and 472/472 automated tests. Rendered browser traversal and physical-device checks remain Stage 22 QA.
+
+
+## Stage 84 — interactive Harbor and Foundry machinery
+- Added a live Harbor crane system with a smoothly swinging boom and a suspended cargo load that lowers/raises when its map switch is activated.
+- Added a three-blade Foundry exhaust rotor mounted on the furnace tower. Its switch starts/stops the rotor and changes its local status lighting.
+- Integrated both systems with the existing map switch, match reset and replay events. Replay seeking reconstructs Harbor boom/cargo interpolation across activation and deactivation events and reconstructs Foundry rotor angle from activation time. Replay-frame updates use snapshots to prevent double-advancing animations.
+- Verification: GitHub Actions [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) passed Node.js 20 syntax validation and 485/485 automated tests. Rendered browser behavior and physical-device checks remain Stage 22 QA.
