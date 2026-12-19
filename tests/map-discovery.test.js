@@ -51,6 +51,7 @@ test('map discovery terminals, contextual prompts and input paths are integrated
   assert.match(range, /new MapDiscoverySystem\(activeMap\.id, loadSave\(\)\.profile\.mapIntelFound\)/);
   assert.match(range, /buildMapDiscoveryConsole\(\)/);
   assert.match(range, /collectMapDiscovery\(nearestMapDiscovery\.id\)/);
+  assert.match(range, /combatFeed\.announce\(found\.title, found\.text, 'success', 6\)/);
   assert.match(range, /gameplayInput\.pressed\.reload\);/);
   assert.match(range, /includeMapIntel: false/);
   assert.match(range, /writeSave\(save\)/);
