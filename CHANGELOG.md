@@ -386,3 +386,9 @@
 - Added full Foundry AI lift round-trip regression coverage and corrected upper landing geometry to align the platform exit.
 - Fixed AI lift coordinator completion cleanup to restore patrol state and release all traversal ownership/navigation references.
 - Verified with GitHub Actions: 534/534 automated tests passed.
+
+## Unreleased — Stage 93 connector route lifecycle
+
+- Sequencer now releases live agent, graph and adapter references after route completion, including same-level routes.
+- Added map-specific adapter isolation and connector-free map fallback regression coverage.
+- GitHub Actions passed syntax validation and 535/535 automated tests.
