@@ -51,3 +51,12 @@ test('screen-reader-only descriptions are visually hidden and mode controls reta
   assert.match(css, /\.deployment-mode-group \.btn:focus-visible/);
   assert.match(css, /\.map-selection-status/);
 });
+
+test('keyboard and controller panel navigation include the map selector and all enabled launch buttons in DOM order', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /button:not\(\[disabled\]\).*select:not\(\[disabled\]\)/);
+  assert.match(menu, /function panelFocusables\(\)/);
+  assert.match(menu, /if \(active\?\.tagName === 'SELECT'\)/);
+  assert.match(menu, /active\.dispatchEvent\(new Event\('change', \{ bubbles: true \}\)\)/);
+  assert.match(menu, /element\.getClientRects\(\)\.length > 0/);
+});
