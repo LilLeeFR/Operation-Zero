@@ -546,3 +546,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Applied modal semantics and explicit Escape actions to training completion, Zombies operation board and campaign archive, match results, pause, confirmation, match-ending cinematic and replay viewer.
 - Added keyboard focus manager tests and release manifest coverage.
 - GitHub Actions run 50517534908 passed Node.js 20 syntax validation and 249/249 tests (0 failed). Screen-reader/device QA remains external.
+
+
+## Stage 59 — Accessible menu and keyboard/controller navigation
+- Added aria-current state to selected main-menu destinations and fallback accessible names for dynamically generated panel controls.
+- Improved focus traversal to exclude disabled, hidden, inert and non-rendered controls; kept the Back action in the focus order.
+- Keyboard arrow navigation preserves text editing, range adjustments clamp and dispatch input/change, and Xbox A activates radio/checkbox/range controls while B returns.
+- Focus scrolling respects both the in-game reduced-motion setting and the operating-system prefers-reduced-motion setting.
+- Added accessible menu navigation regression coverage. GitHub Actions run 50518027796 passed Node.js 20 syntax validation and 260/260 tests (0 failed).
