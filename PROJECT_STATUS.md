@@ -1,3 +1,9 @@
+## Stage 22 — In-game source browser and ZIP export (CI pending)
+- Added `project-export.js` with guarded sequential source loading and a dependency-free UTF-8 ZIP writer using stored entries and CRC-32 checksums.
+- Replaced the one-action GAME CODE menu entry with a source browser, read-only file preview, selected-file copy, selected-file download, complete project ZIP download and the existing full text export.
+- Added responsive styling and automated tests for archive structure, UTF-8 paths, exact contents, CRC-32, unsafe/duplicate paths, source loading and missing-file handling.
+- Added the export module and tests to the project source manifest. GitHub Actions verification is pending; no passing result is claimed yet.
+
 ## Stage 22 — Current-stage information regression passed
 - Corrected the in-game Information panel's stale Stage 21 label to Stage 22 Verification and made the outstanding browser/controller/gameplay QA explicit.
 - Added a regression test for the current stage label and verification disclaimer. Corrected a regex escaping issue in the initial test code.
