@@ -22,7 +22,7 @@ import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
-import { getGraphicsSettings } from './settings-system.js';
+import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -578,6 +578,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     view: 'first', speed: 5.2, runSpeed: 8, jumpSpeed: 6.25,
     sensitivity: 0.0022, touch: false, lockPointer: true, keyboardBindings: getKeyboardBindings(),
   });
+  player.lookSensitivityMultiplier = getAccessibilitySettings().reducedCameraMotion ? 0.65 : 1;
+  const unsubscribeAccessibility = onAccessibilitySettingsChange(settings => { player.lookSensitivityMultiplier = settings.reducedCameraMotion ? 0.65 : 1; });
   const basePlayerSpeed = player.walkSpeed;
   const basePlayerRunSpeed = player.runSpeed;
   const replayRecorder = new MatchReplayRecorder();
@@ -2990,6 +2992,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function returnToMenu() {
     replayRecorder.cancel();
+    unsubscribeAccessibility();
     clearReplayActors();
     resetEquipmentCharges();
     clearZombies();
