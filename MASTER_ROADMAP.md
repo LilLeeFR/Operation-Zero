@@ -1,6 +1,16 @@
-Current development checkpoint: **Stage 89 complete** (528/528 automated tests passed in [run 50538207946](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538207946)); **Stage 90 — second authored vertical AI connector** is next. A reusable traversal sequencer now executes multi-hop connector routes through adapter-owned physical systems, advances only after each connector completes, tracks level changes, replans only at safe staging points and resets adapters safely. Blacksite's lift uses the sequencer without losing its existing collision/occupancy safeguards; maps without connectors retain flat A* navigation. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
+Current development checkpoint: **Stage 90 complete** (530/530 automated tests passed in [run 50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641)); **Stage 91 — cross-map connector regression and lifecycle coverage** is next. Blacksite and Foundry now each have an authored physical lift using shared map geometry, collision, AI connector sequencing, occupancy pauses, navigation updates and replay reconstruction. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
 
 # Operation Zero Roadmap
+
+## Stage 90 — second authored vertical AI connector (complete)
+
+- Added the Foundry Maintenance Lift as a second map-specific physical connector, separate from Blacksite's existing Lab Service Lift. It is placed in the Foundry eastern service bay with its own dimensions, travel height, speed and upper landing.
+- Reused the existing map builder to create the lift platform, shaft rails, landing, call panels and status lighting. The platform is registered in the world's collision system and its moving collider updates with the lift.
+- Foundry's lift is registered automatically in the multi-level graph for the active map. The existing AI connector sequencer and lift coordinator handle route execution, boarding, rider carry, occupancy pauses, safe disembarkation and cleanup. Maps without authored lifts continue using flat A* navigation.
+- Replay uses the connector's unique lift ID to reconstruct movement and blocked intervals. Added independent Foundry travel, navigation, replay and live integration tests while retaining Blacksite regressions.
+- GitHub Actions [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641) passed JavaScript syntax validation and 530/530 automated tests.
+- Source and automated integration checks are complete. Browser-rendered Foundry lift operation, player/AI riding and replay playback remain unverified and are tracked for Stage 22.
+
 
 ## Stage 89 — multi-connector AI traversal sequencing (complete)
 
