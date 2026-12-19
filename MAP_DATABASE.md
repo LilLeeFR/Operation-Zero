@@ -12,7 +12,7 @@ Stage 11 adds ten original multiplayer arenas. The original Training Compound re
 | Iron Foundry | Industrial casting plant | Furnace stacks, casting-floor landmark, heavy industrial cover, loading lanes and a switch-operated exhaust rotor |
 | North Overpass | Elevated road interchange | Overhead roadway, support pillars, underpass routes and staggered roadside cover |
 | Redstone Quarry | Open-pit extraction site | Quarry berms, crusher approaches, long sightlines and low extraction cover |
-| Grey Harbor | Container terminal | Container stacks, crane gantry, pier lanes and intersecting cargo routes |
+| Grey Harbor | Container terminal | Container stacks, switch-operated moving crane boom and suspended cargo, pier lanes and intersecting cargo routes |
 | Skyline Relay | Remote communications array | Four antenna/dish landmarks, relay-control structure and open approach lanes |
 | Coldwatch Observatory | High-altitude sensor station | Observatory dome, perimeter sensor structures and balanced approach routes |
 | Echo Scrapyard | Decommissioned vehicle depot | Wreck piles, dismantling pad, salvage lanes and irregular cover |
