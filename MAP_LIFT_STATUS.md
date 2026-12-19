@@ -94,3 +94,8 @@
 - Map rebuild and match reset now share a single connector cleanup path that resets the coordinator/sequencer before the physical lift and collider.
 - Missing AI actors release connector ownership without snapping the lift to the bottom while the shaft may still be occupied.
 - GitHub Actions [50540484685](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540484685) passed syntax validation and 550/550 tests.
+
+## Stage 101 — upper-level AI clearance behavior
+
+- Occupancy waits during approach-upper, upper dwell, upper wait and upper-platform approach now keep the AI at the upper landing.
+- Added regression coverage to prevent cross-level staging errors. GitHub Actions [50540617440](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540617440) passed 550/550 tests.
