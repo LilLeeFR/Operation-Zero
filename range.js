@@ -1600,7 +1600,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const [id, zombie] of [...zombies]) {
       if (!zombies.has(id)) continue;
       zombie.group.position.set(zombie.agent.position.x, zombie.agent.position.y, zombie.agent.position.z);
-      animateCharacter(zombie.animation, visualClock, zombie.agent.speed, zombie.stunnedRemaining > 0 ? 0 : 1);
+      const zombiePose = zombie.stunnedRemaining > 0 ? 'stunned' : zombie.agent.state === AI_STATES.ENGAGE ? 'engage' : zombie.agent.state === AI_STATES.INVESTIGATE ? 'alert' : 'moving';
+      animateCharacter(zombie.animation, visualClock, zombie.agent.speed, zombie.stunnedRemaining > 0 ? 0 : 1, zombiePose);
       zombie.group.rotation.y = Math.atan2(zombie.agent.forward.x, zombie.agent.forward.z);
       zombie.attackCooldown = Math.max(0, zombie.attackCooldown - dt);
       zombie.reconRemaining = Math.max(0, zombie.reconRemaining - dt);
@@ -2485,7 +2486,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const [id, enemy] of [...enemies]) {
       const snapshot = enemy.agent.snapshot();
       enemy.group.position.set(snapshot.position.x, snapshot.position.y, snapshot.position.z);
-      animateCharacter(enemy.animation, visualClock, enemy.agent.speed, enemy.agent.state === AI_STATES.ENGAGE ? 1 : 0.72);
+      const enemyPose = enemy.agent.state === AI_STATES.ENGAGE ? 'engage' : enemy.agent.state === AI_STATES.INVESTIGATE ? 'alert' : 'moving';
+      animateCharacter(enemy.animation, visualClock, enemy.agent.speed, enemy.agent.state === AI_STATES.ENGAGE ? 1 : 0.72, enemyPose);
       enemy.group.rotation.y = Math.atan2(enemy.agent.forward.x, enemy.agent.forward.z);
       enemy.fireCooldown = Math.max(0, enemy.fireCooldown - dt);
       enemy.reconRemaining = Math.max(0, enemy.reconRemaining - dt);
@@ -2938,7 +2940,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       model.group.updateMatrixWorld(true);
       const movementSpeed = model.lastPosition ? Math.hypot(x - model.lastPosition.x, y - model.lastPosition.y, z - model.lastPosition.z) / Math.max(.1, replayPlayback.record.sampleIntervalMs / 1000) : 0;
       model.lastPosition = { x, y, z };
-      animateCharacter(model.animation, timeMs / 1000, Math.min(4, movementSpeed));
+      const replayState = to[6] || from[6] || 'idle';
+      const replayPose = replayState === 'engage' ? 'engage' : replayState === 'investigate' ? 'alert' : replayState === 'stunned' ? 'stunned' : movementSpeed > 0.12 ? 'moving' : 'idle';
+      animateCharacter(model.animation, timeMs / 1000, Math.min(4, movementSpeed), 1, replayPose);
       visible.add(id);
       if (id === 'player') playerActor = { x, y, z, yaw, pitch };
     }
