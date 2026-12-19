@@ -732,7 +732,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     renderAnnexCampaignArchiveChapter(active?.id);
     $('zombies-campaign-archive').classList.add('visible');
     zombieCampaignArchiveOpen = true;
-    $('zombies-campaign-archive-tabs').querySelector('button')?.focus({ preventScroll: true }) || $('zombies-campaign-archive-close').focus({ preventScroll: true });
+    const firstArchiveTab = $('zombies-campaign-archive-tabs').querySelector('button');
+    if (firstArchiveTab) firstArchiveTab.focus({ preventScroll: true }); else $('zombies-campaign-archive-close').focus({ preventScroll: true });
     $('aim-status').textContent = 'ANNEX CAMPAIGN ARCHIVE OPEN · ' + chapters.filter(item => item.completed).length + ' OF ' + chapters.length + ' CHAPTERS COMPLETE';
     combatFeed.announce('ANNEX CAMPAIGN ARCHIVE', 'Review campaign objectives and recovered story records.', 'info', 4);
     return true;
