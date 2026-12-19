@@ -595,13 +595,18 @@ function panelFocusables() {
   return elements;
 }
 
+function reducedMotionRequested() {
+  const systemPrefersReducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return getAccessibilitySettings().reducedMotion || systemPrefersReducedMotion;
+}
+
 function focusPanel() {
   const items = panelFocusables();
   panelFocus = Math.max(0, Math.min(panelFocus, items.length - 1));
   items.forEach((element, i) => element.classList.toggle('controller-focus', i === panelFocus));
   const active = items[panelFocus];
   active?.focus({ preventScroll: true });
-  active?.scrollIntoView({ block: 'nearest', behavior: getAccessibilitySettings().reducedMotion ? 'auto' : 'smooth' });
+  active?.scrollIntoView({ block: 'nearest', behavior: reducedMotionRequested() ? 'auto' : 'smooth' });
 }
 
 function adjustPanelFocus(delta) {
