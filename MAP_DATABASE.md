@@ -7,8 +7,8 @@ Stage 11 adds ten original multiplayer arenas. The original Training Compound re
 | Map | Environment | Layout identity |
 |---|---|---|
 | Dustline Outpost | Arid border station | Dispersed outpost cover, exposed market lane, water-tank landmark and shade canopy |
-| Floodgate | Canal control works | Long water channel, segmented retaining walls, crossing bridge and pump-side routes |
-| Blacksite 09 | Underground research facility | Compact lab blocks, central security core, hard cover and side access lanes |
+| Floodgate | Canal control works | Long water channel, segmented retaining walls, crossing bridge, pump-side routes and a switch-operated retracting canal gate |
+| Blacksite 09 | Underground research facility | Central laboratory with a collidable south doorway, powered retracting security shutter, hard cover and side access lanes |
 | Iron Foundry | Industrial casting plant | Furnace stacks, casting-floor landmark, heavy industrial cover and loading lanes |
 | North Overpass | Elevated road interchange | Overhead roadway, support pillars, underpass routes and staggered roadside cover |
 | Redstone Quarry | Open-pit extraction site | Quarry berms, crusher approaches, long sightlines and low extraction cover |
