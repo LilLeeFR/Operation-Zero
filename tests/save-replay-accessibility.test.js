@@ -11,7 +11,7 @@ function withStorage(storage, run) {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   try {
     Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage });
-    run();
+    run(storage);
   } finally {
     if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
     else delete globalThis.localStorage;
