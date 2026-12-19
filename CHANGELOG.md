@@ -392,3 +392,9 @@
 - Sequencer now releases live agent, graph and adapter references after route completion, including same-level routes.
 - Added map-specific adapter isolation and connector-free map fallback regression coverage.
 - GitHub Actions passed syntax validation and 535/535 automated tests.
+
+## Unreleased — Stage 94 connector graph hardening
+
+- Tightened connector definition and update validation; malformed IDs, costs, points and flags are rejected without mutating graph state.
+- Graph revision now reflects travel-cost, direction and connector-kind changes, ensuring traversal plans re-evaluate when routing behavior changes.
+- Added immutability and mutation regression coverage. CI passed 538/538 automated tests.
