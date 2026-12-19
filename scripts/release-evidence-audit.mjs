@@ -43,9 +43,9 @@ if (archivePath) {
   const checksum = inspectChecksumRecord(checksumRecord, basename(archivePath));
   assert.equal(checksum.status, 'passed', 'Archive checksum record is invalid.');
   assert.equal(checksum.digest, digest, 'Archive SHA-256 does not match the checksum file.');
-  const entryNames = execFileSync('unzip', ['-Z', '-1', archivePath], { encoding: 'utf8' }).split(/\\r?\\n/).filter(Boolean);
+  const entryNames = execFileSync('unzip', ['-Z', '-1', archivePath], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   const listing = execFileSync('zipinfo', ['-l', archivePath], { encoding: 'utf8' });
-  const symlinkNames = new Set(listing.split(/\\r?\\n/).filter(line => /^\\s*l[rwxst-]{9}\\s/.test(line)).map(line => line.trim().split(/\\s+/).at(-1)));
+  const symlinkNames = new Set(listing.split(/\r?\n/).filter(line => /^\s*l[rwxst-]{9}\s/.test(line)).map(line => line.replace(/\s+->\s+.*$/, '').trim().split(/\s+/).at(-1)));
   const archiveEntries = entryNames.map(path => ({ path, type: symlinkNames.has(path) ? 'symlink' : 'file' }));
   const archiveCheck = inspectArchiveEntries(archiveEntries, files.map(file => file.path));
   assert.equal(archiveCheck.status, 'passed', 'Archive entry validation failed: ' + archiveCheck.detail);
