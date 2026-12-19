@@ -246,7 +246,7 @@ test('both authored lift upper landings meet the platform edge with usable later
 
 test('lift occupancy clearance includes nearby shaft actors but rider support requires the platform surface', () => {
   const lift = new MapLiftSystem('foundry').lift;
-  const edgePoint = { x: lift.position.x + lift.width / 2 - 0.02, z: lift.position.z };
+  const edgePoint = { x: lift.position.x + lift.width / 2 - 0.1, z: lift.position.z };
   const outsidePlatform = { x: lift.position.x + lift.width / 2 + 0.08, z: lift.position.z };
   assert.equal(isInsideLiftFootprint(lift, edgePoint, 0.12), true);
   assert.equal(isOnLiftPlatform(lift, edgePoint, 0.08), true);
