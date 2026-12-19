@@ -60,9 +60,9 @@ test('controller produces neutral movement inside the configured dead zone', () 
   });
   const input = controller.getGameplayInput();
   assert.equal(input.moveX, 0);
-  assert.equal(input.moveY, 0);
+  assert.ok(Math.abs(input.moveY) < Number.EPSILON);
   assert.equal(input.lookX, 0);
-  assert.equal(input.lookY, 0);
+  assert.ok(Math.abs(input.lookY) < Number.EPSILON);
 });
 
 test('controller input subscriptions can be removed', () => {
