@@ -2685,12 +2685,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function updateTrainingFacility(dt, gameplayInput) {
-    if (!trainingSystem || !trainingSystem.activeLesson || trainingCompletionShown) return;
-    if (gameplayInput.pressed.jump) trainingSystem.recordAction('jump');
-    if (gameplayInput.pressed.crouch) trainingSystem.recordAction('crouch');
-    const objectiveInside = Math.hypot(player.position.x - 10, player.position.z - 10) <= 3.2;
-    const result = trainingSystem.update({ position: player.position, yaw: player.yaw, dt, objectiveInside });
-    if (result.completed) completeTrainingLesson(result);
+    if (!trainingSystem || trainingCompletionShown) return;
+    if (trainingSystem.activeLesson) {
+      if (gameplayInput.pressed.jump) trainingSystem.recordAction('jump');
+      if (gameplayInput.pressed.crouch) trainingSystem.recordAction('crouch');
+      const objectiveInside = Math.hypot(player.position.x - 10, player.position.z - 10) <= 3.2;
+      const result = trainingSystem.update({ position: player.position, yaw: player.yaw, dt, objectiveInside });
+      if (result.completed) completeTrainingLesson(result);
+    }
     trainingHudClock -= dt;
     if (trainingHudClock <= 0) { trainingHudClock = .12; renderTrainingHud(trainingSystem.nearestStation(player.position)); }
   }
