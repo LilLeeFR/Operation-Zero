@@ -27,6 +27,11 @@ function cleanPayload(payload = {}) {
 
 function cleanActor(actor) {
   if (!actor || typeof actor !== 'object') return null;
+  if (Array.isArray(actor)) {
+    if (actor.length < 7) return null;
+    const id = textValue(actor[0], 24);
+    return id ? [id, textValue(actor[1], 12), quantize(actor[2]), quantize(actor[3]), quantize(actor[4]), quantize(actor[5]), textValue(actor[6], 16)] : null;
+  }
   const id = textValue(actor.id, 24);
   if (!id) return null;
   const position = actor.position || actor;
