@@ -55,3 +55,7 @@ Save schema remains v3. Older profiles receive zero defaults for the new counter
 ## Verification boundary
 
 The progression module passed isolated tests for economy rewards, purchases, duplicate purchase prevention, insufficient funds, ammo resupply, route unlocks, barricade repair limits, board damage/repair and save compatibility. Static source checks covered range integration, route collider removal, A* rebuild, barricade collision refresh, E/X interactions and UI/profile references. Browser gameplay, rendered collisions, actual AI route/barricade behavior, controller hardware, browser storage, balance, live-host and performance have not been verified and remain in the Stage 22 QA backlog.
+
+## Persistent match records (Stage 24)
+
+Completed runs are recorded in `save.zombieMatchHistory` (latest 20), including the wave reached, kills, survival seconds, points earned and spent, weapon purchases, route unlocks, barricade repairs, special kills, boss defeats, and completion timestamp. Player bests are tracked as `profile.zombieBestKills`, `profile.zombieBestSurvivalSeconds`, and `profile.zombieBestPoints`; `profile.highestWave` remains the career wave record. The match results screen surfaces best kills and best survival time. This is local save progression, not cloud synchronization.
