@@ -22,6 +22,7 @@ class FirstPersonPlayer {
     this.runSpeed = options.runSpeed || 8;
     this.jumpSpeed = options.jumpSpeed || 6.25;
     this.mouseSensitivity = options.sensitivity || 0.0022;
+    this.lookSensitivityMultiplier = clamp(options.lookSensitivityMultiplier ?? 1, 0.1, 1);
     this.lockPointer = Boolean(options.lockPointer);
     this.gravity = world.gravity.y;
     this.enabled = false;
@@ -152,12 +153,13 @@ class FirstPersonPlayer {
     const step = Math.min(dt, 1 / 30);
     const actions = this.controller.actions || {};
 
-    this.yaw -= this.mouseDX * this.mouseSensitivity;
-    this.pitch -= this.mouseDY * this.mouseSensitivity;
+    const lookSensitivity = this.mouseSensitivity * this.lookSensitivityMultiplier;
+    this.yaw -= this.mouseDX * lookSensitivity;
+    this.pitch -= this.mouseDY * lookSensitivity;
     this.mouseDX = 0;
     this.mouseDY = 0;
-    this.yaw -= (this.controller.lookX || 0) * 2.25 * step;
-    this.pitch -= (this.controller.lookY || 0) * 2.25 * step;
+    this.yaw -= (this.controller.lookX || 0) * 2.25 * step * this.lookSensitivityMultiplier;
+    this.pitch -= (this.controller.lookY || 0) * 2.25 * step * this.lookSensitivityMultiplier;
     this.pitch = clamp(this.pitch, -Math.PI * 0.48, Math.PI * 0.48);
     this.camera.rotation.order = 'YXZ';
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
