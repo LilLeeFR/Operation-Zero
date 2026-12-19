@@ -4,7 +4,7 @@ export const CHECKPOINT = {
   currentStage: '80 — interactive environment depth and discovery',
   lastCompletedStage: '79 — character animation and operator presentation',
   nextStage: '80 — interactive environment depth and discovery',
-  lastCompletedTask: 'Stage 79 added smoothed gait transitions, idle breathing and head movement, plus blended idle/moving/alert/engage/stunned poses for operator and Zombies rigs. Live AI, Zombies and replay actors now supply state-derived poses. Character animation is separated into dependency-free character-animation.js and covered by automated transition/integration tests. GitHub Actions run 50531515020 passed Node.js 20 syntax validation and 444/444 automated tests.',
+  lastCompletedTask: 'Stage 79 added smoothed gait transitions, idle breathing and head movement, plus blended idle/moving/alert/engage/stunned poses for operator and Zombies rigs. Live AI, Zombies and replay actors now supply state-derived poses. Character animation is separated into dependency-free character-animation.js and covered by automated transition/integration tests. GitHub Actions run 50531530060 passed Node.js 20 syntax validation and 447/447 automated tests.',
   nextRequiredTask: 'Stage 80 — inspect the existing map/environment interaction systems and implement the next missing player-facing interactive environment/discovery behavior in the existing maps. Keep every presented interaction functional, save only validated discovery progress where appropriate, add regression tests, and verify integration.',
   completed: [
     'Stage 78: added deterministic per-weapon visual profiles for all 45 catalog weapons across seven silhouette families, unique seeded proportions/material colors/details, profile-specific recoil and movement bob, and saved gunsmith optic/cell/module visual geometry. The viewmodel rebuilds only when the weapon/build signature changes and preserves disposal behavior. GitHub Actions run 50531224878 passed Node.js 20 syntax validation and 439/439 tests; rendered viewmodel quality remains Stage 22 browser/GPU QA.',
@@ -158,10 +158,9 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 79: GitHub Actions run 50531515020 passed Node.js 20 syntax validation and 444/444 automated tests.',
+  tests: 'Stage 79: GitHub Actions run 50531530060 passed Node.js 20 syntax validation and 447/447 automated tests.',
   completedFeatures: [
-    'Stage 79: shared dependency-free character animation state blending integrated with live AI, Zombies and replay actors; 444/444 CI tests passed.'
-    'Stage 79: smoothed gait start/stop, idle breathing/head movement, blended idle/moving/alert/engage/stunned poses, live AI/Zombies/replay integration and dependency-free regression tests; 444/444 CI tests passed.',
+    'Stage 79: smoothed gait start/stop, idle breathing/head movement, blended idle/moving/alert/engage/stunned poses, live AI/Zombies/replay integration and dependency-free regression tests; 447/447 CI tests passed.',
     'Stage 78: per-weapon viewmodel profiles, seven silhouettes, unique seeded materials/details, attachment geometry and animation scales; 439/439 CI tests passed.',
     'Stage 76: multi-event combat damage attribution for player weapon, AI and area-equipment damage',
     'Stage 76: bounded killer/assist/contribution details in replay elimination events',
@@ -170,7 +169,7 @@ export const CHECKPOINT = {
     'Stage 77: stable lead/support roles and restoration of original AI patrol routes',
   ],
   incompleteFeatures: [
-    'Stage 22 browser-rendered character pose, animation clipping and replay-seek quality inspection remains outstanding.'
+    'Stage 22 browser-rendered character pose, animation clipping and replay-seek quality inspection remains outstanding.',
     'Stage 22 browser/GPU rendering and physical-device inspection of all weapon viewmodels remains outstanding.',
     'Artist-authored high-detail bespoke weapon meshes and per-platform animation sets remain future polish.',
     'Stage 22 browser/GPU/controller/accessibility/device verification remains outstanding.',
@@ -181,8 +180,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50531515020 — Node.js 20 syntax validation passed.',
-  lastTestResults: '444/444 automated tests passed; 0 failed in GitHub Actions run 50531515020.',
+  lastVerifiedBuild: 'GitHub Actions run 50531530060 — Node.js 20 syntax validation passed.',
+  lastTestResults: '447/447 automated tests passed; 0 failed in GitHub Actions run 50531530060.',
   unverifiedFeatures: [
     'Browser-rendered combat and replay playback for Stage 76.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
