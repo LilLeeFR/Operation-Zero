@@ -120,15 +120,16 @@ export function normalizeReplayHistory(value) {
 export function getReplayStorageReport(save = {}) {
   const settings = normalizeReplaySettings(save.replaySettings);
   const records = normalizeReplayHistory(save.replayHistory);
-  const bytes = JSON.stringify(records).length;
+  const serialized = JSON.stringify(records);
+  const bytes = new TextEncoder().encode(serialized).length;
   return {
     count: records.length,
     pinnedCount: records.filter(record => record.pinned).length,
     bytes,
-    budgetBytes: Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1000),
+    budgetBytes: Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1024),
     retentionCount: settings.retentionCount,
     autoCleanup: settings.autoCleanup,
-    overBudget: bytes > settings.maxStorageKB * 1000,
+    overBudget: bytes > settings.maxStorageKB * 1024,
   };
 }
 
@@ -141,15 +142,15 @@ export function previewReplayCleanup(save = {}) {
   const allowedUnpinned = Math.max(0, settings.retentionCount - pinnedCount);
   for (const record of unpinned.slice(0, Math.max(0, unpinned.length - allowedUnpinned))) removeIds.add(record.id);
   let retained = records.filter(record => !removeIds.has(record.id));
-  const budget = Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1000);
+  const budget = Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1024);
   while (JSON.stringify(retained).length > budget) {
     const oldest = retained.find(record => !record.pinned);
     if (!oldest) break;
     removeIds.add(oldest.id);
     retained = retained.filter(record => record.id !== oldest.id);
   }
-  const beforeBytes = JSON.stringify(records).length;
-  const afterBytes = JSON.stringify(retained).length;
+  const beforeBytes = new TextEncoder().encode(JSON.stringify(records)).length;
+  const afterBytes = new TextEncoder().encode(JSON.stringify(retained)).length;
   return {
     settings,
     removeIds: [...removeIds],
@@ -295,7 +296,7 @@ export function storeMatchReplay(save, replay) {
     retained = records.filter(record => !remove.has(record.id));
     if (preview.overBudget || retained.length > REPLAY_LIMITS.maxRecords) return { stored: false, reason: 'pinned-storage-budget' };
   } else {
-    const bytes = JSON.stringify(records).length;
+    const bytes = new TextEncoder().encode(JSON.stringify(records)).length;
     if (records.length > settings.retentionCount || records.length > REPLAY_LIMITS.maxRecords || bytes > settings.maxStorageKB * 1024 || bytes > REPLAY_LIMITS.maxStoredBytes) {
       return { stored: false, reason: 'cleanup-required' };
     }
