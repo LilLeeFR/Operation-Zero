@@ -5,6 +5,7 @@ const BACKUP_KEY = 'operation-zero-save-backup';
 const RECOVERY_KEY = 'operation-zero-save-recovery';
 const SAVE_VERSION = 3;
 let recoveryStatus = 'none';
+let savePersistenceStatus = 'unknown';
 
 function defaultSave() {
   return {
@@ -180,13 +181,13 @@ export function loadSave() {
 }
 
 export function writeSave(data) {
-  if (!data || typeof data !== 'object' || !data.profile || typeof data.profile !== 'object') return false;
+  if (!data || typeof data !== 'object' || !data.profile || typeof data.profile !== 'object') { savePersistenceStatus = 'invalid-data'; return false; }
   let storage;
-  try { storage = globalThis.localStorage; } catch { return false; }
-  if (!storage) return false;
+  try { storage = globalThis.localStorage; } catch { savePersistenceStatus = 'storage-unavailable'; return false; }
+  if (!storage) { savePersistenceStatus = 'storage-unavailable'; return false; }
   try {
     const serialized = JSON.stringify({ ...data, version: SAVE_VERSION });
-    if (typeof serialized !== 'string') return false;
+    if (typeof serialized !== 'string') { savePersistenceStatus = 'serialization-failed'; return false; }
     const current = storage.getItem(KEY);
     if (current) {
       try {
@@ -197,11 +198,17 @@ export function writeSave(data) {
     }
     storage.setItem(KEY, serialized);
     data.version = SAVE_VERSION;
+    savePersistenceStatus = 'saved';
     return true;
   } catch (error) {
+    savePersistenceStatus = 'save-failed';
     console.warn('Could not save. Existing data was left untouched where storage allowed.', error);
     return false;
   }
+}
+
+export function getSavePersistenceStatus() {
+  return savePersistenceStatus;
 }
 
 export function resetSave() {
