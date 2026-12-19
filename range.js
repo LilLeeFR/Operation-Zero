@@ -568,6 +568,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       combatFeed.announce('WARDEN DEFEATED', 'CONTAINMENT PRESSURE REDUCED', 'success', 4);
     } else $('aim-status').textContent = zombie.archetype === 'regular' ? 'HOSTILE CONTAINMENT UNIT NEUTRALIZED' : zombie.archetypeName + ' NEUTRALIZED · BONUS AWARDED';
     zombieMatchKills++;
+    applyZombieChallengeEvent('kill');
+    if (zombie.archetype !== 'regular') applyZombieChallengeEvent('special');
     playerKills++;
   }
 
@@ -620,10 +622,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (zombieBossWarningRemaining <= 0 && zombieBossWarning && ![...zombies.values()].some(item => item.bossController?.snapshot().warningRemaining > 0)) zombieBossWarning = '';
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
-      if (event.type === 'wave-start') { audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; combatFeed.announce('WAVE ' + event.wave, 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2); }
+      if (event.type === 'wave-start') { applyZombieChallengeEvent('wave-reach', event.wave); audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; combatFeed.announce('WAVE ' + event.wave, 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2); }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
-        applyZombieChallengeEvent('wave', event.wave);
+        applyZombieChallengeEvent('wave');
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
         audioSystem.play('wave-clear');
         combatFeed.announce('WAVE ' + event.wave + ' SECURED', '+' + (bonus?.amount || 0) + ' POINTS · PREPARE FOR THE NEXT WAVE', 'success', 3.2);
@@ -773,6 +775,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieWaves = new ZombieWaveSystem();
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
+    const careerSave = loadSave();
+    zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
+    zombieChallengeXP = 0; zombieChallengesCompleted = 0;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
@@ -1122,6 +1127,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       barricadesRepaired: runProgress?.barricadeRepairs || 0,
       specialKills: zombieSpecialKills,
       bossesDefeated: zombieBossesDefeated,
+      challengesCompleted: zombieChallengesCompleted,
+      challengeXP: zombieChallengeXP,
+      challenges: snapshotZombieRunChallenges(zombieRunChallenges),
     });
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
     const xpEarned = zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
