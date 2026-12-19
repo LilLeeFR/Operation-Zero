@@ -273,7 +273,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!control) return;
     const housingMaterial = new THREE.MeshStandardMaterial({ color: 0x263236, metalness: 0.7, roughness: 0.46 });
     const panelMaterial = new THREE.MeshStandardMaterial({ color: 0x465256, metalness: 0.62, roughness: 0.36 });
-    const statusMaterial = new THREE.MeshStandardMaterial({ color: 0xd18b42, emissive: 0x6a3c12, emissiveIntensity: 0.55, metalness: 0.42, roughness: 0.3 });
+    const statusMaterial = new THREE.MeshStandardMaterial({ color: control.color || 0xd18b42, emissive: (control.color || 0xd18b42) >> 2, emissiveIntensity: 0.55, metalness: 0.42, roughness: 0.3 });
     const leverMaterial = new THREE.MeshStandardMaterial({ color: 0xa6b3ad, metalness: 0.84, roughness: 0.24 });
     mapOwnedMaterials.push(housingMaterial, panelMaterial, statusMaterial, leverMaterial);
     const housing = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.2, 0.42), housingMaterial);
@@ -294,10 +294,27 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     handle.position.set(0, 0.39, 0);
     lever.add(handle);
     addMapObject(lever);
-    const light = new THREE.PointLight(0xd18b42, 0.25, 7, 2);
+    const light = new THREE.PointLight(control.color || 0xd18b42, 0.25, 7, 2);
     light.position.set(control.position.x, 1.5, control.position.z + 0.4);
     addMapObject(light);
-    mapControlObjects.set(control.id, { housing, panel, indicator, lever, light, statusMaterial });
+    const effectMaterial = new THREE.MeshStandardMaterial({ color: 0x465256, emissive: control.color || 0xd18b42, emissiveIntensity: 0.08, metalness: 0.42, roughness: 0.32 });
+    mapOwnedMaterials.push(effectMaterial);
+    const effectLights = [];
+    for (const offset of [-3.5, 0, 3.5]) {
+      const x = control.position.x + offset;
+      const z = control.position.z + 3.2;
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.09, 2.5, 8), housingMaterial);
+      post.position.set(x, 1.25, z);
+      addMapObject(post);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.16, 0.22), effectMaterial);
+      lamp.position.set(x, 2.58, z);
+      addMapObject(lamp);
+      const effectLight = new THREE.PointLight(control.color || 0xd18b42, 0.12, 8, 2);
+      effectLight.position.set(x, 2.72, z);
+      addMapObject(effectLight);
+      effectLights.push({ lamp, light: effectLight });
+    }
+    mapControlObjects.set(control.id, { housing, panel, indicator, lever, light, statusMaterial, effectMaterial, effectLights });
   }
 
   function resetMapControl() {
@@ -324,11 +341,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const visual = mapControlObjects.get(result.id);
     if (visual) {
       visual.lever.rotation.z = result.active ? -0.42 : 0;
-      visual.statusMaterial.color.setHex(result.active ? 0x66d69b : 0xd18b42);
-      visual.statusMaterial.emissive.setHex(result.active ? 0x174f32 : 0x6a3c12);
+      const controlColor = result.active ? result.color : 0x465256;
+      visual.statusMaterial.color.setHex(result.active ? result.color : 0xd18b42);
+      visual.statusMaterial.emissive.setHex(result.active ? (result.color >> 2) : 0x6a3c12);
       visual.statusMaterial.emissiveIntensity = result.active ? 1.1 : 0.55;
-      visual.light.color.setHex(result.active ? 0x66d69b : 0xd18b42);
+      visual.light.color.setHex(result.active ? result.color : 0xd18b42);
       visual.light.intensity = result.active ? 1.45 : 0.25;
+      visual.effectMaterial.color.setHex(controlColor);
+      visual.effectMaterial.emissive.setHex(result.active ? result.color : 0x182124);
+      visual.effectMaterial.emissiveIntensity = result.active ? 1.6 : 0.08;
+      for (const effect of visual.effectLights) {
+        effect.light.color.setHex(result.active ? result.color : 0x657276);
+        effect.light.intensity = result.active ? 1.25 : 0.12;
+      }
       environmentLamp.color.setHex(result.active ? 0xffd19a : 0x657276);
       environmentLamp.emissive.setHex(result.active ? 0xff8736 : 0x162326);
       environmentLamp.emissiveIntensity = result.active ? 2.1 : 0.18;
