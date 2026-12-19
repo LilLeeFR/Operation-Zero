@@ -253,6 +253,38 @@ export class ZombieAnnexContainmentEventSystem {
   snapshot() { return { status: this.status, remaining: this.remaining, nextWave: this.nextWave, surgesCompleted: this.surgesCompleted, exposureDamage: this.exposureDamage, pointsEarned: this.pointsEarned, hostileSpeedMultiplier: this.hostileSpeedMultiplier }; }
 }
 
+export const ZOMBIE_ANNEX_FORMATIONS = Object.freeze({
+  'surge-response': Object.freeze({ id: 'surge-response', name: 'SURGE RESPONSE FORMATION', count: 2, healthMultiplier: 1.08, speedMultiplier: 1.12, damageMultiplier: 1.05, rewardMultiplier: 1.15 }),
+  'operation-sweep': Object.freeze({ id: 'operation-sweep', name: 'OPERATION SWEEP FORMATION', count: 2, healthMultiplier: 1.12, speedMultiplier: 1.08, damageMultiplier: 1.08, rewardMultiplier: 1.2 }),
+});
+
+export class ZombieAnnexFormationDirector {
+  constructor() { this.triggered = new Set(); this.active = new Map(); this.sequence = 0; this.formationsTriggered = 0; this.formationsCleared = 0; this.formationHostilesEliminated = 0; this.bonusPoints = 0; }
+  trigger(type, wave) {
+    const definition = ZOMBIE_ANNEX_FORMATIONS[type];
+    const key = String(type) + ':' + Math.max(1, Math.floor(Number(wave) || 1));
+    if (!definition || this.triggered.has(key) || this.active.size) return false;
+    this.triggered.add(key);
+    const id = 'annex-formation-' + type + '-' + wave + '-' + (++this.sequence);
+    const formation = { ...definition, id, wave, remaining: definition.count };
+    this.active.set(id, formation);
+    this.formationsTriggered++;
+    return { ...formation };
+  }
+  registerElimination(id, bonus = 0) {
+    const formation = this.active.get(id);
+    if (!formation) return false;
+    formation.remaining = Math.max(0, formation.remaining - 1);
+    this.formationHostilesEliminated++;
+    this.bonusPoints += Math.max(0, Math.floor(Number(bonus) || 0));
+    if (formation.remaining > 0) return { completed: false, remaining: formation.remaining };
+    this.active.delete(id);
+    this.formationsCleared++;
+    return { completed: true, formationId: id, bonusPoints: this.bonusPoints };
+  }
+  snapshot() { return { formationsTriggered: this.formationsTriggered, formationsCleared: this.formationsCleared, formationHostilesEliminated: this.formationHostilesEliminated, bonusPoints: this.bonusPoints, active: [...this.active.values()].map(item => ({ ...item })) }; }
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
