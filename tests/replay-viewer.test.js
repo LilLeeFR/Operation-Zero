@@ -16,7 +16,7 @@ test('Replay Library lists saved records and offers play, delete and clear-all a
 
 test('Replay viewer markup provides timeline, transport, speed, camera and accessible event status', () => {
   const html = read('index.html');
-  assert.match(html, /id="replay-viewer"[^>]*role="region"/);
+  assert.match(html, /id="replay-viewer"[^>]*role="dialog"[^>]*aria-modal="true"/);
   assert.match(html, /id="replay-timeline"/);
   assert.match(html, /id="replay-toggle"/);
   assert.match(html, /id="replay-restart"/);
