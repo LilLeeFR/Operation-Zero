@@ -74,6 +74,7 @@ test('save writes expose accurate saved, unavailable, failed and invalid-data st
 test('save recovery health and export controls are labelled and announce honest outcomes', () => {
   const menu = read('menu.js');
   assert.match(menu, /id="save-recovery-status" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(menu, /LAST SAVE LOADED SUCCESSFULLY/);
   assert.match(menu, /aria-label="Download preserved original save data" aria-describedby="save-recovery-export-warning"/);
   assert.match(menu, /PRESERVED SAVE EXPORT REQUESTED · CHECK BROWSER DOWNLOADS/);
   assert.match(menu, /SAVE EXPORT FAILED · CURRENT PROFILE UNCHANGED/);
