@@ -233,17 +233,20 @@ test('Foundry map receives the second authored lift through shared map geometry 
   assert.match(source, /aiConnectorSequencer\.start\(enemy\.agent, multiLevelNavigation/);
 });
 
-test('map rebuild releases the previous connector adapter and AI lift ownership before replacing geometry', () => {
+test('map rebuild, match reset and actor removal share safe connector lifecycle cleanup', () => {
   const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
-  const start = source.indexOf("function buildMapGeometry(");
-  const end = source.indexOf("clearWeatherVisuals();", start);
+  const start = source.indexOf("function resetMapLiftTraversal(");
+  const end = source.indexOf("function updateMapLift(", start);
   assert.ok(start >= 0 && end > start);
-  const setup = source.slice(start, end);
-  assert.match(setup, /previousLiftAgent = aiLiftCoordinator\.agentId/);
-  assert.match(setup, /aiConnectorSequencer\.reset\(\)/);
-  assert.match(setup, /aiLiftCoordinator\.reset\(previousLiftAgent\)/);
-  assert.match(setup, /mapLiftSystem\?\.reset\(\)/);
-  assert.ok(setup.indexOf('aiConnectorSequencer.reset()') < setup.indexOf('mapLiftSystem?.reset()'));
+  const cleanup = source.slice(start, end);
+  assert.match(cleanup, /liftAgent = aiLiftCoordinator\.agentId/);
+  assert.match(cleanup, /aiConnectorSequencer\.reset\(\)/);
+  assert.match(cleanup, /aiLiftCoordinator\.reset\(liftAgent\)/);
+  assert.match(cleanup, /if \(resetLift\) mapLiftSystem\?\.reset\(\)/);
+  assert.ok(cleanup.indexOf('aiConnectorSequencer.reset()') < cleanup.indexOf('mapLiftSystem?.reset()'));
+  assert.match(source, /function buildMapGeometry\([\s\S]*?resetMapLiftTraversal\(\);[\s\S]*?clearWeatherVisuals\(\);/);
+  assert.match(source, /function resetMapControl\(\) \{\s*resetMapLiftTraversal\(\{ syncVisual: true \}\);/);
+  assert.match(source, /if \(aiLiftCoordinator\.agentId && !enemy\) \{\s*resetMapLiftTraversal\(\{ resetLift: false \}\);/);
 });
 
 test('Foundry AI completes a full round trip through its own lift and upper landing', () => {
