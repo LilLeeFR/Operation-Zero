@@ -270,7 +270,7 @@ export class MatchReplayRecorder {
     if (!this.active) return null;
     if (Array.isArray(finalActors)) {
       const terminalTime = Math.floor(this.elapsedMs);
-      const terminalActors = finalActors.slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean);
+      const terminalActors = finalActors.slice(0, this.maxActorsPerFrame * 4).map(cleanActor).filter(Boolean).slice(0, this.maxActorsPerFrame);
       const lastFrame = this.samples[this.samples.length - 1];
       if (lastFrame && lastFrame[0] === terminalTime) {
         lastFrame[1] = terminalActors;
