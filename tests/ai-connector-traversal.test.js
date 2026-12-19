@@ -53,7 +53,7 @@ test('blocked connector pauses sequence and a safe graph change replans from cur
   const graph = new MultiLevelNavigationGraph([
     connector('lift-a', 'ground', 'mid', 1),
     connector('lift-b', 'mid', 'roof', 1),
-    connector('stairs-alt', 'ground', 'roof', 5),
+    connector('stairs-alt', 'mid', 'roof', 5),
   ]);
   const log = [];
   const sequence = new AIConnectorTraversalSequencer();
