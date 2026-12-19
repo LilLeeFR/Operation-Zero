@@ -122,3 +122,9 @@
 - Browser QA [50544909175](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909175): 31/31 local-source checks and 31/31 live Cloudflare Worker checks passed.
 - Browser coverage includes desktop, tablet portrait, phone portrait and phone landscape viewport resizing; reduced-motion detection; WebGL context loss and restoration; existing menus/settings/export, simulated Gamepad navigation, accessibility checks and Training/FFA/Zombies flows.
 - The browser suite uses Chromium/SwiftShader and a simulated standard Gamepad. It does not certify physical GPU behavior, real Xbox hardware/vibration, real screen-reader operation or representative-device performance.
+
+
+## Stages 123–132 diagnostics verification
+- Added tests for WebGL availability, storage round-trip/blocked/silent-write failure, Gamepad API unsupported/error/connected/haptic states, viewport validation, reduced-motion/forced-colors and explicit manual screen-reader review.
+- Browser QA opens Game Information, runs diagnostics and verifies storage and screen-reader report sections plus the non-certification disclaimer.
+- CI verification for this commit is pending; no passing result is claimed before the workflow completes.
