@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { AccessibleDialogFocus } from '../accessible-dialogs.js';
+import fs from 'node:fs';
+
+const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+function makeElement(documentRef, { visible = true, disabled = false } = {}) {
+  return {
+    visible, disabled, isConnected: true, focused: false, clicks: 0,
+    getClientRects() { return this.visible ? [{}] : []; },
+    focus() { documentRef.activeElement = this; this.focused = true; },
+    click() { this.clicks++; },
+  };
+}
+
+function makeDialogDocument() {
+  const documentRef = {
+    activeElement: null, listeners: {}, body: {},
+    defaultView: {
+      getComputedStyle: element => ({ display: element.visible ? 'block' : 'none', visibility: 'visible' }),
+      MutationObserver: class { constructor(callback) { this.callback = callback; } observe() {} disconnect() {} },
+    },
+    addEventListener(name, callback) { this.listeners[name] = callback; },
+    removeEventListener(name) { delete this.listeners[name]; },
+    querySelectorAll() { return [dialog]; },
+  };
+  const previous = makeElement(documentRef);
+  documentRef.activeElement = previous;
+  const first = makeElement(documentRef);
+  const last = makeElement(documentRef);
+  const escape = makeElement(documentRef);
+  const dialog = {
+    visible: false, isConnected: true,
+    getClientRects() { return this.visible ? [{}] : []; },
+    querySelectorAll() { return [first, last]; },
+    querySelector(selector) { return selector.includes('data-dialog-escape') ? escape : null; },
+    contains(element) { return element === first || element === last || element === escape; },
+    focus() { documentRef.activeElement = this; },
+  };
+  return { documentRef, dialog, previous, first, last, escape };
+}
+
+function keyEvent(key, { shiftKey = false } = {}) {
+  return { key, shiftKey, prevented: false, stopped: false, preventDefault() { this.prevented = true; }, stopImmediatePropagation() { this.stopped = true; } };
+}
+
+test('accessible dialog manager focuses the first control and restores focus after closing', () => {
+  const env = makeDialogDocument();
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  assert.equal(manager.install(), true);
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.equal(env.documentRef.activeElement, env.first);
+  env.dialog.visible = false;
+  manager.syncActiveDialog();
+  assert.equal(env.documentRef.activeElement, env.previous);
+  manager.dispose();
+});
+
+test('accessible dialog manager traps forward and reverse keyboard focus', () => {
+  const env = makeDialogDocument();
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  env.documentRef.activeElement = env.last;
+  const forward = keyEvent('Tab');
+  manager.handleKeyDown(forward);
+  assert.equal(forward.prevented, true);
+  assert.equal(env.documentRef.activeElement, env.first);
+  env.documentRef.activeElement = env.first;
+  const reverse = keyEvent('Tab', { shiftKey: true });
+  manager.handleKeyDown(reverse);
+  assert.equal(reverse.prevented, true);
+  assert.equal(env.documentRef.activeElement, env.last);
+  manager.dispose();
+});
+
+test('Escape invokes the dialog-specific close or cancel action', () => {
+  const env = makeDialogDocument();
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  const escape = keyEvent('Escape');
+  manager.handleKeyDown(escape);
+  assert.equal(escape.prevented, true);
+  assert.equal(escape.stopped, true);
+  assert.equal(env.escape.clicks, 1);
+  manager.dispose();
+});
+
+test('all modal overlays provide labelled dialog semantics and explicit escape actions', () => {
+  const html = read('index.html');
+  const main = read('main.js');
+  assert.match(main, /installAccessibleDialogFocus\(\)/);
+  for (const id of ['training-complete', 'zombies-operation-board', 'zombies-campaign-archive', 'ffa-result', 'range-pause', 'confirm-overlay', 'match-cinematic', 'replay-viewer']) {
+    const match = html.match(new RegExp('<section id="' + id + '"[^>]*>'));
+    assert.ok(match, 'Missing dialog ' + id);
+    assert.match(match[0], /role="dialog"/);
+    assert.match(match[0], /aria-modal="true"/);
+    assert.match(match[0], /aria-labelledby=/);
+    assert.match(match[0], /tabindex="-1"/);
+  }
+  for (const id of ['training-complete-return', 'zombies-operation-close', 'zombies-campaign-archive-close', 'ffa-menu', 'resume-range', 'confirm-no', 'match-cinematic-skip', 'replay-exit']) {
+    assert.match(html, new RegExp('id="' + id + '" data-dialog-escape'));
+  }
+});
+
+test('focus manager avoids duplicate installation and removes listeners on dispose', () => {
+  const env = makeDialogDocument();
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  assert.equal(manager.install(), true);
+  assert.equal(manager.install(), false);
+  assert.equal(typeof env.documentRef.listeners.keydown, 'function');
+  manager.dispose();
+  assert.equal(env.documentRef.listeners.keydown, undefined);
+});
