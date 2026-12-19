@@ -510,3 +510,11 @@
 - Automated tests: 260 passed, 0 failed.
 - Coverage includes menu aria-current state, dynamic control labels, focusable filtering, keyboard navigation that preserves text editing, bounded range adjustments, Xbox radio/checkbox/range activation and reduced-motion-aware scrolling.
 - Physical controller and assistive-technology verification remain external.
+
+
+## Stage 60 verification — 2026-12-19
+- GitHub Actions: [50518257219](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518257219) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 265 passed, 0 failed.
+- Coverage includes controller disconnect/reconnect fallback, cleared input/remap cancellation, dynamic keyboard/Xbox prompts, training change-only status announcements, Zombies interaction announcement suppression and accessible overlay styling.
+- Physical controller and assistive-technology verification remain external.
