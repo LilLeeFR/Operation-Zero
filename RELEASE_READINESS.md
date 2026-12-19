@@ -2,8 +2,8 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 69 is the latest completed development stage; Stage 70 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 69 verification: GitHub Actions run [50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267), Node.js 20 syntax validation and 365/365 automated tests passed. Save recovery and replay storage accessibility have source/test coverage; user validation, screen-reader and device QA remain external.
+- Development checkpoint: Stage 70 is the latest completed development stage; Stage 71 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Latest Stage 70 verification: GitHub Actions run [50523666450](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523666450), Node.js 20 syntax validation and 379/379 automated tests passed. Match result and cinematic accessibility have source/test coverage; user validation, screen-reader and device QA remain external.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
 - Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
