@@ -351,3 +351,19 @@ body.playing #toast { display: none; }
 /* Stage 30 — hidden intel discovery markers and career records */
 .zombie-modifier-stat div span { max-width:72%; }
 .zombie-modifier-stat div b { text-align:right; }
+
+#zombies-operation-board{display:none;position:absolute;inset:0;z-index:30;align-items:center;justify-content:center;padding:clamp(12px,3vw,36px);background:rgba(3,9,11,.82);backdrop-filter:blur(8px);pointer-events:auto}
+#zombies-operation-board.visible{display:flex}
+.operation-board-card{width:min(760px,96vw);max-height:90%;overflow:auto;padding:clamp(18px,3vw,30px);border:1px solid rgba(119,202,191,.55);background:linear-gradient(145deg,rgba(13,30,33,.98),rgba(5,13,17,.98));box-shadow:0 24px 80px rgba(0,0,0,.55);color:#e9f5f1}
+.operation-board-card h2{margin:8px 0;font-size:clamp(20px,3vw,30px);letter-spacing:.08em}
+.operation-board-card p{color:#a9c2bf;line-height:1.5}
+#zombies-operation-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+.operation-variant{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:145px;padding:15px;text-align:left;border:1px solid rgba(115,177,171,.36);background:rgba(20,43,46,.9);color:#eaf7f3;cursor:pointer}
+.operation-variant:hover,.operation-variant:focus-visible{outline:2px solid #8ce4d1;outline-offset:2px;background:rgba(34,68,68,.98)}
+.operation-variant strong{font-size:13px;letter-spacing:.07em}
+.operation-variant span,.operation-variant small{color:#b0c8c4;line-height:1.4}
+.operation-variant b{margin-top:auto;color:#8ce4d1;font-size:11px;letter-spacing:.08em}
+.operation-board-active{padding:18px;border-left:3px solid #8ce4d1;background:rgba(25,57,57,.55)}
+.operation-board-close{margin:4px 0 12px}
+.operation-board-card>small{display:block;color:#91aaa6}
+@media(max-width:560px){#zombies-operation-options{grid-template-columns:1fr}.operation-variant{min-height:112px}}
