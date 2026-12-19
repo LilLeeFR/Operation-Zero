@@ -71,6 +71,8 @@ test('standard and Zombies completed matches are recorded with timestamps and op
   assert.equal((range.match(/matchStartedAt = new Date\(\)\.toISOString\(\)/g) || []).length, 2);
   assert.match(range, /outcome: draw \? 'draw' : won \? 'win' : 'loss'/);
   assert.match(range, /outcome: 'containment-lost'/);
+  assert.match(range, /mapId: 'quarantine-yard'/);
+  assert.match(range, /replayRecorder\.start\(\{ mode: activeMode, mapId: 'quarantine-yard' \}\)/);
   assert.match(range, /replayId: replayStored\.stored \? replayStored\.replayId : null/);
   assert.equal((range.match(/recordMatchHistory\(save,/g) || []).length, 2);
   const incompleteStart = range.indexOf('function exitActiveMatch()');
@@ -91,6 +93,7 @@ test('Match History menu is searchable, filterable, accessible and links only to
   assert.match(menu, /NO COMPLETED MATCHES RECORDED YET/);
   assert.match(menu, /NO REPLAY SAVED OR RETAINED/);
   assert.match(menu, /const replay = record\.replayId \? replayMap\.get\(record\.replayId\) : null/);
+  assert.match(menu, /normalizeMatchHistory\(save\.matchHistory, save\.replayHistory\)/);
 });
 
 test('incomplete exits remain separate from completed match history', () => {
