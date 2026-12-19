@@ -1,3 +1,11 @@
+## Stage 50 — replay playback, review and management
+- Added a main-menu Replay Library with saved match summaries, playback actions, per-record deletion, clear-all and storage usage display.
+- Added 3D replay reconstruction using saved actor transforms, interpolation, procedural operator/zombie models and first-person, chase and tactical-overview camera perspectives.
+- Added pause/resume, restart, timeline seek, 0.5×–4× speed, recorded event timeline, match summary and keyboard/Xbox playback controls.
+- Revealed route-gated Zombies Annex environment structures during replay and added cleanup of replay-only actor resources on exit.
+- Added regression coverage for Replay Library actions, viewer markup, transform interpolation, camera modes, playback controls, deletion and main-to-range integration.
+- GitHub Actions run `50445085803` passed Node.js 20 syntax validation and all 188 tests (188 passed, 0 failed). Actual GPU/browser playback and physical-controller verification remain external QA.
+
 ## Stage 49 — match replay capture and saved replay records
 - Added a bounded recorder for standard match modes and Zombies, starting with match lifecycle and capturing compact player/AI/Zombies transforms and state snapshots at approximately 3 Hz.
 - Captured event timeline includes actor spawns, shots, eliminations, objective changes, round results, Zombies wave starts, player-down events and match start/end.
