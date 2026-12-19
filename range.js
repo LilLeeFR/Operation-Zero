@@ -1710,7 +1710,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
     matchStartedAt = new Date().toISOString();
-    replayRecorder.start({ mode: activeMode, mapId: activeMap.id });
+    replayRecorder.start({ mode: activeMode, mapId: 'quarantine-yard' });
     playerSpawn.set(0, .08, 18);
     player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     player.yaw = Math.PI; player.pitch = 0; camera.rotation.set(0, Math.PI, 0);
@@ -2178,7 +2178,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const replay = replayRecorder.finish({ outcome: 'containment-lost', wave: state?.wave || 1, kills: zombieMatchKills, survivalSeconds: Math.floor(zombieElapsed), modifierId: zombieMatchModifier.id });
     const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
     if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
-    const historyResult = recordMatchHistory(save, { mode: activeMode, mapId: activeMap.id, startedAt: matchStartedAt || new Date().toISOString(), endedAt: new Date().toISOString(), outcome: 'containment-lost', scoreLabel: 'WAVE ' + (state?.wave || 1) + ' · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0'), kills: zombieMatchKills, deaths: playerDeaths, xpEarned: progression.earned, replayId: replayStored.stored ? replayStored.replayId : null, modifierId: zombieMatchModifier.id, wave: state?.wave || 1, survivalSeconds: Math.floor(zombieElapsed) });
+    const historyResult = recordMatchHistory(save, { mode: activeMode, mapId: 'quarantine-yard', startedAt: matchStartedAt || new Date().toISOString(), endedAt: new Date().toISOString(), outcome: 'containment-lost', scoreLabel: 'WAVE ' + (state?.wave || 1) + ' · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0'), kills: zombieMatchKills, deaths: playerDeaths, xpEarned: progression.earned, replayId: replayStored.stored ? replayStored.replayId : null, modifierId: zombieMatchModifier.id, wave: state?.wave || 1, survivalSeconds: Math.floor(zombieElapsed) });
     const saveSucceeded = writeSave(save);
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
