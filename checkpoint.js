@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '56 — advanced accessibility settings and application',
-  lastCompletedStage: '55 — environmental destruction and persistent damage states',
-  nextStage: '56 — advanced accessibility settings and application',
-  lastCompletedTask: 'Stage 55 adds match-scoped destructible crates, glass panels, light fixtures and barriers. In-game hits produce progressive material damage; props break once, spawn bounded debris, play type-specific audio and record replay events. Destruction removes collision and rebuilds active AI navigation; debris is capped and cleaned up. Props reset on new match and menu return. GitHub Actions run 50447542711 passed Node.js 20 syntax validation and 231/231 automated tests.',
-  nextRequiredTask: 'Stage 56 — advanced accessibility settings and consistent application. Audit existing accessibility settings and add missing colorblind presets, subtitle size/background/contrast, scalable text, reduced camera motion/screen shake, separate music/dialogue/environment volume, visual indicators that do not rely on color, and remappable keyboard/controller controls where supported. Persist settings, apply them in menus/HUD/cinematics/training/gameplay, and test normalization, save migration, UI application and controller fallback. Do not claim screen-reader/device verification without physical runtime testing.',
+  currentStage: '57 — color-independent HUD and accessible interaction coverage',
+  lastCompletedStage: '56 — advanced accessibility settings and application',
+  nextStage: '57 — color-independent HUD and accessible interaction coverage',
+  lastCompletedTask: 'Stage 56 adds persistent color-vision filters, high-contrast interface mode, adjustable text/subtitle sizing and contrast, reduced UI motion, reduced first-person mouse/controller look sensitivity, reduced-screen-shake preference, and independent music/dialogue/environment audio channels. Settings apply to the existing menu, cinematic subtitle and player/audio systems. ACCESSIBILITY_STATUS.md records the implemented scope and external validation limits. GitHub Actions run 50516908714 passed Node.js 20 syntax validation and 239/239 automated tests.',
+  nextRequiredTask: 'Stage 57 — audit all mode HUDs and interaction prompts for color-independent communication. Add explicit text/shape/pattern cues alongside team/objective/status colors, improve keyboard focus and live announcements for match status and interactive stations, and test accessible semantics across menu, training, match results, replay and Zombies interfaces. Keep screen-reader/device verification explicitly unverified until external testing.',
   completed: [
+    'Stage 56: added persistent color-vision filters (standard/protanopia/deuteranopia/tritanopia), high-contrast interface and focus styling, adjustable UI text and cinematic subtitle size/background/contrast, reduced UI motion, live reduced mouse/controller camera sensitivity, reduced-screen-shake preference, and separate master/effects/environment/music/dialogue audio channels. Added settings persistence, UI bindings, color-filter SVG matrices, live player look integration, regression tests and ACCESSIBILITY_STATUS.md. Color filters are approximations; no authored music/dialogue or active camera-shake system exists yet, and screen-reader/device QA remains external. GitHub Actions run 50516908714 passed Node.js 20 syntax validation and 239/239 automated tests.',
     'Stage 55: implemented match-scoped destructible environmental props, progressive damage states, debris, type-specific audio, replay events, collider removal, AI navigation refresh and match reset. GitHub Actions run 50447542711 passed Node.js 20 syntax validation and 231/231 automated tests.',
     'Stage 54: implemented deterministic per-map dynamic weather, clouds, rain/snow particles, fog, wet materials/puddles, procedural weather ambience and graphics settings. GitHub Actions run 50447221753 passed Node.js 20 syntax validation and 224/224 automated tests.',
     'Stage 53: completed guided training facility with five physical stations, movement/camera/controller/interface/objective lessons, persistent completion, lesson replay and certification screen. GitHub Actions run 50446574857 passed Node.js 20 syntax validation and 216/216 automated tests.',
@@ -117,7 +118,7 @@ export const CHECKPOINT = {
     'Stage 22: added persistent HUD size scaling (80–120%) with live application and automated normalization/persistence tests',
   ],
   incomplete: [
-    'Advanced accessibility: full colorblind presets, subtitle presentation controls, reduced motion/screen shake, independent audio channels and consistent cross-screen application remain unfinished.',
+    'Accessibility external validation: full screen-reader/WCAG audit, color-vision user testing, keyboard-only end-to-end testing and representative mobile/tablet verification remain outstanding. Music/dialogue channel routing exists but authored tracks/voiced dialogue are not included; the current game has no camera-shake effect.',
 
 
 
@@ -134,7 +135,7 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'GitHub Actions run 50447542711 passed Node.js 20 syntax validation and all 231 automated tests (231 passed, 0 failed), including Stage 55 destructible prop catalog, damage thresholds, one-time destruction, invalid damage handling, reset, collision/navigation cleanup, debris caps, replay event and match reset integration.'
+  tests: 'GitHub Actions run 50447542711 passed Node.js 20 syntax validation and all 231 automated tests (239 passed, 0 failed), including Stage 55 destructible prop catalog, damage thresholds, one-time destruction, invalid damage handling, reset, collision/navigation cleanup, debris caps, replay event and match reset integration.'
 };
 
 export const PROJECT_FILES = [
