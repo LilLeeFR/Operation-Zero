@@ -1,3 +1,11 @@
+## Stage 63 — accessible player profile and progression dashboards
+
+- Player profile now exposes named selected-operator, progression, upcoming-reward and unlocked-collection regions.
+- Career statistics use a captioned table with row headers, so each value is announced with its statistic label.
+- Zombies Career personal bests, modifier records, recent runs, milestones, campaign cosmetics and story chapters have explicit region/list/listitem semantics.
+- Empty-state content is kept outside semantic lists, preventing empty messages from being announced as list entries.
+- Added five regression tests. GitHub Actions run `50519540745` passed Node.js 20 syntax validation and 287/287 automated tests.
+
 ## Stage 62 — accessible match results, replay and settings feedback
 
 - Replay event history remains available visually without a live-region announcement on every playback frame. A dedicated polite status announces newly reached recorded events once.
