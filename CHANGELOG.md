@@ -224,3 +224,8 @@
 ## Unreleased — Stage 57 accessible HUD
 - Added semantic progress bars and live numeric progress values to player/boss health and training progress.
 - Made Blue/Red team identity explicit in objective score text and added automated accessibility regression checks.
+
+
+## Unreleased — Stage 58 accessible dialogs
+- Added reusable modal focus entry, Tab/Shift+Tab containment, Escape close/cancel actions and focus restoration across major modal overlays.
+- Added regression tests for dialog focus behavior and modal semantics.
