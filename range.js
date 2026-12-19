@@ -2549,7 +2549,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = false; matchOver = true; pauseShown = false; running = true;
     replayPlayback = { record, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
-    $('game-hud').classList.remove('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
+    $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
     $('replay-viewer').classList.add('visible');
     document.body.classList.add('playing');
     audioSystem.setScene(record.mode === 'zombies' ? 'zombies' : 'combat');
