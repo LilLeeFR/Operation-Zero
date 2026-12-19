@@ -44,6 +44,14 @@ test('Zombies result retains detailed career and run records while keeping the l
   assert.match(range, /\['REPLAY', replayText\]/);
 });
 
+test('replay result never claims local persistence when the career save write failed', () => {
+  const range = read('range.js');
+  assert.match(range, /function getReplayResultLabel\(replay, replayStored, saveSucceeded\)/);
+  assert.match(range, /CREATED BUT NOT PERSISTED · SAVE FAILED/);
+  assert.match(range, /NOT SAVED · STORAGE UNAVAILABLE/);
+  assert.match(range, /getReplayResultLabel\(replay, replayStored, saveSucceeded\)/);
+});
+
 test('result detail rendering uses text nodes and preserves label/value semantics', () => {
   const range = read('range.js');
   assert.match(range, /function setMatchResultDetails\(entries\)/);
