@@ -169,9 +169,16 @@ test('AI waits at the correct staging landing while a player or another AI occup
   coordinator.state = AI_LIFT_STATES.APPROACH_PLATFORM;
   assert.equal(coordinator.waitForClearance(agent, lift), true);
   assert.deepEqual(agent.externalGoal, coordinator.lowerCallPoint(lift));
-  coordinator.state = AI_LIFT_STATES.APPROACH_UPPER_PLATFORM;
-  assert.equal(coordinator.waitForClearance(agent, lift), true);
-  assert.deepEqual(agent.externalGoal, coordinator.upperLandingPoint(lift));
+  for (const state of [
+    AI_LIFT_STATES.APPROACH_UPPER,
+    AI_LIFT_STATES.UPPER_DWELL,
+    AI_LIFT_STATES.WAIT_UPPER,
+    AI_LIFT_STATES.APPROACH_UPPER_PLATFORM,
+  ]) {
+    coordinator.state = state;
+    assert.equal(coordinator.waitForClearance(agent, lift), true);
+    assert.deepEqual(agent.externalGoal, coordinator.upperLandingPoint(lift));
+  }
   assert.equal(coordinator.riderId, null);
 });
 
