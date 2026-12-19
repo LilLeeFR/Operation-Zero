@@ -762,7 +762,7 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
 .career-chart-panel { min-width:0; padding:12px; border:1px solid #38413e; background:#111a1d; }
 .career-chart-panel > span { display:block; margin-bottom:8px; color:#ffb16e; font-size:10px; letter-spacing:1.2px; }
 .career-chart-bars { display:flex; align-items:flex-end; gap:6px; min-height:112px; padding:8px 6px 0; border-bottom:1px solid #718077; background:repeating-linear-gradient(to top,transparent 0,transparent 26px,rgba(155,174,164,.13) 27px); }
-.career-chart-column { display:block; flex:1 1 0; min-width:5px; max-width:28px; min-height:3px; border-radius:2px 2px 0 0; background:linear-gradient(180deg,#77ddc4,#276e65); }
+ .career-chart-column { display:block; flex:1 1 0; min-width:5px; max-width:28px; min-height:0; border-radius:2px 2px 0 0; background:linear-gradient(180deg,#77ddc4,#276e65); }
 .career-chart-column.career-chart-xp { background:linear-gradient(180deg,#f4b36e,#98502c); }
 .career-trend-table { width:100%; min-width:680px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
 .career-trend-table th,.career-trend-table td { padding:8px 9px; border-bottom:1px solid #38413e; text-align:left; white-space:nowrap; }
