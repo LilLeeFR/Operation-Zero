@@ -143,7 +143,7 @@ export const ZOMBIE_ANNEX_OPERATION_CHAIN = Object.freeze({
 });
 
 export class ZombieAnnexOperationChainSystem {
-  constructor() { this.status = 'ready'; this.phaseIndex = 0; this.progress = 0; this.runsStarted = 0; this.runsCompleted = 0; this.totalReward = 0; this.variantId = 'standard'; this.currentTarget = 0; }
+  constructor() { this.status = 'ready'; this.phaseIndex = 0; this.progress = 0; this.runsStarted = 0; this.runsCompleted = 0; this.totalReward = 0; this.variantId = 'standard'; this.variantRuns = {}; this.currentTarget = 0; }
   get phase() {
     const base = ZOMBIE_ANNEX_OPERATION_CHAIN.phases[this.phaseIndex];
     if (!base || this.status !== 'active') return null;
@@ -184,6 +184,7 @@ export class ZombieAnnexOperationChainSystem {
     if (this.phaseIndex >= ZOMBIE_ANNEX_OPERATION_CHAIN.phases.length) {
       this.status = 'completed';
       this.runsCompleted++;
+      this.variantRuns[this.variantId] = (this.variantRuns[this.variantId] || 0) + 1;
       const completionReward = Math.round(ZOMBIE_ANNEX_OPERATION_CHAIN.completionReward * (1 + (this.runsStarted - 1) * .15) * getZombieAnnexOperationVariant(this.variantId).rewardMultiplier);
       this.totalReward += completionReward;
       events.push({ type: 'operation-complete', reward: completionReward, variantId: this.variantId });
@@ -197,7 +198,7 @@ export class ZombieAnnexOperationChainSystem {
   }
   snapshot() {
     const phase = this.phase;
-    return { status: this.status, phaseIndex: this.phaseIndex, phase: phase ? { ...phase } : null, progress: this.progress, runsStarted: this.runsStarted, runsCompleted: this.runsCompleted, totalReward: this.totalReward, variantId: this.variantId };
+    return { status: this.status, phaseIndex: this.phaseIndex, phase: phase ? { ...phase } : null, progress: this.progress, runsStarted: this.runsStarted, runsCompleted: this.runsCompleted, totalReward: this.totalReward, variantId: this.variantId, variantRuns: { ...this.variantRuns } };
   }
 }
 
@@ -503,7 +504,7 @@ export function recordZombieMatch(save, result = {}) {
     secretPointsEarned: number(result.secretPointsEarned),
     sectorsUnlocked: number(result.sectorsUnlocked),
     sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), annexUpgradesPurchased: number(result.annexUpgradesPurchased), annexContractsCompleted: number(result.annexContractsCompleted), annexContractPoints: number(result.annexContractPoints), annexMissionsCompleted: number(result.annexMissionsCompleted),
-    annexOperationsStarted: number(result.annexOperationsStarted), annexOperationsCompleted: number(result.annexOperationsCompleted), annexOperationPoints: number(result.annexOperationPoints), annexOperationVariantId: getZombieAnnexOperationVariant(result.annexOperationVariantId).id,
+    annexOperationsStarted: number(result.annexOperationsStarted), annexOperationsCompleted: number(result.annexOperationsCompleted), annexOperationPoints: number(result.annexOperationPoints), annexOperationVariantId: getZombieAnnexOperationVariant(result.annexOperationVariantId).id, annexOperationVariants: result.annexOperationVariants && typeof result.annexOperationVariants === 'object' && !Array.isArray(result.annexOperationVariants) ? Object.fromEntries(Object.entries(result.annexOperationVariants).filter(([id]) => ZOMBIE_ANNEX_OPERATION_VARIANTS.some(variant => variant.id === id)).map(([id, count]) => [id, number(count)])) : {},
     annexMissionVariants: result.annexMissionVariants && typeof result.annexMissionVariants === 'object' && !Array.isArray(result.annexMissionVariants) ? Object.fromEntries(Object.entries(result.annexMissionVariants).filter(([id]) => ZOMBIE_ANNEX_OPERATION_VARIANTS.some(variant => variant.id === id)).map(([id, count]) => [id, number(count)])) : {}, annexMissionPoints: number(result.annexMissionPoints), annexMasteryRewards: number(result.annexMasteryRewards), annexEliteCycles: number(result.annexEliteCycles), annexElitePoints: number(result.annexElitePoints), annexMasteryCosmetics: number(result.annexMasteryCosmetics), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
     sectorsControlled: number(result.sectorsControlled), sectorControlPoints: number(result.sectorControlPoints),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
@@ -537,7 +538,7 @@ export function recordZombieMatch(save, result = {}) {
   stats.annexOperationsCompleted = number(stats.annexOperationsCompleted) + record.annexOperationsCompleted;
   stats.annexOperationPoints = number(stats.annexOperationPoints) + record.annexOperationPoints;
   stats.annexOperationVariants ||= {};
-  if (record.annexOperationsCompleted) stats.annexOperationVariants[record.annexOperationVariantId] = number(stats.annexOperationVariants[record.annexOperationVariantId]) + record.annexOperationsCompleted;
+  for (const [id, count] of Object.entries(record.annexOperationVariants)) stats.annexOperationVariants[id] = number(stats.annexOperationVariants[id]) + count;
   stats.annexMissionVariants ||= {};
   for (const [id, count] of Object.entries(record.annexMissionVariants)) stats.annexMissionVariants[id] = number(stats.annexMissionVariants[id]) + count;
   stats.annexMissionPoints = number(stats.annexMissionPoints) + record.annexMissionPoints;
@@ -571,7 +572,7 @@ export function recordZombieMatch(save, result = {}) {
   totals.annexOperationsCompleted = number(totals.annexOperationsCompleted) + record.annexOperationsCompleted;
   totals.annexOperationPoints = number(totals.annexOperationPoints) + record.annexOperationPoints;
   totals.annexOperationVariants ||= {};
-  if (record.annexOperationsCompleted) totals.annexOperationVariants[record.annexOperationVariantId] = number(totals.annexOperationVariants[record.annexOperationVariantId]) + record.annexOperationsCompleted;
+  for (const [id, count] of Object.entries(record.annexOperationVariants)) totals.annexOperationVariants[id] = number(totals.annexOperationVariants[id]) + count;
   totals.annexMissionVariants ||= {};
   for (const [id, count] of Object.entries(record.annexMissionVariants)) totals.annexMissionVariants[id] = number(totals.annexMissionVariants[id]) + count;
   totals.annexMissionPoints = number(totals.annexMissionPoints) + record.annexMissionPoints;
