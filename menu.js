@@ -90,6 +90,7 @@ function settingsHtml() {
     <div class="setting-row"><label for="controller-sensitivity">LOOK SENSITIVITY</label><input id="controller-sensitivity" type="range" min="0.35" max="2.5" step="0.05" value="${settings.sensitivity}"><output id="controller-sensitivity-value" class="setting-value">${settings.sensitivity.toFixed(2)}×</output></div>
     <div class="setting-row"><label for="controller-deadzone">STICK DEAD ZONE</label><input id="controller-deadzone" type="range" min="0.05" max="0.4" step="0.01" value="${settings.deadZone}"><output id="controller-deadzone-value" class="setting-value">${Math.round(settings.deadZone * 100)}%</output></div>
     <div class="setting-row"><label for="controller-vibration">VIBRATION</label><input id="controller-vibration" type="checkbox" ${settings.vibration ? 'checked' : ''}><span class="setting-value">${settings.vibration ? 'ON' : 'OFF'}</span></div>
+    <div class="setting-row"><label for="controller-invert-y">INVERT VERTICAL LOOK</label><input id="controller-invert-y" type="checkbox" ${settings.invertY ? 'checked' : ''}><span class="setting-value">${settings.invertY ? 'ON' : 'OFF'}</span></div>
     <h3>BUTTON MAPPING</h3><p>Choose a remap action, then press the controller button you want to assign.</p>
     <div class="remap-list">${mappings}</div>
     <p id="remap-hint" class="range-note">Default Xbox-compatible layout is active.</p>
@@ -394,6 +395,7 @@ function bindSettings() {
   const sensitivity = $('controller-sensitivity');
   const deadZone = $('controller-deadzone');
   const vibration = $('controller-vibration');
+  const invertY = $('controller-invert-y');
   const graphicsQuality = $('graphics-quality');
   const audioControls = ['master', 'effects', 'ambience'].map(name => ({
     name,
@@ -436,6 +438,10 @@ function bindSettings() {
     controllerInput.setSetting('vibration', vibration.checked);
     vibration.nextElementSibling.textContent = vibration.checked ? 'ON' : 'OFF';
     if (vibration.checked) controllerInput.rumble(0.35, 90);
+  });
+  invertY?.addEventListener('change', () => {
+    controllerInput.setSetting('invertY', invertY.checked);
+    invertY.nextElementSibling.textContent = invertY.checked ? 'ON' : 'OFF';
   });
   $('panel-body').querySelectorAll('[data-remap]').forEach(button => {
     button.addEventListener('click', () => {
