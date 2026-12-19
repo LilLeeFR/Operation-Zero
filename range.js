@@ -20,6 +20,8 @@ import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
 import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './replay-system.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
+import { DynamicWeatherSystem } from './weather-system.js';
+import { getGraphicsSettings } from './settings-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -56,14 +58,23 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x111719);
   scene.fog = new THREE.FogExp2(0x111719, 0.012);
+  const weatherBaseFog = scene.fog;
+  let weatherFog = null;
+  let weatherSystem = null;
+  let weatherParticles = null;
+  let weatherParticlePositions = null;
+  let weatherAudioClock = 0;
+  const weatherMaterialBaselines = new Map();
   const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.08, 120);
   scene.add(camera);
   const weaponViewModel = createWeaponViewModel(camera);
   weaponViewModel.setVisible(false);
 
   scene.add(new THREE.HemisphereLight(0xcbd9d2, 0x34372e, 1.5));
-  scene.add(new THREE.AmbientLight(0x859080, 0.35));
+  const ambientLight = new THREE.AmbientLight(0x859080, 0.35); scene.add(ambientLight);
   const sun = new THREE.DirectionalLight(0xffdfb0, 2.4);
+  const weatherBaseSunIntensity = sun.intensity;
+  const weatherBaseAmbientIntensity = ambientLight.intensity;
   sun.position.set(-18, 28, 14);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -167,7 +178,54 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const objectiveLight = new THREE.PointLight(0xe4bd65, 1.4, 10, 2); objectiveLight.position.set(10, 1.4, 10); addMapObject(objectiveLight);
   }
 
+  function clearWeatherVisuals() {
+    if (weatherParticles) { scene.remove(weatherParticles); weatherParticles.geometry.dispose(); weatherParticles.material.dispose(); weatherParticles = null; weatherParticlePositions = null; }
+    weatherSystem = null; weatherMaterialBaselines.clear(); weatherAudioClock = 0; scene.fog = weatherBaseFog; sun.intensity = weatherBaseSunIntensity; ambientLight.intensity = weatherBaseAmbientIntensity;
+  }
+
+  function buildWeatherVisuals(mapId = activeMap.id) {
+    const settings = getGraphicsSettings();
+    weatherSystem = new DynamicWeatherSystem({ mapId, seed: String(mapId) + '-' + (loadSave().profile.matchesPlayed || 0), enabled: settings.weatherEffects, intensity: settings.weatherIntensity });
+    weatherMaterialBaselines.clear();
+    if (weatherSystem.profile.length < 2) return;
+    const count = 520; weatherParticlePositions = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) { weatherParticlePositions[i * 3] = (Math.sin(i * 12.9898) * .5 + .5) * 42 - 21; weatherParticlePositions[i * 3 + 1] = 3 + (i % 31) * .72; weatherParticlePositions[i * 3 + 2] = (Math.sin(i * 7.233) * .5 + .5) * 42 - 21; }
+    const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(weatherParticlePositions, 3));
+    const material = new THREE.PointsMaterial({ color: 0xa8c9dc, size: .055, transparent: true, opacity: .35, depthWrite: false, sizeAttenuation: true });
+    weatherParticles = new THREE.Points(geometry, material); weatherParticles.frustumCulled = false; scene.add(weatherParticles);
+    for (const item of mapOwnedMaterials) if (item?.isMaterial && !weatherMaterialBaselines.has(item.uuid)) weatherMaterialBaselines.set(item.uuid, { material: item, roughness: item.roughness, metalness: item.metalness });
+  }
+
+  function updateWeatherVisuals(dt) {
+    if (!weatherSystem) return;
+    const settings = getGraphicsSettings(); weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
+    const weather = weatherSystem.update(dt);
+    const rain = ['rain', 'heavy-rain', 'thunderstorm'].includes(weather.type); const snow = weather.type === 'snow';
+    if (weatherParticles) {
+      weatherParticles.visible = weather.enabled && settings.weatherEffects && weather.intensity > 0 && (rain || snow);
+      weatherParticles.material.color.setHex(snow ? 0xf2f5ff : 0xa8c9dc); weatherParticles.material.size = snow ? .11 : .055; weatherParticles.material.opacity = Math.min(.75, weather.precipitation * .65);
+      if (weatherParticles.visible) {
+        const fall = snow ? 2.2 : weather.type === 'heavy-rain' || weather.type === 'thunderstorm' ? 22 : 14;
+        for (let i = 0; i < weatherParticlePositions.length; i += 3) {
+          weatherParticlePositions[i + 1] -= fall * dt;
+          if (snow) weatherParticlePositions[i] += Math.sin(weatherSystem.elapsed + i) * .35 * dt;
+          if (weatherParticlePositions[i + 1] < .15) { weatherParticlePositions[i] = player.position.x + Math.sin(i * .017) * 20; weatherParticlePositions[i + 1] = 16 + (i % 9); weatherParticlePositions[i + 2] = player.position.z + Math.cos(i * .013) * 20; }
+        }
+        weatherParticles.geometry.attributes.position.needsUpdate = true;
+      }
+    }
+    const cloudiness = weather.type === 'clouds' ? .42 : weather.type === 'fog' ? .55 : rain ? .28 : snow ? .24 : 0;
+    sun.intensity = weatherBaseSunIntensity * (1 - cloudiness * weather.intensity); ambientLight.intensity = weatherBaseAmbientIntensity * (1 - cloudiness * .35);
+    if (weather.fog > 0) { if (!weatherFog) weatherFog = new THREE.FogExp2(0x8999a1, weather.fog); weatherFog.density = weather.fog; scene.fog = weatherFog; } else scene.fog = weatherBaseFog;
+    for (const baseline of weatherMaterialBaselines.values()) { baseline.material.roughness = Math.max(.08, baseline.roughness - weather.wetness * .55); baseline.material.metalness = Math.min(1, baseline.metalness + weather.wetness * .18); }
+    weatherAudioClock += dt;
+    if (rain && weatherAudioClock >= 4.5) { audioSystem.play('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); weatherAudioClock = 0; }
+    else if (weather.type === 'clouds' || weather.type === 'fog' || snow) { if (weatherAudioClock >= 8) { audioSystem.play('wind-ambience', { intensity: .12 + weather.intensity * .08 }); weatherAudioClock = 0; } }
+    if (weather.lightning) { sun.intensity = 4.2; audioSystem.play('thunder-roll', { intensity: .9 }); }
+  }
+
   function buildMapGeometry(mapId = 'training') {
+    clearWeatherVisuals();
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
     for (const material of mapOwnedMaterials) material.dispose?.();
     zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear(); zombieCampaignArchiveObject = null;
@@ -2741,6 +2799,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (playerAlive && (effectivePressed.tactical || keyboardTactical)) useTacticalEquipment();
     if (playerAlive && (effectivePressed.lethal || keyboardLethal)) useLethalEquipment();
     if (activeMode === 'training') updateTrainingFacility(dt, gameplayInput);
+    updateWeatherVisuals(dt);
     if (playerAlive && activeMode === 'zombies' && (keyboardInteract || controllerInteracting)) interactZombieProgression(nearestZombieInteraction);
     if (playerAlive && activeMode === 'training' && (keyboardInteract || controllerInteracting) && nearestTrainingStation) startTrainingLesson(nearestTrainingStation.id);
     keyboardInteract = false;
@@ -2797,6 +2856,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
+    buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
     trainingCompletionShown = false;
     if (activeMode === 'training') {
       trainingSystem = new TrainingFacilitySystem(loadSave());
@@ -2853,7 +2913,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-hud').classList.remove('visible');
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.remove('visible');
-    $('training-hud').classList.remove('visible'); $('training-complete').classList.remove('visible'); trainingCompletionShown = false; trainingSystem = null;
+    $('training-hud').classList.remove('visible'); $('training-complete').classList.remove('visible'); trainingCompletionShown = false; trainingSystem = null; clearWeatherVisuals();
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
     player.stop();
