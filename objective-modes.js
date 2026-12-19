@@ -7,7 +7,13 @@ export const OBJECTIVE_MODES = Object.freeze({
   KING_OF_THE_HILL: 'king-of-hill',
 });
 
-export const OBJECTIVE_DEFINITIONS = Object.freeze({
+function deepFreeze(value) {
+  if (!value || typeof value !== 'object' || Object.isFrozen(value)) return value;
+  for (const child of Object.values(value)) deepFreeze(child);
+  return Object.freeze(value);
+}
+
+export const OBJECTIVE_DEFINITIONS = deepFreeze({
   domination: {
     title: 'DOMINATION',
     scoreLimit: 100,
@@ -53,7 +59,9 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const MAX_OBJECTIVE_TAGS = 64;
 
 export class ObjectiveModeSystem {
-  constructor({ mode, duration = 240, zoneOverrides = null, onEvent = () => {} } = {}) {
+  constructor(options = {}) {
+    const { mode, duration = 240, zoneOverrides = null, onEvent = () => {} } =
+      options && typeof options === 'object' ? options : {};
     if (!OBJECTIVE_DEFINITIONS[mode]) throw new Error('Unsupported objective mode: ' + mode);
     this.mode = mode;
     const normalizedZones = zoneOverrides === null || zoneOverrides === undefined
@@ -73,9 +81,22 @@ export class ObjectiveModeSystem {
     this.rotationRemaining = this.definition.rotationSeconds;
     this.tags = [];
     this.nextTagId = 1;
-    this.onEvent = onEvent;
+    this.onEvent = typeof onEvent === 'function' ? onEvent : () => {};
+    this.eventErrors = 0;
+    this.lastEventError = null;
     this.finished = false;
     this.finishReason = null;
+  }
+
+  _emit(event) {
+    try {
+      this.onEvent(deepFreeze(event));
+      return true;
+    } catch (error) {
+      this.eventErrors++;
+      this.lastEventError = String(error?.message || error || 'Unknown event handler error').slice(0, 160);
+      return false;
+    }
   }
 
   _finish(reason) {
@@ -83,12 +104,13 @@ export class ObjectiveModeSystem {
     this.finished = true;
     this.finishReason = reason;
     const winner = this.scores.blue > this.scores.red ? 'blue' : this.scores.red > this.scores.blue ? 'red' : 'draw';
-    this.onEvent({ type: 'match-finished', reason, winner, scores: { ...this.scores } });
+    this._emit({ type: 'match-finished', reason, winner, scores: { ...this.scores } });
     return true;
   }
 
   get activeZone() {
-    return this.definition.zones[this.activeZoneIndex] || null;
+    const zone = this.definition.zones[this.activeZoneIndex];
+    return zone ? { ...zone } : null;
   }
 
   addEliminationTag(team, position) {
@@ -101,7 +123,7 @@ export class ObjectiveModeSystem {
       position: new ObjectiveVector(normalized.position.x, normalized.position.y, normalized.position.z),
     };
     this.tags.push(tag);
-    this.onEvent({ type: 'tag-dropped', tag: { id: tag.id, team: tag.team } });
+    this._emit({ type: 'tag-dropped', tag: { id: tag.id, team: tag.team } });
     return tag.id;
   }
 
@@ -144,6 +166,7 @@ export class ObjectiveModeSystem {
   _updateDomination(dt, playerPosition, agents) {
     const participants = [{ team: 'blue', position: playerPosition }, ...agents.map(agent => ({ team: agent.team, position: agent.position }))];
     for (const zone of this.definition.zones) {
+      if (this.finished) break;
       const center = new ObjectiveVector(zone.x, 0.08, zone.z);
       const present = participants.filter(item => item.position.distanceTo(center) <= 5.2);
       const blue = present.filter(item => item.team === 'blue').length;
@@ -190,6 +213,7 @@ export class ObjectiveModeSystem {
     const blue = present.some(item => item.team === 'blue');
     const red = present.some(item => item.team === 'red');
     if (blue !== red) this.addScore(blue ? 'blue' : 'red', dt * 2, this.mode);
+    if (this.finished) return;
     if (this.mode === 'hardpoint') {
       this.rotationRemaining = Math.max(0, this.rotationRemaining - dt);
       if (this.rotationRemaining <= 0) {
@@ -200,8 +224,10 @@ export class ObjectiveModeSystem {
     }
   }
 
-  update(deltaSeconds, { playerPosition, agents = [] } = {}) {
+  update(deltaSeconds, state = {}) {
     if (this.finished) return this.snapshot();
+    const playerPosition = state && typeof state === 'object' ? state.playerPosition : null;
+    let agents = state && typeof state === 'object' ? state.agents ?? [] : [];
     const dt = normalizeObjectiveDeltaSeconds(deltaSeconds, 0.1);
     this.remaining = Math.max(0, this.remaining - dt);
     if (this.remaining <= 0) {
@@ -250,6 +276,8 @@ export class ObjectiveModeSystem {
       finished: this.finished,
       winner: this.finished ? (this.scores.blue > this.scores.red ? 'blue' : this.scores.red > this.scores.blue ? 'red' : 'draw') : null,
       finishReason: this.finishReason,
+      eventErrors: this.eventErrors,
+      lastEventError: this.lastEventError,
     };
   }
 }

@@ -124,3 +124,84 @@ test('completed objective result is immutable and includes the authoritative out
   assert.equal(Object.isFrozen(result.scores), true);
   assert.throws(() => { result.scores.blue = 10; }, TypeError);
 });
+
+
+test('objective tag and score normalization safely rejects throwing numeric coercions', () => {
+  assert.equal(normalizeEliminationTag('red', { x: Symbol('x'), y: 0, z: 0 }), null);
+  assert.equal(normalizeEliminationTag('blue', { x: 0, y: 0, z: Symbol('z') }), null);
+  assert.equal(normalizeObjectiveScore(0, Symbol('points'), 30), null);
+  assert.equal(normalizeObjectiveScore(0, 1, Symbol('limit')), null);
+});
+
+test('objective agent normalization skips malformed records and throwing accessors', () => {
+  const valid = { id: 'bot-1', team: 'red', position: { x: 0, y: 0, z: 0, distanceTo() { return 0; } } };
+  const throwing = Object.defineProperty({}, 'team', { get() { throw new Error('bad agent'); } });
+  assert.deepEqual(normalizeObjectiveAgents([null, throwing, { team: 'green', position: valid.position }, valid]), [valid]);
+});
+
+test('objective mode accepts malformed constructor options without destructuring crashes', () => {
+  assert.throws(() => new ObjectiveModeSystem(null), /Unsupported objective mode/);
+  assert.throws(() => new ObjectiveModeSystem(Symbol('bad')), /Unsupported objective mode/);
+});
+
+test('objective mode event handler failures cannot interrupt gameplay or match completion', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent() { throw new Error('UI unavailable'); } });
+  assert.equal(mode.addScore('blue', 30), true);
+  assert.equal(mode.finished, true);
+  assert.equal(mode.snapshot().eventErrors, 2);
+  assert.equal(mode.snapshot().lastEventError, 'UI unavailable');
+});
+
+test('objective event payloads are immutable and cannot mutate internal match state', () => {
+  let received;
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent(event) { received = event; } });
+  mode.addScore('blue', 2, '  test reason  ');
+  assert.equal(Object.isFrozen(received), true);
+  assert.equal(Object.isFrozen(received.scores), true);
+  assert.equal(received.reason, 'test reason');
+  assert.equal(received.scores.blue, 2);
+  assert.equal(mode.scores.blue, 2);
+});
+
+test('objective definitions and custom zone geometry are deeply immutable', () => {
+  assert.equal(Object.isFrozen(OBJECTIVE_DEFINITIONS.domination.zones), true);
+  assert.equal(Object.isFrozen(OBJECTIVE_DEFINITIONS.domination.zones[0]), true);
+  const mode = new ObjectiveModeSystem({ mode: 'domination', zoneOverrides: [{ id: 'X', x: 1, z: 2 }] });
+  assert.equal(Object.isFrozen(mode.definition), true);
+  assert.equal(Object.isFrozen(mode.definition.zones[0]), true);
+  const active = mode.activeZone;
+  active.x = 900;
+  assert.equal(mode.activeZone.x, 1);
+});
+
+test('objective scoring stops all further zone mutations after the match finishes', () => {
+  const events = [];
+  const mode = new ObjectiveModeSystem({ mode: 'domination', onEvent: event => events.push(event) });
+  mode.scores.blue = 99.95;
+  mode.zoneOwners.set('A', 'blue');
+  mode.zoneOwners.set('B', 'blue');
+  mode.update(0.1, { playerPosition: { x: 50, y: 0, z: 50, distanceTo() { return 100; } } });
+  assert.equal(mode.finished, true);
+  assert.equal(events.filter(event => event.type === 'match-finished').length, 1);
+});
+
+test('objective mode update safely ignores null state and malformed agent collections', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
+  assert.doesNotThrow(() => mode.update(0.05, null));
+  assert.doesNotThrow(() => mode.update(0.05, { playerPosition: null, agents: Symbol('bad') }));
+});
+
+test('objective match result remains stable after repeated post-finish updates', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', duration: 0.05 });
+  mode.update(0.1, null);
+  const result = mode.getResult();
+  for (let i = 0; i < 5; i++) mode.update(0.1, null);
+  assert.deepEqual(mode.getResult(), result);
+});
+
+test('objective event reason is bounded and defaults safely for non-string values', () => {
+  let event;
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: value => { if (value.type === 'score') event = value; } });
+  mode.addScore('blue', 1, 'R'.repeat(1000));
+  assert.equal(event.reason.length, 48);
+});

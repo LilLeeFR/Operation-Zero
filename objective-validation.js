@@ -1,31 +1,57 @@
+const safeNumber = (value, fallback = NaN) => {
+  try {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export function isFiniteObjectiveVector(position) {
-  return Boolean(position && typeof position.distanceTo === 'function' &&
-    Number.isFinite(position.x) && Number.isFinite(position.y) && Number.isFinite(position.z));
+  try {
+    return Boolean(position && typeof position.distanceTo === 'function' &&
+      Number.isFinite(position.x) && Number.isFinite(position.y) && Number.isFinite(position.z));
+  } catch {
+    return false;
+  }
 }
 
 export function normalizeEliminationTag(team, position) {
   if ((team !== 'blue' && team !== 'red') || !position || typeof position !== 'object') return null;
-  const x = Number(position.x);
-  const y = position.y === undefined || position.y === null ? 0.08 : Number(position.y);
-  const z = Number(position.z);
+  const x = safeNumber(position.x);
+  const y = position.y === undefined || position.y === null ? 0.08 : safeNumber(position.y);
+  const z = safeNumber(position.z);
   if (![x, y, z].every(Number.isFinite)) return null;
   return { team, position: { x, y, z } };
 }
 
 export function normalizeObjectiveAgents(agents) {
   if (!Array.isArray(agents)) return [];
-  return agents.filter(agent =>
-    agent && (agent.team === 'blue' || agent.team === 'red') && isFiniteObjectiveVector(agent.position));
+  const normalized = [];
+  for (const agent of agents) {
+    try {
+      if (agent && (agent.team === 'blue' || agent.team === 'red') && isFiniteObjectiveVector(agent.position)) {
+        normalized.push(agent);
+      }
+    } catch {
+      // Ignore malformed agent records without interrupting the match update.
+    }
+  }
+  return normalized;
 }
 
 export function normalizeObjectiveScore(current, amount, limit) {
-  const points = Number(amount);
-  if (!Number.isFinite(current) || !Number.isFinite(points) || points <= 0 ||
-      !Number.isFinite(limit) || limit <= 0) return null;
-  return Math.max(0, Math.min(limit, current + points));
+  const currentScore = safeNumber(current);
+  const points = safeNumber(amount);
+  const scoreLimit = safeNumber(limit);
+  if (!Number.isFinite(currentScore) || !Number.isFinite(points) || points <= 0 ||
+      !Number.isFinite(scoreLimit) || scoreLimit <= 0) return null;
+  return Math.max(0, Math.min(scoreLimit, currentScore + points));
 }
 
-export function normalizeObjectiveZones(zones, { maxZones = 16 } = {}) {
+export function normalizeObjectiveZones(zones, options = {}) {
+  const requestedLimit = safeNumber(options?.maxZones ?? 16, 16);
+  const maxZones = Math.max(1, Math.min(64, Math.floor(requestedLimit)));
   if (!Array.isArray(zones) || zones.length === 0 || zones.length > maxZones) return null;
   const ids = new Set();
   const normalized = [];
@@ -54,8 +80,9 @@ export function normalizeObjectiveDeltaSeconds(value, maxStep = 0.1) {
 }
 
 export function normalizeObjectiveDuration(value, fallback = 240, maximum = 3600) {
-  let duration;
-  try { duration = Number(value); } catch { return fallback; }
-  if (!Number.isFinite(duration) || duration <= 0) return fallback;
-  return Math.min(duration, maximum);
+  const safeFallback = safeNumber(fallback, 240) > 0 ? safeNumber(fallback, 240) : 240;
+  const safeMaximum = safeNumber(maximum, 3600) > 0 ? safeNumber(maximum, 3600) : 3600;
+  const duration = safeNumber(value);
+  if (!Number.isFinite(duration) || duration <= 0) return safeFallback;
+  return Math.min(duration, safeMaximum);
 }
