@@ -15,8 +15,10 @@ LAST_COMPLETED_STAGE: 21 — Performance (AI perception allocations and target-l
 - Added tests/core-integrity.test.js covering save initialization, last-known-good backup, malformed/unsupported save recovery, v2 migration, graphics settings persistence/application, XP progression boundaries, authored map data structure, project manifest file existence, HTML ID uniqueness, literal menu/range DOM lookup declarations, static accessibility semantics and reduced-motion preference presence, and relative JavaScript import resolution.
 - Added .github/workflows/verify.yml to run syntax checks and the test suite on normal GitHub pushes, pull requests and manual dispatch.
 - Verified from the GitHub API that the workflow file is active. The workflow completed successfully on commit ee26d410e7d6f1e8996e09434e37c7e1a809dd4f; syntax and core-integrity checks passed.
-- Added `tests/release-audit.test.js` to verify that literal menu/combat element lookups resolve to authored HTML or generated-template IDs and that the eight current weapon profiles remain unique.
-- GitHub Actions run 50420661582 completed successfully on commit `17a7fdbb9e29881770994f9d1f26ad559d1f811a`; repository syntax parsing and all 16 automated tests passed.
+- Added `tests/release-audit.test.js` for literal menu/combat element lookup integrity and catalog data consistency.
+- Added `tests/device-settings.test.js` for controller preference clamping/persistence, action remapping, neutral dead-zone behavior, event unsubscription, audio preference persistence and safe fallback when browser audio APIs are unavailable.
+- The first expanded run exposed a signed-zero assertion mismatch in the test (21/22 passed); corrected the assertion to compare magnitude rather than distinguish `-0` from `0`.
+- GitHub Actions run 50420931723 completed successfully on commit `27a45838d6da8e3a3b0bd5612f728f178c3e34bd`; repository syntax parsing and all 22 automated tests passed.
 - Source audit identified release blockers: the weapon catalog currently contains eight profiles rather than the requested 45; OPERATORS explicitly reports customization unavailable; GAME CODE is a menu entry with no viewer/copy/export action. Keyboard rebinding, AI difficulty selection and custom HUD scale are also unavailable.
 - Browser gameplay, controller hardware, cross-browser storage, accessibility behavior, Cloudflare runtime and real-device performance remain unverified. The Worker URL could not be inspected through the available web access. Stage 22 remains in progress; Stage 23 must not be marked complete.
 
