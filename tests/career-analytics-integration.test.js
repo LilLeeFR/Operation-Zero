@@ -17,7 +17,7 @@ test('career analytics is integrated into Match History using validated saved re
   assert.match(menu, /career-chart-grid/);
   assert.match(menu, /career-trend-table/);
   assert.match(menu, /data-match-history-replay/);
-  assert.match(menu, /RECENT FORM: ' \+ \(analytics\.recentForm \|\| 'N\/A'\)/);
+  assert.match(menu, /RECENT FORM: ' \+ escapeReplayText\(analytics\.recentForm \|\| 'N\/A'\)/);
   assert.match(menu, /RETAINED REPLAYS/);
   assert.match(menu, /AVG XP \/ RETAINED MATCH/);
 });
