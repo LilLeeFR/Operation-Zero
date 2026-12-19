@@ -157,3 +157,9 @@
 - Release-candidate workflow [50549105222](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50549105222): passed ZIP integrity, archive entry safety, tracked source completeness, per-file SHA-256/size validation and archive SHA-256 validation.
 - Uploaded artifact ID 17334012830; 5,523,361 bytes; GitHub artifact digest sha256:0b331b4091ac3343eefe6c034d99e50801fda6084053b88cfda104f7458ffa1a.
 - Stage 143 objective validation and scoring regression tests are included in the 594-test suite.
+
+
+## Stages 153–162 objective-mode verification
+- Added 13 focused tests in `tests/objective-mode-integrity.test.js` for map-zone validation, invalid numeric inputs, timer bounds, tag caps, score-limit locking, invalid-frame clock progression, Hardpoint rotation, final result events, HUD integration and immutable result records.
+- Earlier workflow attempts failed because the objective test imported a module with a runtime Three.js dependency absent from the Node test environment; this was corrected by making the objective simulation's small vector type renderer-independent.
+- The final verification and browser QA workflows for the latest source commit are pending. No passing result is claimed until completion.

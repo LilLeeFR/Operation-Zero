@@ -349,3 +349,17 @@ Implemented source-manifest commit binding, ZIP path/duplicate/symlink checks, t
 
 ## Stages 143–152 — verification outcome
 Stage 143 hardens Kill Confirmed tag validation, objective score awards and participant positions in the live game. Stages 144–152 add commit-bound manifests, ZIP safety and per-file integrity checks. 594/594 automated tests passed; 32 local and 31 live Worker browser checks passed; 209 tracked source files were audited. Release-candidate workflow 50549105222 passed archive integrity and SHA-256 checks and uploaded artifact 17334012830. The candidate is verified, not publicly released. Cloudflare source-SHA provenance and physical-device/assistive-technology checks remain open.
+
+
+## Stages 153–162 — objective-mode gameplay integrity
+- Stage 153: validate objective zone overrides (unique IDs, finite coordinates, bounded count) and safely use built-in geometry for malformed map data.
+- Stage 154: bound match duration and Hardpoint rotation values; safely handle non-numeric configuration.
+- Stage 155: cap uncollected Kill Confirmed tags to prevent unbounded match-state growth.
+- Stage 156: lock score and tag mutation as soon as a score-limit result completes.
+- Stage 157: normalize simulation delta values and reject non-finite/hostile inputs.
+- Stage 158: keep the match clock authoritative through invalid player-position frames and expose winner state.
+- Stage 159: keep Hardpoint rotation on schedule even when player tracking is temporarily unavailable.
+- Stage 160: emit a single authoritative match-finished event with reason, winner and final scores.
+- Stage 161: announce the final objective result and score in the live HUD.
+- Stage 162: expose immutable completed-result records and add focused regression coverage.
+- Cloudflare production deployment was intentionally not changed.

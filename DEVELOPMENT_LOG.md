@@ -967,3 +967,14 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Verification run 50549019548 passed 594/594 tests. Browser QA run 50549019629 passed 32 local and 31 live Worker checks and audited 209 tracked files.
 - Release-candidate run 50549105222 passed ZIP integrity and archive SHA-256 verification and uploaded artifact 17334012830 (5,523,361 bytes).
 - Cloudflare Worker version 694 was observed at 100% traffic and passed live browser QA; deployment metadata did not expose source SHA. Physical hardware/accessibility gates and source provenance remain open. No production deployment was performed.
+
+
+## 2026-12-19 — Stages 153–162 objective-mode gameplay integrity
+- Validated custom objective-zone data and safely fell back to built-in map geometry on malformed entries.
+- Bounded objective match duration and Hardpoint rotation; rejected throwing, non-finite and invalid numeric configuration.
+- Capped dropped Kill Confirmed tags at 64 to prevent unbounded retained match objects.
+- Locked scoring and tag creation once a score limit is reached; completion emits one final result event.
+- Kept the objective match clock moving even when a player position is temporarily invalid; Hardpoint rotation continues on its own schedule.
+- Added a winner/finish reason snapshot, immutable completed-result API and player-facing final score announcement.
+- Added `tests/objective-mode-integrity.test.js`; final verification is pending the latest GitHub Actions workflow.
+- No Cloudflare deployment was performed.
