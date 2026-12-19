@@ -1,0 +1,35 @@
+# Stage 22 Handoff — OPERATION ZERO
+
+## Verified remotely
+- Repository: https://github.com/LilLeeFR/Operation-Zero (main)
+- Latest code change: `fa61ed32390c9dd59b71daa1708133bbcaf36ea7`
+- Latest automated verification: GitHub Actions run 50424121265 — successful.
+- Node.js 20 syntax validation passed.
+- Automated tests: 35 passed, 0 failed.
+- The in-game Information panel now displays Stage 22 Verification and accurately distinguishes automated checks from outstanding manual checks.
+- Documentation/checkpoint follow-up commits also passed CI:
+  - `007a65b3e7fea4a9bc8e7370ba8ac33405091fe4`
+  - `ee97eac77892cb2de8c648a1953bcc139b845a18`
+  - `78e1aae558c60a228c68a318a632f1634bbd3ca2`
+  - `83ce7dd3b8132c6816e1aaa2de4f68da7d8ee710`
+- The latest checkpoint records the Stage 22 verification state.
+
+## Not verified from this environment
+- Live Cloudflare Worker response and deployment revision. The Worker URL could not be opened by the available web inspection.
+- Browser startup and menu behavior on a real browser/device.
+- Actual screen-reader behavior (static semantic checks are automated, but a real assistive-technology session was not performed).
+- Physical controller connection and menu navigation.
+- Real-device frame rate, memory, GPU load and thermal behavior.
+
+## Remaining owner confirmation
+These are the only checks that need access to the actual deployed site/device:
+1. Open the published site and confirm the loading screen reaches the main menu without a blank page or persistent error.
+2. Navigate the non-combat menus and settings with keyboard and, if available, a controller.
+3. Confirm graphics/audio/controller preferences and save data persist after a page refresh.
+4. If screen-reader accessibility is important, check the menus with the assistive technology available on the device.
+5. Share the deployed URL's visible result or a screenshot of any error if the site does not load.
+
+Do not treat this checklist as a combat/gameplay test plan. This handoff covers only launch reliability, menus, settings, persistence, accessibility and general performance observation.
+
+## Stage state
+Stage 22 is **not marked complete** because the checks above require a live browser/device and deployment access. Stage 23 release/deployment sign-off has not started. No live deployment or physical-device result is claimed.
