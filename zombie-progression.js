@@ -362,6 +362,44 @@ export class ZombieAnnexWaveDirector {
   }
 }
 
+export const ZOMBIE_ANNEX_EVENT_CONTRACTS = Object.freeze([
+  Object.freeze({ id: 'vent-stabilization', name: 'VENT STABILIZATION', description: 'Contain a vent surge and clear one Annex formation.', requirements: Object.freeze({ annexSurgesCompleted: 1, annexFormationsCleared: 1 }), reward: 1800 }),
+  Object.freeze({ id: 'operation-sweep', name: 'OPERATION SWEEP', description: 'Complete an operation chain and one adaptive wave challenge.', requirements: Object.freeze({ annexOperationsCompleted: 1, annexAdaptiveChallengesCompleted: 1 }), reward: 2200 }),
+  Object.freeze({ id: 'adaptive-containment', name: 'ADAPTIVE CONTAINMENT', description: 'Complete two adaptive challenges and clear two Annex formations.', requirements: Object.freeze({ annexAdaptiveChallengesCompleted: 2, annexFormationsCleared: 2 }), reward: 2600 }),
+]);
+
+export class ZombieAnnexEventContractSystem {
+  constructor() { this.status = 'ready'; this.activeId = null; this.baseline = {}; this.progress = {}; this.accepted = 0; this.completed = 0; this.pointsEarned = 0; this.completedById = {}; }
+  get activeContract() { return ZOMBIE_ANNEX_EVENT_CONTRACTS.find(item => item.id === this.activeId) || null; }
+  accept(id, current = {}) {
+    if (this.status === 'active' || !ZOMBIE_ANNEX_EVENT_CONTRACTS.some(item => item.id === id)) return false;
+    const contract = ZOMBIE_ANNEX_EVENT_CONTRACTS.find(item => item.id === id);
+    this.activeId = id; this.status = 'active'; this.accepted++;
+    this.baseline = Object.fromEntries(Object.keys(contract.requirements).map(key => [key, Math.max(0, Number(current[key]) || 0)]));
+    this.progress = Object.fromEntries(Object.keys(contract.requirements).map(key => [key, 0]));
+    return { accepted: true, snapshot: this.snapshot() };
+  }
+  update(current = {}) {
+    const contract = this.activeContract;
+    if (this.status !== 'active' || !contract) return false;
+    let complete = true;
+    for (const [key, target] of Object.entries(contract.requirements)) {
+      this.progress[key] = Math.min(target, Math.max(0, (Number(current[key]) || 0) - (this.baseline[key] || 0)));
+      if (this.progress[key] < target) complete = false;
+    }
+    if (!complete) return { completed: false, snapshot: this.snapshot() };
+    this.status = 'completed'; this.completed++;
+    const reward = Math.round(contract.reward * (1 + (this.accepted - 1) * .1));
+    this.pointsEarned += reward;
+    this.completedById[contract.id] = (this.completedById[contract.id] || 0) + 1;
+    return { completed: true, id: contract.id, name: contract.name, reward, snapshot: this.snapshot() };
+  }
+  snapshot() {
+    const contract = this.activeContract;
+    return { status: this.status, activeId: this.activeId, activeContract: contract ? { ...contract, requirements: { ...contract.requirements } } : null, baseline: { ...this.baseline }, progress: { ...this.progress }, accepted: this.accepted, completed: this.completed, pointsEarned: this.pointsEarned, completedById: { ...this.completedById } };
+  }
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
