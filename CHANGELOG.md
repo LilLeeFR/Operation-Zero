@@ -1,3 +1,11 @@
+## Stage 61 — accessible in-game objective and event feedback
+
+- CombatFeed now queues concurrent accessible announcements instead of replacing the current message, preventing objective/wave/boss events occurring close together from silently overwriting one another.
+- Identical current or queued announcements are deduplicated. The pending queue is bounded to four items; when full, lower-priority entries are evicted before higher-priority success/warning messages.
+- Announcement content continues to be inserted with `textContent`, and `clear()` cancels the current announcement and the queue.
+- Added five regression tests for ordering, deduplication, bounded priority-aware eviction, text safety and reset cleanup.
+- Verification: GitHub Actions run `50518532987` passed Node.js 20 syntax validation and 270/270 automated tests.
+
 ## Stage 60 — gameplay accessibility and input consistency
 
 - Gameplay control prompts are now a polite live status region and refresh when the active input source changes.
