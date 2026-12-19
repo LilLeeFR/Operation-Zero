@@ -1,3 +1,8 @@
+## Stage 22 — Xbox Gamepad API simulation
+- Playwright injected a standard-mapping Xbox Wireless Controller test pad before startup.
+- Verified connected badge, A to open the main menu, D-pad Down navigation, A to open WEAPONS, and B to return.
+- No page-level JavaScript errors occurred. This does not replace physical controller validation.
+
 ## Stage 22 — Published GAME CODE browser smoke test
 - Playwright loaded the published Worker, waited for READY, pressed Enter, opened GAME CODE, and confirmed the panel populated.
 - All 59 manifest-listed source/documentation/test paths returned HTTP 200.
