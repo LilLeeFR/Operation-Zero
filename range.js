@@ -794,7 +794,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         ? { ...nextUpgrade, type: 'annex-upgrade', distance: recoveryDistance }
         : recoveryReady && !zombieAnnexRecovery.contract.accepted && zombieAnnexRecovery.contract.completed < 3
           ? { type: 'annex-contract', name: 'ACCEPT ANNEX RECOVERY CONTRACT', distance: recoveryDistance }
-          : recoveryReady && !zombieAnnexMissions.activeId && zombieAnnexMissions.completed.size < 3
+          : recoveryReady && !zombieAnnexMissions.activeId
             ? { type: 'annex-mission', name: 'ACCEPT NEXT ANNEX MISSION', distance: recoveryDistance }
             : null;
     const nearby = recoveryAction || nearbyBase;
@@ -1424,7 +1424,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       annexUpgradesPurchased: zombieAnnexRecovery.upgrades.size,
       annexContractsCompleted: zombieAnnexRecovery.contract.completed,
       annexContractPoints: zombieAnnexRecovery.contract.rewardPoints,
-      annexMissionsCompleted: zombieAnnexMissions.completed.size,
+      annexMissionsCompleted: zombieAnnexMissions.missionsCompleted,
       annexMissionPoints: zombieAnnexMissions.totalReward,
       annexMasteryRewards: zombieAnnexMissions.masteryClaimed ? 2500 : 0,
       annexEliteCycles: zombieAnnexMissions.cyclesCompleted,
@@ -2000,7 +2000,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const recoveryAction = recoveryReady && !zombieSectorBossEncounter.recoveryClaimed ? { type: 'boss-recovery', name: 'RESTORE ANNEX SYSTEMS', reward: 1800, distance: recoveryDistance }
       : recoveryReady && nextUpgrade ? { ...nextUpgrade, type: 'annex-upgrade', distance: recoveryDistance }
       : recoveryReady && !zombieAnnexRecovery.contract.accepted && zombieAnnexRecovery.contract.completed < 3 ? { type: 'annex-contract', name: 'ACCEPT ANNEX RECOVERY CONTRACT', distance: recoveryDistance }
-      : recoveryReady && !zombieAnnexMissions.activeId && zombieAnnexMissions.completed.size < 3 ? { type: 'annex-mission', name: 'ACCEPT NEXT ANNEX MISSION', distance: recoveryDistance } : null;
+      : recoveryReady && !zombieAnnexMissions.activeId ? { type: 'annex-mission', name: 'ACCEPT NEXT ANNEX MISSION', distance: recoveryDistance } : null;
     const nearestZombieInteraction = recoveryAction || nearestZombieBaseInteraction;
     const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
