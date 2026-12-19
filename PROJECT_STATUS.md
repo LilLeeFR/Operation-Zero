@@ -1,3 +1,10 @@
+## Stage 88 — reusable multi-level AI navigation (complete)
+- Added a reusable multi-level connector graph with validation, unique connector IDs, directed/bidirectional edges, lowest-travel-time multi-hop routing, level-aware staging lookup, blocked/disabled filtering and revisioned reset behavior.
+- Registered the Blacksite service lift with the graph. The existing physical lift coordinator is preserved; AI assignment now validates the route and staging point before starting.
+- Live obstruction changes and replay seeking synchronize connector availability. Maps without connectors retain their existing flat A* navigation fallback.
+- Added eight automated connector/integration tests. GitHub Actions [50537982618](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50537982618) passed syntax validation and 521/521 automated tests.
+- Only the Blacksite lift currently has a physical AI traversal coordinator. Additional physical connector adapters and browser-rendered traversal remain outstanding.
+
 ## Stage 87 — AI lift-aware navigation (complete)
 - Added a designated Blacksite patrol AI that routes to the service lift, waits at safe staging points, boards only at the correct stationary landing, rides with the platform, walks onto the rooftop landing, waits, returns, rides down and exits to the lower floor.
 - Horizontal boarding/disembarking no longer teleports the AI. The platform delta carries both the AI agent and its visual group. The coordinator uses a dedicated navigation grid that excludes only the lift platform collider; map-access and lift-clearance changes refresh both shared and private AI routes.
