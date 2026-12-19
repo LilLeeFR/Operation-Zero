@@ -316,6 +316,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!weatherSystem) return;
     const settings = getGraphicsSettings(); weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
     const weather = weatherSystem.update(dt);
+    const waveState = activeMode === 'zombies' ? zombieWaves.snapshot() : null;
+    const nearbyThreats = activeMode === 'zombies' ? Math.min(1, (waveState?.remaining || 0) / 12) : 0;
+    const weatherThreat = weather.type === 'thunderstorm' ? .28 : weather.type === 'heavy-rain' ? .18 : weather.type === 'rain' ? .1 : 0;
+    audioSystem.setAdaptiveState({ intensity: Math.max(nearbyThreats, weatherThreat), weather: weather.type, precipitation: weather.precipitation, wave: waveState?.wave || 0, boss: Boolean(zombieSectorBossEncounter?.active) });
     const rainTypes = ['rain', 'heavy-rain', 'thunderstorm'];
     const hasRain = rainTypes.includes(weather.current) || rainTypes.includes(weather.target);
     const hasSnow = weather.current === 'snow' || weather.target === 'snow';
