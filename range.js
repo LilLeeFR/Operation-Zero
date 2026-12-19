@@ -300,6 +300,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieBossesDefeated = 0;
   let zombieBossWarning = '';
   let zombieBossWarningRemaining = 0;
+  let zombieHudRefreshRemaining = 0;
   const botRecords = new Map();
   const respawnTimers = new Map();
   const playerSpawn = new THREE.Vector3(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
