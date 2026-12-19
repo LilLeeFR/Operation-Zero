@@ -1,3 +1,10 @@
+## Stage 91 verification — 2026-12-19
+- GitHub Actions: [50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866) — success.
+- JavaScript syntax validation: passed.
+- Automated tests: 533 passed, 0 failed, 0 skipped.
+- Added coverage for map rebuild cleanup ordering, restoration of AI movement state, independent Blacksite/Foundry lift state, replay filtering by connector ID and no-lift map behavior.
+- Browser-driven map switching during active lift approach/wait/riding/replay remains Stage 22 QA.
+
 ## Stage 90 verification — 2026-12-19
 - GitHub Actions: [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641) — success.
 - JavaScript syntax validation: passed.
