@@ -53,3 +53,13 @@ Stage 6 establishes reusable AI foundations only. It does not add live opponents
 - Each agent exposes an objective ID and lead/support role in its snapshot. Objective routes replace the active patrol route without destroying the saved base route; when no eligible objective remains, the agent restores its original patrol route.
 - The coordinator is separated from the Three.js runtime so deterministic assignment rules can be tested in Node without loading browser-only rendering dependencies. Automated coverage includes balanced deterministic assignment, team/tag filtering, retention hysteresis, invalid input, route integration and role state.
 - GitHub Actions [50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468) passed Node.js 20 syntax validation and 437/437 tests. Actual rendered AI movement remains Stage 22 runtime QA.
+
+
+## Stage 87 — Blacksite lift-aware AI routing
+
+- Added `ai-lift-coordinator.js`, a deterministic state machine for one eligible patrol AI on the Blacksite service lift. It directs the agent through lower approach, safe boarding, ascent, rooftop disembarkation, dwell, upper re-boarding, descent and lower exit.
+- The AI uses a dedicated navigation grid that excludes the moving lift platform collider while preserving the shared navigation grid for all other agents. When the Blacksite access door or lift clearance changes, the coordinator's active route is rebuilt and the external goal is re-pathed.
+- Boarding is restricted to the correct stationary landing. The AI is not horizontally teleported onto/off the platform; the platform delta carries its position and visual group while riding. Player/other-AI occupancy sends the patrol to a safe staging point; the lift pauses if a non-rider enters the shaft.
+- External goals are cleared and the AI's previous patrol state is restored after the round trip or a match/map reset. Replay disables live coordinator updates and uses recorded AI actor samples plus lift movement/occupancy events.
+- Verification: GitHub Actions [50536642929](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50536642929) passed Node.js 20 syntax validation and 513/513 automated tests. Rendered movement, animation synchronization and replay playback remain Stage 22 runtime checks.
+
