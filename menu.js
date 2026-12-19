@@ -6,6 +6,7 @@ import { buildCareerAnalytics } from './career-analytics.js';
 import { PROGRESSION_REWARDS, getProgressionSnapshot, getUpcomingRewards, normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
+import { getMapDiscoveries, normalizeMapDiscoveries } from './map-discovery-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 import { audioSystem } from './audio-system.js';
@@ -44,6 +45,17 @@ function profileHtml() {
   if (normalized.changed) writeSave(save);
   const profile = save.profile;
   const selectedOperator = getSelectedOperator(save);
+  const mapIntel = normalizeMapDiscoveries(profile.mapIntelFound);
+  const mapIntelRecords = getMapDiscoveries();
+  const mapIntelRows = mapIntelRecords.map(item => {
+    const recovered = mapIntel.includes(item.id);
+    const status = recovered ? 'RECOVERED' : 'SEALED';
+    return '<article class="map-intel-record ' + (recovered ? 'recovered' : 'sealed') + '" role="listitem" aria-label="' + item.mapId.toUpperCase() + ' intel, ' + status + '">' +
+      '<header><strong>' + (recovered ? item.title : item.mapId.toUpperCase() + ' · UNRECOVERED FILE') + '</strong><span>' + status + '</span></header>' +
+      '<small>' + item.name + '</small>' +
+      (recovered ? '<p>' + item.text + '</p>' : '<p>Explore ' + item.mapId.toUpperCase() + ' and locate its hidden terminal to recover this record.</p>') +
+      '</article>';
+  }).join('');
   const progression = getProgressionSnapshot(save);
   const accuracy = profile.shots ? Math.round((profile.hits / profile.shots) * 100) : 0;
   const upcoming = getUpcomingRewards(save, 5);
@@ -62,7 +74,11 @@ function profileHtml() {
   </section>
   <section class="progression-reward-list" role="region" aria-label="Upcoming progression rewards"><h3>NEXT UNLOCKS</h3>${rewardRows ? '<div class="progression-reward-items" role="list" aria-label="Locked upcoming rewards">' + rewardRows + '</div>' : '<p class="range-note" role="status">All progression rewards have been earned.</p>'}</section>
   <section class="progression-inventory" aria-label="Unlocked player collection"><h3>UNLOCKED ARSENAL</h3><p>${weapons || 'No weapons unlocked'}</p><h3>GUNSMITH OPTIONS</h3><p>${attachments || 'Standard configurations available'}</p></section>
-  <section class="achievement-collection" role="region" aria-label="Player achievements"><h3>ACHIEVEMENTS</h3><p class="range-note" role="status" aria-live="polite" aria-atomic="true">${achievementItems.filter(item => item.unlocked).length} / ${achievementItems.length} ACHIEVEMENTS UNLOCKED</p>${achievementRows ? '<div class="achievement-list" role="list" aria-label="Achievement unlock states">' + achievementRows + '</div>' : '<p class="range-note">NO ACHIEVEMENTS ARE DEFINED IN THIS PROFILE VERSION.</p>'}</section>
+  <section class="map-intel-collection" role="region" aria-label="Recovered map intelligence">
+     <header><h3>MAP INTEL ARCHIVE</h3><strong>${mapIntel.length} / ${mapIntelRecords.length} FILES RECOVERED</strong></header>
+     <div class="map-intel-records" role="list" aria-label="Map intelligence recovery records">${mapIntelRows}</div>
+   </section>
+   <section class="achievement-collection" role="region" aria-label="Player achievements"><h3>ACHIEVEMENTS</h3><p class="range-note" role="status" aria-live="polite" aria-atomic="true">${achievementItems.filter(item => item.unlocked).length} / ${achievementItems.length} ACHIEVEMENTS UNLOCKED</p>${achievementRows ? '<div class="achievement-list" role="list" aria-label="Achievement unlock states">' + achievementRows + '</div>' : '<p class="range-note">NO ACHIEVEMENTS ARE DEFINED IN THIS PROFILE VERSION.</p>'}</section>
   <h3 id="career-record-heading">COMBAT RECORD</h3><table class="career-statistics" aria-labelledby="career-record-heading"><caption class="sr-only">Career statistics across all supported game modes</caption><tbody>${rows.map(row => `<tr><th scope="row">${row[0]}</th><td><b>${row[1]}</b></td></tr>`).join('')}</tbody></table><br><p id="reset-save-warning" class="sr-only">Resetting replaces the current profile, career statistics, unlocks, saved settings and replay library with a new profile. This cannot be undone.</p><button class="btn" id="reset-save" type="button" aria-describedby="reset-save-warning">RESET SAVE DATA</button>`;
 }
 const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space jump · Esc pause · keyboard keys remappable in Settings. Xbox-compatible Gamepad API input is available in this build.<br><br>
