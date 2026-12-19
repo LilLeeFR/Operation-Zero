@@ -1875,7 +1875,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-campaign-archive').classList.remove('visible'); zombieCampaignArchiveOpen = false;
     $('replay-viewer').classList.remove('visible');
     $('ffa-result').classList.add('visible');
-    $('ffa-rematch').focus({ preventScroll: true });
+    if (!startMatchEndCinematic(replay, 'CONTAINMENT LOST', 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED')) $('ffa-rematch').focus({ preventScroll: true });
   }
 
   function finishMatch() {
@@ -1956,7 +1956,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('objective-hud').classList.remove('visible');
     combatFeed.clear();
     resultFocus = 0;
-    $('ffa-rematch').focus({ preventScroll: true });
+    if (!startMatchEndCinematic(replay, draw ? 'MATCH DRAW' : won ? 'VICTORY' : 'MATCH COMPLETE', activeMode.toUpperCase().replaceAll('-', ' ') + ' · ' + activeMap.name + ' · ' + playerKills + ' ELIMINATIONS')) $('ffa-rematch').focus({ preventScroll: true });
   }
 
   function resolvePlayerShot() {
@@ -2513,6 +2513,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         camera.position.set(target.x, target.y + 1.62, target.z); camera.rotation.order = 'YXZ'; camera.rotation.set(target.pitch || 0, target.yaw, 0);
       } else if (replayPlayback.cameraMode === 'chase') {
         camera.position.set(target.x - Math.sin(target.yaw) * 5.5, target.y + 3.1, target.z - Math.cos(target.yaw) * 5.5); camera.lookAt(target.x, target.y + 1.1, target.z);
+      } else if (replayPlayback.cameraMode === 'cinematic') {
+        const progress = Math.max(0, Math.min(1, (timeMs - replayPlayback.cinematicStartMs) / Math.max(1, replayPlayback.cinematicDurationMs)));
+        const orbit = target.yaw + (progress - .5) * 1.8;
+        const height = 2.8 + Math.sin(progress * Math.PI) * 1.5;
+        camera.position.set(target.x - Math.sin(orbit) * 6.2, target.y + height, target.z - Math.cos(orbit) * 6.2);
+        camera.lookAt(target.x, target.y + 1.15, target.z);
       } else {
         camera.position.set(target.x, target.y + 18, target.z + 0.1); camera.lookAt(target.x, target.y, target.z);
       }
@@ -2538,9 +2544,36 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!replayPlayback) return;
     if (!replayPlayback.paused) {
       replayPlayback.elapsedMs += Math.max(0, Math.min(.1, dt)) * 1000 * replayPlayback.speed;
-      if (replayPlayback.elapsedMs >= replayPlayback.record.durationMs) { replayPlayback.elapsedMs = replayPlayback.record.durationMs; replayPlayback.paused = true; }
+      if (replayPlayback.elapsedMs >= replayPlayback.record.durationMs) {
+        replayPlayback.elapsedMs = replayPlayback.record.durationMs;
+        if (replayPlayback.cinematic) { finishMatchEndCinematic(); return; }
+        replayPlayback.paused = true;
+      }
     }
     renderReplayFrame(replayPlayback.elapsedMs);
+  }
+
+  function startMatchEndCinematic(replay, title, subtitle) {
+    const record = normalizeReplayRecord(replay);
+    if (!record || !record.samples.length) return false;
+    clearReplayActors();
+    const startMs = Math.max(record.timelineOffsetMs || 0, record.durationMs - 8000);
+    replayPlayback = { record, elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs) };
+    player.enabled = false; player.active = false; pauseShown = false; matchActive = false; matchOver = true; running = true;
+    $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
+    $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.add('visible');
+    audioSystem.setScene(record.mode === 'zombies' ? 'zombies' : 'combat');
+    renderReplayFrame(startMs);
+    $('match-cinematic-skip').focus({ preventScroll: true });
+    return true;
+  }
+
+  function finishMatchEndCinematic() {
+    if (!replayPlayback?.cinematic) return;
+    clearReplayActors();
+    $('match-cinematic').classList.remove('visible'); $('ffa-result').classList.add('visible');
+    running = false; audioSystem.setScene('paused');
+    $('ffa-rematch').focus({ preventScroll: true });
   }
 
   function playReplay(value) {
@@ -2563,6 +2596,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     replayPlayback = { record, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
     $('game-hud').classList.add('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
+    $('match-cinematic').classList.remove('visible');
     $('replay-viewer').classList.add('visible');
     document.body.classList.add('playing');
     audioSystem.setScene(record.mode === 'zombies' ? 'zombies' : 'combat');
@@ -2791,6 +2825,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     canvas.focus();
   }
   $('zombies-operation-close').onclick = closeAnnexOperationBoard;
+  $('match-cinematic-skip').onclick = finishMatchEndCinematic;
   $('replay-toggle').onclick = toggleReplayPlayback;
   $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); };
   $('replay-exit').onclick = returnToMenu;
@@ -2798,9 +2833,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); } });
   $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = event.target.value; renderReplayFrame(replayPlayback.elapsedMs); } });
   controller.on('navigate', delta => { if (replayPlayback) seekReplay(replayPlayback.elapsedMs + delta * 5000, true); });
-  controller.on('buttonpress', ({ action }) => { if (!replayPlayback) return; if (action === 'jump') toggleReplayPlayback(); if (action === 'crouch') returnToMenu(); });
+  controller.on('buttonpress', ({ action }) => { if (!replayPlayback) return; if (replayPlayback.cinematic) { if (action === 'jump' || action === 'crouch') finishMatchEndCinematic(); return; } if (action === 'jump') toggleReplayPlayback(); if (action === 'crouch') returnToMenu(); });
   addEventListener('keydown', event => {
     if (!replayPlayback) return;
+    if (replayPlayback.cinematic) { if (event.key === 'Escape' || event.code === 'Space' || event.key === 'Enter') { event.preventDefault(); finishMatchEndCinematic(); } return; }
     if (event.key === 'Escape') { event.preventDefault(); returnToMenu(); return; }
     if (event.target?.closest?.('input,select,button')) return;
     if (event.code === 'Space') { event.preventDefault(); toggleReplayPlayback(); }
