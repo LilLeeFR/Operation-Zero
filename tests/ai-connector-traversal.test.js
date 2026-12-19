@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MultiLevelNavigationGraph } from '../multi-level-navigation.js';
 import { AIConnectorTraversalSequencer } from '../ai-connector-traversal.js';
+import { MAP_LIFTS } from '../map-lift-system.js';
 
 const connector = (id, from, to, travelSeconds = 1) => ({
   id, from, to, travelSeconds,
@@ -41,6 +42,10 @@ test('sequencer executes each adapter in multi-hop route order', () => {
   sequence.update(0.1); sequence.update(0.1);
   assert.equal(sequence.snapshot().state, 'complete');
   assert.deepEqual(log.filter(row => row[0] === 'start').map(row => row[1]), ['lift-a', 'lift-b']);
+  assert.equal(sequence.agent, null);
+  assert.equal(sequence.graph, null);
+  assert.equal(sequence.adapters.size, 0);
+  assert.equal(sequence.snapshot().agentId, null);
 });
 
 test('sequencer refuses routes with missing physical adapters', () => {
@@ -101,6 +106,9 @@ test('same-level request completes without invoking any physical adapter', () =>
   assert.equal(sequence.start({ id: 'ai' }, new MultiLevelNavigationGraph(), new Map(), 'ground', 'ground'), true);
   assert.equal(sequence.snapshot().state, 'complete');
   assert.equal(sequence.snapshot().stepCount, 0);
+  assert.equal(sequence.agent, null);
+  assert.equal(sequence.graph, null);
+  assert.equal(sequence.adapters.size, 0);
 });
 
 test('live Blacksite AI lift uses the reusable traversal sequencer and safe reset lifecycle', () => {
@@ -111,4 +119,38 @@ test('live Blacksite AI lift uses the reusable traversal sequencer and safe rese
   assert.match(source, /aiConnectorSequencer\.update\(dt\)/);
   assert.match(source, /aiConnectorSequencer\.reset\(\)/);
   assert.match(source, /safeToReplan: agent =>[\s\S]*AI_LIFT_STATES\.APPROACH_LOWER/);
+});
+
+test('map-specific lift routes select only their own adapter and connector-free maps stay idle', () => {
+  const agent = { id: 'map-agent' };
+  const selected = [];
+  const makeMapGraph = lift => new MultiLevelNavigationGraph([{
+    id: lift.id, from: 'lower', to: 'upper', travelSeconds: lift.travelSeconds,
+    entry: { x: lift.position.x, y: lift.lowY, z: lift.position.z },
+    exit: { x: lift.upperLanding.x, y: lift.highY, z: lift.upperLanding.z },
+  }]);
+  for (const mapId of ['blacksite', 'foundry']) {
+    const lift = MAP_LIFTS.find(item => item.mapId === mapId);
+    const graph = makeMapGraph(lift);
+    const sequence = new AIConnectorTraversalSequencer();
+    const own = adapter([], lift.id);
+    const otherLift = MAP_LIFTS.find(item => item.mapId !== mapId);
+    const foreign = adapter([], otherLift.id);
+    const adapters = new Map([[lift.id, {
+      ...own,
+      start(actor, step) {
+        selected.push([mapId, step.connectorId]);
+        return own.start(actor, step);
+      },
+    }], [otherLift.id, foreign]]);
+    assert.equal(sequence.start(agent, graph, adapters, 'lower', 'upper'), true);
+    assert.equal(sequence.snapshot().activeConnectorId, lift.id);
+    assert.deepEqual(selected.at(-1), [mapId, lift.id]);
+    sequence.reset();
+  }
+  const noLiftGraph = new MultiLevelNavigationGraph([]);
+  const noLiftSequence = new AIConnectorTraversalSequencer();
+  assert.equal(noLiftSequence.start(agent, noLiftGraph, new Map(), 'lower', 'upper'), false);
+  assert.equal(noLiftSequence.snapshot().state, 'idle');
+  assert.equal(noLiftSequence.agent, null);
 });
