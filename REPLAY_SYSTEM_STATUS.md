@@ -27,6 +27,14 @@ GitHub Actions run [50444399746](https://github.com/LilLeeFR/Operation-Zero/acti
 
 This verification covers source behavior and automated tests only. It does not establish GPU/browser playback quality, physical-device behavior or measured frame-time impact.
 
-## Remaining replay work
+## Stage 50 playback and management
 
-Stage 50 must implement the actual Replay Library and reconstruction viewer: pause/resume, restart, timeline seeking, playback speed, supported camera perspectives, match summary, save/delete controls and storage management. The current recorder is a capture foundation, not a finished replay system.
+- Added a Replay Library in the main menu that lists saved records with mode, map, duration, event/sample counts, result and recorded kill/death totals.
+- Added a 3D reconstruction viewer that interpolates saved actor transforms and uses the existing procedural operator/zombie models. It supports first-person, chase and tactical-overview camera perspectives.
+- Added pause/resume, restart, timeline seek, 0.5× / 1× / 2× / 4× speed, event timeline, match summary, keyboard/Xbox controls, replay deletion and clear-all controls.
+- Zombies replay reveals the Annex sectors, secrets and terminal structures so recorded positions can be reconstructed across the expanded environment.
+- Replay-only models are disposed when playback exits. Empty or malformed records are rejected before playback.
+
+GitHub Actions run [50445085803](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445085803) passed Node.js 20 syntax validation and 188/188 automated tests.
+
+Actual GPU/browser playback quality, physical-controller behavior and measured playback performance have not yet been verified.
