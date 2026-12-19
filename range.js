@@ -1182,6 +1182,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.zombieBossesDefeated = (save.profile.zombieBossesDefeated || 0) + zombieBossesDefeated;
     save.profile.zombieSecretsFound = (save.profile.zombieSecretsFound || 0) + (runProgress?.secretsFound || 0);
     save.profile.zombieSecretPointsEarned = (save.profile.zombieSecretPointsEarned || 0) + (runProgress?.secretPointsEarned || 0);
+    save.profile.zombieSectorsUnlocked = (save.profile.zombieSectorsUnlocked || 0) + ZOMBIE_MAP_SECTORS.filter(sector => runProgress?.unlockedDoors?.includes(sector.routeId)).length;
     save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
     const zombieRecord = recordZombieMatch(save, {
       wave: state?.wave || 1,
@@ -1200,6 +1201,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       secretsFound: runProgress?.secretsFound || 0,
       secretPointsEarned: runProgress?.secretPointsEarned || 0,
       secretIds: runProgress?.collectedSecrets || [],
+      sectorsUnlocked: ZOMBIE_MAP_SECTORS.filter(sector => runProgress?.unlockedDoors?.includes(sector.routeId)).length,
       challenges: snapshotZombieRunChallenges(zombieRunChallenges),
     });
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
