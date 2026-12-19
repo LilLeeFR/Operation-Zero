@@ -397,3 +397,5 @@ Stage 19 — UI polish.
 - Source review identified that a camera child is not rendered when the camera is outside the scene graph. Added `scene.add(camera)` and a regression assertion. Follow-up CI run 50431030607 passed 62/62 tests.
 
 - Hardened Settings so keyboard and controller remapping are mutually exclusive; starting one cancels the other and Back cancels either pending assignment. Added a source regression assertion.
+
+- Follow-up regression run 50431199738 passed 62 tests, zero failures, and Node.js 20 syntax validation after adding keyboard/controller remap mutual-exclusion assertions.

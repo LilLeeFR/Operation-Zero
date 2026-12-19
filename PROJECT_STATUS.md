@@ -393,3 +393,9 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - The 68-entry manifest remains unique and complete. Real WebGL visual quality, physical hardware and accessibility checks remain outstanding.
 
 - Keyboard and controller remap sessions are mutually exclusive; switching remap types cancels the previous pending assignment, and Back cancels either active remap.
+
+
+## Latest Stage 22 input-remapping verification
+- GitHub Actions run [50431199738](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431199738) passed on commit `149aa4487c45bb7f1070f66b777bf58a960245ba`: Node.js 20 syntax validation and **62/62 automated tests**.
+- Keyboard and controller remapping are mutually exclusive; starting one cancels the other, and leaving Settings cancels either pending remap.
+- The 68-file export manifest, procedural first-person weapon model source integration, and current Information-panel status are covered by regression checks.

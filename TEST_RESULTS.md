@@ -322,3 +322,9 @@
 - Actual WebGL rendering and GPU performance still require a supported browser/device.
 
 - Source integration guard covers mutual exclusion between keyboard and controller remap sessions and cancellation when leaving Settings.
+
+## Latest Stage 22 regression run — 50431199738
+- Commit: `149aa4487c45bb7f1070f66b777bf58a960245ba`
+- Node.js 20 syntax validation: passed.
+- Automated tests: **62 passed, 0 failed**.
+- Includes remapping mutual-exclusion checks, keyboard binding integration, weapon view-model source/scene integration, and 68-file manifest integrity.

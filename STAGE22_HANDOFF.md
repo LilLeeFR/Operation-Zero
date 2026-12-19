@@ -105,3 +105,5 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Camera-render integration fix: added the gameplay camera to the scene so the camera-attached weapon model is rendered, with a source regression assertion. GitHub Actions run 50431030607 passed **62/62 tests** and Node.js 20 syntax validation on bcb303e60a4b633474aeb785e22c920e4b49e419.
 
 - Keyboard and controller remapping cannot be active simultaneously; changing remap types or leaving Settings cancels the previous pending remap.
+
+- Keyboard/controller remapping sessions are mutually exclusive and cancel safely. GitHub Actions run 50431199738 passed **62/62 tests** and Node.js 20 syntax validation on 149aa4487c45bb7f1070f66b777bf58a960245ba.

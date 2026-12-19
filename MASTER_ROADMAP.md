@@ -31,3 +31,5 @@ Latest automated Stage 22 checkpoint: run 50430873623 passed 62/62 tests and Nod
 Latest source-integrity run 50431030607 passed 62/62 tests and Node.js 20 syntax validation on bcb303e60a4b633474aeb785e22c920e4b49e419. The gameplay camera is explicitly attached to the scene, ensuring its first-person weapon child is included in scene traversal. Live WebGL and physical-device verification remain open.
 
 Keyboard and controller remap capture are mutually exclusive, preventing one pending assignment from consuming input intended for the other.
+
+Latest source check run 50431199738 passed 62/62 tests and Node.js 20 syntax validation on 149aa4487c45bb7f1070f66b777bf58a960245ba. Keyboard/controller remapping capture is mutually exclusive and cancels safely. Stage 22 still awaits external WebGL/hardware/accessibility/device checks; Stage 23 release sign-off remains unstarted.
