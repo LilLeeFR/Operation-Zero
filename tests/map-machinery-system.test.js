@@ -64,6 +64,7 @@ test('live Foundry rotor is built, animated, switch-controlled and replay-restor
   assert.ok(range.includes('mapMachinerySystem?.setActive(result.active)'));
   assert.match(range, /function updateMapMachinery(dt)/);
   assert.ok(range.includes('mapMachinerySystem?.setReplayState(active, elapsedSeconds)'));
+  assert.ok(range.includes('replayPlayback ? mapMachinerySystem?.snapshot() : mapMachinerySystem?.update(dt)'));
   assert.ok(range.includes('mapMachinerySystem?.reset()'));
   assert.match(range, /updateMapMachinery(dt)/);
 });
