@@ -90,6 +90,8 @@ export class AudioSystem {
     this.musicTrackScene = null;
     this.musicStatus = 'idle';
     this.lastMusicScene = 'menu';
+    this.adaptiveMix = Object.freeze({ intensity: 0, weather: 'clear', precipitation: 0, wave: 0, boss: false });
+    this.adaptiveTarget = 1;
     this.ambientNodes = [];
     this.scene = 'off';
     this.unlocked = false;
@@ -237,12 +239,26 @@ export class AudioSystem {
     this.applyMusicScene();
   }
 
+  setAdaptiveState({ intensity = 0, weather = 'clear', precipitation = 0, wave = 0, boss = false } = {}) {
+    const safeWeather = ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm', 'snow'].includes(weather) ? weather : 'clear';
+    this.adaptiveMix = Object.freeze({ intensity: clamp(intensity, 0, 1), weather: safeWeather, precipitation: clamp(precipitation, 0, 1), wave: Math.max(0, Math.floor(Number(wave) || 0)), boss: Boolean(boss) });
+    const weatherLift = safeWeather === 'thunderstorm' ? .09 : safeWeather === 'heavy-rain' ? .055 : safeWeather === 'rain' || safeWeather === 'snow' ? .025 : 0;
+    const waveLift = this.scene === 'zombies' ? Math.min(.18, this.adaptiveMix.wave * .012) : 0;
+    const intensityLift = this.adaptiveMix.intensity * .16;
+    const bossLift = this.adaptiveMix.boss ? .12 : 0;
+    this.adaptiveTarget = clamp(1 + weatherLift + waveLift + intensityLift + bossLift, 1, 1.45);
+    this.applyMusicScene();
+    return this.getAdaptiveState();
+  }
+
+  getAdaptiveState() { return { ...this.adaptiveMix, target: this.adaptiveTarget }; }
+
   applyMusicScene() {
     if (!this.context || !this.musicFadeGain) return;
     const scene = this.scene === 'paused' ? this.lastMusicScene : this.scene;
     const available = Boolean(MUSIC_TRACKS[scene]);
     const audible = this.unlocked && available && !this.settings.muted && this.settings.music > 0;
-    const target = audible ? (this.scene === 'paused' ? .28 : 1) : 0;
+    const target = audible ? (this.scene === 'paused' ? .28 : this.adaptiveTarget) : 0;
     this.musicFadeGain.gain.setTargetAtTime(target, this.context.currentTime, .38);
     if (this.scene === 'off') {
       this.stopMusicTrack();
