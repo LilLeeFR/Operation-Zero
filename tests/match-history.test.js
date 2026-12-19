@@ -42,6 +42,9 @@ test('history normalization deduplicates IDs, caps storage and clears replay ref
   assert.equal(normalized.at(-1).kills, 99);
   assert.equal(normalized.at(-1).replayId, null);
   assert.equal(normalized.some(record => record.id === 'match-0'), false);
+  const refreshed = normalizeMatchHistory([base('oldest'), ...Array.from({ length: 21 }, (_, index) => base('recent-' + index)), base('oldest', { kills: 77 })]);
+  assert.equal(refreshed.at(-1).id, 'oldest');
+  assert.equal(refreshed.at(-1).kills, 77);
 });
 
 test('recordMatchHistory adds validated records, bounds history and only retains real replay IDs', () => {
