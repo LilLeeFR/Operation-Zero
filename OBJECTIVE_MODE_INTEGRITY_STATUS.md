@@ -13,7 +13,7 @@
 - Kill Confirmed confirmation events precede score and match-finished events.
 
 ## Tests
-Focused coverage is maintained in `tests/objective-mode-integrity.test.js`. The corrected latest automated run is pending; earlier Stage 163–172 source passed 618/618 before the final three edge-case tests were added.
+Focused coverage is maintained in `tests/objective-mode-integrity.test.js`. Final automated verification passed **623/623 tests** (run 50550738790). Browser QA passed **32 local checks** and **31 live Worker checks** (run 50550738848); the 211-file source evidence audit passed.
 
 ## Deployment
 No Cloudflare production deployment was performed. The existing Worker version remains separate from these source changes.

@@ -174,3 +174,10 @@
 - Added coverage for Symbol/throwing numeric coercion, malformed agents, null state, immutable built-in/custom geometry, defensive active-zone copies, immutable event payloads, callback exception isolation, bounded event reason text, score-limit update stopping and Kill Confirmed event ordering.
 - An intermediate verification run passed 618/618 tests before three final edge-case tests were added. The first run of the expanded 621-test suite exposed one incorrect expectation in the test itself: a 17-zone array must be rejected by the default 16-zone limit. The test was corrected to assert a valid 16-zone fallback.
 - Final verification for the corrected latest commit is pending; do not report it as passed until the latest workflow completes.
+
+
+## Stages 163–172 — final verification
+- Syntax and automated tests: [run 50550738790](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550738790) — passed, **623/623 tests**, 0 failures.
+- Browser QA: [run 50550738848](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550738848) — **32 local checks passed**, **31 live Worker checks passed**.
+- Release evidence audit: **211 tracked source files** validated.
+- QA artifact: **17334729110** (18,593 bytes).
