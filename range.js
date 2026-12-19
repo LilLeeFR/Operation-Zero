@@ -1108,7 +1108,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         block([5.65,4.1,0],[0.7,0.4,10],darkConcrete);
         block([2.35,4.1,2.6],[5.9,0.4,4.8],darkConcrete);
         block([2.35,4.1,-3.6],[5.9,0.4,2.8],darkConcrete);
-        landmark(0,4.7,0,7,.6,6,orange,false);
+        landmark(-4.1,4.7,0,3,.6,6,orange,false);
         landmark(-27,2.5,0,2,5,16,steel,false); landmark(27,2.5,0,2,5,16,steel,false);
       } else if(activeMap.id==='foundry'){
         for(const x of [-25,25]){landmark(x,6,-8,3,12,3,darkConcrete,false);landmark(x,12.2,-8,4,.35,4,orange,false);}
