@@ -9,6 +9,7 @@ test('weather profiles allow outdoor weather while keeping indoor facilities cle
   assert.deepEqual(WEATHER_PROFILES.blacksite, ['clear']);
   assert.ok(WEATHER_PROFILES.quarry.includes('snow'));
   assert.ok(WEATHER_PROFILES.coastline.includes('heavy-rain'));
+  for (const mapId of ['dustline', 'floodgate', 'foundry', 'overpass', 'quarry', 'harbor', 'relay', 'scrapyard']) assert.ok(WEATHER_PROFILES[mapId]?.length > 1);
   assert.deepEqual(WEATHER_TYPES, ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm', 'snow']);
 });
 
@@ -71,6 +72,8 @@ test('range integrates precipitation, fog, wet-surface response and weather ambi
   assert.match(range, /function buildWeatherVisuals/);
   assert.match(range, /function updateWeatherVisuals/);
   assert.match(range, /new THREE\.Points\(geometry, material\)/);
+  assert.match(range, /weatherClouds/);
+  assert.match(range, /weatherPuddles/);
   assert.match(range, /weatherMaterialBaselines/);
   assert.match(range, /new THREE\.FogExp2/);
   assert.match(range, /audioSystem\.play\('rain-ambience'/);
