@@ -1,3 +1,10 @@
+## Stage 80 verification — 2026-12-19
+- GitHub Actions: [50532080157](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532080157) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 459 passed, 0 failed.
+- Coverage includes all ten map records, unique IDs, clear-of-cover placement, proximity range, one-time collection, safe normalization, durable save ordering, Zombies/Training exclusion, accessible prompt and Player Profile story archive.
+- Verification is source and automated-test level. Browser-rendered console placement, collision/readability, physical-device input and deployment correspondence remain external checks.
+
 ## Stage 79 verification — 2026-12-19
 - GitHub Actions: [50531530060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531530060) — success.
 - Node.js 20 syntax validation: passed.
