@@ -97,3 +97,6 @@ Stage 60 extends accessible controls and status feedback into gameplay and train
 
 
 Game Information includes a local release-diagnostics panel. These checks report browser capabilities and distinguish automated probes from physical-device and screen-reader review; they do not constitute release certification.
+
+### Release-candidate integrity
+Release packaging binds the generated source manifest to the checked-out commit, rejects unsafe ZIP entries, verifies every tracked source file byte-for-byte against its manifest, and records the archive SHA-256 and source identity. Deployment provenance and physical-device gates remain separate and are never inferred from a successful package build.

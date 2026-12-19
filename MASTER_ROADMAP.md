@@ -334,3 +334,6 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - [x] Stage 132 — unit/browser QA, export manifest and documentation integration.
 
 Implementation and integration are complete. GitHub Actions run 50546195601 passed Node.js 20 syntax validation and 578/578 tests; browser QA run 50546195352 passed 32 local-source checks and 31 live Worker checks. Physical-device, screen-reader and source-to-deployment provenance gates remain open.
+
+## Stages 143–152 — source-bound release candidate integrity
+The release evidence audit validates the source manifest's exact commit identity, archive path safety, duplicate and symlink rejection, complete tracked-file coverage, per-file SHA-256 and size after ZIP extraction, and archive-level checksum. Packaging excludes nested Git metadata, node_modules, environment files, secrets and credential files. Release metadata includes the archive digest and source commit while explicitly preserving unknown Cloudflare provenance. Physical-device gates remain manual.

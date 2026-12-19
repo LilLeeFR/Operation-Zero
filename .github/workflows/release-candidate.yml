@@ -58,7 +58,7 @@ jobs:
             VERSION="candidate-${GITHUB_SHA:0:12}"
           fi
           ARCHIVE="Operation-Zero-${VERSION}.zip"
-          zip -r -X "$ARCHIVE" . -x '.git/*' 'node_modules/*' '*.zip' 'browser-qa-report.json'
+          zip -r -X "$ARCHIVE" . -x '.git/*' '*/.git/*' 'node_modules/*' '*/node_modules/*' '*.zip' 'browser-qa-report.json' '.env' '.env.*' '*/.env' '*/.env.*' 'secrets/*' '*/secrets/*' 'credentials/*' '*/credentials/*'
           unzip -t "$ARCHIVE"
           sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
           node scripts/release-evidence-audit.mjs "$ARCHIVE"

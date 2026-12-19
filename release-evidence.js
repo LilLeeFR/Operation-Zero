@@ -6,7 +6,7 @@ function safeArtifactPath(path) {
   return segments.every(segment => segment && segment !== '.' && segment !== '..' &&
     segment !== '.git' && segment !== 'node_modules' &&
     !/^\.env(?:\.|$)/i.test(segment) &&
-    !/^(?:secrets?|credentials?)$/i.test(segment) &&
+    !/^(?:secrets?|credentials?)(?:[._-].*)?$/i.test(segment) &&
     /^[A-Za-z0-9._-]+$/.test(segment));
 }
 const STATUS = new Set(['passed', 'manual', 'blocked']);

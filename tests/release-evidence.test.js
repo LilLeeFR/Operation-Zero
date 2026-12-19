@@ -56,6 +56,8 @@ test('artifact manifest validates safe unique paths and SHA-256 digests', () => 
   assert.equal(inspectArtifactManifest({ files: [...valid.files, valid.files[0]] }).status, 'attention');
   assert.equal(inspectArtifactManifest({ files: [{ path: '../secret.txt', sha256: HASH }] }).status, 'attention');
   assert.equal(inspectArtifactManifest({ files: [{ path: '.env', sha256: HASH }] }).status, 'attention');
+  assert.equal(inspectArtifactManifest({ files: [{ path: 'credentials.json', sha256: HASH }] }).status, 'attention');
+  assert.equal(inspectArtifactManifest({ files: [{ path: 'config/secrets-prod.txt', sha256: HASH }] }).status, 'attention');
   assert.equal(inspectArtifactManifest({ files: [{ path: 'index.html', sha256: 'bad' }] }).status, 'attention');
   assert.equal(inspectArtifactManifest({ files: [{ path: 'index.html', sha256: HASH, size: -1 }] }).status, 'attention');
   assert.equal(inspectArtifactManifest({ files: [] }).status, 'attention');

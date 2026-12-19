@@ -1,12 +1,12 @@
 # Operation Zero — Current project checkpoint
 
-- Latest implemented development stage: **Stage 142 — release evidence documentation and CI integration**.
+- Latest implemented development stage: **Stage 152 — source-bound release candidate integrity**.
 - Automated verification: **587/587 tests passed**, run [50547314800](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314800).
 - Browser QA: **32 local checks and 31 live Cloudflare Worker checks passed**, run [50547314845](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314845).
 - Release evidence audit: **207 tracked source files** hashed and validated.
 - Cloudflare inspection observed Worker version 681 at 100% traffic; its deployment metadata did not expose a source Git SHA. No deployment was changed by Stages 133–142.
 - Open release gates: physical GPU testing, physical Xbox/controller vibration, screen-reader review, representative-device performance, release-candidate archive execution, and source-to-deployment provenance.
-- Next development checkpoint: **Stage 143 — post-batch verification and deployment provenance reconciliation**.
+- Next development checkpoint: **Stage 153 — release-candidate artifact verification and deployment provenance reconciliation**.
 
 ---
 
@@ -756,3 +756,11 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 
 ## Stages 123–132 — local release diagnostics
 Implemented a non-destructive browser capability report in Game Information. It probes WebGL availability, viewport dimensions, storage round-trip, Gamepad API and haptic exposure, reduced-motion/forced-colors preferences, keyboard DOM availability and Web Audio API. Screen-reader use and physical hardware are correctly classified as manual review; the report explicitly states it is not release certification. Automated regression tests and browser QA exercise the feature.
+
+## Stages 143–152 — release candidate integrity
+- Source manifests are bound to the exact full Git commit SHA and schema.
+- Archive path validation rejects traversal, duplicate entries and symbolic links.
+- Every tracked source file must exist in the ZIP and match its recorded byte size and SHA-256 after extraction.
+- Archive SHA-256, exact filename, source commit, size, entry count and individually verified source count are recorded in the release evidence artifact and metadata.
+- Release packaging excludes nested Git metadata, dependency directories, environment files, secrets and credential files.
+- CI verification and browser QA are required; release-candidate packaging is still required before claiming a built candidate. No Cloudflare deployment is performed by packaging.
