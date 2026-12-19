@@ -420,3 +420,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Repeat operations scale the hostile sweep target and reward values while keeping the permanent two-upgrade requirement achievable.
 - Added match, modifier-career and lifetime tracking for chains started/completed, points earned and variant completion counts; surfaced the records in Zombies Career.
 - GitHub Actions run 50441499657 passed Node.js 20 syntax validation and 132/132 tests (0 failed).
+
+
+## Stage 41 — Zombies Annex containment surge events and dynamic arena hazards
+- Added recurring Annex containment surges gated behind Archive Warden defeat and the wave-eight threshold.
+- Implemented six-second warning, eighteen-second active hazard and twelve-second cooldown phases, recurring every three waves after the first event.
+- Added a marked vent zone with live warning/active visual states, seven exposure damage every 3.5 seconds while the player remains in the zone, and a temporary 15% hostile movement-speed increase during active surges.
+- Surviving a surge awards 1,000 points through the existing Zombies economy. Surge completions, exposure damage and points persist in match/modifier/lifetime career records and appear in Zombies Career.
+- GitHub Actions run 50441746367 passed Node.js 20 syntax validation and 137/137 tests (0 failed).
