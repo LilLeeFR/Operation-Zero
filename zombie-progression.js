@@ -48,7 +48,7 @@ export const ZOMBIE_SECTOR_DEFENSE = Object.freeze({ id: 'annex-relay-defense', 
 export const ZOMBIE_SECTOR_BOSS = Object.freeze({ id: 'annex-warden', name: 'ARCHIVE WARDEN', firstWave: 10, position: Object.freeze({ x: 0, z: -33.2 }), maxHealth: 1800, speed: 2.05, damage: 24, attackCooldown: 1.45, bonusPoints: 2500, lockdownSeconds: 35, lockdownRadius: 11, lockdownDamage: 12, lockdownDamageInterval: 5, reward: 3000 });
 
 export class ZombieSectorBossEncounter {
-  constructor() { this.status = 'locked'; this.remaining = ZOMBIE_SECTOR_BOSS.lockdownSeconds; this.damageCooldown = 0; this.rewardPaid = false; }
+  constructor() { this.status = 'locked'; this.remaining = ZOMBIE_SECTOR_BOSS.lockdownSeconds; this.damageCooldown = 0; this.rewardPaid = false; this.recoveryClaimed = false; }
   start({ wave = 1, sectorControlled = false } = {}) {
     if (!sectorControlled || wave < ZOMBIE_SECTOR_BOSS.firstWave || this.status !== 'locked') return false;
     this.status = 'active'; this.remaining = ZOMBIE_SECTOR_BOSS.lockdownSeconds; return this.snapshot();
@@ -65,7 +65,12 @@ export class ZombieSectorBossEncounter {
     return { ...this.snapshot(), damage };
   }
   defeatBoss() { if (this.status !== 'active' || this.rewardPaid) return false; this.status = 'secured'; this.remaining = 0; this.rewardPaid = true; return { reward: ZOMBIE_SECTOR_BOSS.reward, status: this.status }; }
-  snapshot() { return { status: this.status, remaining: this.remaining, rewardPaid: this.rewardPaid, radius: ZOMBIE_SECTOR_BOSS.lockdownRadius }; }
+  claimRecovery() {
+    if (this.status !== 'secured' || this.recoveryClaimed) return false;
+    this.recoveryClaimed = true;
+    return { reward: 1800, status: 'recovered' };
+  }
+  snapshot() { return { status: this.status, remaining: this.remaining, rewardPaid: this.rewardPaid, recoveryClaimed: this.recoveryClaimed, radius: ZOMBIE_SECTOR_BOSS.lockdownRadius }; }
 }
 
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
@@ -369,7 +374,7 @@ export function recordZombieMatch(save, result = {}) {
     secretsFound: number(result.secretsFound),
     secretPointsEarned: number(result.secretPointsEarned),
     sectorsUnlocked: number(result.sectorsUnlocked),
-    sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), sectorDefenseWins: number(result.sectorDefenseWins),
+    sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
     sectorsControlled: number(result.sectorsControlled), sectorControlPoints: number(result.sectorControlPoints),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
     challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
@@ -392,6 +397,8 @@ export function recordZombieMatch(save, result = {}) {
   stats.secretPointsEarned = number(stats.secretPointsEarned) + record.secretPointsEarned;
   stats.sectorsUnlocked = number(stats.sectorsUnlocked) + record.sectorsUnlocked;
   stats.sectorObjectivesCompleted = number(stats.sectorObjectivesCompleted) + record.sectorObjectivesCompleted;
+  stats.bossRecoveryClaims = number(stats.bossRecoveryClaims) + record.bossRecoveryClaims;
+  stats.bossRecoveryPoints = number(stats.bossRecoveryPoints) + record.bossRecoveryPoints;
   stats.sectorDefenseWins = number(stats.sectorDefenseWins) + record.sectorDefenseWins;
   stats.sectorsControlled = number(stats.sectorsControlled) + record.sectorsControlled;
   stats.sectorControlPoints = number(stats.sectorControlPoints) + record.sectorControlPoints;
@@ -408,6 +415,8 @@ export function recordZombieMatch(save, result = {}) {
     totals[field] = number(totals[field]) + record[field];
   }
   totals.sectorObjectivesCompleted = number(totals.sectorObjectivesCompleted) + record.sectorObjectivesCompleted;
+  totals.bossRecoveryClaims = number(totals.bossRecoveryClaims) + record.bossRecoveryClaims;
+  totals.bossRecoveryPoints = number(totals.bossRecoveryPoints) + record.bossRecoveryPoints;
   totals.sectorDefenseWins = number(totals.sectorDefenseWins) + record.sectorDefenseWins;
   totals.sectorsControlled = number(totals.sectorsControlled) + record.sectorsControlled;
   totals.sectorControlPoints = number(totals.sectorControlPoints) + record.sectorControlPoints;
