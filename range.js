@@ -827,7 +827,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     enemies.clear();
     respawnTimers.clear();
     aiSystem?.dispose();
-    aiSystem = new AISystem({ colliders: world.colliders });
+    aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
     playerAlive = true;
     playerHealth = 100;
     resetEquipmentCharges();
@@ -975,7 +975,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     enemies.clear();
     respawnTimers.clear();
     botRecords.clear();
-    aiSystem = new AISystem({ colliders: world.colliders });
+    aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
     objectiveSystem = OBJECTIVE_DEFINITIONS[activeMode]
       ? new ObjectiveModeSystem({ mode: activeMode, zoneOverrides: activeMap.objectives[activeMode], onEvent: event => {
           if (event.type === 'zone-captured') $('aim-status').textContent = `${event.team.toUpperCase()} CAPTURED ZONE ${event.zone}`;
