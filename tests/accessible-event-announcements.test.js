@@ -117,5 +117,5 @@ test('match and Zombies results expose concise live summaries to assistive techn
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(html, /id="ffa-result-summary" role="status" aria-live="polite" aria-atomic="true"/);
-  assert.match(range, /\$\('ffa-result-summary'\)\.textContent = 'ZOMBIES · '/);
+  assert.match(range, /\$\('ffa-result-summary'\)\.textContent = 'CONTAINMENT LOST · ZOMBIES · WAVE '/);
 });
