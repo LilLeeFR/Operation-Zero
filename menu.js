@@ -7,6 +7,7 @@ import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, s
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 import { audioSystem } from './audio-system.js';
 import { getGraphicsSettings, setGraphicsSetting } from './settings-system.js';
+import { createZipArchive, loadProjectFiles } from './project-export.js';
 
 const $ = id => document.getElementById(id);
 let playHandler = null;
@@ -252,7 +253,7 @@ const ITEMS = [
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
   ['GAME INFORMATION', () => INFO],
-  ['COPY ALL GAME CODE', null],
+  ['GAME CODE', projectCodeHtml],
 ];
 
 let index = 0;
@@ -360,18 +361,125 @@ function closeResetConfirmation(confirmed) {
   focusPanel();
 }
 
+function projectCodeHtml() {
+  return `<section class="project-code">
+    <p>Browse, copy, or download individual source files. Export the complete source tree as a ZIP archive or as one text file.</p>
+    <label for="project-file-select">PROJECT FILE</label>
+    <select id="project-file-select" aria-label="Choose a project source file">
+      ${PROJECT_FILES.map(file => `<option value="${file}">${file}</option>`).join('')}
+    </select>
+    <textarea id="project-file-content" rows="18" spellcheck="false" readonly aria-label="Selected source file contents">Loading project source…</textarea>
+    <div class="project-code-actions">
+      <button class="btn" id="project-copy-file" type="button">COPY SELECTED FILE</button>
+      <button class="btn" id="project-download-file" type="button">DOWNLOAD SELECTED FILE</button>
+      <button class="btn" id="project-download-zip" type="button">DOWNLOAD COMPLETE PROJECT ZIP</button>
+      <button class="btn" id="project-copy-all" type="button">COPY ALL GAME CODE</button>
+    </div>
+    <p id="project-export-status" role="status" aria-live="polite">Preparing source files…</p>
+  </section>`;
+}
+
+function downloadProjectFile(filename, content, type = 'text/plain;charset=utf-8') {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function setProjectExportStatus(message) {
+  const status = $('project-export-status');
+  if (status) status.textContent = message;
+}
+
+let projectFilesCache = null;
+let projectFilesPromise = null;
+
+async function getProjectFiles() {
+  if (projectFilesCache) return projectFilesCache;
+  if (!projectFilesPromise) {
+    projectFilesPromise = loadProjectFiles(PROJECT_FILES).then(files => {
+      projectFilesCache = files;
+      return files;
+    }).finally(() => { projectFilesPromise = null; });
+  }
+  return projectFilesPromise;
+}
+
 async function buildExport() {
   const c = CHECKPOINT;
-  let out = `========== OPERATION ZERO PROJECT EXPORT ==========\n\nPROJECT VERSION: ${c.version}\nCURRENT_STAGE: ${c.currentStage}\nLAST_COMPLETED_STAGE: ${c.lastCompletedStage}\nLAST_COMPLETED_TASK: ${c.lastCompletedTask}\nNEXT_UNFINISHED_TASK: ${c.nextRequiredTask}\nNEXT_STAGE: ${c.nextStage}\n\nREBUILD: Serve from a static web server; no build step. Three.js is loaded from the import map. The menu backdrop and music are optional because those files were absent from the supplied export.\n\nSTRUCTURE:\n${PROJECT_FILES.join('\n')}\n\n========== PROJECT FILES ==========\n`;
-  for (const file of PROJECT_FILES) {
-    const response = await fetch(file, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`Could not read ${file} (${response.status})`);
-    out += `\nFILE: ${file}\n${await response.text()}\n`;
-  }
-  out += `\n========== CHECKPOINT ==========\n\nCOMPLETED_FEATURES:\n- ${c.completed.join('\n- ')}\n\nINCOMPLETE_FEATURES:\n- ${c.incomplete.join('\n- ')}\n\nKNOWN_ISSUES:\n- ${c.knownIssues.join('\n- ')}\n\nLAST_VERIFIED_BUILD:\n- ${c.tests}\n\n========== END EXPORT ==========\n`;
+  const files = await getProjectFiles();
+  let out = `========== OPERATION ZERO PROJECT EXPORT ==========\\n\\nPROJECT VERSION: ${c.version}\\nCURRENT_STAGE: ${c.currentStage}\\nLAST_COMPLETED_STAGE: ${c.lastCompletedStage}\\nLAST_COMPLETED_TASK: ${c.lastCompletedTask}\\nNEXT_UNFINISHED_TASK: ${c.nextRequiredTask}\\nNEXT_STAGE: ${c.nextStage}\\n\\nREBUILD: Serve from a static web server; no build step. Three.js is loaded from the import map.\\n\\nSTRUCTURE:\\n${PROJECT_FILES.join('\\n')}\\n\\n========== PROJECT FILES ==========\\n`;
+  for (const file of files) out += `\\nFILE: ${file.path}\\n${file.content}\\n`;
+  out += `\\n========== CHECKPOINT ==========\\n\\nCOMPLETED_FEATURES:\\n- ${c.completed.join('\\n- ')}\\n\\nINCOMPLETE_FEATURES:\\n- ${c.incomplete.join('\\n- ')}\\n\\nKNOWN_ISSUES:\\n- ${c.knownIssues.join('\\n- ')}\\n\\nLAST_VERIFIED_BUILD:\\n- ${c.tests}\\n\\n========== END EXPORT ==========\\n`;
   return out;
 }
 
+async function bindProjectCode() {
+  const select = $('project-file-select');
+  const preview = $('project-file-content');
+  const copyFile = $('project-copy-file');
+  const downloadFile = $('project-download-file');
+  const zip = $('project-download-zip');
+  const copyAll = $('project-copy-all');
+  if (!select || !preview) return;
+  try {
+    const files = await getProjectFiles();
+    const byPath = new Map(files.map(file => [file.path, file]));
+    const showSelected = () => {
+      const file = byPath.get(select.value);
+      preview.value = file?.content ?? '';
+      setProjectExportStatus(file ? `Loaded ${file.path} (${file.content.length.toLocaleString()} characters).` : 'Selected file is unavailable.');
+    };
+    select.addEventListener('change', showSelected);
+    showSelected();
+    copyFile?.addEventListener('click', async () => {
+      const file = byPath.get(select.value);
+      if (!file) return;
+      try {
+        await navigator.clipboard.writeText(file.content);
+        setProjectExportStatus(`Copied ${file.path}.`);
+      } catch {
+        preview.focus();
+        preview.select();
+        setProjectExportStatus('Clipboard unavailable. The selected source is highlighted; use Copy from your browser.');
+      }
+    });
+    downloadFile?.addEventListener('click', () => {
+      const file = byPath.get(select.value);
+      if (!file) return;
+      downloadProjectFile(file.path.split('/').pop(), file.content);
+      setProjectExportStatus(`Downloaded ${file.path.split('/').pop()}.`);
+    });
+    zip?.addEventListener('click', () => {
+      try {
+        const archive = createZipArchive(files);
+        downloadProjectFile('operation-zero-project.zip', archive, 'application/zip');
+        setProjectExportStatus(`Downloaded complete project ZIP (${files.length} files).`);
+      } catch (error) {
+        setProjectExportStatus(`ZIP export failed: ${error.message}`);
+      }
+    });
+    copyAll?.addEventListener('click', async () => {
+      try {
+        const content = await buildExport();
+        try {
+          await navigator.clipboard.writeText(content);
+          setProjectExportStatus(`Copied complete project export (${content.length.toLocaleString()} characters).`);
+        } catch {
+          downloadProjectFile('operation-zero-export.txt', content);
+          setProjectExportStatus('Clipboard unavailable; downloaded the complete text export instead.');
+        }
+      } catch (error) {
+        setProjectExportStatus(`Full export failed: ${error.message}`);
+      }
+    });
+  } catch (error) {
+    preview.value = '';
+    setProjectExportStatus(`Could not load project files: ${error.message}`);
+  }
+}
 async function copyAllCode() {
   try {
     const text = await buildExport();
@@ -493,6 +601,7 @@ function select(i) {
   $('panel-title').textContent = label;
   $('panel-body').innerHTML = html();
   if (label === 'SETTINGS') bindSettings();
+  if (label === 'GAME CODE') bindProjectCode();
   if (label === 'WEAPONS') { bindLoadoutEditor(); bindGunsmith(); }
   const deployButtons = [...$('panel-body').querySelectorAll('[data-deploy-mode]')];
   for (const deployButton of deployButtons) deployButton.onclick = () => {
