@@ -1880,10 +1880,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
             combatFeed.announce('OBJECTIVE NEUTRALIZED', teamName + ' team neutralized zone ' + event.zone, tone, 2.8);
           } else if (event.type === 'tag-confirmed') {
             $('aim-status').textContent = 'DOG TAG CONFIRMED';
-            combatFeed.announce('DOG TAG CONFIRMED', 'Your team secured an enemy tag.', 'success', 2.5);
+            combatFeed.announce(friendly ? 'DOG TAG CONFIRMED' : 'RIVAL TAG CONFIRMED', friendly ? 'Your team secured an enemy tag.' : 'The rival team secured an enemy tag.', friendly ? 'success' : 'hostile', 2.5);
           } else if (event.type === 'tag-denied') {
             $('aim-status').textContent = 'DOG TAG DENIED';
-            combatFeed.announce('DOG TAG DENIED', 'A friendly tag was recovered safely.', 'friendly', 2.5);
+            combatFeed.announce(friendly ? 'DOG TAG DENIED' : 'RIVAL TAG DENIED', friendly ? 'A friendly tag was recovered safely.' : 'The rival team recovered its tag.', friendly ? 'friendly' : 'hostile', 2.5);
           } else if (event.type === 'point-rotated') {
             $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
             combatFeed.announce('HARDPOINT ROTATED', 'New active zone: ' + event.zone, 'info', 2.8);
