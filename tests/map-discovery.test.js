@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAPS } from '../map-system.js';
 import { MapDiscoverySystem, getMapDiscovery, normalizeMapDiscoveries } from '../map-discovery-system.js';
+import { loadSave } from '../saves.js';
 
 test('each original multiplayer map has one unique authored environmental intel discovery', () => {
   const mapIds = Object.keys(MAPS).filter(id => id !== 'training');
@@ -55,4 +56,25 @@ test('map discovery terminals, contextual prompts and input paths are integrated
   assert.match(range, /writeSave\(save\)/);
   assert.match(saves, /normalizeMapDiscoveries\(data\.profile\.mapIntelFound\)/);
   assert.match(html, /id="map-intel-interaction"/);
+});
+
+test('legacy profile saves initialize and persist a validated map intel collection', () => {
+  const store = new Map();
+  globalThis.localStorage = {
+    getItem: key => store.has(key) ? store.get(key) : null,
+    setItem: (key, value) => store.set(key, String(value)),
+    removeItem: key => store.delete(key),
+  };
+  try {
+    store.set('operation-zero-save', JSON.stringify({
+      version: 3,
+      profile: { mapIntelFound: ['dustline-ledger', 'dustline-ledger', 'not-a-real-file'] },
+    }));
+    const loaded = loadSave();
+    assert.deepEqual(loaded.profile.mapIntelFound, ['dustline-ledger']);
+    const persisted = JSON.parse(store.get('operation-zero-save'));
+    assert.deepEqual(persisted.profile.mapIntelFound, ['dustline-ledger']);
+  } finally {
+    delete globalThis.localStorage;
+  }
 });
