@@ -1,3 +1,10 @@
+## Stage 77 verification — 2026-12-19
+- GitHub Actions: [50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 437 passed, 0 failed.
+- Coverage includes deterministic objective distribution, team-separated assignments, friendly-tag exclusion, retention hysteresis, invalid/empty input handling, objective route restoration integration and agent role snapshot state.
+- Verification is source and automated-test level. Browser-rendered AI movement and physical-device gameplay remain Stage 22 checks.
+
 ## Stage 76 verification — 2026-12-19
 - GitHub Actions: [50530559959](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530559959) — success.
 - Node.js 20 syntax validation: passed.
