@@ -818,10 +818,16 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function spawnAnnexFormation(type, wave) {
     const formation = zombieAnnexFormations.trigger(type, wave);
     if (!formation) return false;
+    combatFeed.announce('FORMATION INBOUND', formation.name + ' · ' + formation.count + ' hostiles · arrival in 2.5 seconds', 'warning', 4);
+    $('aim-status').textContent = formation.name + ' TELEGRAPH · PREPARE FOR ' + formation.count + ' HOSTILES';
+    return formation;
+  }
+
+  function spawnAnnexFormationHostiles(formation) {
     const count = formation.count * 3;
     for (let i = 0; i < formation.count; i++) {
       const index = (i + 1) * 3;
-      let profile = getZombieSpawnProfile(wave, index, count);
+      let profile = getZombieSpawnProfile(formation.wave, index, count);
       if (profile.id === 'boss') profile = { id: 'regular', name: 'Containment Unit', maxHealth: 95, speed: 2.1, damage: 8, attackCooldown: 1.35, bonusPoints: 0 };
       profile = {
         ...profile,
@@ -832,7 +838,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       };
       spawnZombie({
         id: formation.id + '-' + i,
-        wave,
+        wave: formation.wave,
         index,
         count,
         profile,
@@ -841,8 +847,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       });
     }
     combatFeed.announce(formation.name, formation.count + ' additional hostiles entered the Records Annex', 'warning', 4);
-    $('aim-status').textContent = formation.name + ' · ' + formation.count + ' ADDITIONAL HOSTILES';
-    return formation;
   }
 
   function removeZombie(id, { headshot = false } = {}) {
@@ -1012,6 +1016,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     const currentWave = zombieWaves.snapshot().wave;
+    for (const formation of zombieAnnexFormations.update(dt)) spawnAnnexFormationHostiles(formation);
     if (!zombieSectorBossSpawned && zombieProgression?.sectorsControlled > 0 && currentWave >= ZOMBIE_SECTOR_BOSS.firstWave) {
       const started = zombieSectorBossEncounter.start({ wave: currentWave, sectorControlled: true });
       if (started) {
