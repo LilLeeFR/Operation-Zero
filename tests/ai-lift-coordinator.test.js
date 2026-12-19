@@ -221,3 +221,14 @@ test('live Blacksite AI lift integration carries the rider and refreshes its pri
   assert.ok(!source.includes('agent.position.set(point.x, point.y, point.z)'));
   assert.ok(source.includes('APPROACH_LOWER_EXIT'));
 });
+
+test('Foundry map receives the second authored lift through shared map geometry and AI route graph', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const mapLiftSource = fs.readFileSync(new URL('../map-lift-system.js', import.meta.url), 'utf8');
+  assert.match(mapLiftSource, /id: 'foundry-maintenance-lift'[\s\S]*?mapId: 'foundry'/);
+  assert.match(source, /mapLiftSystem = includeMapIntel \? new MapLiftSystem\(activeMap\.id\) : null/);
+  assert.match(source, /const activeLift = mapLiftSystem\?\.lift/);
+  assert.match(source, /multiLevelNavigation = new MultiLevelNavigationGraph\(activeLift \? \[/);
+  assert.match(source, /buildRelayTerminal\(\); buildMapLift\(\);/);
+  assert.match(source, /aiConnectorSequencer\.start\(enemy\.agent, multiLevelNavigation/);
+});
