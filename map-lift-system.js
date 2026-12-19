@@ -1,5 +1,19 @@
 export const MAP_LIFTS = Object.freeze([
   Object.freeze({
+    id: 'foundry-maintenance-lift',
+    mapId: 'foundry',
+    name: 'FOUNDRY MAINTENANCE LIFT',
+    position: Object.freeze({ x: -22, z: 16 }),
+    width: 2.4,
+    depth: 2.4,
+    platformThickness: 0.3,
+    lowY: -0.05,
+    highY: 5.05,
+    upperLanding: Object.freeze({ x: -19.9, z: 16, y: 5.05, width: 3.8, depth: 2.6, thickness: 0.28 }),
+    travelSeconds: 5.2,
+    interactionRadius: 4,
+  }),
+  Object.freeze({
     id: 'blacksite-lab-lift',
     mapId: 'blacksite',
     name: 'LAB SERVICE LIFT',
