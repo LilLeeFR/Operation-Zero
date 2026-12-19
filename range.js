@@ -740,7 +740,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function applyReplayMapLiftState(timeMs) {
     if (!mapLiftSystem?.lift || !replayPlayback) return;
     const state = mapLiftSystem.setReplayState(replayPlayback.record.events || [], timeMs);
-    if (state) applyMapLiftVisualState(state.currentY, false);
+    if (state) {
+      multiLevelNavigation.update(mapLiftSystem.lift.id, { blocked: state.blocked });
+      applyMapLiftVisualState(state.currentY, false);
+    }
   }
 
   function buildMapControlConsole() {
