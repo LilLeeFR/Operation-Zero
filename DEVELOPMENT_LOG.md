@@ -1,5 +1,12 @@
 ## Stage 71 — persistent match history and career archive
 
+- Added `match-history.js` with validated record normalization, duplicate-ID handling, a 20-record cap and replay-reference validation. Save migration normalizes match history after replay history so deleted/expired replay IDs are cleared.
+- Standard completed modes and Zombies write one actual match record with mode, map, start/end timestamps, outcome, score, eliminations, deaths and earned XP. Zombies adds modifier, wave and survival time; the actual Quarantine Yard map ID is used. Replay ID is stored only when `storeMatchReplay` succeeds.
+- Added an accessible Match History menu with mode/search filters, detailed cards, empty and no-filter-result states, separate incomplete-exit count, and a guarded open-replay action that rechecks retention.
+- Incomplete exits are not recorded as completed matches. Automated verification: GitHub Actions run `50524385750`, Node.js 20 syntax validation and 395/395 tests passed.
+
+## Stage 71 — persistent match history and career archive
+
 - Added bounded, validated completed-match records for all nine modes, including map, timestamps, outcome, final score, kills, deaths, XP and optional saved replay reference.
 - Zombies records include the Quarantine Yard map ID, modifier, wave and survival time; completion guards prevent duplicate entries.
 - Incomplete exits remain in their separate profile counter and never appear as completed wins/losses or award completion XP/replay records.
