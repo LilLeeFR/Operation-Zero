@@ -1,3 +1,10 @@
+## 2.1.0 — Stage 21 Performance
+- Reduced AI line-of-sight allocations with scalar AABB intersection and reusable agent vectors.
+- Reused one combat target-candidate list per update and added squared-distance filtering.
+- Consolidated Zombies startup navigation rebuilding and throttled HUD DOM refresh while preserving frame-updated simulation.
+- Added read-only rolling frame/update/render-submission diagnostics and Three.js draw-call/triangle/geometry/texture counters.
+- Added `PERFORMANCE_REPORT.md`; real browser/GPU/device benchmarks remain deferred to Stage 22.
+
 ## 2.0.0 — Stage 20 Saving and Settings
 - Added last-known-good save backups, malformed/unsupported save preservation, automatic backup restoration and downloadable recovery source.
 - Kept save schema v3 and legacy migration while normalizing malformed nested collections and reporting failed storage writes.
