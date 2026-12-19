@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeObjectiveZones, normalizeObjectiveDeltaSeconds } from '../objective-validation.js';
+import { normalizeObjectiveZones, normalizeObjectiveDeltaSeconds, normalizeObjectiveDuration } from '../objective-validation.js';
 import { ObjectiveModeSystem, MAX_OBJECTIVE_TAGS } from '../objective-modes.js';
 
 test('objective zone overrides require unique IDs and finite coordinates', () => {
@@ -8,6 +8,7 @@ test('objective zone overrides require unique IDs and finite coordinates', () =>
   assert.equal(normalizeObjectiveZones([{ id: 'A', x: 1, z: 2 }, { id: 'A', x: 3, z: 4 }]), null);
   assert.equal(normalizeObjectiveZones([{ id: 'A', x: NaN, z: 2 }]), null);
   assert.equal(normalizeObjectiveZones([{ id: 'A', x: 1, z: Infinity }]), null);
+  assert.equal(normalizeObjectiveZones([{ id: 'A', x: Symbol('bad'), z: 0 }]), null);
   assert.equal(normalizeObjectiveZones([]), null);
   assert.equal(normalizeObjectiveZones(Array.from({ length: 17 }, (_, i) => ({ id: String(i), x: i, z: 0 }))), null);
 });
@@ -30,6 +31,9 @@ test('objective match duration and hardpoint rotation are finite and bounded', (
   assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: NaN }).duration, 240);
   assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: -5 }).duration, 240);
   assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: 9000 }).duration, 3600);
+  assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: Symbol('bad') }).duration, 240);
+  assert.equal(normalizeObjectiveDuration(30), 30);
+  assert.equal(normalizeObjectiveDuration(Symbol('bad')), 240);
   const hardpoint = new ObjectiveModeSystem({ mode: 'hardpoint' });
   assert.equal(hardpoint.rotationRemaining, 45);
 });

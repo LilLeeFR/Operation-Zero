@@ -32,8 +32,8 @@ export function normalizeObjectiveZones(zones, { maxZones = 16 } = {}) {
   for (const zone of zones) {
     if (!zone || typeof zone !== 'object' || Array.isArray(zone)) return null;
     const id = typeof zone.id === 'string' ? zone.id.trim().slice(0, 24) : '';
-    const x = Number(zone.x);
-    const z = Number(zone.z);
+    let x, z;
+    try { x = Number(zone.x); z = Number(zone.z); } catch { return null; }
     if (!id || ids.has(id) || !Number.isFinite(x) || !Number.isFinite(z)) return null;
     ids.add(id);
     const name = typeof zone.name === 'string' && zone.name.trim()
@@ -51,4 +51,11 @@ export function normalizeObjectiveDeltaSeconds(value, maxStep = 0.1) {
   if (!Number.isFinite(seconds) || seconds <= 0) return 0;
   if (!Number.isFinite(maximum) || maximum <= 0) maximum = 0.1;
   return Math.min(seconds, maximum);
+}
+
+export function normalizeObjectiveDuration(value, fallback = 240, maximum = 3600) {
+  let duration;
+  try { duration = Number(value); } catch { return fallback; }
+  if (!Number.isFinite(duration) || duration <= 0) return fallback;
+  return Math.min(duration, maximum);
 }
