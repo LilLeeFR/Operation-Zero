@@ -149,6 +149,7 @@ test('replay finalization bounds terminal actor frames and ignores invalid final
   recorder.start({ mode: 'tdm', mapId: 'arena' });
   recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 0, y: 0, z: 0 } }]);
   recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 1, y: 0, z: 0 } }]);
+  recorder.update(.05, [{ id: 'player', team: 'blue', position: { x: 1.5, y: 0, z: 0 } }]);
   const replay = recorder.finish({ outcome: 'draw' }, [{ id: 'player', team: 'blue', position: { x: 2, y: 0, z: 0 } }, { id: 'extra', team: 'red', position: { x: 3, y: 0, z: 0 } }]);
   assert.equal(replay.samples.length, 1);
   assert.equal(replay.samples[0][1].length, 1);
