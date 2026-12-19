@@ -102,10 +102,10 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
 
 test('game information panel reports the current verification stage accurately', () => {
   const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
-  assert.match(menu, /STAGE:<\/b> 43 Zombies Annex dynamic wave director and adaptive objective challenges/);
-  assert.match(menu, /148 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding/);
+  assert.match(menu, /STAGE:<\/b> 44 Zombies Annex operation-specific events and reward contracts/);
+  assert.match(menu, /154 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding/);
   assert.match(menu, /Easy, Normal and Hard difficulty is selectable in Settings/);
-  assert.match(menu, /148 automated tests passed/);
+  assert.match(menu, /154 automated tests passed/);
   assert.doesNotMatch(menu, /STAGE:<\/b> 22 Verification/);
 });
 
