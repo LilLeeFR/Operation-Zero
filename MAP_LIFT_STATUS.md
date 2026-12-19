@@ -3,14 +3,14 @@
 ## Implemented
 
 - Blacksite has a moving service platform inside the central laboratory, with lower and upper landings connected by a short elevated service walkway.
-- The platform is physically collidable. Its world collider follows the platform every update; the player and any AI agent standing on it are carried with the platform.
+- The platform is physically collidable. Its world collider follows the platform every update. A grounded player riding the platform is carried with it; movement pauses if the player is in the shaft but not riding or if any AI agent occupies the lift footprint, preventing actors from being trapped.
 - The platform uses contextual E/X call interaction from either landing. It moves at a bounded speed, rejects additional calls while travelling, and provides a visible status light.
-- AI navigation is refreshed as the platform changes elevation and when it reaches a landing. The platform remains a match-local system and resets to the lower landing.
-- Replay events record lift target changes. Replay seeking reconstructs the platform position from the recorded timeline and restores its dynamic collider.
+- AI navigation is refreshed when the platform crosses the ground-level clearance threshold. The upper landing is aligned with the lift platform and the laboratory roof has a matching open shaft for player clearance. The platform remains a match-local system and resets to the lower landing.
+- Replay events record lift target changes and blocked/unblocked transitions. Replay seeking reconstructs platform position while preserving pauses, then restores its dynamic collider and AI navigation state.
 
 ## Automated verification
 
-- Pure state tests cover lift availability, proximity, call states, upper/lower travel, invalid deltas, reset and replay reconstruction including mid-travel reversals.
+- Pure state tests cover lift availability, proximity, call states, upper/lower travel, invalid deltas, blocked pauses, reset and replay reconstruction including mid-travel reversals.
 - Live integration tests cover the platform collider, rider movement, AI navigation refresh, contextual input, event recording and replay restoration.
 
 ## Remaining runtime checks
