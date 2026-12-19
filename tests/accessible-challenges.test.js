@@ -41,7 +41,7 @@ test('challenge HUD only rebuilds when challenge data changes and never live-ann
 
 test('challenge completion is announced as a meaningful event rather than continuous progress narration', () => {
   const range = read('range.js');
-  assert.match(range, /combatFeed\.announce\('CHALLENGE COMPLETE', challenge\.title \+ ' · '\+ challenge\.xp \+ ' XP'/);
+  assert.match(range, /combatFeed\.announce\('CHALLENGE COMPLETE', challenge\.title \+ ' · +' \+ challenge\.xp \+ ' XP'/);
   assert.match(range, /if \(completed\.length\) renderZombiesHud\(\)/);
   assert.match(read('index.html'), /id="zombies-warning" role="status" aria-live="polite"/);
 });
