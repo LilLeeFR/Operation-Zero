@@ -2511,6 +2511,22 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     objectiveMarkerGroup.visible = false;
   }
 
+  function clearCombatRuntimeActors() {
+    respawnTimers.clear();
+    pendingPlayerShot = null;
+    mouseFire = false;
+    mouseAim = false;
+    keyboardReload = false;
+    keyboardSwitch = false;
+    keyboardTactical = false;
+    keyboardLethal = false;
+    keyboardInteract = false;
+    aiSystem?.dispose();
+    aiSystem = null;
+    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
+    enemies.clear();
+  }
+
   function clearObjectiveTagMeshes() {
     for (const mesh of objectiveTagMeshes.values()) {
       scene.remove(mesh);
@@ -2754,10 +2770,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (gunGame) weaponSystem.selectWeapon(gunGame.weapon('player'), { resetAmmo: true });
     playerAlive = true;
     roundIntermission = 0;
-    aiSystem?.dispose();
-    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
-    enemies.clear();
-    respawnTimers.clear();
+    clearCombatRuntimeActors();
     botRecords.clear();
     aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
     objectiveSystem = OBJECTIVE_DEFINITIONS[activeMode]
@@ -3040,14 +3053,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     replayRecorder.cancel();
     const wave = zombieWaves?.snapshot?.().wave || 1;
     zombieWaves?.end();
-    respawnTimers.clear();
-    pendingPlayerShot = null;
-    mouseFire = false; mouseAim = false;
-    keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
-    aiSystem?.dispose();
-    aiSystem = null;
-    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
-    enemies.clear();
+    clearCombatRuntimeActors();
     clearZombies();
     clearObjectiveTagMeshes();
     clearObjectiveMarkers();
@@ -3091,10 +3097,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = false;
     // A terminal match must not leave delayed bot respawns or queued player shots
     // alive to leak into the results screen or a later rematch.
-    respawnTimers.clear();
-    pendingPlayerShot = null;
-    mouseFire = false;
-    keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
+    clearCombatRuntimeActors();
     clearObjectiveTagMeshes();
     objectiveMarkerGroup.visible = false;
     player.stop();
