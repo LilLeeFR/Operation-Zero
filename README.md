@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 54 — dynamic weather and environmental atmosphere. GitHub Actions run [50447221753](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447221753) passed Node.js 20 syntax validation and all 224 automated tests (224 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 55 — environmental destruction and persistent damage states. GitHub Actions run [50447542711](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447542711) passed Node.js 20 syntax validation and all 231 automated tests (231 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -23,6 +23,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Skippable match-ending cinematics reconstructed from actual recorded match samples, with mode-specific titles, orbiting cameras, character animation, audio transitions and saved results
 - Interactive 3D training stations with movement, camera, controller, interface and objective lessons; saved completion and individual lesson replay
 - Deterministic per-map dynamic weather with transitions, clouds, rain, heavy rain, fog, thunderstorms, snow on suitable maps, wet materials, puddle sheen and weather ambience
+- Breakable environmental crates, glass panels, light fixtures and barriers with visible damage stages, debris, collision/navigation cleanup and match-scoped reset
 - Unlockable Records Annex tactical operation board with four playable objective variants, live objective scaling, keyboard/Xbox selection and persistent variant career statistics
 - Multi-phase Containment Recovery operation chain requiring live Annex upgrades, completed recovery contracts and hostile eliminations; repeat runs scale objectives/rewards and persist per-variant career totals
 - Dynamic Records Annex containment surges with warning/active/cooldown phases, marked vent hazard, player exposure damage, temporary hostile speed pressure and survival rewards; persistent surge career statistics
