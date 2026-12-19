@@ -15,7 +15,7 @@ The map discovery test suite covers all ten map records, unique IDs, proximity b
 
 ## Verification status
 
-GitHub Actions run [50531965135](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531965135) passed Node.js 20 syntax validation and 453/453 automated tests before the final Player Profile archive assertions were added. The next run must verify the final Stage 80 source and test state before Stage 80 is marked complete.
+GitHub Actions run [50532073807](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532073807) passed Node.js 20 syntax validation and 459/459 automated tests, including Player Profile archive, migration, persistence and interaction integration coverage. Source changes are committed; browser/device verification remains outstanding.
 
 ## Remaining runtime checks
 
