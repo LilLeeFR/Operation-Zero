@@ -1029,7 +1029,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
-        const pointsMultiplier = zombieMatchModifier.rewardMultiplier || 1;
+        const pointsMultiplier = (zombieMatchModifier.rewardMultiplier || 1) * zombieAnnexWaveDirector.rewardMultiplier;
         if (pointsMultiplier > 1 && bonus?.amount) zombieProgression?.award(bonus.amount * (pointsMultiplier - 1), 'modifier-bonus');
         applyZombieChallengeEvent('wave');
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
