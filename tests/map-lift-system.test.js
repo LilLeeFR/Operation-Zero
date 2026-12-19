@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MAP_LIFTS, MapLiftSystem } from '../map-lift-system.js';
+import { MAP_LIFTS, MapLiftSystem, isInsideLiftFootprint, isOnLiftPlatform } from '../map-lift-system.js';
 
 test('Blacksite and Foundry expose distinct authored lifts with aligned upper landings', () => {
   const lift = new MapLiftSystem('blacksite');
@@ -219,4 +219,47 @@ test('map-specific lift instances never share travel, occupancy or reset state',
   foundry.reset();
   assert.equal(foundry.snapshot().atBottom, true);
   assert.equal(blacksite.snapshot().atBottom, true);
+});
+
+test('both authored lift upper landings meet the platform edge with usable lateral overlap', () => {
+  for (const lift of MAP_LIFTS) {
+    const platformLeft = lift.position.x - lift.width / 2;
+    const platformRight = lift.position.x + lift.width / 2;
+    const landingLeft = lift.upperLanding.x - lift.upperLanding.width / 2;
+    const landingRight = lift.upperLanding.x + lift.upperLanding.width / 2;
+    const xGap = Math.min(
+      Math.abs(platformLeft - landingRight),
+      Math.abs(platformRight - landingLeft),
+    );
+    const zOverlap = Math.min(
+      lift.position.z + lift.depth / 2,
+      lift.upperLanding.z + lift.upperLanding.depth / 2,
+    ) - Math.max(
+      lift.position.z - lift.depth / 2,
+      lift.upperLanding.z - lift.upperLanding.depth / 2,
+    );
+    assert.ok(xGap <= 0.001, lift.id);
+    assert.ok(zOverlap >= lift.depth - 0.001, lift.id);
+    assert.equal(lift.upperLanding.y, lift.highY);
+  }
+});
+
+test('lift occupancy clearance includes nearby shaft actors but rider support requires the platform surface', () => {
+  const lift = new MapLiftSystem('foundry').lift;
+  const edgePoint = { x: lift.position.x + lift.width / 2 - 0.02, z: lift.position.z };
+  const outsidePlatform = { x: lift.position.x + lift.width / 2 + 0.08, z: lift.position.z };
+  assert.equal(isInsideLiftFootprint(lift, edgePoint, 0.12), true);
+  assert.equal(isOnLiftPlatform(lift, edgePoint, 0.08), true);
+  assert.equal(isInsideLiftFootprint(lift, outsidePlatform, 0.12), true);
+  assert.equal(isOnLiftPlatform(lift, outsidePlatform, 0.08), false);
+  assert.equal(isInsideLiftFootprint(lift, { x: Infinity, z: 8 }, 0.12), false);
+  assert.equal(isOnLiftPlatform(null, edgePoint), false);
+  assert.equal(isInsideLiftFootprint(null, edgePoint), false);
+});
+
+test('live lift occupancy uses full shaft clearance and carries only supported platform riders', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.ok(range.includes("isInsideLiftFootprint(mapLiftSystem?.lift, position, 0.12)"));
+  assert.ok(range.includes("isOnLiftPlatform(mapLiftSystem?.lift, position, 0.08)"));
+  assert.ok(range.includes('playerInside && isOnMapLiftPlatform(player.position) && player.grounded'));
 });
