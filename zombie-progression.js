@@ -555,7 +555,7 @@ export function recordZombieMatch(save, result = {}) {
     secretPointsEarned: number(result.secretPointsEarned),
     sectorsUnlocked: number(result.sectorsUnlocked),
     sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), annexUpgradesPurchased: number(result.annexUpgradesPurchased), annexContractsCompleted: number(result.annexContractsCompleted), annexContractPoints: number(result.annexContractPoints), annexMissionsCompleted: number(result.annexMissionsCompleted),
-    annexOperationsStarted: number(result.annexOperationsStarted), annexOperationsCompleted: number(result.annexOperationsCompleted), annexOperationPoints: number(result.annexOperationPoints), annexOperationVariantId: getZombieAnnexOperationVariant(result.annexOperationVariantId).id, annexOperationVariants: result.annexOperationVariants && typeof result.annexOperationVariants === 'object' && !Array.isArray(result.annexOperationVariants) ? Object.fromEntries(Object.entries(result.annexOperationVariants).filter(([id]) => ZOMBIE_ANNEX_OPERATION_VARIANTS.some(variant => variant.id === id)).map(([id, count]) => [id, number(count)])) : {},
+    annexOperationsStarted: number(result.annexOperationsStarted), annexOperationsCompleted: number(result.annexOperationsCompleted), annexOperationPoints: number(result.annexOperationPoints), annexOperationVariantId: getZombieAnnexOperationVariant(result.annexOperationVariantId).id, annexSurgesCompleted: number(result.annexSurgesCompleted), annexSurgeExposureDamage: number(result.annexSurgeExposureDamage), annexSurgePoints: number(result.annexSurgePoints), annexOperationVariants: result.annexOperationVariants && typeof result.annexOperationVariants === 'object' && !Array.isArray(result.annexOperationVariants) ? Object.fromEntries(Object.entries(result.annexOperationVariants).filter(([id]) => ZOMBIE_ANNEX_OPERATION_VARIANTS.some(variant => variant.id === id)).map(([id, count]) => [id, number(count)])) : {},
     annexMissionVariants: result.annexMissionVariants && typeof result.annexMissionVariants === 'object' && !Array.isArray(result.annexMissionVariants) ? Object.fromEntries(Object.entries(result.annexMissionVariants).filter(([id]) => ZOMBIE_ANNEX_OPERATION_VARIANTS.some(variant => variant.id === id)).map(([id, count]) => [id, number(count)])) : {}, annexMissionPoints: number(result.annexMissionPoints), annexMasteryRewards: number(result.annexMasteryRewards), annexEliteCycles: number(result.annexEliteCycles), annexElitePoints: number(result.annexElitePoints), annexMasteryCosmetics: number(result.annexMasteryCosmetics), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
     sectorsControlled: number(result.sectorsControlled), sectorControlPoints: number(result.sectorControlPoints),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
@@ -588,6 +588,9 @@ export function recordZombieMatch(save, result = {}) {
   stats.annexOperationsStarted = number(stats.annexOperationsStarted) + record.annexOperationsStarted;
   stats.annexOperationsCompleted = number(stats.annexOperationsCompleted) + record.annexOperationsCompleted;
   stats.annexOperationPoints = number(stats.annexOperationPoints) + record.annexOperationPoints;
+  stats.annexSurgesCompleted = number(stats.annexSurgesCompleted) + record.annexSurgesCompleted;
+  stats.annexSurgeExposureDamage = number(stats.annexSurgeExposureDamage) + record.annexSurgeExposureDamage;
+  stats.annexSurgePoints = number(stats.annexSurgePoints) + record.annexSurgePoints;
   stats.annexOperationVariants ||= {};
   for (const [id, count] of Object.entries(record.annexOperationVariants)) stats.annexOperationVariants[id] = number(stats.annexOperationVariants[id]) + count;
   stats.annexMissionVariants ||= {};
@@ -622,6 +625,9 @@ export function recordZombieMatch(save, result = {}) {
   totals.annexOperationsStarted = number(totals.annexOperationsStarted) + record.annexOperationsStarted;
   totals.annexOperationsCompleted = number(totals.annexOperationsCompleted) + record.annexOperationsCompleted;
   totals.annexOperationPoints = number(totals.annexOperationPoints) + record.annexOperationPoints;
+  totals.annexSurgesCompleted = number(totals.annexSurgesCompleted) + record.annexSurgesCompleted;
+  totals.annexSurgeExposureDamage = number(totals.annexSurgeExposureDamage) + record.annexSurgeExposureDamage;
+  totals.annexSurgePoints = number(totals.annexSurgePoints) + record.annexSurgePoints;
   totals.annexOperationVariants ||= {};
   for (const [id, count] of Object.entries(record.annexOperationVariants)) totals.annexOperationVariants[id] = number(totals.annexOperationVariants[id]) + count;
   totals.annexMissionVariants ||= {};
