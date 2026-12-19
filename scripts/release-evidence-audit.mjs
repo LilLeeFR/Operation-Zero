@@ -29,12 +29,9 @@ for (const path of tracked) {
   const bytes = await readFile(path);
   files.push({ path, sha256: createHash('sha256').update(bytes).digest('hex'), size: bytes.byteLength });
 }
-const sourceManifest = {
-  schemaVersion: 1,
-  sourceCommit: process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-  files,
-};
-const manifestCheck = inspectArtifactManifest(sourceManifest, requiredPaths);
+const sourceCommit = process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const sourceManifest = { schemaVersion: 1, sourceCommit, files };
+const manifestCheck = inspectSourceManifest(sourceManifest, sourceCommit, requiredPaths);
 assert.equal(manifestCheck.status, 'passed', 'Tracked source manifest failed: ' + manifestCheck.detail);
 
 let archive = null;
