@@ -85,6 +85,8 @@ jobs:
             ${{ env.ARCHIVE }}.sha256
             Browser-QA-${{ env.VERSION }}.json
             Browser-QA-Production-${{ env.VERSION }}.json
+            browser-qa-failure.png
+            browser-qa-production-failure.png
             RELEASE-METADATA-${{ env.VERSION }}.txt
           if-no-files-found: error
           retention-days: 90
