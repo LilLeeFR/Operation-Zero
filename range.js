@@ -31,7 +31,7 @@ import { HarborCraneSystem } from './harbor-crane-system.js';
 import { MapMachinerySystem } from './map-machinery-system.js';
 import { RelayTerminalSystem } from './relay-terminal-system.js';
 import { MapLiftSystem } from './map-lift-system.js';
-import { AILiftCoordinator } from './ai-lift-coordinator.js';
+import { AILiftCoordinator, AI_LIFT_STATES } from './ai-lift-coordinator.js';
 import { MultiLevelNavigationGraph } from './multi-level-navigation.js';
 import { AIConnectorTraversalSequencer } from './ai-connector-traversal.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
@@ -708,7 +708,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           return { status: coordinatorResult.state === 'complete' ? 'complete' : 'active', coordinatorResult };
         },
         reset: agent => aiLiftCoordinator.reset(agent),
-        safeToReplan: agent => aiLiftCoordinator.riderId !== agent.id && !isInsideMapLiftFootprint(agent.position),
+        safeToReplan: agent => aiLiftCoordinator.riderId !== agent.id && !isInsideMapLiftFootprint(agent.position) &&
+          [AI_LIFT_STATES.APPROACH_LOWER, AI_LIFT_STATES.WAIT_LOWER].includes(aiLiftCoordinator.state),
       };
       if (!aiConnectorSequencer.start(enemy.agent, multiLevelNavigation,
         new Map([[mapLiftSystem.lift.id, liftAdapter]]), 'lower', 'upper')) return;
