@@ -7,7 +7,7 @@ test('Floodgate and Blacksite have distinct authored access mechanisms', () => {
   assert.equal(MAP_ACCESS_MECHANISMS.length, 2);
   assert.equal(MAP_ACCESS_MECHANISMS[0].id, 'floodgate-canal-gate');
   assert.equal(MAP_ACCESS_MECHANISMS[1].id, 'blacksite-security-door');
-  assert.equal(MAP_ACCESS_MECHANISMS[1].position.z, 5.2);
+  assert.equal(MAP_ACCESS_MECHANISMS[1].position.z, 5.3);
   assert.equal(MAP_ACCESS_MECHANISMS[0].openOffsetY, -3.85);
   assert.equal(MAP_ACCESS_MECHANISMS[1].openOffsetY, 3.5);
   assert.equal(MAP_ACCESS_MECHANISMS[1].width, 4.8);
@@ -37,7 +37,7 @@ test('invalid access state requests are rejected without changing the gate', () 
 
 test('gate threshold occupancy detects players and AI agents without false positives', () => {
   assert.equal(isAccessThresholdOccupied([{ x: 0, z: 0 }]), true);
-  assert.equal(isAccessThresholdOccupied([{ x: 0, z: 5.2 }], { centerX: 0, centerZ: 5.2, halfWidth: 2.55, halfDepth: 0.72 }), true);
+  assert.equal(isAccessThresholdOccupied([{ x: 0, z: 5.3 }], { centerX: 0, centerZ: 5.3, halfWidth: 2.55, halfDepth: 0.72 }), true);
   assert.equal(isAccessThresholdOccupied([{ x: 6.2, z: 0 }, { x: 0, z: 0.8 }]), false);
   assert.equal(isAccessThresholdOccupied([{ x: NaN, z: 0 }, null, { x: 7, z: 1 }]), false);
   assert.equal(isAccessThresholdOccupied(null), false);
