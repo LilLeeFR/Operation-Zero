@@ -702,20 +702,24 @@ function closeResetConfirmation(confirmed) {
 }
 
 function projectCodeHtml() {
-  return `<section class="project-code">
+  return `<section class="project-code" aria-labelledby="project-code-heading">
+    <h2 id="project-code-heading">GAME CODE VIEWER</h2>
     <p>Browse, copy, or download individual source files. Export the complete source tree as a ZIP archive or as one text file.</p>
-    <label for="project-file-select">PROJECT FILE</label>
-    <select id="project-file-select" aria-label="Choose a project source file">
-      ${PROJECT_FILES.map(file => `<option value="${file}">${file}</option>`).join('')}
-    </select>
-    <textarea id="project-file-content" rows="18" spellcheck="false" readonly aria-label="Selected source file contents">Loading project source…</textarea>
-    <div class="project-code-actions">
+    <div class="project-code-file-picker" role="group" aria-label="Project source file selection">
+      <label for="project-file-select">PROJECT FILE</label>
+      <select id="project-file-select" aria-label="Choose a project source file">
+        ${PROJECT_FILES.map(file => `<option value="${file}">${file}</option>`).join('')}
+      </select>
+    </div>
+    <label class="sr-only" for="project-file-content">Selected source file contents</label>
+    <textarea id="project-file-content" rows="18" spellcheck="false" readonly aria-label="Selected source file contents" aria-describedby="project-export-status">Loading project source…</textarea>
+    <div class="project-code-actions" role="group" aria-label="Source code copy and export actions">
       <button class="btn" id="project-copy-file" type="button">COPY SELECTED FILE</button>
       <button class="btn" id="project-download-file" type="button">DOWNLOAD SELECTED FILE</button>
       <button class="btn" id="project-download-zip" type="button">DOWNLOAD COMPLETE PROJECT ZIP</button>
       <button class="btn" id="project-copy-all" type="button">COPY ALL GAME CODE</button>
     </div>
-    <p id="project-export-status" role="status" aria-live="polite">Preparing source files…</p>
+    <p id="project-export-status" role="status" aria-live="polite" aria-atomic="true">Preparing source files…</p>
   </section>`;
 }
 
