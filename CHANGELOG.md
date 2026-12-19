@@ -1,3 +1,8 @@
+## Stage 89 — multi-connector AI traversal sequencing ✔
+- Added adapter-based multi-hop AI connector execution, safe replanning, blocked-route recovery and lifecycle cleanup.
+- Integrated Blacksite lift traversal through the sequencer while preserving existing lift safety and flat-navigation fallback.
+- Added automated sequencer and live integration coverage. GitHub Actions [50538207946](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538207946) passed 528/528 tests and syntax validation.
+
 ## Stage 88 — reusable multi-level AI navigation ✔
 - Added a reusable connector graph for lifts, stairs, ramps and other authored level transitions, including multi-hop route planning and safe staging lookup.
 - Integrated Blacksite's service lift with dynamic obstruction and replay synchronization while preserving flat navigation elsewhere.
