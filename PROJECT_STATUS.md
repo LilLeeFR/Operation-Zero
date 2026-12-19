@@ -1,3 +1,9 @@
+## Stage 91 — cross-map connector lifecycle (complete)
+- Map rebuilds now reset the active AI connector sequencer/adapter, restore the previous AI state and clear its external movement goal, and reset the outgoing lift before map geometry and colliders are replaced.
+- Added cross-map regression tests proving Blacksite and Foundry lifts do not share movement or blocked state, replay events are filtered by unique connector ID, and maps without a lift do not reconstruct lift state.
+- Verification: GitHub Actions [50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866) passed syntax validation and 533/533 automated tests.
+- Browser-driven map changes during active lift approach, waiting, riding and replay remain unverified.
+
 ## Stage 90 — second authored vertical AI connector (complete)
 - Added the Foundry Maintenance Lift as a second physical vertical connector, separate from Blacksite's Lab Service Lift.
 - Authored its Foundry service-bay position, platform dimensions, shaft height, travel speed, upper landing and interaction radius. Shared map construction creates the platform, shaft rails, landing, call panels and status light; the moving platform collider is updated during travel.
