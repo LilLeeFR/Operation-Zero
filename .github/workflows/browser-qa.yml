@@ -54,6 +54,8 @@ jobs:
           path: |
             browser-qa-report.json
             browser-qa-production-report.json
+            browser-qa-failure.png
+            browser-qa-production-failure.png
             /tmp/operation-zero-http.log
           if-no-files-found: warn
           retention-days: 14
