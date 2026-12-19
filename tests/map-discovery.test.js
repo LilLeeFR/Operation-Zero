@@ -54,6 +54,8 @@ test('map discovery terminals, contextual prompts and input paths are integrated
   assert.match(range, /gameplayInput\.pressed\.reload\);/);
   assert.match(range, /includeMapIntel: false/);
   assert.match(range, /writeSave\(save\)/);
+  const collectStart = range.indexOf('function collectMapDiscovery');
+  assert.ok(range.indexOf('if (!writeSave(save))', collectStart) < range.indexOf('mapDiscoverySystem.collect(id)', collectStart));
   assert.match(saves, /normalizeMapDiscoveries\(data\.profile\.mapIntelFound\)/);
   assert.match(html, /id="map-intel-interaction"/);
 });
