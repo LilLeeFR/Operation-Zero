@@ -436,3 +436,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Applied bounded health, movement-speed and damage scaling plus formation-specific kill reward multipliers using existing Zombie archetypes and AI systems.
 - Persisted formations triggered/cleared, formation hostiles eliminated and bonus points in match history, modifier career records and lifetime Zombies career totals; displayed them in Zombies Career.
 - GitHub Actions run 50442029756 passed Node.js 20 syntax validation and 142/142 tests (0 failed).
+
+
+## Stage 43 — Zombies Annex dynamic wave director and adaptive objective challenges
+- Added a stateful wave director that reacts to containment surge state, operation-chain sweep phase and cleared Annex formations.
+- Adjusted real ZombieWaveSystem spawn interval, concurrent alive limit and pending hostile count, with bounded pressure/reward profiles.
+- Added adaptive Annex elimination challenges, completion rewards and expired-challenge accounting; challenge progress is driven by actual Annex hostile eliminations.
+- Persisted adaptive event counts, extra hostiles, challenge completions/expirations and reward points in match history, modifier career records and lifetime Zombies career totals.
+- GitHub Actions run 50442314548 passed Node.js 20 syntax validation and 148/148 tests (0 failed).
