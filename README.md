@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 60 — gameplay accessibility and input consistency. GitHub Actions run [50518257219](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518257219) passed Node.js 20 syntax validation and all 265 automated tests (265 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 61 — accessible in-game objective and event feedback. GitHub Actions run [50518532987](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518532987) passed Node.js 20 syntax validation and all 270 automated tests (270 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
