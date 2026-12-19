@@ -1,3 +1,9 @@
+## Stage 19 — HUD and interface
+- V8 syntax parsing passed for `ui-system.js`, `range.js`, `menu.js` and `checkpoint.js` after module syntax normalization.
+- Isolated `CombatFeed` tests passed for bounded feed length, safe text insertion, allowed tone values, expiry by delta time, announcement visibility/expiry and full cleanup.
+- Static checks passed for all ten deployment labels, player and AI elimination feed hooks, Zombie special/Warden/wave announcements, correct King of the Hill mode key, targeted live-region behavior, responsive/reduced-motion styles and unique HTML IDs.
+- Browser visual layout, actual screen-reader behavior, controller-only interaction, browser compatibility and live-host deployment were not tested; defer these to Stage 22.
+
 ## Stage 18 — Audio
 - V8 syntax parsing passed for `audio-system.js`, `main.js`, `menu.js`, `range.js`, `scene.js`, `saves.js` and `checkpoint.js`.
 - Mock-Web-Audio tests passed for context construction/unlock, ambient oscillators, all 31 one-shot sound presets and all eight weapon-specific firing profiles. A separate no-AudioContext test confirmed unlock/play return safely without throwing.
