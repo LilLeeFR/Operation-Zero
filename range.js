@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createWorld } from './rosie/roseblox.js';
 import { WeaponSystem } from './weapon-system.js';
 import { AISystem, AINavigationGrid, AI_STATES, selectEnemyTarget } from './ai-system.js';
-import { AIObjectiveCoordinator } from './ai-coordination.js';
+import { AIObjectiveCoordinator, buildObjectiveTargets } from './ai-coordination.js';
 import { loadSave, writeSave } from './saves.js';
 import { recordMatchHistory } from './match-history.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
@@ -3211,18 +3211,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       } else respawnTimers.set(id, next);
     }
     if (objectiveSystem && enemies.size) {
-      let objectiveTargets = [];
-      if (objectiveSystem.mode === 'kill-confirmed') {
-        objectiveTargets = objectiveSystem.tags.map(tag => ({
-          id: 'tag-' + tag.id,
-          team: tag.team,
-          position: tag.position,
-        }));
-      } else if (objectiveSystem.mode === 'hardpoint' || objectiveSystem.mode === 'king-of-hill') {
-        if (objectiveSystem.activeZone) objectiveTargets = [objectiveSystem.activeZone];
-      } else {
-        objectiveTargets = objectiveSystem.definition.zones;
-      }
+      const objectiveTargets = buildObjectiveTargets(objectiveSystem.mode, objectiveSystem);
       const assignments = aiObjectiveCoordinator.assign(
         [...enemies.values()].map(enemy => enemy.agent),
         objectiveTargets,
