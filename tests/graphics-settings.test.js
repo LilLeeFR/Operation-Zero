@@ -20,8 +20,8 @@ function makeStorage(seed = {}) {
 }
 
 test('graphics settings reject unknown quality values and return independent defaults', () => {
-  assert.deepEqual(normalizeGraphicsSettings({ quality: 'ultra' }), { quality: 'high', hudScale: 1 });
-  assert.deepEqual(normalizeGraphicsSettings(null), { quality: 'high', hudScale: 1 });
+  assert.deepEqual(normalizeGraphicsSettings({ quality: 'ultra' }), { quality: 'high', hudScale: 1, weatherEffects: true, weatherIntensity: 1 });
+  assert.deepEqual(normalizeGraphicsSettings(null), { quality: 'high', hudScale: 1, weatherEffects: true, weatherIntensity: 1 });
   assert.ok(Object.isFrozen(DEFAULT_GRAPHICS_SETTINGS));
   const first = getGraphicsSettings();
   first.quality = 'low';
@@ -31,10 +31,10 @@ test('graphics settings reject unknown quality values and return independent def
 test('graphics settings recover safely from malformed or inaccessible storage', () => {
   assert.deepEqual(loadGraphicsSettings(makeStorage({
     'operation-zero-graphics-settings': '{bad-json',
-  })), { quality: 'high', hudScale: 1 });
+  })), { quality: 'high', hudScale: 1, weatherEffects: true, weatherIntensity: 1 });
   assert.deepEqual(loadGraphicsSettings({
     getItem() { throw new Error('storage blocked'); },
-  }), { quality: 'high', hudScale: 1 });
+  }), { quality: 'high', hudScale: 1, weatherEffects: true, weatherIntensity: 1 });
 });
 
 test('graphics setting changes notify subscribers with isolated snapshots', () => {
@@ -43,11 +43,11 @@ test('graphics setting changes notify subscribers with isolated snapshots', () =
   const unsubscribe = onGraphicsSettingsChange(settings => received.push(settings));
   try {
     const changed = setGraphicsSetting('quality', 'balanced', storage);
-    assert.deepEqual(changed, { quality: 'balanced', hudScale: 1 });
-    assert.deepEqual(received, [{ quality: 'balanced', hudScale: 1 }]);
+    assert.deepEqual(changed, { quality: 'balanced', hudScale: 1, weatherEffects: true, weatherIntensity: 1 });
+    assert.deepEqual(received, [{ quality: 'balanced', hudScale: 1, weatherEffects: true, weatherIntensity: 1 }]);
     received[0].quality = 'low';
     assert.equal(getGraphicsSettings().quality, 'balanced');
-    assert.deepEqual(JSON.parse(storage.getItem('operation-zero-graphics-settings')), { quality: 'balanced', hudScale: 1 });
+    assert.deepEqual(JSON.parse(storage.getItem('operation-zero-graphics-settings')), { quality: 'balanced', hudScale: 1, weatherEffects: true, weatherIntensity: 1 });
   } finally {
     unsubscribe();
   }
