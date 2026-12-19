@@ -77,16 +77,20 @@ export function loadAccessibilitySettings(storage) {
 }
 
 let accessibility = loadAccessibilitySettings();
+let accessibilitySaveSucceeded = false;
 const accessibilityListeners = new Set();
 export function getAccessibilitySettings() { return { ...accessibility }; }
 export function setAccessibilitySetting(name, value, storage) {
   if (!Object.hasOwn(DEFAULT_ACCESSIBILITY_SETTINGS, name)) return getAccessibilitySettings();
   accessibility = normalizeAccessibilitySettings({ ...accessibility, [name]: value });
-  try { storage ??= globalThis.localStorage; storage?.setItem(ACCESSIBILITY_KEY, JSON.stringify(accessibility)); } catch {}
+  accessibilitySaveSucceeded = false;
+  try { storage ??= globalThis.localStorage; if (storage?.setItem) { storage.setItem(ACCESSIBILITY_KEY, JSON.stringify(accessibility)); accessibilitySaveSucceeded = true; } } catch {}
   applyAccessibilitySettings(accessibility);
   for (const listener of accessibilityListeners) listener(getAccessibilitySettings());
   return getAccessibilitySettings();
 }
+
+export function getAccessibilitySaveStatus() { return accessibilitySaveSucceeded; }
 export function onAccessibilitySettingsChange(listener) {
   if (typeof listener !== 'function') return () => {};
   accessibilityListeners.add(listener);
