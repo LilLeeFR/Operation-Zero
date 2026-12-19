@@ -52,3 +52,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - Completed connector routes release live agent, graph and adapter references; the completed route snapshot retains final level and route-step information without retaining runtime systems.
 - Blacksite and Foundry graph tests confirm that only the active map's connector adapter is selected. A connector-free graph cannot start traversal.
 - GitHub Actions [50539267393](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539267393) passed syntax validation and 535/535 tests.
+
+## Stage 94 — graph mutation safety
+
+- Multi-level graph updates now advance revisions for routing cost and direction changes, in addition to connector availability, endpoints and landing coordinates. This ensures the sequencer can observe changed route topology/cost.
+- Malformed connector definitions and updates are rejected without changing graph state. Connector definitions and endpoint points remain immutable.
+- GitHub Actions [50539432437](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539432437) passed syntax validation and 538/538 tests.
