@@ -53,9 +53,9 @@ function profileHtml() {
 const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space jump · Esc pause. Xbox-compatible Gamepad API input is available in this build.<br><br>
 <b>MODES:</b> Free-for-All, Team Deathmatch, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game, Zombies.<br><br>
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
-<b>AI DIFFICULTY:</b> Recruit, Regular, Hardened, Veteran and Elite are planned for later stages.<br><br>
+<b>AI:</b> All match opponents are computer-controlled. Difficulty selection and advanced tactics remain unfinished.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 16 implementation · <b>VERIFICATION:</b> final QA deferred to Stage 22`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 19 UI polish · <b>VERIFICATION:</b> browser, controller and gameplay QA deferred to Stage 22`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -72,7 +72,7 @@ function settingsHtml() {
     return `<button class="remap-btn" type="button" data-remap="${action}">${label}: ${BUTTON_NAMES[index] || `BUTTON ${index}`} · REMAP</button>`;
   }).join('');
   return `<div class="controller-settings">
-    <p class="note">STAGE 18 · AUDIO AND CONTROLLER CONFIGURATION</p>
+    <p class="note">STAGE 19 · AUDIO AND CONTROLLER CONFIGURATION</p>
     <h3>AUDIO MIXER</h3>
     <p>Procedural gameplay sounds and low-level environmental ambience. Audio begins after your first click or key press.</p>
     <div class="setting-row"><label for="audio-master">MASTER VOLUME</label><input id="audio-master" type="range" min="0" max="1" step="0.05" value="${audio.master}"><output id="audio-master-value" class="setting-value">${Math.round(audio.master * 100)}%</output></div>
@@ -280,8 +280,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v1.8.0 · STAGE 18 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v1.8.0 · STAGE 18 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v1.9.0 · STAGE 19 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v1.9.0 · STAGE 19 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
