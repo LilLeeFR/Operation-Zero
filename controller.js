@@ -71,6 +71,7 @@ export class GamepadController {
         this.gamepad = null;
         this.state = this.emptyState();
         this.previousButtons = [];
+        this.cancelRemap();
         this.setInputSource('keyboard');
         this.emit('connection', { connected: false, id: event.gamepad.id });
       }
@@ -202,6 +203,7 @@ export class GamepadController {
       this.gamepad = null;
       this.state = this.emptyState();
       this.previousButtons = [];
+      this.cancelRemap();
       // Keep the visible prompts and navigation mode in sync even when the
       // browser misses a gamepaddisconnected event and polling detects it.
       this.setInputSource('keyboard');
