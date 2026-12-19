@@ -70,3 +70,9 @@
 - Shaft occupancy includes a 0.12-unit safety margin; platform rider support uses an inset surface to avoid carrying actors who are merely near the platform.
 - Both upper landings meet the platform edge, overlap across the full platform depth and match the lift's upper travel height.
 - GitHub Actions [50539776657](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539776657) passed syntax validation and 543/543 tests.
+
+## Stage 97 — lift replay reconstruction integrity
+
+- Replay state reconstruction now processes valid events in chronological order regardless of source array ordering.
+- Events for another map's lift and malformed block/target payloads are ignored.
+- Added reverse-seek and event-isolation coverage. GitHub Actions [50539922650](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539922650) passed 545/545 tests.
