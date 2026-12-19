@@ -2,13 +2,14 @@ export const AI_LIFT_STATES = Object.freeze({
   IDLE: 'idle',
   APPROACH_LOWER: 'approach-lower',
   WAIT_LOWER: 'wait-lower',
-  APPROACH_LOWER_EXIT: 'approach-lower-exit',
   APPROACH_PLATFORM: 'approach-platform',
   RIDING_UP: 'riding-up',
   APPROACH_UPPER: 'approach-upper',
   UPPER_DWELL: 'upper-dwell',
+  WAIT_UPPER: 'wait-upper',
   APPROACH_UPPER_PLATFORM: 'approach-upper-platform',
   RIDING_DOWN: 'riding-down',
+  APPROACH_LOWER_EXIT: 'approach-lower-exit',
   COMPLETE: 'complete',
 });
 
@@ -49,7 +50,7 @@ export class AILiftCoordinator {
 
   upperLandingPoint(liftSystem) {
     const landing = liftSystem.lift.upperLanding;
-    return { x: landing.x, y: landing.y + landing.thickness / 2, z: landing.z };
+    return { x: landing.x + landing.width / 2 - 0.3, y: landing.y + landing.thickness / 2, z: landing.z };
   }
 
   distanceTo(agent, point) {
@@ -63,18 +64,27 @@ export class AILiftCoordinator {
     agent.setExternalGoal(point, this.navigation);
   }
 
+  setNavigation(navigation, agent = null) {
+    if (!navigation) return false;
+    this.navigation = navigation;
+    if (agent?.id === this.agentId && agent.externalGoal) {
+      agent.externalNavigation = navigation;
+      agent.goalCell = null;
+      agent.path = [];
+      agent.pathIndex = 0;
+    }
+    return true;
+  }
+
   board(agent, liftSystem, direction) {
+    if (liftSystem.blocked) return { callRequested: false };
+    const call = liftSystem.call();
+    if (!call) return { callRequested: false };
     const point = this.platformPoint(liftSystem);
-    agent.position.set(point.x, point.y, point.z);
+    agent.position.y = point.y;
     agent.velocity?.set?.(0, 0, 0);
     agent.externalMovement = true;
     this.riderId = agent.id;
-    const call = liftSystem.call();
-    if (!call) {
-      this.riderId = null;
-      agent.externalMovement = false;
-      return { callRequested: false };
-    }
     this.state = direction === 'up' ? AI_LIFT_STATES.RIDING_UP : AI_LIFT_STATES.RIDING_DOWN;
     return { callRequested: true, targetY: call.targetY };
   }
@@ -86,6 +96,8 @@ export class AILiftCoordinator {
     let callRequested = false;
     let targetY = liftSystem.targetY;
 
+    if (liftSystem.blocked && this.riderId !== agent.id) return { ...this.snapshot(), blocked: true, callRequested: false, targetY };
+
     if (this.state === AI_LIFT_STATES.APPROACH_LOWER) {
       const point = this.lowerCallPoint(liftSystem);
       this.setGoal(agent, point);
@@ -93,7 +105,7 @@ export class AILiftCoordinator {
         if (liftSystem.atBottom) {
           this.state = AI_LIFT_STATES.APPROACH_PLATFORM;
           this.setGoal(agent, this.platformPoint(liftSystem));
-        } else if (liftSystem.atTop) {
+        } else if (liftSystem.atTop && !liftSystem.blocked) {
           const call = liftSystem.call();
           if (call) { this.state = AI_LIFT_STATES.WAIT_LOWER; callRequested = true; targetY = call.targetY; }
         } else {
@@ -101,7 +113,7 @@ export class AILiftCoordinator {
         }
       }
     } else if (this.state === AI_LIFT_STATES.WAIT_LOWER) {
-      if (liftSystem.atTop) {
+      if (liftSystem.atTop && !liftSystem.blocked) {
         const call = liftSystem.call();
         if (call) { callRequested = true; targetY = call.targetY; }
       } else if (liftSystem.atBottom) {
@@ -110,7 +122,8 @@ export class AILiftCoordinator {
       }
     } else if (this.state === AI_LIFT_STATES.APPROACH_PLATFORM) {
       this.setGoal(agent, this.platformPoint(liftSystem));
-      if (this.distanceTo(agent, this.platformPoint(liftSystem)) <= this.arrivalRadius) {
+      if (liftSystem.atBottom && !liftSystem.blocked &&
+        this.distanceTo(agent, this.platformPoint(liftSystem)) <= this.arrivalRadius) {
         const result = this.board(agent, liftSystem, 'up');
         callRequested = result.callRequested;
         targetY = result.targetY ?? liftSystem.targetY;
@@ -126,7 +139,7 @@ export class AILiftCoordinator {
     } else if (this.state === AI_LIFT_STATES.APPROACH_UPPER) {
       const point = this.upperLandingPoint(liftSystem);
       this.setGoal(agent, point);
-      if (this.distanceTo(agent, point) <= this.arrivalRadius) {
+      if (this.distanceTo(agent, point) <= this.arrivalRadius * 0.65) {
         agent.externalMovement = true;
         agent.velocity?.set?.(0, 0, 0);
         this.timer = this.dwellSeconds;
@@ -135,12 +148,20 @@ export class AILiftCoordinator {
     } else if (this.state === AI_LIFT_STATES.UPPER_DWELL) {
       this.timer = Math.max(0, this.timer - dt);
       if (this.timer <= 0) {
+        this.state = AI_LIFT_STATES.WAIT_UPPER;
+      }
+    } else if (this.state === AI_LIFT_STATES.WAIT_UPPER) {
+      if (liftSystem.atBottom && !liftSystem.blocked) {
+        const call = liftSystem.call();
+        if (call) { callRequested = true; targetY = call.targetY; }
+      } else if (liftSystem.atTop) {
         this.state = AI_LIFT_STATES.APPROACH_UPPER_PLATFORM;
         this.setGoal(agent, this.platformPoint(liftSystem));
       }
     } else if (this.state === AI_LIFT_STATES.APPROACH_UPPER_PLATFORM) {
       this.setGoal(agent, this.platformPoint(liftSystem));
-      if (this.distanceTo(agent, this.platformPoint(liftSystem)) <= this.arrivalRadius) {
+      if (liftSystem.atTop && !liftSystem.blocked &&
+        this.distanceTo(agent, this.platformPoint(liftSystem)) <= this.arrivalRadius) {
         const result = this.board(agent, liftSystem, 'down');
         callRequested = result.callRequested;
         targetY = result.targetY ?? liftSystem.targetY;
@@ -153,7 +174,7 @@ export class AILiftCoordinator {
     } else if (this.state === AI_LIFT_STATES.APPROACH_LOWER_EXIT) {
       const point = this.lowerCallPoint(liftSystem);
       this.setGoal(agent, point);
-      if (this.distanceTo(agent, point) <= this.arrivalRadius) {
+      if (this.distanceTo(agent, point) <= this.arrivalRadius * 0.65) {
         agent.clearExternalGoal?.();
         if (this.previousAgentState) agent.state = this.previousAgentState;
         this.state = AI_LIFT_STATES.COMPLETE;
