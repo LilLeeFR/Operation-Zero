@@ -127,6 +127,18 @@ export class ZombieProgressionSystem {
 
 
 
+
+export const ZOMBIE_MATCH_MODIFIERS = Object.freeze([
+  Object.freeze({ id: 'standard', name: 'STANDARD CONTAINMENT', description: 'Default wave pacing, hostile strength and point rewards.', rewardMultiplier: 1, waveConfig: Object.freeze({}) }),
+  Object.freeze({ id: 'double-points', name: 'DOUBLE POINTS', description: 'Earn double points from eliminations, wave clears and special-hostile bonuses. Hostiles are slightly tougher.', rewardMultiplier: 2, waveConfig: Object.freeze({ baseHealth: 115, healthPerWave: 16 }) }),
+  Object.freeze({ id: 'nightmare', name: 'NIGHTMARE', description: 'Hostiles are tougher, faster and hit harder. Earn 50% more career XP.', rewardMultiplier: 1, xpMultiplier: 1.5, waveConfig: Object.freeze({ baseHealth: 145, healthPerWave: 21, baseSpeed: 2.1, speedPerWave: 0.09, maxSpeed: 3.8, baseDamage: 16, damagePerWave: 1.6, maxDamage: 34, baseAliveLimit: 7, maxAlive: 14 }) }),
+  Object.freeze({ id: 'blitz', name: 'BLITZ', description: 'Larger waves arrive faster with shorter breaks. Earn 25% more career XP.', rewardMultiplier: 1, xpMultiplier: 1.25, waveConfig: Object.freeze({ firstWaveCount: 8, additionalPerWave: 3, spawnInterval: 0.75, intermission: 4, baseAliveLimit: 7, maxAlive: 14 }) }),
+]);
+
+export function getZombieMatchModifier(id = 'standard') {
+  return ZOMBIE_MATCH_MODIFIERS.find(item => item.id === id) || ZOMBIE_MATCH_MODIFIERS[0];
+}
+
 export const ZOMBIE_RUN_CHALLENGES = Object.freeze([
   { id: 'clear-hostiles', title: 'HOSTILE SWEEP', description: 'Neutralize 12 hostiles', event: 'kill', target: 12, xp: 250 },
   { id: 'special-threats', title: 'SPECIALIST HUNTER', description: 'Neutralize 2 special hostiles', event: 'special', target: 2, xp: 350 },
@@ -209,6 +221,7 @@ export function recordZombieMatch(save, result = {}) {
   const number = value => Math.max(0, Math.floor(Number(value) || 0));
   const record = {
     playedAt: new Date().toISOString(),
+    modifierId: getZombieMatchModifier(result.modifierId).id,
     wave: Math.max(1, number(result.wave)),
     kills: number(result.kills),
     survivalSeconds: number(result.survivalSeconds),
