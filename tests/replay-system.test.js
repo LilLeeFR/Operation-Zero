@@ -65,6 +65,7 @@ test('finished replay is immutable and recorder can be restarted for a new match
 test('replay normalization rejects malformed records and bounds untrusted arrays and values', () => {
   assert.equal(normalizeReplayRecord(null), null);
   assert.equal(normalizeReplayRecord({ version: 2 }), null);
+  assert.equal(normalizeReplayRecord({ version: 1, id: 'empty', mode: 'ffa', mapId: 'arena', samples: [] }), null);
   const replay = normalizeReplayRecord({
     version: 1, id: 'safe', mode: 'ffa', mapId: 'arena', durationMs: 999999999,
     samples: [[-4, [{ id: 'player', position: { x: 1, y: 2, z: 3 }, state: 'active' }]]],
