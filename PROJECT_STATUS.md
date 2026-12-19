@@ -1,3 +1,8 @@
+## Stage 22 — In-game status label correction
+- Corrected the Information panel's stale Stage 21 label to Stage 22 Verification.
+- The panel now distinguishes successful automated checks from outstanding browser, controller and gameplay QA.
+- Added a regression test to enforce both the current stage label and the remaining-QA disclosure. CI is pending for this change.
+
 # Operation Zero — Project Status
 
 CURRENT_STAGE: 22 — Full verification
