@@ -57,7 +57,7 @@ function profileHtml() {
   <section class="progression-inventory"><h3>UNLOCKED ARSENAL</h3><p>${weapons || 'No weapons unlocked'}</p><h3>GUNSMITH OPTIONS</h3><p>${attachments || 'Standard configurations available'}</p><h3>ACHIEVEMENTS</h3><p>${save.achievements.length ? save.achievements.map(id=>PROGRESSION_REWARDS.find(item=>item.id===id)?.name || id.toUpperCase()).join(' · ') : 'No milestone achievements yet'}</p></section>
   <h3>COMBAT RECORD</h3><table>${rows.map(row => `<tr><td>${row[0]}</td><td><b>${row[1]}</b></td></tr>`).join('')}</table><br><button class="btn" id="reset-save" type="button">RESET SAVE DATA</button>`;
 }
-const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space jump · Esc pause. Xbox-compatible Gamepad API input is available in this build.<br><br>
+const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space jump · Esc pause · keyboard keys remappable in Settings. Xbox-compatible Gamepad API input is available in this build.<br><br>
 <b>MODES:</b> Free-for-All, Team Deathmatch, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game, Zombies.<br><br>
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI:</b> Match agents are computer-controlled. Easy, Normal and Hard difficulty is selectable in Settings and applies to the next match; advanced tactics remain in development.<br><br>

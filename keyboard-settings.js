@@ -39,8 +39,14 @@ export function normalizeKeyboardBindings(value) {
     if (typeof code === 'string' && code.length > 0 && code.length <= 40) bindings[action] = code;
   }
   const used = new Set();
+  const fallbackCodes = ['F13', 'F14', 'F15', 'F16', 'F17', 'F18', 'F19', 'F20', 'F21', 'F22', 'F23', 'F24'];
   for (const action of Object.keys(bindings)) {
-    if (used.has(bindings[action])) bindings[action] = DEFAULT_KEYBOARD_BINDINGS[action];
+    if (used.has(bindings[action])) {
+      const preferred = DEFAULT_KEYBOARD_BINDINGS[action];
+      bindings[action] = !used.has(preferred)
+        ? preferred
+        : fallbackCodes.find(code => !used.has(code));
+    }
     used.add(bindings[action]);
   }
   return bindings;

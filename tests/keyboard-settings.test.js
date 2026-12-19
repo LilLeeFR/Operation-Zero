@@ -34,6 +34,9 @@ test('keyboard bindings load persisted values and normalize duplicate or malform
   const normalized = normalizeKeyboardBindings({ forward: 'KeyI', backward: 'KeyI' });
   assert.equal(normalized.forward, 'KeyI');
   assert.equal(normalized.backward, 'KeyS');
+  const collisionWithDefault = normalizeKeyboardBindings({ forward: 'KeyS', backward: 'KeyS' });
+  assert.equal(new Set(Object.values(collisionWithDefault)).size, 13);
+  assert.equal(collisionWithDefault.backward, 'F13');
   assert.equal(loadKeyboardBindings({ getItem() { throw new Error('blocked'); } }).forward, 'KeyW');
 });
 
