@@ -97,7 +97,7 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
 test('game information panel reports the current verification stage accurately', () => {
   const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
   assert.match(menu, /STAGE:<\/b> 22 Verification/);
-  assert.match(menu, /automated checks passed; browser, controller and gameplay QA remain outstanding/);
+  assert.match(menu, /44 automated tests passed; manifest integrity checked; live-browser, physical-controller and gameplay QA remain outstanding/);
   assert.doesNotMatch(menu, /STAGE:<\/b> 21 Performance/);
 });
 
