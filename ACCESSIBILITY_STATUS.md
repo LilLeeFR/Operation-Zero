@@ -70,3 +70,11 @@
 - Keyboard arrow navigation avoids hijacking text editing; range controls clamp to their min/max and dispatch input/change. Xbox A supports radio/checkbox/range controls; B returns.
 - Focus scrolling respects both the in-game reduced-motion preference and the operating-system `prefers-reduced-motion` preference.
 - Verified by GitHub Actions run [50518027796](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518027796): 260/260 automated tests passed. Physical-device and screen-reader testing remains outstanding.
+
+
+## Stage 60 — Gameplay and training
+- Gameplay controls announce the active keyboard/Xbox mapping, including movement, sprint, jump, crouch, interaction and pause; the training guide updates on controller connection/input-source changes.
+- Controller disconnect/reconnect is announced. Disconnect clears held input, cancels remapping and returns to keyboard mode; polling also recovers from missed browser disconnect events.
+- Training lesson/station prompts announce only when text changes. Nearby Zombies interaction instructions are labelled and intentionally kept out of the live region to avoid repeated announcements.
+- Text scale, high contrast and reduced-motion preferences now style gameplay, training, results and replay overlays.
+- Verified by run [50518257219](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518257219): 265/265 tests passed. Physical controller, screen-reader and representative-device verification remains outstanding.
