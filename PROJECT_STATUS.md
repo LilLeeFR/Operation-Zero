@@ -740,3 +740,7 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Verification: GitHub Actions [50540762067](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540762067) passed syntax validation and **551/551 automated tests**.
 - Browser-rendered lift traversal, replay playback, physical controller operation and production deployment remain unverified.
 
+
+
+## Stages 123–132 — local release diagnostics
+Implemented a non-destructive browser capability report in Game Information. It probes WebGL availability, viewport dimensions, storage round-trip, Gamepad API and haptic exposure, reduced-motion/forced-colors preferences, keyboard DOM availability and Web Audio API. Screen-reader use and physical hardware are correctly classified as manual review; the report explicitly states it is not release certification. Automated regression tests and browser QA exercise the feature.
