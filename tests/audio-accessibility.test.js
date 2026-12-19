@@ -81,6 +81,7 @@ test('important audio captions are a polite visual status surface with lifecycle
   assert.match(range, /detachAudioCueCaptions\(\);/);
   assert.match(range, /caption\.classList\.add\('visible'\)/);
   assert.match(range, /caption\.classList\.remove\('visible'\)/);
+  assert.match(range, /now - lastAudioCueAt < 1200/);
 });
 
 test('subtitle scale, background and contrast apply to cinematic subtitles and audio cue captions', () => {
