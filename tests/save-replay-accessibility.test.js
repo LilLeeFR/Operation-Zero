@@ -94,6 +94,8 @@ test('single replay deletion and clear-all require a consequence-labelled confir
   assert.match(menu, /This permanently deletes every saved replay\. Pinned and unpinned records will be removed/);
   assert.match(menu, /data-replay-delete-confirm/);
   assert.match(menu, /data-replay-delete-cancel/);
+  assert.match(menu, /function cancelReplayDeleteConfirmation\(\)/);
+  assert.match(menu, /if \(pendingReplayDelete\) \{ cancelReplayDeleteConfirmation\(\); return; \}/);
   assert.match(menu, /pendingReplayDelete = \{ all: Boolean\(clearAll\)/);
   assert.match(menu, /const changed = pending\.all \? clearReplayHistory\(save\) : deleteReplayRecord\(save, pending\.id\)/);
 });
