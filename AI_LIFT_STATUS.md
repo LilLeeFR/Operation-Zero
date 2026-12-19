@@ -39,4 +39,10 @@ Coverage includes coordinator startup, safe boarding, non-teleporting horizontal
 
 ## Runtime verification still required
 
-Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchronization, combat-mode interaction, replay playback, physical controller input and performance remain Stage 22 checks. The physical connector execution path is currently enabled for the Blacksite service lift; the graph accepts multiple connector definitions and multi-hop route plans, but additional authored map connectors still require their own physical systems, geometry, collision and replay integration. Stage 88 remains in progress until the connector lifecycle and integration audit is complete.
+Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchronization, combat-mode interaction, replay playback, physical controller input and performance remain Stage 22 checks. The physical connector execution path is enabled for the Blacksite service lift and the Foundry Maintenance Lift. Each map has its own lift ID, physical platform and adapter route; the active map's connector graph selects the corresponding adapter. Maps without an authored lift retain flat A* navigation. The Foundry round-trip regression now verifies both directions, upper landing dwell and patrol restoration. Remaining browser-rendered traversal, replay playback and physical-device checks are tracked under Stage 22.
+
+## Stage 92 verification
+
+- GitHub Actions [50539026956](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539026956) passed syntax validation and 534/534 automated tests.
+- Foundry's complete AI round trip returns the agent to patrol and releases coordinator ownership, rider, navigation and prior-state references.
+- Browser-rendered lift traversal and replay playback remain unverified.
