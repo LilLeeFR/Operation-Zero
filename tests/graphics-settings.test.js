@@ -9,7 +9,6 @@ import {
   onGraphicsSettingsChange,
   applyGraphicsSettings,
   applyHudScale,
-  normalizeGraphicsSettings,
 } from '../settings-system.js';
 
 function makeStorage(seed = {}) {
