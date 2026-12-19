@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isFiniteObjectiveVector, normalizeEliminationTag, normalizeObjectiveAgents, normalizeObjectiveScore } from './objective-validation.js';
 
 export const OBJECTIVE_MODES = Object.freeze({
   DOMINATION: 'domination',
@@ -65,11 +66,13 @@ export class ObjectiveModeSystem {
   }
 
   addEliminationTag(team, position) {
-    if (this.mode !== OBJECTIVE_MODES.KILL_CONFIRMED || !position) return null;
+    if (this.mode !== OBJECTIVE_MODES.KILL_CONFIRMED) return null;
+    const normalized = normalizeEliminationTag(team, position);
+    if (!normalized) return null;
     const tag = {
       id: this.nextTagId++,
-      team,
-      position: new THREE.Vector3(position.x, position.y ?? 0.08, position.z),
+      team: normalized.team,
+      position: new THREE.Vector3(normalized.position.x, normalized.position.y, normalized.position.z),
     };
     this.tags.push(tag);
     this.onEvent({ type: 'tag-dropped', tag: { id: tag.id, team: tag.team } });
@@ -77,10 +80,14 @@ export class ObjectiveModeSystem {
   }
 
   addScore(team, amount = 1, reason = 'objective') {
-    if (team !== 'blue' && team !== 'red') return;
-    const limit = this.definition.scoreLimit;
-    this.scores[team] = clamp(this.scores[team] + amount, 0, limit);
-    this.onEvent({ type: 'score', team, amount, reason, scores: { ...this.scores } });
+    if (team !== 'blue' && team !== 'red') return false;
+    const nextScore = normalizeObjectiveScore(this.scores[team], amount, this.definition.scoreLimit);
+    if (nextScore === null) return false;
+    const awarded = nextScore - this.scores[team];
+    if (awarded <= 0) return false;
+    this.scores[team] = nextScore;
+    this.onEvent({ type: 'score', team, amount: awarded, reason, scores: { ...this.scores } });
+    return true;
   }
 
   _collectTags(playerPosition, agents) {
@@ -165,6 +172,8 @@ export class ObjectiveModeSystem {
 
   update(deltaSeconds, { playerPosition, agents = [] } = {}) {
     if (this.finished) return this.snapshot();
+    if (!isFiniteObjectiveVector(playerPosition)) return this.snapshot();
+    agents = normalizeObjectiveAgents(agents);
     const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
     this.remaining = Math.max(0, this.remaining - dt);
     if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);

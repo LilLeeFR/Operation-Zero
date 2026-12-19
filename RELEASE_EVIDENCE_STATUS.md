@@ -12,7 +12,7 @@ Stages 133–142 add strict, reusable release evidence checks. They do not deplo
 - Release gates distinguish passed, manual, and blocked. Manual checks never become passed automatically.
 
 ## Current Cloudflare observation
-The Cloudflare API reported the Worker script `operation-zero` with a most recent deployment version number **686** and 100% traffic at the time of the Stage 133 inspection. Its deployment record did not contain a Git commit SHA annotation. This establishes the active version and traffic split, but does **not** establish which GitHub commit produced the deployed assets. The prior checkpoint's version 655 and subsequent version 670 observations were superseded by this latest inspection. Browser QA run 50547314845 subsequently passed against the live Worker after version 681 became active.
+The Cloudflare API reported the Worker script `operation-zero` with a most recent deployment version number **686** and 100% traffic at the time of the Stage 133 inspection. Its deployment record did not contain a Git commit SHA annotation. This establishes the active version and traffic split, but does **not** establish which GitHub commit produced the deployed assets. The prior checkpoint's version 655 and subsequent version 670 observations were superseded by this latest inspection. Browser QA run 50548558152 and release-candidate run 50548569338 passed against the live Worker after version 691 became active.
 
 No deployment was changed by these stages. Existing deployment versions and routing were left untouched.
 
@@ -49,3 +49,14 @@ The first CI run exposed two export-manifest test failures because generated evi
 
 ## Current verification
 GitHub Actions run 50547882113 passed syntax validation and 589/589 automated tests. Browser QA run 50547882123 was still running when this checkpoint was written. The release-candidate ZIP integrity workflow has not yet been executed; no archive is claimed as verified.
+
+
+## Final Stage 143–152 verification
+- Automated tests: **589/589 passed**, run [50548558142](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50548558142).
+- Browser QA: **32 local / 31 live** passed, run [50548558152](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50548558152).
+- Evidence audit: 207 tracked source files hashed and validated.
+- Release-candidate workflow [50548569338](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50548569338) passed. ZIP integrity, archive-entry safety, tracked-file coverage, per-file byte-size/SHA-256 checks and archive SHA-256 verification passed.
+- Uploaded artifact ID **17333987581**, 5,551,929 bytes, GitHub artifact digest sha256:93f2d2a00abbaca195c6c498a3634eaea2c2e5524b864e943d6de0a2d749a315.
+- Candidate source commit: fb5017710e672a97c45e68267bc5f6556be715fa.
+- Cloudflare Worker version 691 was at 100% traffic; live QA passed after it became active. Deployment metadata did not expose a Git SHA. Provenance remains unknown.
+- This is a verified release candidate, not a public release. Physical-device and assistive-technology gates remain open.
