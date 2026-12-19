@@ -708,7 +708,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         mapOwnedMaterials.push(water.material); water.rotation.x=-Math.PI/2; water.position.y=.025; addMapObject(water);
         for(const z of [-17,17]){landmark(-7,1.5,z,1.2,3,24);landmark(7,1.5,z,1.2,3,24);} landmark(0,3.1,0,16,.5,5,concrete,false);
       } else if(activeMap.id==='blacksite'){
-        landmark(0,2.2,0,12,4.4,10,darkConcrete,false); landmark(0,4.7,0,7,.6,6,orange,false);
+        block([0,0.3,0],[12,0.6,10],darkConcrete);
+        block([0,2.1,-4.8],[12,3.6,0.4],darkConcrete);
+        block([-5.8,2.1,0],[0.4,3.6,9.6],darkConcrete);
+        block([5.8,2.1,0],[0.4,3.6,9.6],darkConcrete);
+        block([-4.2,2.1,4.8],[3.6,3.6,0.4],darkConcrete);
+        block([4.2,2.1,4.8],[3.6,3.6,0.4],darkConcrete);
+        block([0,3.25,4.8],[4.8,1.3,0.4],darkConcrete);
+        block([0,4.1,0],[12,0.4,10],darkConcrete);
+        landmark(0,4.7,0,7,.6,6,orange,false);
         landmark(-27,2.5,0,2,5,16,steel,false); landmark(27,2.5,0,2,5,16,steel,false);
       } else if(activeMap.id==='foundry'){
         for(const x of [-25,25]){landmark(x,6,-8,3,12,3,darkConcrete,false);landmark(x,12.2,-8,4,.35,4,orange,false);}
