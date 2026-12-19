@@ -2,6 +2,7 @@ import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
 import { loadSave, resetSave, writeSave, getSaveRecoveryStatus, getSaveRecoveryData, getSavePersistenceStatus } from './saves.js';
 import { normalizeReplaySettings, getReplayStorageReport, previewReplayCleanup, applyReplayCleanup, setReplayPinned, deleteReplayRecord, clearReplayHistory } from './replay-system.js';
 import { normalizeMatchHistory } from './match-history.js';
+import { buildCareerAnalytics } from './career-analytics.js';
 import { PROGRESSION_REWARDS, getProgressionSnapshot, getUpcomingRewards, normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
@@ -579,6 +580,7 @@ function applyMatchHistoryFilter() {
 function matchHistoryHtml() {
   const save = loadSave();
   const history = normalizeMatchHistory(save.matchHistory, save.replayHistory);
+  const analytics = buildCareerAnalytics(history, save.replayHistory);
   const replayMap = new Map((Array.isArray(save.replayHistory) ? save.replayHistory : []).map(record => [record.id, record]));
   const outcomeLabels = { win: 'VICTORY', loss: 'DEFEAT', draw: 'DRAW', 'containment-lost': 'CONTAINMENT LOST' };
   const cards = [...history].reverse().map(record => {
@@ -603,10 +605,15 @@ function matchHistoryHtml() {
   const modes = [...new Set(history.map(record => record.mode))].sort();
   const modeOptions = modes.map(mode => '<option value="' + escapeReplayText(mode) + '">' + escapeReplayText(mode.replaceAll('-', ' ').toUpperCase()) + '</option>').join('');
   const filters = history.length ? '<div class="match-history-filters"><label for="match-history-search">SEARCH MATCH HISTORY<input id="match-history-search" type="search" data-match-history-search autocomplete="off" placeholder="Search mode, map, outcome or score"></label><label for="match-history-mode-filter">FILTER BY MODE<select id="match-history-mode-filter" data-match-history-mode-filter><option value="all">ALL MODES</option>' + modeOptions + '</select></label></div>' : '';
+  const percent = value => value == null ? 'N/A' : Math.round(value * 100) + '%';
+  const decimal = value => value == null ? 'N/A' : value.toFixed(2);
+  const analyticsRows = analytics.modes.map(item => '<tr><th scope="row">' + escapeReplayText(item.mode.replaceAll('-', ' ').toUpperCase()) + '</th><td>' + item.matches + '</td><td>' + item.wins + '</td><td>' + item.losses + '</td><td>' + item.draws + '</td><td>' + item.kills + '</td><td>' + item.deaths + '</td><td>' + item.xp.toLocaleString() + '</td></tr>').join('');
+  const trendRows = analytics.trends.map(item => '<li><time datetime="' + escapeReplayText(item.endedAt) + '">' + escapeReplayText(new Date(item.endedAt).toLocaleDateString()) + '</time><span>' + escapeReplayText(item.mode.toUpperCase()) + '</span><b>' + item.kills + ' K / ' + item.deaths + ' D</b><span>' + item.xpEarned + ' XP</span></li>').join('');
+  const analyticsSection = '<section class="career-analytics" aria-labelledby="career-analytics-title"><h3 id="career-analytics-title">CAREER ANALYTICS</h3><p class="range-note">Calculated only from the completed matches retained in this 20-record history. Incomplete exits are excluded.</p><div class="career-analytics-summary" role="list" aria-label="Career totals"><div role="listitem"><span>WIN RATE</span><strong>' + percent(analytics.ratios.winRate) + '</strong></div><div role="listitem"><span>K / D RATIO</span><strong>' + decimal(analytics.ratios.killDeath) + '</strong></div><div role="listitem"><span>AVERAGE XP / MATCH</span><strong>' + (analytics.ratios.xpPerMatch == null ? 'N/A' : Math.round(analytics.ratios.xpPerMatch).toLocaleString()) + '</strong></div><div role="listitem"><span>RETAINED REPLAYS</span><strong>' + analytics.replayLinkedCount + '</strong></div></div><p class="range-note">' + analytics.totals.matches + ' MATCHES · ' + analytics.totals.wins + ' WINS · ' + analytics.totals.losses + ' LOSSES · ' + analytics.totals.draws + ' DRAWS · ' + analytics.totals.kills + ' ELIMINATIONS · ' + analytics.totals.deaths + ' DEATHS · ' + analytics.totals.xp.toLocaleString() + ' XP</p>' + (analyticsRows ? '<div class="career-analytics-table-wrap"><table class="career-analytics-table"><caption>Completed match totals by mode</caption><thead><tr><th scope="col">MODE</th><th scope="col">MATCHES</th><th scope="col">W</th><th scope="col">L</th><th scope="col">D</th><th scope="col">K</th><th scope="col">DEATHS</th><th scope="col">XP</th></tr></thead><tbody>' + analyticsRows + '</tbody></table></div>' : '<p class="match-history-empty">NO ANALYTICS AVAILABLE UNTIL A MATCH IS COMPLETED.</p>') + '<section aria-label="Recent match performance"><h4>RECENT FORM · LAST FIVE COMPLETED MATCHES</h4>' + (trendRows ? '<ol class="career-trend-list">' + trendRows + '</ol>' : '<p>No recent performance trend is available.</p>') + '</section><section aria-label="Zombies career bests"><h4>ZOMBIES PERSONAL BESTS</h4><p>' + analytics.zombies.runs + ' RUNS · BEST WAVE ' + analytics.zombies.bestWave + ' · BEST SURVIVAL ' + analytics.zombies.bestSurvivalSeconds + ' SECONDS · ' + analytics.zombies.totalKills + ' ELIMINATIONS</p></section></section>';
   return '<section class="match-history" aria-labelledby="match-history-title"><h2 id="match-history-title">MATCH HISTORY</h2>' +
     '<p id="match-history-summary" class="range-note" role="status" aria-live="polite" aria-atomic="true">' + history.length + ' / 20 COMPLETED MATCHES SAVED · ' + (save.profile.incompleteMatches || 0) + ' INCOMPLETE EXITS TRACKED SEPARATELY</p>' +
     '<p class="match-history-note">Only completed match results appear here. Incomplete exits are tracked separately and never counted as wins or losses.</p>' +
-    filters + '<div id="match-history-records" role="list" aria-label="Completed match history">' +
+    analyticsSection + filters + '<div id="match-history-records" role="list" aria-label="Completed match history">' +
     (cards || '<p class="match-history-empty" role="status">NO COMPLETED MATCHES RECORDED YET. FINISH A MATCH TO CREATE A CAREER RECORD.</p>') +
     '</div><p id="match-history-filter-empty" class="match-history-empty" role="status" hidden>NO MATCHES MATCH THE SELECTED FILTERS.</p>' +
     '<p id="match-history-filter-status" role="status" aria-live="polite" aria-atomic="true">' + (history.length ? 'Showing ' + history.length + ' of ' + history.length + ' completed matches.' : '') + '</p></section>';
