@@ -78,9 +78,11 @@ export function createWeaponViewModel(camera) {
     const shell = new THREE.MeshStandardMaterial({ color: profile.kind === 'melee' ? 0x343b40 : 0x20282d, metalness: 0.76, roughness: 0.3 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x101619, metalness: 0.48, roughness: 0.42 });
     const metal = new THREE.MeshStandardMaterial({ color: 0x78858a, metalness: 0.86, roughness: 0.24 });
+    const accentColor = new THREE.Color(energy ? 0x4cbbd0 : 0xd16b2b);
+    accentColor.offsetHSL((profile.variant - 2) * 0.012, 0, (profile.variant - 2) * 0.025);
     const accent = new THREE.MeshStandardMaterial({
-      color: energy ? 0x4cbbd0 : 0xd16b2b,
-      emissive: energy ? 0x145d78 : 0x351405,
+      color: accentColor,
+      emissive: energy ? accentColor.clone().multiplyScalar(0.28) : accentColor.clone().multiplyScalar(0.12),
       emissiveIntensity: energy ? 0.42 : 0.12,
       metalness: 0.62,
       roughness: 0.28,
