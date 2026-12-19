@@ -1,3 +1,8 @@
+## Stage 91 — cross-map connector lifecycle ✔
+- Map rebuilds now safely release active connector adapters and AI external movement goals before replacing geometry.
+- Added independent lift-state, unique replay-ID and connector reset regression coverage across Blacksite and Foundry.
+- GitHub Actions [50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866): 533/533 tests passed; syntax passed.
+
 ## Stage 90 — second authored vertical AI connector ✔
 - Added Foundry Maintenance Lift with map-specific physical geometry, upper landing, moving collision and independent travel.
 - Integrated Foundry lift with multi-level AI route registration, connector sequencing, occupancy safeguards, navigation updates and replay reconstruction.
