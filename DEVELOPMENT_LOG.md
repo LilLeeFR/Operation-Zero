@@ -1,7 +1,7 @@
 ## Stage 22 — Source browser and project ZIP export verified
 - Added a manifest-backed source browser in GAME CODE with a read-only preview, selected-file copy and download, complete text export, and a dependency-free ZIP download.
-- Added tests for ZIP archive records, CRC-32, UTF-8 paths, unsafe/duplicate path rejection, sequential source loading and HTTP failure handling.
-- GitHub Actions run `50427865918` passed on commit `ca3d0f4f676b79a7714e5a7a40244bcfe36924ea`: Node.js 20 syntax validation and 39/39 tests passed.
+- Added tests for ZIP archive records, CRC-32, UTF-8 paths, unsafe/duplicate path rejection, sequential source loading and HTTP failure handling. Added a source-browser regression for keyboard Tab focus and controller activation of the file selector.
+- GitHub Actions run `50427991902` passed on commit `26a3f0e4a7db46728edef4e58d4b7c79db134ec6`: Node.js 20 syntax validation and 39/39 tests passed.
 - Stage 22 remains open for browser, accessibility, physical-controller, deployment and real-device performance checks.
 
 ## Stage 22 — Source browser and project ZIP export (CI pending)
