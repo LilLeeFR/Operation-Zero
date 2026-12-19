@@ -31,7 +31,7 @@ export function buildCareerAnalytics(history, replayHistory = []) {
     totals,
     modes: [...modeMap.values()].sort((a, b) => a.mode.localeCompare(b.mode)),
     recent: recent.map(record => ({ id: record.id, mode: record.mode, outcome: record.outcome, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned, endedAt: record.endedAt, replayId: record.replayId })),
-    trends: recent.map(record => ({ id: record.id, endedAt: record.endedAt, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned })),
+    trends: recent.map(record => ({ id: record.id, mode: record.mode, endedAt: record.endedAt, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned })),
     zombies: {
       runs: zombies.length,
       bestWave: zombies.reduce((best, record) => Math.max(best, safeCount(record.wave)), 0),
