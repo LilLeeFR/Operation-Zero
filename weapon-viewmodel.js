@@ -1,22 +1,7 @@
 import * as THREE from 'three';
+import { getWeaponVisualProfile } from './weapon-visual-profiles.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-
-function weaponProfile(definition) {
-  const type = String(definition.className || '').toLowerCase();
-  const id = String(definition.id || '').toLowerCase();
-  let hash = 2166136261;
-  for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
-  const variant = (hash >>> 0) % 5;
-  const common = { variant, optic: definition.build?.optic === 'flux', expandedCell: definition.build?.cell === 'expanded', pulseModule: definition.build?.module === 'pulse' };
-  if (id.includes('blade') || type.includes('melee')) return { ...common, kind: 'melee', width: 0.1, height: 0.09, length: 0.28, barrel: 0.04 };
-  if (type.includes('pistol') || type.includes('sidearm')) return { ...common, kind: 'pistol', width: 0.16, height: 0.13, length: 0.34, barrel: 0.12 };
-  if (type.includes('shotgun') || type.includes('scatter')) return { ...common, kind: 'scatter', width: 0.23, height: 0.17, length: 0.58, barrel: 0.34 };
-  if (type.includes('sniper') || type.includes('marksman') || type.includes('precision') || type.includes('dmr') || type.includes('rail')) return { ...common, kind: 'precision', width: 0.22, height: 0.16, length: 0.68, barrel: 0.42 };
-  if (type.includes('lmg') || type.includes('cannon') || type.includes('launcher') || type.includes('support')) return { ...common, kind: 'heavy', width: 0.29, height: 0.2, length: 0.72, barrel: 0.4 };
-  if (type.includes('smg')) return { ...common, kind: 'compact', width: 0.19, height: 0.14, length: 0.42, barrel: 0.2 };
-  return { ...common, kind: 'carbine', width: 0.22, height: 0.16, length: 0.56, barrel: 0.32 };
-}
 
 export function createWeaponViewModel(camera) {
   if (!camera?.add) throw new TypeError('Weapon view model requires a Three.js camera.');
@@ -34,6 +19,8 @@ export function createWeaponViewModel(camera) {
   group.add(muzzleFlash);
 
   let weaponId = null;
+  let weaponSignature = null;
+  let activeProfile = null;
   let recoil = 0;
   let switchKick = 0;
   let flashRemaining = 0;
@@ -73,9 +60,11 @@ export function createWeaponViewModel(camera) {
   function build(definition) {
     clearWeapon();
     weaponId = definition?.id || 'unknown';
-    const profile = weaponProfile(definition || {});
-    const energy = /energy|pulse|rail|beam|arc/i.test(String(definition?.className || '') + ' ' + weaponId);
-    const shell = new THREE.MeshStandardMaterial({ color: profile.kind === 'melee' ? 0x343b40 : 0x20282d, metalness: 0.76, roughness: 0.3 });
+    const profile = getWeaponVisualProfile(definition || {}, definition?.build || {});
+    activeProfile = profile;
+    weaponSignature = profile.signature;
+    const energy = profile.energy;
+    const shell = new THREE.MeshStandardMaterial({ color: profile.shellColor, metalness: 0.76, roughness: 0.3 });
     const dark = new THREE.MeshStandardMaterial({ color: 0x101619, metalness: 0.48, roughness: 0.42 });
     const metal = new THREE.MeshStandardMaterial({ color: 0x78858a, metalness: 0.86, roughness: 0.24 });
     const accentColor = new THREE.Color(energy ? 0x4cbbd0 : 0xd16b2b);
@@ -122,8 +111,37 @@ export function createWeaponViewModel(camera) {
         addBox(group, [width * 0.56, 0.16, 0.22], [0, -height * 1.08, 0.15], dark, [-0.2, 0, 0]);
       }
       addBox(group, [0.025, 0.035, 0.12], [0, height * 0.9, -length * 0.32], accent);
+      const sideOffset = width * 0.52;
+      addBox(group, [0.025, height * 0.42, length * 0.42], [-sideOffset, 0, -0.14], metal);
+      addBox(group, [0.025, height * 0.42, length * 0.42], [sideOffset, 0, -0.14], metal);
+      for (let vent = 0; vent < 2 + profile.detailVariant; vent++) {
+        const ventZ = -0.34 + vent * 0.055;
+        addBox(group, [0.012, 0.018, 0.032], [-sideOffset - 0.014, height * 0.2, ventZ], dark);
+        addBox(group, [0.012, 0.018, 0.032], [sideOffset + 0.014, height * 0.2, ventZ], dark);
+      }
+      if (profile.optic === 'flux') {
+        addBox(group, [0.12, 0.035, 0.16], [0, height * 1.08, -0.24], dark);
+        addBox(group, [0.085, 0.085, 0.12], [0, height * 1.28, -0.24], accent);
+        addBarrel(group, 0.036, 0.018, [0, height * 1.28, -0.31], metal);
+      }
+      if (profile.cell === 'expanded') {
+        addBox(group, [width * 0.44, height * 0.5, 0.18], [sideOffset * 0.82, -height * 0.45, -0.1], dark);
+        addBox(group, [width * 0.3, 0.025, 0.12], [sideOffset * 0.82, -height * 0.18, -0.1], accent);
+      }
+      if (profile.module === 'pulse') {
+        addBox(group, [width * 0.22, height * 0.3, 0.2], [-sideOffset * 0.88, height * 0.04, -0.2], accent);
+      } else if (profile.module === 'cycle') {
+        addBox(group, [width * 0.18, height * 0.22, 0.24], [sideOffset * 0.9, height * 0.08, -0.18], metal);
+      }
     }
     group.userData.weaponKind = profile.kind;
+    group.userData.weaponVisualProfile = {
+      signature: profile.signature,
+      detailVariant: profile.detailVariant,
+      optic: profile.optic,
+      cell: profile.cell,
+      module: profile.module,
+    };
   }
 
   function trigger(type) {
@@ -139,7 +157,8 @@ export function createWeaponViewModel(camera) {
 
   function update(deltaSeconds, snapshot, movementSpeed = 0) {
     if (disposed || !snapshot) return false;
-    if (snapshot.id !== weaponId) build(snapshot);
+    const nextProfile = getWeaponVisualProfile(snapshot, snapshot.build || {});
+    if (nextProfile.signature !== weaponSignature) build(snapshot);
     const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
     clock += dt;
     recoil = Math.max(0, recoil - dt * 5.8);
@@ -147,17 +166,17 @@ export function createWeaponViewModel(camera) {
     flashRemaining = Math.max(0, flashRemaining - dt);
     muzzleFlash.visible = flashRemaining > 0;
     const moving = clamp(Number(movementSpeed) || 0, 0, 9) / 9;
-    const bob = Math.sin(clock * (moving > 0.08 ? 10 : 2.2)) * 0.012 * moving;
+    const bob = Math.sin(clock * (moving > 0.08 ? 10 : 2.2)) * 0.012 * moving * (activeProfile?.bobScale || 1);
     const sway = Math.sin(clock * 2.4) * 0.004;
     const aim = snapshot.aiming ? 1 : 0;
     const reload = snapshot.reloading ? Math.sin(clamp(snapshot.reloadProgress, 0, 1) * Math.PI) : 0;
     group.position.set(
       0.34 - aim * 0.13 + sway,
-      -0.27 + bob - reload * 0.085 - recoil * 0.045 + switchKick * 0.025,
-      -0.58 + aim * 0.055 + recoil * 0.12 + switchKick * 0.16,
+      -0.27 + bob - reload * 0.085 - recoil * 0.045 * (activeProfile?.recoilScale || 1) + switchKick * 0.025,
+      -0.58 + aim * 0.055 + recoil * 0.12 * (activeProfile?.recoilScale || 1) + switchKick * 0.16,
     );
     group.rotation.set(
-      0.015 - reload * 0.68 - recoil * 0.18,
+      0.015 - reload * 0.68 - recoil * 0.18 * (activeProfile?.recoilScale || 1),
       -0.08 + sway * 1.8,
       -0.015 - bob * 1.4 - reload * 0.22,
     );
