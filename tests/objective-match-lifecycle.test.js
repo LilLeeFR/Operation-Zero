@@ -22,13 +22,13 @@ test('terminal match cleanup cancels delayed respawns and queued player shots', 
 
 test('enemy removal never schedules respawns after a match has ended', () => {
   const remove = source.slice(source.indexOf('  function removeEnemy('), source.indexOf('  function startCombatMatch()'));
-  assert.match(remove, /matchActive && !matchOver && activeMode !== 'gun-game'/);
-  assert.match(remove, /matchActive && !matchOver\) \{\s*gunGame\?\.register/);
+  assert.match(remove, /else if \(activeMode === 'gun-game'\)/);
+  assert.match(remove, /if \(scheduleEnemyRespawn\(id\)\) gunGame\?\.register\(id\)/);
   assert.doesNotMatch(remove, /else if \(activeMode !== 'gun-game'\)\s*\{\s*respawnTimers\.set/);
 });
 
 test('match startup, zombie transition and menu return reuse objective-tag cleanup', () => {
-  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function resolvePlayerShot()'));
   const zombies = source.slice(source.indexOf('  function startZombiesMatch('), source.indexOf('  function spawnEnemy('));
   const menu = source.slice(source.indexOf('  function returnToMenu()'), source.indexOf('  function updatePrompts()'));
   assert.match(start, /clearObjectiveTagMeshes\(\)/);
