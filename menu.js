@@ -111,8 +111,10 @@ function settingsHtml() {
     <p class="range-note">Music and dialogue channels are independently adjustable; no authored music tracks or voiced dialogue are currently included in this build.</p>
     <div class="setting-row"><label for="audio-muted">MUTE ALL AUDIO</label><input id="audio-muted" type="checkbox" ${audio.muted ? 'checked' : ''}><span class="setting-value">${audio.muted ? 'ON' : 'OFF'}</span></div>
     <button class="remap-btn" id="audio-preview" type="button">PREVIEW WEAPON SOUND</button>
+    <p id="audio-settings-status" class="range-note" role="status" aria-live="polite" aria-atomic="true">Audio changes apply immediately. Important cue captions remain visible when audio is muted.</p>
     <h3>ACCESSIBILITY</h3>
     <p>These preferences are saved locally and applied across the menu, HUD, and cinematic interface.</p>
+    <p id="accessibility-settings-status" class="range-note" role="status" aria-live="polite" aria-atomic="true">Subtitle and display preferences apply immediately and are saved locally when browser storage is available.</p>
     <div class="setting-row"><label for="access-color-vision">COLOR-VISION FILTER</label><select id="access-color-vision"><option value="normal" ${accessibility.colorVision === 'normal' ? 'selected' : ''}>STANDARD</option><option value="protanopia" ${accessibility.colorVision === 'protanopia' ? 'selected' : ''}>PROTANOPIA FILTER</option><option value="deuteranopia" ${accessibility.colorVision === 'deuteranopia' ? 'selected' : ''}>DEUTERANOPIA FILTER</option><option value="tritanopia" ${accessibility.colorVision === 'tritanopia' ? 'selected' : ''}>TRITANOPIA FILTER</option></select></div>
     <div class="setting-row"><label for="access-high-contrast">HIGH-CONTRAST INTERFACE</label><input id="access-high-contrast" type="checkbox" ${accessibility.highContrast ? 'checked' : ''}><span class="setting-value">${accessibility.highContrast ? 'ON' : 'OFF'}</span></div>
     <div class="setting-row"><label for="access-text-scale">INTERFACE TEXT SIZE</label><input id="access-text-scale" type="range" min="0.85" max="1.5" step="0.05" value="${accessibility.textScale}"><output id="access-text-scale-value" class="setting-value">${Math.round(accessibility.textScale * 100)}%</output></div>
@@ -907,6 +909,8 @@ function bindSettings() {
     output: $('audio-' + name + '-value'),
   }));
   const muted = $('audio-muted');
+  const audioStatus = $('audio-settings-status');
+  const accessibilityStatus = $('accessibility-settings-status');
   const accessibilityControls = [
     ['colorVision', 'access-color-vision'], ['highContrast', 'access-high-contrast'], ['textScale', 'access-text-scale'],
     ['subtitleScale', 'access-subtitle-scale'], ['subtitleBackground', 'access-subtitle-background'],
@@ -946,7 +950,7 @@ function bindSettings() {
       audioSystem.setSetting(control.name, value);
       if (control.output) control.output.textContent = Math.round(value * 100) + '%';
     });
-    control.input?.addEventListener('change', () => toast(control.name.toUpperCase() + ' VOLUME: ' + Math.round(Number(control.input.value) * 100) + '%'));
+    control.input?.addEventListener('change', () => { const value = Math.round(Number(control.input.value) * 100); const message = control.name.toUpperCase() + ' VOLUME ' + value + '% APPLIED · ' + (audioSystem.getSaveStatus() ? 'SAVED LOCALLY' : 'LOCAL SAVE UNAVAILABLE'); if (audioStatus) audioStatus.textContent = message; toast(message); });
   }
   for (const [name, id] of accessibilityControls) {
     const input = $(id);
@@ -960,13 +964,15 @@ function bindSettings() {
     };
     if (input.type === 'range') {
       input.addEventListener('input', update);
-      input.addEventListener('change', () => toast(name === 'textScale' ? 'INTERFACE TEXT SIZE: ' + Math.round(getAccessibilitySettings()[name] * 100) + '%' : 'SUBTITLE TEXT SIZE: ' + Math.round(getAccessibilitySettings()[name] * 100) + '%'));
+      input.addEventListener('change', () => { const value = Math.round(getAccessibilitySettings()[name] * 100); const message = (name === 'textScale' ? 'INTERFACE TEXT SIZE: ' : 'SUBTITLE TEXT SIZE: ') + value + '% · ' + (getAccessibilitySaveStatus() ? 'SAVED LOCALLY' : 'LOCAL SAVE UNAVAILABLE'); if (accessibilityStatus) accessibilityStatus.textContent = message; toast(message); });
     } else {
       input.addEventListener('change', () => {
         update();
         const current = getAccessibilitySettings()[name];
         const labels = { colorVision: 'COLOR-VISION PALETTE', highContrast: 'HIGH CONTRAST', subtitleBackground: 'SUBTITLE BACKGROUND', subtitleContrast: 'SUBTITLE CONTRAST', reducedMotion: 'REDUCED MOTION', reducedCameraMotion: 'REDUCED CAMERA MOTION', reducedScreenShake: 'REDUCED SCREEN SHAKE' };
-        toast((labels[name] || name.toUpperCase()) + ': ' + (typeof current === 'boolean' ? current ? 'ON' : 'OFF' : String(current).toUpperCase()));
+        const message = (labels[name] || name.toUpperCase()) + ': ' + (typeof current === 'boolean' ? current ? 'ON' : 'OFF' : String(current).toUpperCase()) + ' · ' + (getAccessibilitySaveStatus() ? 'SAVED LOCALLY' : 'LOCAL SAVE UNAVAILABLE');
+        if (accessibilityStatus) accessibilityStatus.textContent = message;
+        toast(message);
       });
     }
   }
@@ -974,11 +980,14 @@ function bindSettings() {
     muted?.addEventListener('change', () => {
     audioSystem.setSetting('muted', muted.checked);
     muted.nextElementSibling.textContent = muted.checked ? 'ON' : 'OFF';
-    toast('AUDIO MUTE: ' + (muted.checked ? 'ON' : 'OFF'));
+    const message = 'AUDIO MUTE: ' + (muted.checked ? 'ON' : 'OFF') + ' · VISUAL CUE CAPTIONS REMAIN AVAILABLE · ' + (audioSystem.getSaveStatus() ? 'SAVED LOCALLY' : 'LOCAL SAVE UNAVAILABLE');
+    if (audioStatus) audioStatus.textContent = message;
+    toast(message);
   });
   $('audio-preview')?.addEventListener('click', () => {
-    audioSystem.unlock();
-    audioSystem.play('weapon-fire', { weaponId: 'arc-carbine', intensity: .8 });
+    const unlocked = audioSystem.unlock();
+    const played = unlocked && audioSystem.play('weapon-fire', { weaponId: 'arc-carbine', intensity: .8 });
+    if (audioStatus) audioStatus.textContent = played ? 'AUDIO PREVIEW PLAYED' : 'AUDIO PREVIEW UNAVAILABLE · CHECK BROWSER AUDIO PERMISSION';
   });
   sensitivity.addEventListener('input', () => {
     const value = Number(sensitivity.value);
