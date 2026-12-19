@@ -1,7 +1,7 @@
-## Stage 83 verification — 2026-12-19
-- GitHub Actions: [50533990432](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533990432) — success.
+## Stage 84 verification — 2026-12-19
+- GitHub Actions: [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) — success.
 - Node.js 20 syntax validation: passed.
-- Automated tests: 472 passed, 0 failed.
-- Coverage includes both map-specific access definitions, open/closed state and reset, invalid input, distinct threshold bounds, occupancy safety, Blacksite collidable doorway geometry, generic access panel construction, dynamic world-collider changes, AI navigation rebuild, switch integration, animated movement, match reset and replay restoration.
-- Verification is source and automated-test level; rendered door motion, physical-device interaction and real player/AI traversal remain Stage 22 checks.
+- Automated tests: 485 passed, 0 failed.
+- Coverage includes Foundry rotor state, deterministic angular progression, bounded/invalid deltas, replay angle reconstruction, switch integration and reset; Harbor crane motion, cargo lift, deterministic replay reconstruction across activation/deactivation, reset and replay-frame double-advance protection.
+- Verification is source and automated-test level; rendered machinery appearance, physical-device interaction and live replay playback remain Stage 22 checks.
 
