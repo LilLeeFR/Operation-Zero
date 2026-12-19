@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '80 — interactive environment depth and discovery',
-  lastCompletedStage: '79 — character animation and operator presentation',
-  nextStage: '80 — interactive environment depth and discovery',
-  lastCompletedTask: 'Stage 79 added smoothed gait transitions, idle breathing and head movement, plus blended idle/moving/alert/engage/stunned poses for operator and Zombies rigs. Live AI, Zombies and replay actors now supply state-derived poses. Character animation is separated into dependency-free character-animation.js and covered by automated transition/integration tests. GitHub Actions run 50531530060 passed Node.js 20 syntax validation and 447/447 automated tests.',
-  nextRequiredTask: 'Stage 80 — inspect the existing map/environment interaction systems and implement the next missing player-facing interactive environment/discovery behavior in the existing maps. Keep every presented interaction functional, save only validated discovery progress where appropriate, add regression tests, and verify integration.',
+  currentStage: '81 — interactive map controls and environment props',
+  lastCompletedStage: '80 — persistent multiplayer map intel discovery',
+  nextStage: '81 — interactive map controls and environment props',
+  lastCompletedTask: 'Stage 80 added one original, proximity-based map intel console to each of the ten multiplayer maps, with authored story records, E/X interaction, persistent mapIntelFound saves, durable-write-before-collection behavior and a Player Profile archive showing recovered text and sealed files. Training and Zombies are excluded. GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests.',
+  nextRequiredTask: 'Stage 81 — extend functional environment interaction beyond intel consoles: implement selected map-specific switches, doors or terminals with real state changes and clear feedback, ensure interaction prompts and keyboard/controller inputs are consistent, preserve collision/navigation and save integrity, add integration/regression tests, and verify before completion.',
   completed: [
+    'Stage 80: added one original proximity-based map intel console to each of the ten multiplayer arenas. Each record has a distinct title and narrative; E/X interaction requires a successful durable save before local collection state changes. Map intel IDs are validated and deduplicated in profile.mapIntelFound. Player Profile now contains an accessible archive with recovered story text and sealed records. Training and Zombies are excluded. GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests. Rendered console readability and physical-device interaction remain Stage 22 QA.',
     'Stage 79: added smoothed gait start/stop, idle breathing/head movement and blended idle/moving/alert/engage/stunned poses. Live AI, Zombies and replay actors pass state-derived poses into the dependency-free shared animation controller. GitHub Actions run 50531530060 passed Node.js 20 syntax validation and 447/447 automated tests; browser-rendered animation review remains Stage 22.',
     'Stage 78: added deterministic per-weapon visual profiles for all 45 catalog weapons across seven silhouette families, unique seeded proportions/material colors/details, profile-specific recoil and movement bob, and saved gunsmith optic/cell/module visual geometry. The viewmodel rebuilds only when the weapon/build signature changes and preserves disposal behavior. GitHub Actions run 50531224878 passed Node.js 20 syntax validation and 439/439 tests; rendered viewmodel quality remains Stage 22 browser/GPU QA.',
     'Stage 77: added deterministic team-aware AI objective assignment with distance/load balancing and retention hysteresis. Domination agents distribute across control zones; Hardpoint/King of the Hill agents follow the active objective; Kill Confirmed agents pursue opposing-team tags and ignore friendly tags. Agent snapshots expose objective ID and lead/support role. Objective routes replace the active patrol path while preserving/restoring each agent\'s base patrol route. Extracted dependency-free ai-coordination.js and added regression coverage. GitHub Actions run 50530974468 passed Node.js 20 syntax validation and 437/437 tests. Browser-rendered AI movement remains Stage 22 runtime QA.',
@@ -159,8 +160,9 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 79: GitHub Actions run 50531530060 passed Node.js 20 syntax validation and 447/447 automated tests.',
+  tests: 'Stage 80: GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests.',
   completedFeatures: [
+    'Stage 80: persistent map intel consoles, story recovery, and Player Profile archive across all ten multiplayer maps',
     'Stage 79: smoothed gait start/stop, idle breathing/head movement, blended idle/moving/alert/engage/stunned poses, live AI/Zombies/replay integration and dependency-free regression tests; 447/447 CI tests passed.',
     'Stage 78: per-weapon viewmodel profiles, seven silhouettes, unique seeded materials/details, attachment geometry and animation scales; 439/439 CI tests passed.',
     'Stage 76: multi-event combat damage attribution for player weapon, AI and area-equipment damage',
@@ -181,8 +183,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50531530060 — Node.js 20 syntax validation passed.',
-  lastTestResults: '447/447 automated tests passed; 0 failed in GitHub Actions run 50531530060.',
+  lastVerifiedBuild: 'GitHub Actions run 50532080157 — Node.js 20 syntax validation passed.',
+  lastTestResults: '459/459 automated tests passed; 0 failed in GitHub Actions run 50532080157.',
   unverifiedFeatures: [
     'Browser-rendered combat and replay playback for Stage 76.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
