@@ -117,12 +117,12 @@ export function loadSave() {
   data.unlockedAttachments = Array.isArray(data.unlockedAttachments) ? data.unlockedAttachments : [];
   data.achievements = Array.isArray(data.achievements) ? data.achievements : [];
   data.zombieMatchHistory = Array.isArray(data.zombieMatchHistory) ? data.zombieMatchHistory.slice(-20) : [];
-  const normalizedMatchHistory = normalizeMatchHistory(data.matchHistory);
-  const matchHistoryChanged = !Array.isArray(data.matchHistory) || JSON.stringify(data.matchHistory) !== JSON.stringify(normalizedMatchHistory);
-  data.matchHistory = normalizedMatchHistory;
   const normalizedReplayHistory = normalizeReplayHistory(data.replayHistory);
   const replayHistoryChanged = !Array.isArray(data.replayHistory) || JSON.stringify(data.replayHistory) !== JSON.stringify(normalizedReplayHistory);
   data.replayHistory = normalizedReplayHistory;
+  const normalizedMatchHistory = normalizeMatchHistory(data.matchHistory, normalizedReplayHistory);
+  const matchHistoryChanged = !Array.isArray(data.matchHistory) || JSON.stringify(data.matchHistory) !== JSON.stringify(normalizedMatchHistory);
+  data.matchHistory = normalizedMatchHistory;
   const normalizedReplaySettings = normalizeReplaySettings(data.replaySettings);
   const replaySettingsChanged = JSON.stringify(data.replaySettings || null) !== JSON.stringify(normalizedReplaySettings);
   data.replaySettings = normalizedReplaySettings;
@@ -195,6 +195,7 @@ export function writeSave(data) {
   try { storage = globalThis.localStorage; } catch { savePersistenceStatus = 'storage-unavailable'; return false; }
   if (!storage) { savePersistenceStatus = 'storage-unavailable'; return false; }
   try {
+    data.matchHistory = normalizeMatchHistory(data.matchHistory, data.replayHistory);
     const serialized = JSON.stringify({ ...data, version: SAVE_VERSION });
     if (typeof serialized !== 'string') { savePersistenceStatus = 'serialization-failed'; return false; }
     const current = storage.getItem(KEY);
