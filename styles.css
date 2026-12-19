@@ -251,3 +251,15 @@ body.playing #toast { display: none; }
 #panel-body { scrollbar-color:#9b6b4d #101719; scrollbar-width:thin; }
 @media(max-width:760px) { #combat-feed { top:190px; right:12px; width:min(270px,calc(100vw - 24px)); gap:5px; } .combat-feed-entry { padding:6px 9px; } .combat-feed-entry strong { font-size:11px; } .combat-feed-entry span { font-size:10px; } #match-context { max-width:34vw; font-size:13px; } #combat-announcement { top:31%; padding:10px 12px; } }
 @media(prefers-reduced-motion:reduce) { .combat-feed-entry { animation:none; } #combat-announcement { transition:none; } }
+
+
+/* Stage 22 — source browser and project export */
+.project-code { display: flex; flex-direction: column; gap: 12px; max-width: 1100px; }
+.project-code > p { margin: 4px 0; color: #c4c8bd; }
+.project-code label { color: #ffb16e; font-size: 14px; font-weight: 700; letter-spacing: 1.7px; }
+#project-file-select { width: 100%; min-height: 44px; padding: 8px 12px; color: #e8e2d2; background: #182024; border: 1px solid #59605a; border-left: 2px solid #ff7a1a; font: 700 16px 'Rajdhani', sans-serif; }
+#project-file-content { width: 100%; min-height: 320px; box-sizing: border-box; resize: vertical; padding: 14px; color: #d8e0d3; background: #080d0f; border: 1px solid #48524c; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; tab-size: 2; white-space: pre; }
+.project-code-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.project-code-actions .btn { font-size: 16px; letter-spacing: 1.4px; border: 1px solid #59605a; border-left: 2px solid #ff7a1a; background: rgba(20,26,30,.8); }
+#project-export-status { min-height: 1.5em; color: #ffb16e; font-size: 14px; }
+#project-file-select:focus-visible, #project-file-content:focus-visible, .project-code-actions .btn:focus-visible { outline: 2px solid #ff9b55; outline-offset: 2px; }
