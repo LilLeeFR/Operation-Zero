@@ -1,7 +1,14 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 21 — Performance
-LAST_COMPLETED_STAGE: 20 — Saving and settings (validated save backups and recovery, preserved unsupported raw save data, recovery export, persistent graphics quality and controller invert-Y; isolated storage/renderer/controller tests passed; browser QA deferred to Stage 22)
+CURRENT_STAGE: 22 — Full verification
+LAST_COMPLETED_STAGE: 21 — Performance (AI perception allocations and target-list rebuilding reduced; Zombies startup navigation rebuilds consolidated and HUD refresh throttled; rolling frame/update/render-submission and renderer workload diagnostics added; real-device benchmarking deferred to Stage 22)
+
+## Stage 21 — Performance
+- AI line-of-sight now uses scalar segment/AABB intersection and reusable per-agent vectors; target range filtering uses squared distance.
+- Combat builds one shared target-candidate list per update instead of rebuilding it for every agent.
+- Zombies startup restores all barricade colliders before one navigation-grid rebuild; the Zombies HUD refreshes at 0.12-second intervals while simulation remains frame-updated.
+- Added read-only rolling diagnostics for frame, gameplay update and renderer CPU submission durations, plus Three.js draw calls, triangles, geometry and texture counts. See `PERFORMANCE_REPORT.md`.
+- Source-level review complete. No browser FPS, GPU, memory-byte or device benchmark is claimed; capture those in Stage 22.
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
