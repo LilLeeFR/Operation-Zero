@@ -587,8 +587,10 @@ function applyCareerAnalyticsFilter() {
     if (!row.hidden) visibleRows++;
   }
   for (const column of columns) column.hidden = mode !== 'all' && column.dataset.careerModeColumn !== mode;
+  const trendRows = [...document.querySelectorAll('.career-trend-table [data-career-mode-row]')];
+  const visibleTrends = trendRows.filter(row => !row.hidden).length;
   const status = $('career-analytics-filter-status');
-  if (status) status.textContent = mode === 'all' ? 'Showing all recorded modes and recent matches.' : 'Showing ' + mode.replaceAll('-', ' ').toUpperCase() + ' career statistics and recent matches.';
+  if (status) status.textContent = mode === 'all' ? 'Showing all recorded modes and recent matches.' : visibleTrends ? 'Showing ' + mode.replaceAll('-', ' ').toUpperCase() + ' career statistics and recent matches.' : 'Showing ' + mode.replaceAll('-', ' ').toUpperCase() + ' career totals; no matches for this mode appear in the latest five-match trend.';
   const empty = $('career-analytics-filter-empty');
   if (empty) empty.hidden = visibleRows > 0;
 }
@@ -629,8 +631,8 @@ function matchHistoryHtml() {
   const trendRows = analytics.trends.map(item => { const replay = item.replayId ? replayMap.get(item.replayId) : null; const replayCell = replay ? '<button type="button" class="remap-btn" data-match-history-replay="' + escapeReplayText(replay.id) + '" aria-label="Open replay for recent ' + escapeReplayText(item.mode) + ' match">OPEN REPLAY</button>' : 'NOT RETAINED'; return '<tr data-career-mode-row="' + escapeReplayText(item.mode) + '"><td><time datetime="' + escapeReplayText(item.endedAt) + '">' + escapeReplayText(new Date(item.endedAt).toLocaleDateString()) + '</time></td><th scope="row">' + escapeReplayText(item.mode.replaceAll('-', ' ').toUpperCase()) + '</th><td>' + (item.outcome === 'win' ? 'WIN' : item.outcome === 'draw' ? 'DRAW' : item.outcome === 'containment-lost' ? 'CONTAINMENT LOST' : 'LOSS') + '</td><td>' + item.kills + '</td><td>' + item.deaths + '</td><td>' + item.xpEarned + '</td><td>' + replayCell + '</td></tr>'; }).join('');
   const maxKills = Math.max(1, ...analytics.trends.map(item => item.kills));
   const maxXP = Math.max(1, ...analytics.trends.map(item => item.xpEarned));
-  const killBars = analytics.trends.map((item, index) => '<span class="career-chart-column" data-career-mode-column="' + escapeReplayText(item.mode) + '" style="height:' + Math.max(3, Math.round(item.kills / maxKills * 100)) + '%" title="Match ' + (index + 1) + ': ' + item.kills + ' eliminations" aria-hidden="true"></span>').join('');
-  const xpBars = analytics.trends.map((item, index) => '<span class="career-chart-column career-chart-xp" data-career-mode-column="' + escapeReplayText(item.mode) + '" style="height:' + Math.max(3, Math.round(item.xpEarned / maxXP * 100)) + '%" title="Match ' + (index + 1) + ': ' + item.xpEarned + ' XP" aria-hidden="true"></span>').join('');
+  const killBars = analytics.trends.map((item, index) => '<span class="career-chart-column" data-career-mode-column="' + escapeReplayText(item.mode) + '" style="height:' + Math.round(item.kills / maxKills * 100) + '%" title="Match ' + (index + 1) + ': ' + item.kills + ' eliminations" aria-hidden="true"></span>').join('');
+  const xpBars = analytics.trends.map((item, index) => '<span class="career-chart-column career-chart-xp" data-career-mode-column="' + escapeReplayText(item.mode) + '" style="height:' + Math.round(item.xpEarned / maxXP * 100) + '%" title="Match ' + (index + 1) + ': ' + item.xpEarned + ' XP" aria-hidden="true"></span>').join('');
   const analyticsSection = '<section class="career-analytics" aria-labelledby="career-analytics-title"><h3 id="career-analytics-title">CAREER ANALYTICS</h3><p class="range-note">Lifetime figures use saved career counters. Mode breakdown and trends use only the latest 20 validated completed match records. Incomplete exits are excluded.</p>' +
     '<div class="career-analytics-summary" role="list" aria-label="Lifetime career statistics">' +
     '<div role="listitem"><span>STANDARD MATCHES</span><strong>' + lifetime.matches.toLocaleString() + '</strong></div>' +
