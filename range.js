@@ -30,6 +30,7 @@ import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.
 import { HarborCraneSystem } from './harbor-crane-system.js';
 import { MapMachinerySystem } from './map-machinery-system.js';
 import { RelayTerminalSystem } from './relay-terminal-system.js';
+import { MapLiftSystem } from './map-lift-system.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -170,6 +171,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapAccessAnimation = null;
   let mapMachinerySystem = null;
   let mapMachineryVisual = null;
+  let mapLiftSystem = null;
+  let mapLiftVisual = null;
+  let nearestMapLift = null;
   let relayTerminalSystem = null;
   let relayTerminalVisual = null;
   let nearestRelayTerminal = null;
@@ -574,6 +578,105 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     resetRelayTerminal();
   }
 
+  function buildMapLift() {
+    const lift = mapLiftSystem?.lift;
+    if (!lift) return;
+    const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x293b40, metalness: 0.76, roughness: 0.38 });
+    const platformMaterial = new THREE.MeshStandardMaterial({ color: 0x68777a, metalness: 0.72, roughness: 0.34 });
+    const accentMaterial = new THREE.MeshStandardMaterial({ color: 0x68c9b0, metalness: 0.48, roughness: 0.36, emissive: 0x164f42, emissiveIntensity: 0.38 });
+    mapOwnedMaterials.push(frameMaterial, platformMaterial, accentMaterial);
+    block([1.4, 1.85, -1], [3, 0.25, 2.2], frameMaterial);
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 0.18), frameMaterial);
+      rail.position.set(lift.position.x + side * (lift.width / 2 + 0.08), (lift.lowY + lift.highY) / 2 + 0.7, lift.position.z);
+      addMapObject(rail);
+    }
+    const platform = new THREE.Mesh(new THREE.BoxGeometry(lift.width, lift.platformThickness, lift.depth), platformMaterial);
+    platform.position.set(lift.position.x, lift.lowY, lift.position.z);
+    platform.castShadow = true; platform.receiveShadow = true;
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(lift.width * 0.86, 0.07, lift.depth * 0.86), accentMaterial);
+    edge.position.y = lift.platformThickness / 2 + 0.015;
+    platform.add(edge);
+    addMapObject(platform);
+    world.addStaticMesh(platform);
+    const callPanel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.16), frameMaterial);
+    callPanel.position.set(lift.position.x - lift.width / 2 - 0.42, 0.75, lift.position.z);
+    addMapObject(callPanel);
+    const upperPanel = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 0.16), frameMaterial);
+    upperPanel.position.set(lift.position.x - lift.width / 2 - 0.42, lift.highY + 0.75, lift.position.z);
+    addMapObject(upperPanel);
+    const statusLight = new THREE.PointLight(0x68c9b0, 0.18, 4, 2);
+    statusLight.position.set(lift.position.x - lift.width / 2 - 0.42, 1.15, lift.position.z + 0.18);
+    addMapObject(statusLight);
+    mapLiftVisual = {
+      platform,
+      collider: world.colliders[world.colliders.length - 1],
+      statusLight,
+      lastNavY: lift.lowY,
+    };
+  }
+
+  function applyMapLiftVisualState(currentY, moveActors = true) {
+    if (!mapLiftVisual || !Number.isFinite(currentY)) return;
+    const lift = mapLiftSystem?.lift;
+    if (!lift) return;
+    const previousY = mapLiftVisual.platform.position.y;
+    const deltaY = currentY - previousY;
+    if (moveActors && Math.abs(deltaY) > 1e-6) {
+      const platformTop = previousY + lift.platformThickness / 2;
+      const onPlatform = position => position &&
+        Math.abs(position.x - lift.position.x) <= lift.width / 2 - 0.12 &&
+        Math.abs(position.z - lift.position.z) <= lift.depth / 2 - 0.12 &&
+        Math.abs(position.y - platformTop) <= 0.3;
+      if (onPlatform(player.position)) player.position.y += deltaY;
+      for (const enemy of enemies.values()) {
+        if (onPlatform(enemy.agent.position)) {
+          enemy.agent.position.y += deltaY;
+          if (enemy.group?.position) enemy.group.position.y += deltaY;
+        }
+      }
+    }
+    mapLiftVisual.platform.position.y = currentY;
+    mapLiftVisual.platform.updateMatrixWorld(true);
+    mapLiftVisual.collider.setFromObject(mapLiftVisual.platform);
+    const moving = Math.abs(mapLiftSystem.currentY - mapLiftSystem.targetY) > 1e-6;
+    mapLiftVisual.statusLight.intensity = moving ? 1.05 : 0.18;
+    if (Math.abs(currentY - mapLiftVisual.lastNavY) >= 0.5 || (!moving && Math.abs(deltaY) > 1e-6)) {
+      rebuildAINavigationForMapAccess();
+      mapLiftVisual.lastNavY = currentY;
+    }
+  }
+
+  function updateMapLift(dt) {
+    if (replayPlayback) return;
+    const state = mapLiftSystem?.update(dt);
+    if (!state?.liftId) return;
+    applyMapLiftVisualState(state.currentY, true);
+  }
+
+  function interactMapLift(id) {
+    const nearby = mapLiftSystem?.nearest(player.position);
+    if (!nearby || nearby.id !== id) return false;
+    if (!nearby.canCall) {
+      combatFeed.announce('LIFT IN MOTION', 'Wait for the service platform to reach a landing.', 'warning', 3);
+      return false;
+    }
+    const result = mapLiftSystem.call();
+    if (!result) return false;
+    if (matchActive) replayRecorder.event('map-lift', { id: result.liftId, targetY: result.targetY });
+    combatFeed.announce(result.targetY > result.currentY ? 'LIFT ASCENDING' : 'LIFT DESCENDING', 'Service platform movement started.', 'neutral', 3);
+    audioSystem.play('ui-select', { intensity: .65 });
+    nearestMapLift = null;
+    updateMapDiscoveryPrompt();
+    return true;
+  }
+
+  function applyReplayMapLiftState(timeMs) {
+    if (!mapLiftSystem?.lift || !replayPlayback) return;
+    const state = mapLiftSystem.setReplayState(replayPlayback.record.events || [], timeMs);
+    if (state) applyMapLiftVisualState(state.currentY, false);
+  }
+
   function buildMapControlConsole() {
     const control = mapControlSystem?.control;
     if (!control) return;
@@ -651,6 +754,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateHarborCrane(0);
     mapMachinerySystem?.reset();
     applyMapMachineryVisualState(false, 0);
+    mapLiftSystem?.reset();
+    if (mapLiftSystem?.lift) applyMapLiftVisualState(mapLiftSystem.currentY, false);
+    nearestMapLift = null;
     resetRelayTerminal();
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
@@ -713,7 +819,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function updateMapDiscoveryPrompt() {
     const prompt = $('map-intel-interaction');
     if (!prompt) return;
-    const message = nearestRelayTerminal ? (nearestRelayTerminal.state === 'idle' ? 'E / X  ·  START RELAY TRANSMISSION' : nearestRelayTerminal.state === 'complete' ? 'RELAY TRANSMISSION COMPLETE' : 'RELAY TRANSMITTING · ' + Math.round(nearestRelayTerminal.progress * 100) + '%') : nearestMapControl ? 'E / X  ·  ' + (nearestMapControl.active ? 'DEACTIVATE ' : 'ACTIVATE ') + nearestMapControl.name : nearestMapDiscovery ? 'E / X  ·  RECOVER ' + nearestMapDiscovery.name : '';
+    const message = nearestMapLift ? (nearestMapLift.canCall ? 'E / X  ·  ' + (nearestMapLift.targetY > mapLiftSystem.currentY ? 'CALL LIFT UP' : 'CALL LIFT DOWN') : 'LIFT IN MOTION') : nearestRelayTerminal ? (nearestRelayTerminal.state === 'idle' ? 'E / X  ·  START RELAY TRANSMISSION' : nearestRelayTerminal.state === 'complete' ? 'RELAY TRANSMISSION COMPLETE' : 'RELAY TRANSMITTING · ' + Math.round(nearestRelayTerminal.progress * 100) + '%') : nearestMapControl ? 'E / X  ·  ' + (nearestMapControl.active ? 'DEACTIVATE ' : 'ACTIVATE ') + nearestMapControl.name : nearestMapDiscovery ? 'E / X  ·  RECOVER ' + nearestMapDiscovery.name : '';
     if (message !== lastMapDiscoveryPrompt) {
       lastMapDiscoveryPrompt = message;
       prompt.textContent = message;
@@ -891,7 +997,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapOwnedTextures.length = 0;
     for (const material of mapOwnedMaterials) material.dispose?.();
     zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear(); zombieCampaignArchiveObject = null;
-    mapDiscoveryObjects.clear(); mapControlObjects.clear(); mapAccessVisual = null; mapAccessAnimation = null; mapMachineryVisual = null; relayTerminalVisual = null; nearestRelayTerminal = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
+    mapDiscoveryObjects.clear(); mapControlObjects.clear(); mapAccessVisual = null; mapAccessAnimation = null; mapMachineryVisual = null; mapLiftVisual = null; nearestMapLift = null; relayTerminalVisual = null; nearestRelayTerminal = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -903,6 +1009,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     harborCraneSystem = includeMapIntel ? new HarborCraneSystem(activeMap.id) : null;
     harborCraneVisual = null;
     mapMachinerySystem = includeMapIntel ? new MapMachinerySystem(activeMap.id) : null;
+    mapLiftSystem = includeMapIntel ? new MapLiftSystem(activeMap.id) : null;
     relayTerminalSystem = includeMapIntel ? new RelayTerminalSystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
@@ -1003,7 +1110,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
     if (activeMap.id === 'training') buildTrainingStations();
-    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); buildRelayTerminal(); }
+    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); buildRelayTerminal(); buildMapLift(); }
   }
   buildMapGeometry('training');
 
@@ -3465,6 +3572,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function renderReplayFrame(timeMs) {
     if (!replayPlayback || !replayPlayback.record.samples.length) return;
     applyReplayMapControlState(timeMs);
+    applyReplayMapLiftState(timeMs);
     const samples = replayPlayback.record.samples;
     let rightIndex = samples.findIndex(frame => frame[0] >= timeMs);
     if (rightIndex < 0) rightIndex = samples.length - 1;
@@ -3688,6 +3796,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     nearestMapDiscovery = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? mapDiscoverySystem?.nearest(player.position, 4.2) || null : null;
     nearestMapControl = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? mapControlSystem?.nearest(player.position, 3.6) || null : null;
     nearestRelayTerminal = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? relayTerminalSystem?.nearest(player.position, 3.8) || null : null;
+    nearestMapLift = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? mapLiftSystem?.nearest(player.position) || null : null;
     updateMapDiscoveryPrompt();
     const nearestZombieBaseInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
     const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
@@ -3704,7 +3813,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const campaignArchiveReady = Boolean(zombieProgression?.unlockedDoors.has('north-gate') && campaignArchiveDistance <= 4.8);
     const campaignArchiveAction = campaignArchiveReady ? { type: 'annex-campaign-archive', name: 'OPEN ANNEX CAMPAIGN ARCHIVE', distance: campaignArchiveDistance } : null;
     const nearestZombieInteraction = campaignArchiveAction || recoveryAction || nearestZombieBaseInteraction;
-    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload) || (activeMode === 'training' && Boolean(nearestTrainingStation) && gameplayInput.pressed.reload) || (activeMode !== 'zombies' && activeMode !== 'training' && Boolean(nearestMapDiscovery || nearestMapControl || nearestRelayTerminal?.canStart) && gameplayInput.pressed.reload);
+    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload) || (activeMode === 'training' && Boolean(nearestTrainingStation) && gameplayInput.pressed.reload) || (activeMode !== 'zombies' && activeMode !== 'training' && Boolean(nearestMapDiscovery || nearestMapControl || nearestRelayTerminal?.canStart || nearestMapLift?.canCall) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
     if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
@@ -3725,10 +3834,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateMapAccessAnimation(dt);
     updateHarborCrane(dt);
     updateMapMachinery(dt);
+    updateMapLift(dt);
     updateRelayTerminal(dt);
     updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting)) {
-      if (nearestRelayTerminal?.canStart) interactRelayTerminal();
+      if (nearestMapLift?.canCall) interactMapLift(nearestMapLift.id);
+      else if (nearestRelayTerminal?.canStart) interactRelayTerminal();
       else if (nearestMapControl) interactMapControl(nearestMapControl.id);
       else if (nearestMapDiscovery) collectMapDiscovery(nearestMapDiscovery.id);
     }
