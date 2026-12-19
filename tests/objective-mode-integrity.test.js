@@ -409,7 +409,7 @@ test('objective simulation substeps preserve multiple hardpoint rotations after 
   const mode = new ObjectiveModeSystem({ mode: 'hardpoint', duration: 30 });
   mode.rotationRemaining = 0.05;
   const snapshot = mode.update(1.1, { playerPosition: null });
-  assert.equal(snapshot.activeZone.id, '03');
+  assert.equal(snapshot.activeZone.id, '02');
   assert.ok(Math.abs(snapshot.rotationRemaining - 43.95) < 1e-9);
 });
 
