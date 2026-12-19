@@ -2202,6 +2202,48 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!startMatchEndCinematic(replay, 'CONTAINMENT LOST', 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED')) $('ffa-rematch').focus({ preventScroll: true });
   }
 
+  function exitActiveMatch() {
+    if (!matchActive || matchOver) { returnToMenu(); return; }
+    matchActive = false;
+    matchOver = true;
+    running = false;
+    player.stop();
+    player.enabled = false;
+    player.active = false;
+    replayRecorder.cancel();
+    zombieWaves?.end();
+    const save = loadSave();
+    save.profile.incompleteMatches = Math.max(0, Number(save.profile.incompleteMatches) || 0) + 1;
+    const saved = writeSave(save);
+    const modeLabel = activeMode.toUpperCase().replaceAll('-', ' ');
+    const zombieMode = activeMode === 'zombies';
+    const wave = zombieWaves?.snapshot?.().wave || 1;
+    const summary = zombieMode
+      ? 'ZOMBIES · INCOMPLETE RUN · WAVE ' + wave + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · NO COMPLETION XP OR SURVIVAL RECORD AWARDED'
+      : modeLabel + ' · INCOMPLETE MATCH · ' + playerKills + ' ELIMINATIONS · ' + playerDeaths + ' DEATHS · NO WIN/LOSS OR MATCH XP AWARDED';
+    $('ffa-result-title').textContent = 'MATCH INCOMPLETE';
+    $('ffa-result-summary').textContent = summary + ' · ' + (saved ? 'INCOMPLETE EXIT RECORDED' : 'INCOMPLETE EXIT NOT SAVED');
+    setMatchResultDetails([
+      ['MODE', modeLabel],
+      ['OUTCOME', 'INCOMPLETE · NO WIN OR LOSS'],
+      ...(zombieMode ? [['WAVE REACHED', wave], ['HOSTILES NEUTRALIZED', zombieMatchKills]] : [['ELIMINATIONS / DEATHS', playerKills + ' / ' + playerDeaths]]),
+      ['CAREER INCOMPLETE EXITS', save.profile.incompleteMatches],
+      ['CAREER SAVE', saved ? 'SAVED LOCALLY' : 'SAVE FAILED · INCOMPLETE EXIT MAY NOT PERSIST'],
+      ['PROGRESSION', 'NO MATCH XP AWARDED'],
+      ['REPLAY', 'NOT SAVED · MATCH WAS NOT COMPLETED'],
+    ]);
+    $('range-pause').classList.remove('visible');
+    pauseShown = false;
+    $('ffa-hud').classList.remove('visible');
+    $('objective-hud').classList.remove('visible');
+    $('zombies-hud').classList.remove('visible');
+    $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
+    $('zombies-campaign-archive').classList.remove('visible'); zombieCampaignArchiveOpen = false;
+    $('ffa-result').classList.add('visible');
+    resultFocus = 1;
+    $('ffa-menu').focus({ preventScroll: true });
+  }
+
   function finishMatch() {
     if (matchOver) return;
     if (activeMode === 'zombies') { finishZombiesMatch(); return; }
@@ -2937,7 +2979,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!replayPlayback?.cinematic) return;
     clearReplayActors();
     $('match-cinematic').classList.remove('visible'); $('ffa-result').classList.add('visible');
-    if (skipped) $('ffa-result-summary').textContent += ' · CINEMATIC SKIPPED';
+    if (skipped) $('match-result-announcement').textContent = 'Cinematic skipped. Final match results are ready.';
     running = false; audioSystem.setScene('paused');
     $('ffa-rematch').focus({ preventScroll: true });
   }
@@ -3247,7 +3289,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   controller.on('buttonpress', ({ action }) => {
     if (!running || !pauseShown) return;
     if (action === 'jump') pauseButtons[pauseFocus].click();
-    if (action === 'crouch') returnToMenu();
+    if (action === 'crouch') exitActiveMatch();
   });
 
   const operationOptions = $('zombies-operation-options');
@@ -3328,7 +3370,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (action === 'crouch') closeAnnexOperationBoard();
   });
   $('resume-range').onclick = resume;
-  $('exit-range').onclick = returnToMenu;
+  $('exit-range').onclick = exitActiveMatch;
   $('ffa-rematch').onclick = () => enter(activeMode, activeMode === 'zombies' ? 'blacksite' : activeMap.id, zombieMatchModifier.id);
   $('ffa-menu').onclick = returnToMenu;
   controller.on('navigate', delta => {
