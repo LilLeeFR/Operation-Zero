@@ -527,3 +527,23 @@ html.oz-reduced-camera-motion #game-container canvas { scroll-behavior: auto; }
 }
 
 html.oz-reduced-screen-shake .oz-screen-shake { animation:none !important; transform:none !important; transition:none !important; }
+
+
+/* Consistent visible focus for native controls across every menu section. */
+#panel :is(button, input, select, textarea, [tabindex]):focus-visible,
+#panel :is(button, input, select, textarea, [tabindex]).controller-focus {
+  outline: 2px solid #ff9a43;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px rgba(255, 122, 26, .18);
+}
+#panel :is(input, select, textarea):focus-visible {
+  scroll-margin-block: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  #panel *, #menu * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
