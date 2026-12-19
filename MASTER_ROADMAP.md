@@ -23,3 +23,5 @@ Latest CI run 50430194737 passed 51/51 tests and Node.js 20 syntax validation on
 Keyboard rebinding is implemented for 13 gameplay actions, persists in browser storage, rejects duplicate assignments and supports reset/cancel. Player movement and gameplay action handlers consume the same saved map. The 66-entry GAME CODE manifest includes the module and tests.
 
 Latest verified Stage 22 CI run 50430588248 passed all 57 automated tests and Node.js 20 syntax validation. Keyboard rebinding is persistent for 13 actions and refreshed before every match; malformed duplicate saves normalize to unique assignments. The GAME CODE manifest now has 66 entries. Bespoke first-person weapon meshes/animations and physical/live-browser QA remain open.
+
+A procedural first-person weapon view model is now attached to the player camera, with class-based silhouettes and recoil/aim/reload/switch/sway animation driven by WeaponSystem state. It is hidden in menus and visible in matches. The 68-file export manifest includes the module and tests. Actual rendered appearance and performance still require a real WebGL browser.

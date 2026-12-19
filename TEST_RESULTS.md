@@ -300,3 +300,8 @@
 - Node.js 20 syntax validation: passed.
 - Automated tests: **57 passed, 0 failed**.
 - Coverage includes persisted 13-action bindings, malformed/duplicate normalization, conflict rejection, reset/cancel, readable key labels, player movement/action integration, match-entry binding refresh, Settings UI wiring and 66-file manifest integrity.
+
+## First-person weapon view-model tests
+- Added tests for camera attachment, class-specific silhouettes, recoil/aim/reload/movement animation, visibility and safe disposal.
+- Static integration tests verify event, snapshot and menu/gameplay lifecycle wiring.
+- Automated geometry tests do not prove visual quality, GPU compatibility or frame-time impact; those require browser gameplay QA.

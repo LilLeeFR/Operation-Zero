@@ -386,3 +386,8 @@ Stage 19 — UI polish.
 - Follow-up correction: release audit now expects the actual 66-file manifest and checks the player's pause-key event against the saved pause binding. Initial CI found these two test expectation mismatches; rerun required.
 
 - Follow-up source review caught that the range/player is initialized before the user can open Settings. Added a binding refresh at every match entry and a source regression assertion. CI run 50430588248 passed 57 tests, zero failures.
+
+## Stage 22 — first-person weapon view model
+- Added weapon-viewmodel.js, a camera-attached procedural 3D weapon model with class-based geometry and per-weapon rebuilds.
+- Integrated firing, reload and switch events, plus aim/movement/reload state for recoil and motion animation.
+- Added hide/show lifecycle and geometry/material cleanup. Added focused tests and updated the GAME CODE manifest.

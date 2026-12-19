@@ -17,6 +17,7 @@ import { CombatFeed } from './ui-system.js';
 import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
+import { createWeaponViewModel } from './weapon-viewmodel.js';
 
 const $ = id => document.getElementById(id);
 
@@ -54,6 +55,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   scene.background = new THREE.Color(0x111719);
   scene.fog = new THREE.FogExp2(0x111719, 0.012);
   const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.08, 120);
+  const weaponViewModel = createWeaponViewModel(camera);
+  weaponViewModel.setVisible(false);
 
   scene.add(new THREE.HemisphereLight(0xcbd9d2, 0x34372e, 1.5));
   scene.add(new THREE.AmbientLight(0x859080, 0.35));
@@ -1414,6 +1417,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let activeMine = null;
   const equipmentEffects = [];
   const weaponSystem = new WeaponSystem({ onEvent: event => {
+    weaponViewModel.trigger(event.type);
     if (event.type === 'fire' && (activeMode === 'zombies' || activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'gun-game' || activeMode === 'search-destroy' || OBJECTIVE_DEFINITIONS[activeMode])) pendingPlayerShot = { id: event.weapon.id };
     if (event.type === 'fire') {
       audioSystem.play('weapon-fire', { weaponId: event.weapon.id, intensity: event.weapon.aiming ? .78 : 1 });
@@ -1659,6 +1663,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     keyboardTactical = false;
     keyboardLethal = false;
     world.advance(dt);
+    weaponViewModel.update(dt, weaponState, Math.hypot(player.velocity.x, player.velocity.z));
     const groundedNow = Boolean(player.grounded);
     const horizontalSpeed = Math.hypot(player.velocity.x, player.velocity.z);
     if (playerAlive && wasGrounded && !groundedNow && player.velocity.y > .8) audioSystem.play('jump', { intensity: .78 });
@@ -1725,6 +1730,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     else { clearZombies(); matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
     renderEquipmentHud();
+    weaponViewModel.setVisible(true);
     running = true;
     document.body.classList.add('playing');
     hud.classList.add('visible');
@@ -1755,6 +1761,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
     player.stop();
+    weaponViewModel.setVisible(false);
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
     showPause(false);
     hud.classList.remove('visible');

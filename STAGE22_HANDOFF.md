@@ -89,3 +89,9 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Latest CI run 50430588248 passed: 57/57 automated tests and Node.js 20 syntax validation on c16ae70a6be5b11ab5033df501a7ca6ccbfd9afc.
 - Keyboard bindings are refreshed before each match; this fixes the early-boot snapshot issue where the range is created before the player changes Settings.
 - Export manifest: 66 unique existing repository files. Bespoke first-person weapon meshes/animations and live/physical QA remain outstanding.
+
+## First-person weapon presentation
+- Added camera-attached procedural weapon meshes with seven broad silhouettes (melee, pistol, compact, carbine, scatter, precision and heavy).
+- Added movement sway, aim pose, fire recoil, reload movement and switch transition; integrated through existing weapon events and per-frame snapshots.
+- Added four unit tests plus integration assertions. Export manifest now contains 68 unique paths.
+- Visual fidelity and GPU performance have not been confirmed in a real WebGL browser.

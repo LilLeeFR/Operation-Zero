@@ -112,7 +112,7 @@ test('complete GAME CODE manifest contains unique existing repository files', ()
   const manifest = checkpoint.match(/export const PROJECT_FILES = \[([\s\S]*?)\n\];/);
   assert.ok(manifest, 'Project export manifest is declared');
   const paths = [...manifest[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
-  assert.equal(paths.length, 66);
+  assert.equal(paths.length, 68);
   assert.equal(new Set(paths).size, paths.length, 'Manifest paths are unique');
   for (const file of paths) {
     assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
@@ -154,4 +154,17 @@ test('keyboard bindings are wired into movement, gameplay actions and settings r
   assert.match(player, /setKeyboardBindings\(bindings\)/);
   assert.match(menu, /data-key-remap/);
   assert.match(menu, /setKeyboardBinding\(action, event\.code\)/);
+});
+
+test('first-person weapon view model is integrated with weapon events and match lifecycle', () => {
+  const viewModel = fs.readFileSync(path.join(root, 'weapon-viewmodel.js'), 'utf8');
+  const range = fs.readFileSync(path.join(root, 'range.js'), 'utf8');
+  assert.match(viewModel, /createWeaponViewModel/);
+  assert.match(viewModel, /snapshot\.aiming/);
+  assert.match(viewModel, /snapshot\.reloading/);
+  assert.match(viewModel, /trigger\(type\)/);
+  assert.match(range, /createWeaponViewModel\(camera\)/);
+  assert.match(range, /weaponViewModel\.trigger\(event\.type\)/);
+  assert.match(range, /weaponViewModel\.update\(dt, weaponState/);
+  assert.match(range, /weaponViewModel\.setVisible\(false\)/);
 });

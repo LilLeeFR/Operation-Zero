@@ -370,3 +370,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Keyboard remapping covers 13 actions, persists, prevents duplicate assignments, handles malformed/duplicate stored mappings without creating conflicts, and can restore defaults.
 - The player receives the latest saved bindings when each match starts, avoiding stale bindings from the early application boot.
 - The 66-entry GAME CODE manifest and in-game Information panel are updated. Bespoke first-person weapon meshes/animations and physical/live browser verification remain outstanding.
+
+
+## Stage 22 — first-person weapon visuals added
+- Added a procedural Three.js first-person weapon view model attached to the player camera. It builds distinct silhouettes for melee, pistol, compact, carbine, scatter, precision and heavy weapon classes.
+- Added per-frame movement sway, aiming pose, recoil kick, reload motion and switch transition, driven by existing WeaponSystem events/snapshots.
+- The view model is hidden in the main menu and shown during gameplay. Rebuilds only when the equipped weapon ID changes; generated geometries/materials are disposed on rebuild and teardown.
+- Added four unit tests and source integration checks. GAME CODE manifest now contains 68 unique entries.
