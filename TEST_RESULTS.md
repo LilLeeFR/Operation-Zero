@@ -1,3 +1,9 @@
+## Stage 22 — Current-stage information regression passed
+- Added a regression test requiring the in-game Information panel to display Stage 22 Verification and disclose that browser/controller/gameplay QA remains outstanding.
+- Corrected a test-regex escaping error found by the first run; the application change itself was retained.
+- GitHub Actions run 50424121265 passed on commit `fa61ed32390c9dd59b71daa1708133bbcaf36ea7`: Node.js 20 syntax validation and all 35 automated tests passed (35 passed, 0 failed).
+- Browser runtime, actual screen-reader behavior, physical controller, live Cloudflare deployment and device performance remain unverified.
+
 ## Stage 22 — In-game verification status label
 - Corrected the game information panel, which still displayed Stage 21 despite the project being in Stage 22.
 - Added a release-audit regression test to require the current Stage 22 label and explicit disclosure that browser/controller/gameplay QA remains outstanding.
