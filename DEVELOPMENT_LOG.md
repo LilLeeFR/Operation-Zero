@@ -3,7 +3,7 @@
 - Added a bounded per-target damage ledger that retains actor, damage, hit/headshot counts, latest weapon and recency. Recent contributions expire after 12 seconds; each target is limited to eight contributors and elimination resolution consumes its ledger once.
 - Integrated player weapon damage, AI damage and player area-equipment damage. Elimination replay events now retain killer/assist attribution and contribution totals; qualifying assists (20+ damage) are announced in the live combat feed. Existing health, scoring, mode progression and elimination ownership remain unchanged.
 - Added regression coverage for aggregation, headshots, weapon identity, assist thresholds, expiry, malformed/self damage, bounded contributor state, reset and source integration. The new module and test are included in the project export manifest.
-- Automated verification: pending final Stage 76 GitHub Actions run; do not treat this entry as a release/runtime verification claim.
+- Verification: GitHub Actions run [50530559959](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530559959) passed Node.js 20 syntax validation and 431/431 automated tests. Browser-rendered combat/replay playback and physical-device checks remain Stage 22 runtime QA.
 
 ## Stage 72 — career archive analytics and performance trends
 
