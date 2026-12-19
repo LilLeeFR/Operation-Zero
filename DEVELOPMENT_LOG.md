@@ -812,3 +812,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Verification: GitHub Actions [50539026956](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539026956) passed JavaScript syntax validation and **534/534 automated tests**. Earlier failed runs exposed and helped fix the landing and ownership issues; they are superseded by this successful run.
 - Browser-rendered lift traversal, physical-device operation and replay playback remain Stage 22 runtime checks.
 
+
+## Stage 93 — connector route completion and map isolation (complete)
+
+- The traversal sequencer now releases its live agent, graph and adapter references after a route completes, including same-level zero-step routes, while retaining the completed route snapshot and final level information.
+- Added regression checks for completion cleanup and for map-specific Blacksite/Foundry connector selection. Each map graph selects only its own lift adapter even when the other map's adapter is present; maps with no connector cannot start traversal.
+- Verification: GitHub Actions [50539267393](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539267393) passed JavaScript syntax validation and **535/535 automated tests**.
+- Browser-rendered traversal, replay playback and physical-device checks remain Stage 22 runtime verification.
+
