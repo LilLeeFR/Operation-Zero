@@ -212,6 +212,20 @@ export class ObjectiveModeSystem {
     return this.snapshot();
   }
 
+  getResult() {
+    if (!this.finished) return null;
+    const winner = this.scores.blue > this.scores.red ? 'blue' : this.scores.red > this.scores.blue ? 'red' : 'draw';
+    return Object.freeze({
+      mode: this.mode,
+      winner,
+      reason: this.finishReason,
+      scores: Object.freeze({ blue: this.scores.blue, red: this.scores.red }),
+      duration: this.duration,
+      elapsed: Math.max(0, this.duration - this.remaining),
+      scoreLimit: this.definition.scoreLimit,
+    });
+  }
+
   snapshot() {
     return {
       mode: this.mode,
