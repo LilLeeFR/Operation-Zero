@@ -468,3 +468,12 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Audio and subtitle setting changes confirm whether local persistence succeeded. Objective-critical visual announcements remain independent of audio playback.
 - No authored music tracks or voiced dialogue are included in this build; the settings UI discloses that limitation.
 - GitHub Actions run [50522134936](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50522134936) passed Node.js 20 syntax validation and 347/347 tests.
+
+
+## Stage 69 — accessible save recovery and replay storage
+- Save loading/writing exposes `saved`, `storage-unavailable`, `save-failed`, invalid-data and recovery states to the UI.
+- Preserved-save export is described accurately as a browser download request; failures are reported and the active profile is not described as changed.
+- Replay storage usage is labelled in KiB with saved and pinned counts.
+- Pinning, retention, storage budget and cleanup preview actions provide status; cleanup, single deletion, clear-all and profile reset require explicit consequence-labelled confirmation.
+- Cancel/confirm and replay settings changes restore focus; storage failures do not claim persistence.
+- GitHub Actions run [50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267) passed Node.js 20 syntax validation and 365/365 automated tests.
