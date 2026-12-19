@@ -71,3 +71,17 @@ test('controller normalizes malformed Gamepad button and axis data without throw
   assert.ok(Math.abs(input.lookX) <= 2.5);
   assert.ok(Math.abs(input.lookY) <= 2.5);
 });
+
+
+test('stale disconnect event cannot detach a replacement controller on the same index', () => {
+  const controller = new GamepadController();
+  controller.gamepad = { index: 0, id: 'Replacement Xbox Controller', connected: true };
+  const events = [];
+  controller.on('connection', event => events.push(event));
+  controller._onDisconnected({ gamepad: { index: 0, id: 'Previous Xbox Controller' } });
+  assert.equal(controller.gamepad.id, 'Replacement Xbox Controller');
+  assert.deepEqual(events, []);
+  controller._onDisconnected({ gamepad: { index: 0, id: 'Replacement Xbox Controller' } });
+  assert.equal(controller.gamepad, null);
+  assert.deepEqual(events, [{ connected: false, id: 'Replacement Xbox Controller' }]);
+});
