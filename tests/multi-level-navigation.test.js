@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { MultiLevelNavigationGraph } from '../multi-level-navigation.js';
 
 const lift = (id, from, to, seconds, entryX = 0, exitX = 0) => ({
@@ -77,4 +78,15 @@ test('dynamic obstruction reset is deterministic and revisioned', () => {
   assert.equal(graph.get('a').blocked, false);
   assert.ok(graph.snapshot().revision > before);
   assert.equal(graph.resetDynamicState(), false);
+});
+
+test('live range registers authored lift connectors and preserves flat-navigation fallback', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(source, /new MultiLevelNavigationGraph\(activeLift \?/);
+  assert.match(source, /multiLevelNavigation\.findRoute\('lower', 'upper'\)/);
+  assert.match(source, /multiLevelNavigation\.nearestStaging/);
+  assert.match(source, /multiLevelNavigation\.update\(lift\.id, \{ blocked: state\.blocked \}\)/);
+  assert.match(source, /multiLevelNavigation\.update\(mapLiftSystem\.lift\.id, \{ blocked: state\.blocked \}\)/);
+  assert.match(source, /new AINavigationGrid\(/);
+  assert.match(source, /if \(!mapLiftSystem\?\.lift \|\| !mapLiftVisual/);
 });
