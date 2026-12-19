@@ -1,4 +1,4 @@
-Current development checkpoint: **Stage 81 complete** (466/466 automated tests passed in [run 50533120249](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533120249)); **Stage 82 — physical map access mechanisms** is next. Ten multiplayer maps now have unique interactive switch consoles controlling their own colored environmental light circuits, with contextual E/X interaction, replay event recording and seek restoration. Browser-rendered lighting, physical-device behavior and actual replay playback remain Stage 22; Stage 23 release sign-off remains open.
+Current development checkpoint: **Stage 82 complete** (472/472 automated tests passed in [run 50533516048](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533516048)); **Stage 83 — expanded interactive map environments** is next. Floodgate now has a retracting canal gate controlled by its local switch, with synchronized collision and AI navigation, occupied-threshold closure protection, match reset and replay restoration. Browser-rendered movement and physical-device traversal remain Stage 22; Stage 23 release sign-off remains open.
 
 # Operation Zero Roadmap
 
