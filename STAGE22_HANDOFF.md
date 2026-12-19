@@ -18,6 +18,9 @@
 - The latest checkpoint records the Stage 22 verification state.
 
 ## Published Worker smoke check
+- Playwright test on the live Worker: HTTP 200, READY screen completed, Enter opened the main menu, and GAME CODE opened.
+- All 59 manifest paths returned HTTP 200. Source preview populated with the 7,295-character `index.html`; all six expected controls were present in focus order; no page-level JavaScript errors.
+- Browser Rendering disables WebGL. Three.js context creation failed in this sandbox, so this run did not verify 3D rendering/gameplay on a GPU-enabled browser.
 - Cloudflare Browser Rendering returned HTTP 200 for the deployed URL and the title `Operation Zero`.
 - The rendered menu DOM included the generated GAME CODE button.
 - Cloudflare account metadata reports workers.dev enabled and a 100% deployment record for Worker version 174.
