@@ -130,7 +130,7 @@ export function loadSave() {
   data.replaySettings = normalizedReplaySettings;
   let profileFieldsChanged = false;
   const normalizedMapIntel = normalizeMapDiscoveries(data.profile.mapIntelFound);
-  if (JSON.stringify(data.profile.mapIntelFound || []) !== JSON.stringify(normalizedMapIntel)) profileFieldsChanged = true;
+  if (!Array.isArray(data.profile.mapIntelFound) || JSON.stringify(data.profile.mapIntelFound) !== JSON.stringify(normalizedMapIntel)) profileFieldsChanged = true;
   data.profile.mapIntelFound = normalizedMapIntel;
   if (!data.profile.trainingLessons || typeof data.profile.trainingLessons !== 'object' || Array.isArray(data.profile.trainingLessons)) { data.profile.trainingLessons = {}; profileFieldsChanged = true; }
   if (typeof data.profile.trainingCompleted !== 'boolean') { data.profile.trainingCompleted = false; profileFieldsChanged = true; }
