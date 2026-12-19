@@ -8,7 +8,7 @@ export function normalizeGraphicsSettings(value) {
 }
 
 export function loadGraphicsSettings(storage) {
-  try { storage ??= globalThis.localStorage; return normalizeGraphicsSettings(JSON.parse(storage?.getItem(STORAGE_KEY) || 'null'));
+  try { storage ??= globalThis.localStorage; return normalizeGraphicsSettings(JSON.parse(storage?.getItem(STORAGE_KEY) || 'null')); }
   catch { return { ...DEFAULT_GRAPHICS_SETTINGS }; }
 }
 
