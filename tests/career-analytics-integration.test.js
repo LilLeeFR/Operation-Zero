@@ -7,11 +7,16 @@ const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'ut
 test('career analytics is integrated into Match History using validated saved records', () => {
   const menu = read('menu.js');
   assert.match(menu, /import \{ buildCareerAnalytics \} from '\.\/career-analytics\.js'/);
-  assert.match(menu, /const analytics = buildCareerAnalytics\(history, save\.replayHistory\)/);
+  assert.match(menu, /const analytics = buildCareerAnalytics\(history, save\.replayHistory, save\.profile\)/);
   assert.match(menu, /CAREER ANALYTICS/);
   assert.match(menu, /RECENT FORM · LAST FIVE COMPLETED MATCHES/);
   assert.match(menu, /ZOMBIES · RETAINED HISTORY/);
   assert.match(menu, /INCOMPLETE EXITS ARE EXCLUDED/);
+  assert.match(menu, /LIFETIME FIGURES USE SAVED CAREER COUNTERS/);
+  assert.match(menu, /data-career-mode-filter/);
+  assert.match(menu, /career-chart-grid/);
+  assert.match(menu, /career-trend-table/);
+  assert.match(menu, /data-match-history-replay/);
 });
 
 test('career analytics uses responsive table scrolling and a small-screen summary layout', () => {
