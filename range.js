@@ -58,9 +58,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const combatFeed = new CombatFeed({ feed: $('combat-feed'), announcement: $('combat-announcement'), limit: 4 });
   let audioCueUnsubscribe = null;
   let audioCueTimer = null;
+  let lastAudioCueId = '';
+  let lastAudioCueAt = 0;
   function showAudioCueCaption(cue) {
     const caption = $('audio-cue-caption');
     if (!caption || !cue?.label) return;
+    const now = Date.now();
+    if (cue.id === lastAudioCueId && now - lastAudioCueAt < 1200) return;
+    lastAudioCueId = cue.id;
+    lastAudioCueAt = now;
     caption.textContent = cue.label + ' · ' + (cue.detail || '');
     caption.classList.add('visible');
     if (audioCueTimer) clearTimeout(audioCueTimer);
