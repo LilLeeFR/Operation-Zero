@@ -235,3 +235,11 @@ test('Stage 23 release packaging is verification-gated and does not deploy or pu
   assert.ok(readiness.includes('Real-device performance'));
   assert.ok(readme.includes('Stage 23 release candidates are gated by browser QA and checksummed source packaging'));
 });
+
+test('Stages 123–132 release diagnostics are included in the source export manifest', () => {
+  const checkpoint = fs.readFileSync(path.join(root, 'checkpoint.js'), 'utf8');
+  for (const file of ['release-diagnostics.js', 'tests/release-diagnostics.test.js', 'RELEASE_DIAGNOSTICS_STATUS.md']) {
+    assert.ok(checkpoint.includes("'" + file + "'"), 'Export manifest includes ' + file);
+    assert.ok(fs.existsSync(path.join(root, file)), 'Exported diagnostics file exists: ' + file);
+  }
+});
