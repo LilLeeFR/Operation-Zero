@@ -2806,18 +2806,23 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return true;
   }
 
+  function setTrainingStatusText(id, value) {
+    const element = $(id);
+    if (element && element.textContent !== value) element.textContent = value;
+  }
+
   function renderTrainingHud(nearest = null) {
     if (!trainingSystem) return;
     const state = trainingSystem.snapshot();
     const lesson = state.activeLesson;
-    $('training-progress-label').textContent = state.completedCount + ' / ' + state.totalLessons + ' COMPLETE';
-    $('training-lesson-title').textContent = lesson ? lesson.name : 'SELECT A TRAINING STATION';
-    $('training-lesson-instruction').textContent = lesson ? lesson.instruction : 'Approach a marked station and press E or X to begin. Completed lessons can be replayed at any time.';
+    setTrainingStatusText('training-progress-label', state.completedCount + ' / ' + state.totalLessons + ' COMPLETE');
+    setTrainingStatusText('training-lesson-title', lesson ? lesson.name : 'SELECT A TRAINING STATION');
+    setTrainingStatusText('training-lesson-instruction', lesson ? lesson.instruction : 'Approach a marked station and press E or X to begin. Completed lessons can be replayed at any time.');
     const trainingProgress = Math.round((lesson ? state.progress : 0) * 100);
     $('training-progress-fill').style.width = trainingProgress + '%';
     $('training-progress-fill').parentElement?.setAttribute('aria-valuenow', String(trainingProgress));
     $('training-progress-fill').parentElement?.setAttribute('aria-valuetext', trainingProgress + ' percent lesson progress');
-    $('training-station-prompt').textContent = lesson ? 'LESSON ACTIVE · FOLLOW THE GUIDANCE ABOVE' : nearest ? 'E / X · ' + (state.completed.includes(nearest.id) ? 'REPLAY ' : 'START ') + nearest.name : 'APPROACH A MARKED STATION TO BEGIN';
+    setTrainingStatusText('training-station-prompt', lesson ? 'LESSON ACTIVE · FOLLOW THE GUIDANCE ABOVE' : nearest ? 'E / X · ' + (state.completed.includes(nearest.id) ? 'REPLAY ' : 'START ') + nearest.name : 'APPROACH A MARKED STATION TO BEGIN');
   }
 
   function startTrainingLesson(id) {
@@ -3039,7 +3044,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ? '<span>LEFT STICK <em>MOVE</em></span><span>RIGHT STICK <em>LOOK</em></span><span>RT <em>FIRE</em></span><span>LT <em>AIM</em></span><span>X <em>RELOAD / INTERACT</em></span><span>Y <em>SWITCH</em></span><span>LB <em>TACTICAL</em></span><span>RB <em>LETHAL</em></span><span>MENU <em>PAUSE</em></span>'
       : '<span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>LEFT CLICK <em>FIRE</em></span><span>RIGHT CLICK <em>AIM</em></span><span>R / E <em>RELOAD / INTERACT</em></span><span>Q <em>SWITCH</em></span><span>G <em>TACTICAL</em></span><span>F <em>LETHAL</em></span><span>ESC <em>PAUSE</em></span>';
   }
-  controller.on('connection', updatePrompts);
+  controller.on('connection', event => {
+    updatePrompts();
+    if (running && !event.connected) combatFeed.announce('CONTROLLER DISCONNECTED', 'Keyboard and mouse controls are active. Controller input has been cleared.', 'warning', 4);
+    else if (running && event.connected) combatFeed.announce('CONTROLLER CONNECTED', 'Controller input is available.', 'info', 3);
+  });
   controller.on('inputsource', updatePrompts);
   controller.on('navigate', delta => {
     if (running && pauseShown) {
