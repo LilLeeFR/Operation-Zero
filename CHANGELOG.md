@@ -1,3 +1,10 @@
+## Stage 67 — accessible objective and route discovery feedback
+
+- Objective HUD is a named region with labelled score, state and timer; continuously changing score/time values are non-live to avoid repetitive announcements.
+- Zombies countdown phase is non-live while boss phase transitions use a polite status region.
+- Existing event announcements cover objective captures/neutralizations, Kill Confirmed tag confirms/denials, Hardpoint rotations, round outcomes, Gun Game tier advancement and sector unlocks.
+- Added five regression tests. GitHub Actions run `50521407872` passed Node.js 20 syntax validation and 336/336 automated tests.
+
 ## Stage 66 — accessible training and map discovery interfaces
 
 - Deployment map selector describes the selected map name and authored description in a polite status region.
