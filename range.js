@@ -650,6 +650,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const playerBlocking = playerInside && !playerRiding;
     const aiBlocking = [...enemies.values()].some(enemy => isInsideMapLiftFootprint(enemy.agent.position));
     const state = mapLiftSystem.update(dt, { blocked: playerBlocking || aiBlocking });
+    if (state.blockedChanged && matchActive) replayRecorder.event('map-lift-block', { id: lift.id, blocked: state.blocked });
     if (playerRiding && Math.abs(state.deltaY) > 1e-6) {
       player.position.y += state.deltaY;
       player.velocity.y = 0;
