@@ -42,6 +42,11 @@ jobs:
           exit 1
       - name: Verify WebGL, menus, settings, accessibility and live gameplay flows
         run: node scripts/browser-qa.mjs
+      - name: Verify the deployed Cloudflare Worker before packaging
+        env:
+          OPERATION_ZERO_URL: https://operation-zero.copsshow209.workers.dev
+          OPERATION_ZERO_REPORT: browser-qa-production-report.json
+        run: node scripts/browser-qa.mjs
       - name: Build and integrity-check source archive
         shell: bash
         run: |
@@ -55,6 +60,7 @@ jobs:
           unzip -t "$ARCHIVE"
           sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
           cp browser-qa-report.json "Browser-QA-${VERSION}.json"
+          cp browser-qa-production-report.json "Browser-QA-Production-${VERSION}.json"
           {
             echo "Product: Operation Zero"
             echo "Source version: 2.1.0"
@@ -63,7 +69,7 @@ jobs:
             echo "Artifact: $ARCHIVE"
             echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
             echo "Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo "Browser QA: passed (Chromium + SwiftShader; see attached JSON report)"
+            echo "Browser QA: passed against local source and live Cloudflare Worker (Chromium + SwiftShader; see attached JSON reports)"
             echo "Automated verification: passed (see workflow logs)"
             echo "Deployment: not performed by this workflow"
             echo "Public release: not created by this workflow"
@@ -78,6 +84,7 @@ jobs:
             ${{ env.ARCHIVE }}
             ${{ env.ARCHIVE }}.sha256
             Browser-QA-${{ env.VERSION }}.json
+            Browser-QA-Production-${{ env.VERSION }}.json
             RELEASE-METADATA-${{ env.VERSION }}.txt
           if-no-files-found: error
           retention-days: 90
