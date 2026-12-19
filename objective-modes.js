@@ -42,6 +42,7 @@ export const OBJECTIVE_DEFINITIONS = Object.freeze({
 });
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+export const MAX_OBJECTIVE_TAGS = 64;
 
 export class ObjectiveModeSystem {
   constructor({ mode, duration = 240, zoneOverrides = null, onEvent = () => {} } = {}) {
@@ -72,7 +73,7 @@ export class ObjectiveModeSystem {
   }
 
   addEliminationTag(team, position) {
-    if (this.mode !== OBJECTIVE_MODES.KILL_CONFIRMED) return null;
+    if (this.mode !== OBJECTIVE_MODES.KILL_CONFIRMED || this.finished || this.tags.length >= MAX_OBJECTIVE_TAGS) return null;
     const normalized = normalizeEliminationTag(team, position);
     if (!normalized) return null;
     const tag = {

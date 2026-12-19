@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeObjectiveZones } from '../objective-validation.js';
-import { ObjectiveModeSystem } from '../objective-modes.js';
+import { ObjectiveModeSystem, MAX_OBJECTIVE_TAGS } from '../objective-modes.js';
 
 test('objective zone overrides require unique IDs and finite coordinates', () => {
   assert.deepEqual(normalizeObjectiveZones([{ id: 'A', x: 1, z: 2 }]), [{ id: 'A', name: 'A', x: 1, z: 2 }]);
@@ -32,4 +32,13 @@ test('objective match duration and hardpoint rotation are finite and bounded', (
   assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: 9000 }).duration, 3600);
   const hardpoint = new ObjectiveModeSystem({ mode: 'hardpoint' });
   assert.equal(hardpoint.rotationRemaining, 45);
+});
+
+test('Kill Confirmed bounds uncollected tags and does not consume IDs on rejected drops', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed' });
+  const ids = Array.from({ length: MAX_OBJECTIVE_TAGS }, (_, i) => mode.addEliminationTag('red', { x: i, z: 0 }));
+  assert.equal(new Set(ids).size, MAX_OBJECTIVE_TAGS);
+  assert.equal(mode.tags.length, MAX_OBJECTIVE_TAGS);
+  assert.equal(mode.addEliminationTag('red', { x: 100, z: 0 }), null);
+  assert.equal(mode.tags.length, MAX_OBJECTIVE_TAGS);
 });
