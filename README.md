@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 47 — Zombies Annex campaign chapters and narrative intel progression. GitHub Actions run [50443386772](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50443386772) passed Node.js 20 syntax validation and all 169 automated tests (169 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 48 — Zombies Annex in-world campaign archive and objective tracking. GitHub Actions run [50443757115](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50443757115) passed Node.js 20 syntax validation and all 174 automated tests (174 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -16,6 +16,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Fictional weapon architecture with switching, firing state, magazine/reserve tracking, reload timing, aim state and HUD
 - Gunsmith workbench with per-weapon saved builds and fictional module effects
 - Persistent four-chapter Records Annex campaign with sequential lifetime objectives, recovered narrative intel, one-time chapter XP rewards and a career timeline
+- Route-gated physical Records Annex campaign archive terminal with chapter navigation, lifetime objective progress, recovered intel, keyboard/Xbox support and accessible modal focus handling
 - Unlockable Records Annex tactical operation board with four playable objective variants, live objective scaling, keyboard/Xbox selection and persistent variant career statistics
 - Multi-phase Containment Recovery operation chain requiring live Annex upgrades, completed recovery contracts and hostile eliminations; repeat runs scale objectives/rewards and persist per-variant career totals
 - Dynamic Records Annex containment surges with warning/active/cooldown phases, marked vent hazard, player exposure damage, temporary hostile speed pressure and survival rewards; persistent surge career statistics
