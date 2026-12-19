@@ -67,7 +67,7 @@ export class ObjectiveModeSystem {
     const normalizedZones = zoneOverrides === null || zoneOverrides === undefined
       ? null : normalizeObjectiveZones(zoneOverrides);
     this.definition = normalizedZones
-      ? { ...OBJECTIVE_DEFINITIONS[mode], zones: normalizedZones }
+      ? deepFreeze({ ...OBJECTIVE_DEFINITIONS[mode], zones: normalizedZones })
       : OBJECTIVE_DEFINITIONS[mode];
     this.duration = normalizeObjectiveDuration(duration);
     this.remaining = this.duration;
@@ -77,7 +77,7 @@ export class ObjectiveModeSystem {
     this.activeZoneIndex = 0;
     let rotationSeconds = 0;
     try { const value = Number(this.definition.rotationSeconds); if (Number.isFinite(value) && value > 0) rotationSeconds = Math.min(300, value); } catch {}
-    this.definition = { ...this.definition, rotationSeconds };
+    this.definition = deepFreeze({ ...this.definition, rotationSeconds });
     this.rotationRemaining = this.definition.rotationSeconds;
     this.tags = [];
     this.nextTagId = 1;
@@ -134,7 +134,8 @@ export class ObjectiveModeSystem {
     const awarded = nextScore - this.scores[team];
     if (awarded <= 0) return false;
     this.scores[team] = nextScore;
-    this.onEvent({ type: 'score', team, amount: awarded, reason, scores: { ...this.scores } });
+    const safeReason = typeof reason === 'string' && reason.trim() ? reason.trim().slice(0, 48) : 'objective';
+    this._emit({ type: 'score', team, amount: awarded, reason: safeReason, scores: { ...this.scores } });
     if (this.scores[team] >= this.definition.scoreLimit) this._finish('score-limit');
     return true;
   }
@@ -156,9 +157,9 @@ export class ObjectiveModeSystem {
       this.tags.splice(index, 1);
       if (collector.team !== tag.team) {
         this.addScore(collector.team, 1, 'confirmed-tag');
-        this.onEvent({ type: 'tag-confirmed', collectorId: collector.id, team: collector.team });
+        this._emit({ type: 'tag-confirmed', collectorId: collector.id, team: collector.team });
       } else {
-        this.onEvent({ type: 'tag-denied', collectorId: collector.id, team: collector.team });
+        this._emit({ type: 'tag-denied', collectorId: collector.id, team: collector.team });
       }
     }
   }
@@ -192,10 +193,10 @@ export class ObjectiveModeSystem {
         this.zoneProgress.set(zone.id, 0);
         if (currentOwner && currentOwner !== team) {
           this.zoneOwners.set(zone.id, null);
-          this.onEvent({ type: 'zone-neutralized', zone: zone.id, team });
+          this._emit({ type: 'zone-neutralized', zone: zone.id, team });
         } else {
           this.zoneOwners.set(zone.id, team);
-          this.onEvent({ type: 'zone-captured', zone: zone.id, team });
+          this._emit({ type: 'zone-captured', zone: zone.id, team });
         }
       }
     }
@@ -214,12 +215,13 @@ export class ObjectiveModeSystem {
     const red = present.some(item => item.team === 'red');
     if (blue !== red) this.addScore(blue ? 'blue' : 'red', dt * 2, this.mode);
     if (this.finished) return;
+    if (this.finished) return;
     if (this.mode === 'hardpoint') {
       this.rotationRemaining = Math.max(0, this.rotationRemaining - dt);
       if (this.rotationRemaining <= 0) {
         this.activeZoneIndex = (this.activeZoneIndex + 1) % this.definition.zones.length;
         this.rotationRemaining = this.definition.rotationSeconds;
-        this.onEvent({ type: 'point-rotated', zone: this.activeZone.id });
+        this._emit({ type: 'point-rotated', zone: this.activeZone.id });
       }
     }
   }
