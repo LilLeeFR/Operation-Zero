@@ -1,3 +1,9 @@
+## Stage 22 — Current-stage information regression passed
+- Corrected the in-game Information panel's stale Stage 21 label to Stage 22 Verification and made the outstanding browser/controller/gameplay QA explicit.
+- Added a regression test for the current stage label and verification disclaimer. Corrected a regex escaping issue in the initial test code.
+- GitHub Actions run 50424121265 passed on commit `fa61ed32390c9dd59b71daa1708133bbcaf36ea7`: syntax validation and all 35 automated tests passed.
+- Browser gameplay, screen-reader behavior, physical controller, Cloudflare runtime and device performance remain unverified. Stage 22 remains open.
+
 ## Stage 22 — In-game status label correction
 - Corrected the Information panel's stale Stage 21 label to Stage 22 Verification.
 - The panel now distinguishes successful automated checks from outstanding browser, controller and gameplay QA.
