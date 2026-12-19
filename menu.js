@@ -578,7 +578,7 @@ function applyMatchHistoryFilter() {
 
 function matchHistoryHtml() {
   const save = loadSave();
-  const history = normalizeMatchHistory(save.matchHistory);
+  const history = normalizeMatchHistory(save.matchHistory, save.replayHistory);
   const replayMap = new Map((Array.isArray(save.replayHistory) ? save.replayHistory : []).map(record => [record.id, record]));
   const outcomeLabels = { win: 'VICTORY', loss: 'DEFEAT', draw: 'DRAW', 'containment-lost': 'CONTAINMENT LOST' };
   const cards = [...history].reverse().map(record => {
