@@ -850,8 +850,10 @@ function bindSettings() {
     applyHudScale(value);
     $('hud-scale-value').textContent = Math.round(value * 100) + '%';
   });
+  hudScale?.addEventListener('change', () => toast('HUD SCALE: ' + Math.round(Number(hudScale.value) * 100) + '%'));
   weatherEffects?.addEventListener('change', () => { const value = setGraphicsSetting('weatherEffects', weatherEffects.checked).weatherEffects; $('weather-effects-value').textContent = value ? 'ON' : 'OFF'; toast('WEATHER EFFECTS: ' + (value ? 'ON' : 'OFF')); });
   weatherIntensity?.addEventListener('input', () => { const value = setGraphicsSetting('weatherIntensity', Number(weatherIntensity.value)).weatherIntensity; $('weather-intensity-value').textContent = Math.round(value * 100) + '%'; });
+  weatherIntensity?.addEventListener('change', () => toast('WEATHER INTENSITY: ' + Math.round(Number(weatherIntensity.value) * 100) + '%'));
   graphicsQuality?.addEventListener('change', () => {
     const quality = setGraphicsSetting('quality', graphicsQuality.value).quality;
     applyGraphicsQuality?.(quality);
@@ -863,6 +865,7 @@ function bindSettings() {
       audioSystem.setSetting(control.name, value);
       if (control.output) control.output.textContent = Math.round(value * 100) + '%';
     });
+    control.input?.addEventListener('change', () => toast(control.name.toUpperCase() + ' VOLUME: ' + Math.round(Number(control.input.value) * 100) + '%'));
   }
   for (const [name, id] of accessibilityControls) {
     const input = $(id);
@@ -873,14 +876,24 @@ function bindSettings() {
       if (input.type === 'checkbox' && input.nextElementSibling) input.nextElementSibling.textContent = value ? 'ON' : 'OFF';
       const output = $(id + '-value');
       if (output) output.textContent = Math.round((name === 'textScale' || name === 'subtitleScale' ? settings[name] : 0) * 100) + '%';
-      if (name === 'colorVision' || name === 'subtitleContrast') toast(name === 'colorVision' ? 'COLOR-VISION PALETTE UPDATED' : 'SUBTITLE CONTRAST UPDATED');
     };
-    input.addEventListener(input.type === 'range' ? 'input' : 'change', update);
+    if (input.type === 'range') {
+      input.addEventListener('input', update);
+      input.addEventListener('change', () => toast(name === 'textScale' ? 'INTERFACE TEXT SIZE: ' + Math.round(getAccessibilitySettings()[name] * 100) + '%' : 'SUBTITLE TEXT SIZE: ' + Math.round(getAccessibilitySettings()[name] * 100) + '%'));
+    } else {
+      input.addEventListener('change', () => {
+        update();
+        const current = getAccessibilitySettings()[name];
+        const labels = { colorVision: 'COLOR-VISION PALETTE', highContrast: 'HIGH CONTRAST', subtitleBackground: 'SUBTITLE BACKGROUND', subtitleContrast: 'SUBTITLE CONTRAST', reducedMotion: 'REDUCED MOTION', reducedCameraMotion: 'REDUCED CAMERA MOTION', reducedScreenShake: 'REDUCED SCREEN SHAKE' };
+        toast((labels[name] || name.toUpperCase()) + ': ' + (typeof current === 'boolean' ? current ? 'ON' : 'OFF' : String(current).toUpperCase()));
+      });
+    }
   }
   applyAccessibilitySettings(getAccessibilitySettings());
     muted?.addEventListener('change', () => {
     audioSystem.setSetting('muted', muted.checked);
     muted.nextElementSibling.textContent = muted.checked ? 'ON' : 'OFF';
+    toast('AUDIO MUTE: ' + (muted.checked ? 'ON' : 'OFF'));
   });
   $('audio-preview')?.addEventListener('click', () => {
     audioSystem.unlock();
@@ -891,19 +904,23 @@ function bindSettings() {
     controllerInput.setSetting('sensitivity', value);
     $('controller-sensitivity-value').textContent = `${value.toFixed(2)}×`;
   });
+  sensitivity.addEventListener('change', () => toast('CONTROLLER SENSITIVITY: ' + Number(sensitivity.value).toFixed(2) + '×'));
   deadZone.addEventListener('input', () => {
     const value = Number(deadZone.value);
     controllerInput.setSetting('deadZone', value);
     $('controller-deadzone-value').textContent = `${Math.round(value * 100)}%`;
   });
+  deadZone.addEventListener('change', () => toast('CONTROLLER DEAD ZONE: ' + Math.round(Number(deadZone.value) * 100) + '%'));
   vibration.addEventListener('change', () => {
     controllerInput.setSetting('vibration', vibration.checked);
     vibration.nextElementSibling.textContent = vibration.checked ? 'ON' : 'OFF';
+    toast('CONTROLLER VIBRATION: ' + (vibration.checked ? 'ON' : 'OFF'));
     if (vibration.checked) controllerInput.rumble(0.35, 90);
   });
   invertY?.addEventListener('change', () => {
     controllerInput.setSetting('invertY', invertY.checked);
     invertY.nextElementSibling.textContent = invertY.checked ? 'ON' : 'OFF';
+    toast('INVERT CONTROLLER Y: ' + (invertY.checked ? 'ON' : 'OFF'));
   });
   const updateKeyboardButtons = () => {
     $('panel-body').querySelectorAll('[data-key-remap]').forEach(button => {
