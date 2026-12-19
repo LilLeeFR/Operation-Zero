@@ -2753,18 +2753,25 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateReplayViewerUi();
   }
 
-  function seekReplay(timeMs, pause = false) {
+  function announceReplayStatus(message) {
+    const status = $('replay-event-announcement');
+    if (status && status.textContent !== message) status.textContent = message;
+  }
+
+  function seekReplay(timeMs, pause = false, announce = true) {
     if (!replayPlayback) return;
     const record = replayPlayback.record;
     replayPlayback.elapsedMs = Math.max(record.timelineOffsetMs || 0, Math.min(record.durationMs, Number(timeMs) || 0));
     if (pause) replayPlayback.paused = true;
     renderReplayFrame(replayPlayback.elapsedMs);
+    if (announce) announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs) + '.');
   }
 
   function toggleReplayPlayback() {
     if (!replayPlayback) return;
     replayPlayback.paused = !replayPlayback.paused;
     updateReplayViewerUi();
+    announceReplayStatus(replayPlayback.paused ? 'Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + '.' : 'Replay playing at ' + replayPlayback.speed + ' times speed.');
   }
 
   function updateReplayPlayback(dt) {
@@ -2775,6 +2782,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         replayPlayback.elapsedMs = replayPlayback.record.durationMs;
         if (replayPlayback.cinematic) { finishMatchEndCinematic(); return; }
         replayPlayback.paused = true;
+        announceReplayStatus('Replay complete. End of recorded match.');
       }
     }
     renderReplayFrame(replayPlayback.elapsedMs);
@@ -2831,6 +2839,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     viewport.setGameView(scene, camera, update);
     renderReplayFrame(replayPlayback.elapsedMs);
     $('replay-toggle').focus({ preventScroll: true });
+    announceReplayStatus('Replay started. ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs) + '.');
     return true;
   }
 
@@ -3136,12 +3145,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   $('training-complete-return').onclick = returnToMenu;
   $('match-cinematic-skip').onclick = finishMatchEndCinematic;
   $('replay-toggle').onclick = toggleReplayPlayback;
-  $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); };
+  $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay restarted from the beginning.'); };
   $('replay-exit').onclick = returnToMenu;
   $('replay-timeline').addEventListener('focus', () => { if (replayPlayback && !replayPlayback.paused) { replayPlayback.paused = true; updateReplayViewerUi(); } });
-  $('replay-timeline').addEventListener('input', event => seekReplay(Number(event.target.value), true));
-  $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); } });
-  $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = event.target.value; renderReplayFrame(replayPlayback.elapsedMs); } });
+  $('replay-timeline').addEventListener('input', event => seekReplay(Number(event.target.value), true, false));
+  $('replay-timeline').addEventListener('change', () => { if (replayPlayback) announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + '.'); });
+  $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); announceReplayStatus('Replay speed set to ' + replayPlayback.speed + ' times.'); } });
+  $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = event.target.value; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay camera: ' + event.target.options[event.target.selectedIndex].text + '.'); } });
   controller.on('navigate', delta => { if (replayPlayback) seekReplay(replayPlayback.elapsedMs + delta * 5000, true); });
   controller.on('buttonpress', ({ action }) => { if (!replayPlayback) return; if (replayPlayback.cinematic) { if (action === 'jump' || action === 'crouch') finishMatchEndCinematic(); return; } if (action === 'jump') toggleReplayPlayback(); if (action === 'crouch') returnToMenu(); });
   addEventListener('keydown', event => {
