@@ -47,6 +47,7 @@ export function createOperatorModel({ id, team, palette, steel, accent }) {
 
   addPart(group, new THREE.CylinderGeometry(0.105, 0.12, 0.16, 10), dark, [0, 1.48, 0], id);
   const head = addPart(group, new THREE.SphereGeometry(0.215, 16, 12), palette, [0, 1.69, 0.015], id, true);
+  animation.head = head;
   addPart(group, new THREE.SphereGeometry(0.232, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), dark, [0, 1.72, -0.005], id, true);
   addPart(group, new THREE.BoxGeometry(0.31, 0.075, 0.12), visor, [0, 1.71, 0.205], id, true);
   addPart(group, new THREE.BoxGeometry(0.28, 0.045, 0.12), armor, [0, 1.88, 0.015], id);
@@ -92,6 +93,7 @@ export function createZombieModel({ id, type, torsoMaterial, skinMaterial, brute
   addPart(group, new THREE.BoxGeometry(type === 'boss' ? 0.82 : 0.62, 0.48, 0.3), tornCloth, [0, 1.08, -0.015], id);
   addPart(group, new THREE.BoxGeometry(0.16, 0.72, 0.1), strap, [0, 1.08, 0.18], id, false, [0, 0, -0.18]);
   const head = addPart(group, new THREE.SphereGeometry(type === 'boss' ? 0.31 : 0.245, 16, 12), skinMaterial, [0, 1.72, 0.035], id, true);
+  animation.head = head;
   addPart(group, new THREE.SphereGeometry(type === 'boss' ? 0.34 : 0.26, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), tornCloth, [0, 1.76, -0.005], id);
   const eyeMaterial = type === 'screamer' ? screamerMaterial : eyesMaterial;
   for (const side of [-1, 1]) {
@@ -121,12 +123,32 @@ export function createZombieModel({ id, type, torsoMaterial, skinMaterial, brute
 
 export function animateCharacter(animation, elapsed, speed = 1, stride = 1) {
   if (!animation) return;
-  const motion = Math.max(0, Math.min(1.8, speed / 3.2)) * stride;
-  const phase = elapsed * (5.5 + motion * 3.5);
-  const swing = Math.sin(phase) * 0.48 * motion;
-  animation.legs?.forEach((pivot, index) => { pivot.rotation.x = index === 0 ? swing : -swing; });
-  animation.arms?.forEach((pivot, index) => { pivot.rotation.x = index === 0 ? -swing * 0.72 : swing * 0.72; });
-  if (animation.torso) animation.torso.rotation.z = Math.sin(phase * 0.5) * 0.025 * motion;
+  const time = Number.isFinite(elapsed) ? elapsed : 0;
+  const safeSpeed = Number.isFinite(speed) ? Math.max(0, speed) : 0;
+  const safeStride = Number.isFinite(stride) ? Math.max(0, Math.min(1.5, stride)) : 1;
+  const targetGait = Math.max(0, Math.min(1.8, safeSpeed / 3.2)) * safeStride;
+  const state = animation.motionState ||= { gait: 0, lastTime: time };
+  const delta = Math.max(0, Math.min(0.1, time - state.lastTime));
+  state.lastTime = time;
+  const blend = 1 - Math.exp(-delta * 10);
+  state.gait += (targetGait - state.gait) * blend;
+  const gait = Math.max(0, Math.min(2.7, state.gait));
+  const phase = time * (5.5 + gait * 3.5);
+  const swing = Math.sin(phase) * 0.48 * gait;
+  const idle = Math.max(0, 1 - Math.min(1, gait));
+  const breathing = Math.sin(time * 1.65) * 0.012 * idle;
+  animation.legs?.forEach((pivot, index) => {
+    if (pivot?.rotation) pivot.rotation.x = index % 2 === 0 ? swing : -swing;
+  });
+  animation.arms?.forEach((pivot, index) => {
+    if (pivot?.rotation) pivot.rotation.x = index % 2 === 0 ? -swing * 0.72 - breathing : swing * 0.72 - breathing;
+  });
+  if (animation.torso?.rotation) {
+    animation.torso.rotation.z = Math.sin(phase * 0.5) * 0.025 * gait;
+    animation.torso.rotation.x = breathing * 0.55;
+  }
+  if (animation.head?.rotation) animation.head.rotation.x = breathing * -0.8;
+  return gait;
 }
 
 export function createSurfaceTexture(THREE, kind = 'concrete') {
