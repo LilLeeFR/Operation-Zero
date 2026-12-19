@@ -383,6 +383,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!aiSystem) return;
     aiSystem.navigation = new AINavigationGrid(world.colliders);
     for (const agent of aiSystem.agents.values()) agent.goalCell = null;
+    if (mapLiftVisual?.collider) {
+      const liftNavigation = new AINavigationGrid(world.colliders.filter(collider => collider !== mapLiftVisual.collider));
+      const liftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
+      aiLiftCoordinator.setNavigation(liftNavigation, liftAgent);
+    }
   }
 
   function applyMapAccessMechanismState(open, animate = true, ignoreOccupancy = false) {
