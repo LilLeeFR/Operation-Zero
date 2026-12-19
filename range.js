@@ -1870,6 +1870,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
     $('ffa-result-summary').textContent = 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · SECRETS ' + (runProgress?.secretsFound || 0) + ' · SECTOR OBJECTIVES ' + (runProgress?.sectorObjectivesCompleted || 0) + ' · DEFENSE WINS ' + (runProgress?.sectorDefenseWins || 0) + ' · SECTORS CONTROLLED ' + (runProgress?.sectorsControlled || 0) + ' · CONTROL POINTS ' + (runProgress?.sectorControlPoints || 0) + ' · SECRET POINTS ' + (runProgress?.secretPointsEarned || 0) + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + (zombieRecord.newChapters.length ? ' · CHAPTERS ' + zombieRecord.newChapters.map(item => item.title + ' +' + item.rewardXP + ' XP').join(', ') : '') + progressionText;
+    if (replayStored.stored) $('ffa-result-summary').textContent += ' · REPLAY SAVED';
+    else if (replay) $('ffa-result-summary').textContent += replayStored.reason === 'cleanup-required' ? ' · REPLAY NOT SAVED — CLEANUP REQUIRED' : ' · REPLAY NOT SAVED';
     $('zombies-hud').classList.remove('visible');
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('zombies-campaign-archive').classList.remove('visible'); zombieCampaignArchiveOpen = false;
@@ -1951,14 +1953,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           : `ELIMINATIONS ${playerKills} · DEATHS ${playerDeaths} · RIVAL LEAD ${leader} · ${won ? 'WIN' : 'LOSS'}`;
     $('ffa-result-summary').textContent += progressionText;
     if (replayStored.stored) $('ffa-result-summary').textContent += ' · REPLAY SAVED';
+    else if (replay) $('ffa-result-summary').textContent += replayStored.reason === 'cleanup-required' ? ' · REPLAY NOT SAVED — CLEANUP REQUIRED' : ' · REPLAY NOT SAVED';
     $('ffa-result').classList.add('visible');
     $('ffa-hud').classList.remove('visible');
     $('objective-hud').classList.remove('visible');
     combatFeed.clear();
     resultFocus = 0;
-    const modeEndingTitles = { ffa: won ? 'FREE-FOR-ALL VICTORY' : 'MATCH COMPLETE', 'free-for-all': won ? 'FREE-FOR-ALL VICTORY' : 'MATCH COMPLETE', 'team-deathmatch': won ? 'TEAM VICTORY' : 'TEAM DEFEAT', domination: won ? 'SECTOR SECURED' : 'SECTOR LOST', hardpoint: won ? 'POSITION SECURED' : 'POSITION LOST', 'kill-confirmed': won ? 'CONFIRMATION COMPLETE' : 'MATCH COMPLETE', 'search-destroy': won ? 'OPERATION COMPLETE' : 'OPERATION FAILED', 'gun-game': won ? 'ARMS RACE COMPLETE' : 'MATCH COMPLETE', 'king-of-the-hill': won ? 'HILL SECURED' : 'HILL LOST' };
+    const modeEndingTitles = { ffa: won ? 'FREE-FOR-ALL VICTORY' : 'MATCH COMPLETE', 'free-for-all': won ? 'FREE-FOR-ALL VICTORY' : 'MATCH COMPLETE', 'team-deathmatch': won ? 'TEAM VICTORY' : 'TEAM DEFEAT', tdm: won ? 'TEAM VICTORY' : 'TEAM DEFEAT', domination: won ? 'SECTOR SECURED' : 'SECTOR LOST', hardpoint: won ? 'POSITION SECURED' : 'POSITION LOST', 'kill-confirmed': won ? 'CONFIRMATION COMPLETE' : 'MATCH COMPLETE', 'search-destroy': won ? 'OPERATION COMPLETE' : 'OPERATION FAILED', 'gun-game': won ? 'ARMS RACE COMPLETE' : 'MATCH COMPLETE', 'king-of-the-hill': won ? 'HILL SECURED' : 'HILL LOST' };
     const cinematicTitle = draw ? 'MATCH DRAW' : (modeEndingTitles[activeMode] || (won ? 'VICTORY' : 'MATCH COMPLETE'));
-    if (!startMatchEndCinematic(replay, cinematicTitle, activeMode.toUpperCase().replaceAll('-', ' ') + ' · ' + activeMap.name + ' · ' + playerKills + ' ELIMINATIONS · ' + playerScore + ' POINTS')) $('ffa-rematch').focus({ preventScroll: true });
+    if (!startMatchEndCinematic(replay, cinematicTitle, activeMode.toUpperCase().replaceAll('-', ' ') + ' · ' + activeMap.name + ' · ' + playerKills + ' ELIMINATIONS' + (teamMode ? ' · BLUE ' + teamScores.blue : ''))) $('ffa-rematch').focus({ preventScroll: true });
   }
 
   function resolvePlayerShot() {
