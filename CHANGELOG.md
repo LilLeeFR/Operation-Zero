@@ -434,3 +434,8 @@
 - Centralized sequencer/coordinator reset across map rebuild, match reset and actor removal.
 - Actor removal releases AI traversal state without abruptly resetting a physical lift that may still be occupied; map/match reset safely resets the lift and collider.
 - GitHub Actions passed syntax validation and 550/550 automated tests.
+
+## Unreleased — Stage 101 upper landing clearance correction
+
+- AI agents in approach-upper and upper-dwell states now wait at the upper landing when shaft occupancy interrupts traversal instead of being sent to the lower call point.
+- Added upper-state staging regression coverage. CI passed 550/550 automated tests.
