@@ -240,8 +240,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       combatFeed.announce('ENVIRONMENTAL PROP DESTROYED', prop.type.toUpperCase().replaceAll('-', ' '), 'info', 2.5);
     } else {
       const tint = state.damageStage === 2 ? 0x4c3530 : state.damageStage === 1 ? 0x77624a : 0x9a9a8a;
-      prop.material.color.copy(prop.originalColor).lerp(new THREE.Color(tint), state.damageStage * .22);
-      if (prop.type === 'glass') prop.material.opacity = Math.max(.12, .62 - state.damageStage * .16);
+      const damageRatio = 1 - state.health / state.maxHealth;
+      prop.material.color.copy(prop.originalColor).lerp(new THREE.Color(tint), Math.min(.58, .12 + damageRatio * .46));
+      if (prop.material.emissive) { prop.material.emissive.setHex(0x351c15); prop.material.emissiveIntensity = damageRatio * .22; }
+      if (prop.type === 'glass') prop.material.opacity = Math.max(.12, .62 - damageRatio * .35);
       audioSystem.play('prop-damaged', { intensity: .45 });
     }
     return true;
