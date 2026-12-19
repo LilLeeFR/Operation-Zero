@@ -281,8 +281,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'Stage 133–142 changes are committed to main; current-batch syntax, automated tests and browser QA workflows are pending.',
-  lastTestResults: 'Previous checkpoint: 578/578 automated tests and 32 local / 31 live browser checks passed in runs 50546195601 and 50546195352. Stage 133–142 added release evidence code and CI audit; current-batch CI results are pending.',
+  lastVerifiedBuild: 'GitHub Actions run 50546967066 passed Node.js syntax validation and 587/587 tests. Browser QA run 50546967080 passed 32 local and 31 live Worker checks; strict source evidence audit passed for 207 tracked files.',
+  lastTestResults: '587/587 automated tests passed in run 50546967066; browser QA run 50546967080 passed 32 local and 31 live Worker checks; release evidence audit passed for 207 tracked source files. No archive package or physical-device certification was performed.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
