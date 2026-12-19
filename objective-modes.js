@@ -228,10 +228,10 @@ export class ObjectiveModeSystem {
     if (blue !== red) this.addScore(blue ? 'blue' : 'red', dt * 2, this.mode);
     if (this.finished) return;
     if (this.mode === 'hardpoint') {
-      this.rotationRemaining = Math.max(0, this.rotationRemaining - dt);
-      if (this.rotationRemaining <= 0) {
+      this.rotationRemaining -= dt;
+      while (this.rotationRemaining <= 0) {
         this.activeZoneIndex = (this.activeZoneIndex + 1) % this.definition.zones.length;
-        this.rotationRemaining = this.definition.rotationSeconds;
+        this.rotationRemaining += this.definition.rotationSeconds;
         this._emit({ type: 'point-rotated', zone: this.activeZone.id });
       }
     }
