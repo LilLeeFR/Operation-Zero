@@ -28,7 +28,7 @@ test('keyboard menu and panel navigation retains arrow, tab, enter and escape be
   assert.match(menu, /event\.key === 'ArrowDown' && !editingText/);
   assert.match(menu, /event\.key === 'ArrowUp' && !editingText/);
   assert.match(menu, /event\.key === 'Escape' \|\| event\.key === 'Backspace'/);
-  assert.match(menu, /if \(event\.key === 'Enter'\) select\(index\)/);
+  assert.match(menu, /if \(event\.key === 'Enter'\) \{\s*event\.preventDefault\(\);\s*select\(index\);\s*\}/);
 });
 
 test('Xbox menu navigation remains wired to vertical and horizontal panel movement', () => {
