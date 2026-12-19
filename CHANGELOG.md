@@ -1,3 +1,10 @@
+## 1.9.0 — Stage 19 HUD and Interface
+- Added contextual mode identity and a bounded combat event feed.
+- Added priority announcements for deployment, Zombie waves, special hostiles and Warden events.
+- Improved responsive HUD styling, reduced-motion support, keyboard focus visibility and targeted screen-reader announcements.
+- Updated menu version/stage information and corrected outdated AI status text.
+- Source and isolated UI tests passed; browser/accessibility/controller QA remains deferred to Stage 22.
+
 ## 1.8.0 — Stage 18 Audio
 - Added `audio-system.js`, a shared browser-native Web Audio engine with gesture-based unlock, AudioContext/WebKit fallback, safe silent degradation and no external audio-file dependency.
 - Added 31 original synthesized sound presets and eight weapon-specific firing tones.
