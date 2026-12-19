@@ -1,5 +1,7 @@
 # Operation Zero Roadmap
 
+Current development checkpoint: **Stage 77 complete** (437/437 automated tests passed in [run 50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468)); **Stage 78 — weapon-specific first-person presentation** is next. Stage 22 external runtime/device QA and Stage 23 final release sign-off remain open. Stage 56 accessibility implementation is documented in `ACCESSIBILITY_STATUS.md`; color-vision filters are approximations and recorded dialogue is not present.
+
 Current development checkpoint: **Stage 76 complete** (431/431 automated tests passed in [run 50530559959](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530559959)); **Stage 77 — advanced AI coordination** is next. Stage 22 external runtime/device QA and Stage 23 final release sign-off remain open. Stage 56 accessibility implementation is documented in `ACCESSIBILITY_STATUS.md`; color-vision filters are approximations and recorded dialogue is not present.
 
 Current development checkpoint: **Stage 75 complete** (424/424 automated tests passed in [run 50529892470](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50529892470)); **Stage 76 — next gameplay and systems development** is next. Stage 22 external runtime/device QA and Stage 23 final release sign-off remain open. Stage 56 accessibility implementation is documented in `ACCESSIBILITY_STATUS.md`; color-vision filters are approximations and recorded dialogue is not present.
@@ -141,3 +143,11 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - Added tests for aggregation, weapon/headshot metadata, assist thresholds, expiry, malformed/self damage, bounds, reset, live range integration and nested replay persistence. Added the new module and test to the project export manifest.
 - GitHub Actions [50530559959](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530559959) passed Node.js 20 syntax validation and 431/431 automated tests. Browser-rendered combat and replay playback remain part of Stage 22.
 - Stage 77 — advanced AI coordination.
+
+
+## Stage 77 — coordinated AI objective behavior ✔
+- Added deterministic, team-aware objective assignment with distance/load balancing and a retention bonus. Domination opponents distribute across control zones; Hardpoint and King of the Hill opponents follow the active point; Kill Confirmed opponents pursue opposing-team tags and ignore friendly tags.
+- AI agents expose objective ID and lead/support role in snapshots. Objective navigation uses one active waypoint while retaining the original patrol route for restoration when an objective disappears.
+- Extracted the coordinator into dependency-free `ai-coordination.js`, allowing assignment logic to be tested without importing the Three.js runtime. Added regression coverage for deterministic distribution, team filtering, tag eligibility, retention, invalid input, route integration and snapshot role state.
+- GitHub Actions [50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468) passed Node.js 20 syntax validation and 437/437 automated tests. Actual browser-rendered AI movement remains part of Stage 22.
+- Stage 78 — weapon-specific first-person presentation.
