@@ -1,3 +1,11 @@
+## Stage 69 — accessible save recovery and replay storage
+
+- Added truthful save persistence status for successful writes, unavailable storage, failed writes and invalid data; loading with unavailable storage now resets stale success status.
+- Save recovery status exposes the current recovery/persistence state. Export reports a request or failure and does not claim the browser completed the download.
+- Replay storage estimates and pinned counts are explicitly labelled. Pinning, retention, storage budget and cleanup preview actions announce their effects.
+- Cleanup, individual replay deletion, clear-all and profile reset use consequence-labelled confirmations. Cancel, confirm and settings actions restore useful focus.
+- GitHub Actions run `50523042267` passed Node.js 20 syntax validation and 365/365 automated tests.
+
 ## Stage 68 — accessible audio, subtitles and sound cues
 
 - Added a reusable audio cue caption catalog for important wave, boss, special-hostile, equipment, purchase, environmental destruction and match-end sounds.
