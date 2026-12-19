@@ -236,3 +236,13 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - Verification: GitHub Actions [50539617990](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539617990) passed syntax validation and **540/540 automated tests**; implementation run [50539594435](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539594435) also passed.
 - Browser-rendered traversal, replay playback and physical-device checks remain Stage 22 runtime verification.
 
+
+## Stage 96 — physical lift geometry and rider clearance validation (complete)
+
+- Added shared footprint helpers for lift-shaft occupancy and actual platform support.
+- Shaft occupancy now includes a small safety margin so nearby players/AI block unsafe lift movement instead of being missed at the platform edge.
+- A player is carried only when grounded and actually supported within the platform's inset surface; standing just outside the platform but inside the shaft safety margin blocks movement instead of being treated as a rider.
+- Both authored lifts now have geometry regression checks confirming the upper landing edge meets the platform edge, lateral overlap is maintained and landing height matches the upper travel height.
+- Verification: GitHub Actions [50539776657](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539776657) passed syntax validation and **543/543 automated tests**.
+- Rendered collision and live player/AI lift traversal remain Stage 22 runtime checks.
+
