@@ -321,3 +321,15 @@ body.playing #toast { display: none; }
 .zombie-career-milestone small { color:#b8c1b8; font-size:12px; line-height:1.35; }
 .zombie-career-milestone.locked { opacity:.68; }
 @media(max-width:640px) { .zombie-career-milestones { grid-template-columns:1fr; } }
+
+
+/* Stage 27 — live Zombies run objectives */
+#zombies-challenges { display:grid; gap:5px; margin-top:7px; width:min(100%,340px); }
+.zombie-run-challenge { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:3px 10px; padding:6px 8px; border:1px solid rgba(171,190,174,.28); background:rgba(9,14,15,.78); }
+.zombie-run-challenge span { color:#e3e4d7; font-size:10px; letter-spacing:1px; }
+.zombie-run-challenge strong { color:#f1b17b; font:700 12px 'Rajdhani',sans-serif; }
+.zombie-run-challenge i { grid-column:1 / -1; height:3px; overflow:hidden; background:#35413b; }
+.zombie-run-challenge i b { display:block; height:100%; background:#d9874d; transition:width .16s ease; }
+.zombie-run-challenge.completed { border-color:rgba(116,174,126,.65); }
+.zombie-run-challenge.completed span { color:#a8d9a8; }
+.zombie-run-challenge.completed i b { background:#80bd83; }
