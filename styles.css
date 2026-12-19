@@ -591,3 +591,16 @@ html.oz-high-contrast #training-hud .training-progress-track {
   outline: 1px solid #fff;
   outline-offset: 2px;
 }
+
+
+/* Accessible operator role filters */
+.operator-filter-bar { display: flex; flex-wrap: wrap; gap: 7px; padding: 4px 0; }
+.operator-filter { min-height: 38px; padding: 8px 12px; color: #c4c8bd; background: rgba(14,20,23,.9); border: 1px solid #48524c; font: 700 11px inherit; letter-spacing: 1px; cursor: pointer; }
+.operator-filter.selected { color: #101619; background: #ff9b55; border-color: #ff9b55; }
+.operator-filter:focus-visible, .operator-card:focus-visible { outline: 3px solid #ffcf9c; outline-offset: 3px; }
+.operator-card[hidden] { display: none !important; }
+.zombie-career-milestone.locked { opacity: .78; border-style: dashed; }
+.zombie-career-milestone.locked > span { color: #c0b49f; }
+@media (prefers-reduced-motion: reduce) {
+  .operator-card, .operator-filter { transition: none !important; }
+}
