@@ -114,7 +114,11 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - Preserved procedural rain/wind/thunder ambience and match victory/defeat stingers; updated the Settings description and complete project export manifest.
 - GitHub Actions run [50526821376](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50526821376) passed Node.js 20 syntax validation and **418/418 automated tests**. Browser speaker/headphone mix, autoplay behavior across browsers and physical-device listening QA remain external.
 
-## Stage 74 — Adaptive audio and environmental immersion (next)
-- Make music and ambience respond to match intensity, map/weather state, Zombies wave/boss phases and cinematic transitions without abrupt changes or duplicate loops.
-- Preserve independent volume/mute preferences, gesture-unlocked playback, cleanup and low-end device performance.
-- Add deterministic mix-state and playback-fallback tests; keep recorded dialogue out of scope until authorized voice assets are supplied.
+## Stage 74 — Adaptive audio and environmental immersion ✔
+- Adaptive soundtrack mix responds to bounded match intensity, live weather/precipitation, Zombies wave and boss state. The multiplier is capped at 1.45 and routed through the existing smoothed music fade bus, preserving separate volume and mute preferences.
+- Corrected the wave intensity input to use actual active and pending hostile counts from the Zombies snapshot. Added tests for bounded inputs, weather integration, wave/boss state, and unsupported media-element playback.
+- Added an original cinematic transition sound and accessible caption, played when the replay-based match-ending cinematic begins.
+- GitHub Actions run [50529608963](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50529608963) passed Node.js 20 syntax validation and **422/422 automated tests**. Real-browser audio playback, speaker/headphone balance, autoplay behavior and physical-device performance still require external runtime QA.
+
+## Stage 75 — Next gameplay and systems development
+- Continue the master development plan with integrated changes to the existing game, regression tests and full-project verification. Do not treat documentation or packaging alone as stage completion.
