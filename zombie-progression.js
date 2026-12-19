@@ -202,6 +202,57 @@ export class ZombieAnnexOperationChainSystem {
   }
 }
 
+export const ZOMBIE_ANNEX_SURGE = Object.freeze({
+  firstWave: 8,
+  waveInterval: 3,
+  warningDuration: 6,
+  activeDuration: 18,
+  cooldownDuration: 12,
+  hazardCenter: Object.freeze({ x: 0, z: -26.4 }),
+  hazardRadius: 6.2,
+  damage: 7,
+  damageInterval: 3.5,
+  hostileSpeedMultiplier: 1.15,
+  reward: 1000,
+});
+
+export class ZombieAnnexContainmentEventSystem {
+  constructor() { this.status = 'idle'; this.remaining = 0; this.nextWave = ZOMBIE_ANNEX_SURGE.firstWave; this.damageCooldown = 0; this.surgesCompleted = 0; this.exposureDamage = 0; this.pointsEarned = 0; this.lastWave = 0; }
+  get hostileSpeedMultiplier() { return this.status === 'active' ? ZOMBIE_ANNEX_SURGE.hostileSpeedMultiplier : 1; }
+  update(dt, { wave = 1, sectorSecured = false, playerInHazardZone = false } = {}) {
+    const delta = Math.max(0, Number(dt) || 0);
+    let event = null;
+    let damage = 0;
+    this.damageCooldown = Math.max(0, this.damageCooldown - delta);
+    if (!sectorSecured) return { ...this.snapshot(), event, damage };
+    if (this.status === 'idle' && wave >= this.nextWave) {
+      this.status = 'warning'; this.remaining = ZOMBIE_ANNEX_SURGE.warningDuration; this.lastWave = wave;
+      event = 'warning';
+    } else if (this.status === 'warning') {
+      this.remaining = Math.max(0, this.remaining - delta);
+      if (this.remaining <= 0) { this.status = 'active'; this.remaining = ZOMBIE_ANNEX_SURGE.activeDuration; this.damageCooldown = 0; event = 'active'; }
+    } else if (this.status === 'active') {
+      this.remaining = Math.max(0, this.remaining - delta);
+      if (playerInHazardZone && this.damageCooldown <= 0) {
+        damage = ZOMBIE_ANNEX_SURGE.damage;
+        this.exposureDamage += damage;
+        this.damageCooldown = ZOMBIE_ANNEX_SURGE.damageInterval;
+      }
+      if (this.remaining <= 0) {
+        this.status = 'cooldown'; this.remaining = ZOMBIE_ANNEX_SURGE.cooldownDuration;
+        this.surgesCompleted++; this.pointsEarned += ZOMBIE_ANNEX_SURGE.reward;
+        this.nextWave = wave + ZOMBIE_ANNEX_SURGE.waveInterval;
+        event = 'complete';
+      }
+    } else if (this.status === 'cooldown') {
+      this.remaining = Math.max(0, this.remaining - delta);
+      if (this.remaining <= 0) { this.status = 'idle'; event = 'cooled'; }
+    }
+    return { ...this.snapshot(), event, damage, reward: event === 'complete' ? ZOMBIE_ANNEX_SURGE.reward : 0 };
+  }
+  snapshot() { return { status: this.status, remaining: this.remaining, nextWave: this.nextWave, surgesCompleted: this.surgesCompleted, exposureDamage: this.exposureDamage, pointsEarned: this.pointsEarned, hostileSpeedMultiplier: this.hostileSpeedMultiplier }; }
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
