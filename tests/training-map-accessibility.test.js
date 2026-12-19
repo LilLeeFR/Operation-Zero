@@ -43,3 +43,33 @@ test('map route unlocks and hidden intel discoveries announce meaningful explora
   assert.ok(range.includes("combatFeed.announce('HIDDEN INTEL RECOVERED', found.name + ' · +' + found.reward + ' POINTS'"));
   assert.ok(range.includes("item.name + ' UNLOCKED · NEW SECTOR ACCESSIBLE'"));
 });
+
+test('training lesson heading, instruction and progress bar provide atomic descriptive status', () => {
+  const html = read('index.html');
+  const range = read('range.js');
+  assert.ok(html.includes('id="training-lesson-title" aria-live="polite" aria-atomic="true"'));
+  assert.ok(html.includes('id="training-lesson-instruction" aria-live="polite" aria-atomic="true"'));
+  assert.ok(html.includes('aria-describedby="training-lesson-title training-lesson-instruction"'));
+  assert.ok(html.includes('aria-valuetext="0 percent lesson progress"'));
+  assert.ok(range.includes("parentElement?.setAttribute('aria-valuetext', trainingProgress + ' percent lesson progress')"));
+});
+
+test('training control guidance announces keyboard/controller source changes without frame-by-frame narration', () => {
+  const html = read('index.html');
+  const range = read('range.js');
+  assert.ok(html.includes('id="training-control-guide" role="status" aria-live="polite" aria-atomic="true"'));
+  assert.ok(range.includes("controller.on('inputsource', updatePrompts)")); 
+  assert.ok(range.includes("controller.on('connection', event =>")); 
+  assert.ok(range.includes("'MOVE: WASD · LOOK: MOUSE · SPRINT: SHIFT · JUMP: SPACE")); 
+  assert.ok(range.includes("'MOVE: LEFT STICK · LOOK: RIGHT STICK · SPRINT: L3 · JUMP: A")); 
+});
+
+test('training stations distinguish first-time lessons from replay and completion is a saved modal result', () => {
+  const html = read('index.html');
+  const range = read('range.js');
+  assert.ok(html.includes('id="training-complete" role="dialog" aria-modal="true"'));
+  assert.ok(range.includes("state.completed.includes(nearest.id) ? 'REPLAY ' : 'START '")); 
+  assert.ok(range.includes("combatFeed.announce('LESSON COMPLETE'")); 
+  assert.ok(range.includes('writeSave(trainingSystem.save)'));
+  assert.ok(range.includes('trainingCompletionShown'));
+});
