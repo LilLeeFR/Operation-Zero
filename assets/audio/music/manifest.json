@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "license": "MIT",
+  "soundfont": "FluidR3_GM.sf2 (MIT; Frank Wen)",
+  "tracks": [
+    {
+      "id": "menu-theme",
+      "title": "OPERATION ZERO \u2014 MAIN MENU",
+      "scene": "menu",
+      "description": "A restrained, atmospheric D-minor theme for headquarters and menus.",
+      "bpm": 90,
+      "bars": 32,
+      "sourceMidi": "assets/audio/source/menu-theme.mid",
+      "file": "assets/audio/music/menu-theme.mp3",
+      "sha256": "e2636987b84c70456f07cad355c64cb4aa992b000811acd8ccfb426df7870507",
+      "bytes": 1807845,
+      "durationSeconds": 90.38
+    },
+    {
+      "id": "combat-theme",
+      "title": "OPERATION ZERO \u2014 COMBAT",
+      "scene": "combat",
+      "description": "A driving F-minor orchestral-electronic loop for standard matches.",
+      "bpm": 128,
+      "bars": 32,
+      "sourceMidi": "assets/audio/source/combat-theme.mid",
+      "file": "assets/audio/music/combat-theme.mp3",
+      "sha256": "dd3570c55388c8c286771ecfde1de6c8a68b8341cb02f3e321c6f0a43751d490",
+      "bytes": 1267107,
+      "durationSeconds": 63.35
+    },
+    {
+      "id": "zombies-theme",
+      "title": "OPERATION ZERO \u2014 QUARANTINE",
+      "scene": "zombies",
+      "description": "A slow C-minor choir, strings and bell score for Zombies survival.",
+      "bpm": 84,
+      "bars": 32,
+      "sourceMidi": "assets/audio/source/zombies-theme.mid",
+      "file": "assets/audio/music/zombies-theme.mp3",
+      "sha256": "0ad9a25765cff46a54714e7f0ef1e2bba48e6921a1ee43f98758960f3338dfe2",
+      "bytes": 1929576,
+      "durationSeconds": 96.47
+    }
+  ]
+}
