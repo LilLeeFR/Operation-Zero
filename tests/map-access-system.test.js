@@ -48,6 +48,11 @@ test('map access mechanisms are physically built, collision-aware and controlled
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /new MapAccessSystem\(activeMap\.id\)/);
   assert.match(range, /buildMapAccessMechanism\(\)/);
+  assert.match(range, /block\(\[-5\.8,2\.1,0\],\[0\.4,3\.6,9\.6\],darkConcrete\)/);
+  assert.match(range, /block\(\[5\.8,2\.1,0\],\[0\.4,3\.6,9\.6\],darkConcrete\)/);
+  assert.match(range, /block\(\[-4\.2,2\.1,4\.8\],\[3\.6,3\.6,0\.4\],darkConcrete\)/);
+  assert.match(range, /block\(\[4\.2,2\.1,4\.8\],\[3\.6,3\.6,0\.4\],darkConcrete\)/);
+  assert.match(range, /block\(\[0,3\.3,4\.8\],\[4\.8,1\.2,0\.4\],darkConcrete\)/);
   assert.match(range, /block\(\[-4\.2,2\.1,4\.8\],\[3\.6,3\.6,0\.4\],darkConcrete\)/);
   assert.match(range, /block\(\[4\.2,2\.1,4\.8\],\[3\.6,3\.6,0\.4\],darkConcrete\)/);
   assert.match(range, /world\.addStaticMesh\(panel\)/);
