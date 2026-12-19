@@ -36,3 +36,11 @@
 - GitHub Actions [50535938971](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535938971) passed Node.js 20 syntax validation and 504/504 automated tests.
 - Coverage includes state travel, player/AI occupancy pauses, navigation threshold changes, replay reconstruction including blocked intervals and dynamic collider integration.
 - Rendered player boarding/riding, AI traversal and physical-device checks remain Stage 22 QA.
+
+## Stage 92 — Foundry AI traversal verification
+
+- Foundry's upper landing edge now meets the platform's left edge without overlapping the platform footprint, preventing premature landing arrival while the AI is still aboard.
+- The full Foundry AI round trip is covered from lower call point through ascent, upper landing/dwell, return descent and lower exit.
+- Coordinator completion restores patrol and clears agent/rider ownership and navigation references.
+- GitHub Actions [50539026956](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539026956) passed syntax validation and 534/534 automated tests.
+- Browser-rendered player/AI riding and replay playback remain Stage 22 checks.
