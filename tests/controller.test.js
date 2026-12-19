@@ -49,3 +49,25 @@ test('controller polling refreshes a replacement device that reuses the same ind
     else delete globalThis.requestAnimationFrame;
   }
 });
+
+
+test('controller normalizes malformed Gamepad button and axis data without throwing', () => {
+  const controller = new GamepadController();
+  assert.doesNotThrow(() => controller.readPad({ id: 'Sparse Pad', buttons: null, axes: null }));
+  assert.equal(controller.getGameplayInput().moveX, 0);
+  assert.equal(controller.getGameplayInput().lookY, 0);
+  assert.doesNotThrow(() => controller.readPad({
+    id: 'Malformed Values',
+    buttons: [null, { value: Number.NaN, pressed: false }, { value: 2, pressed: false }],
+    axes: [Number.NaN, Infinity, -4, 0.5],
+  }));
+  const input = controller.getGameplayInput();
+  assert.ok(Number.isFinite(input.moveX));
+  assert.ok(Number.isFinite(input.moveY));
+  assert.ok(Number.isFinite(input.lookX));
+  assert.ok(Number.isFinite(input.lookY));
+  assert.ok(Math.abs(input.moveX) <= 1);
+  assert.ok(Math.abs(input.moveY) <= 1);
+  assert.ok(Math.abs(input.lookX) <= 2.5);
+  assert.ok(Math.abs(input.lookY) <= 2.5);
+});
