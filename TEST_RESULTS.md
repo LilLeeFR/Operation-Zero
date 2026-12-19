@@ -502,3 +502,11 @@
 - Automated tests: 249 passed, 0 failed.
 - Coverage includes dialog focus entry, focus restoration, Tab/Shift+Tab containment, Escape action dispatch, duplicate installation cleanup and labelled modal markup.
 - Actual screen-reader and physical-device verification remain external.
+
+
+## Stage 59 verification — 2026-12-19
+- GitHub Actions: [50518027796](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518027796) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 260 passed, 0 failed.
+- Coverage includes menu aria-current state, dynamic control labels, focusable filtering, keyboard navigation that preserves text editing, bounded range adjustments, Xbox radio/checkbox/range activation and reduced-motion-aware scrolling.
+- Physical controller and assistive-technology verification remain external.
