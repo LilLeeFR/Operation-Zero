@@ -1,3 +1,9 @@
+## Stage 82 — Floodgate retracting access gate (complete)
+- Added a vertically retracting steel gate across the Floodgate central canal. The existing Floodgate switch now controls both its colored signal-light circuit and the gate.
+- Gate movement is eased over 0.85 seconds. Opening removes the gate's real world collider; closing restores collision before the panel finishes rising. AI navigation is rebuilt whenever the collider changes.
+- Closing is refused if the player or any AI agent occupies the canal threshold. The switch state is rolled back and an accessible warning is announced. Gate state resets between matches and replay seeking restores the recorded state.
+- Verification: GitHub Actions [50533516048](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533516048) passed Node.js 20 syntax validation and 472/472 automated tests. Browser-rendered gate motion and actual traversal remain Stage 22 checks.
+
 ## Stage 81 — interactive map control circuits (complete)
 - Added one original switch console to each of the ten multiplayer maps. Every console has its own authored identity and color and controls a local three-lamp environment circuit, visible lever, panel indicator and point-light output.
 - E/X interaction uses the shared proximity prompt and keyboard/controller input path. Switch events are written to match replay events, replay seeking restores the correct on/off state at the selected timestamp, and all switch state and visual output reset when a new match starts.
