@@ -16,7 +16,8 @@ export const AI_LIFT_STATES = Object.freeze({
 export class AILiftCoordinator {
   constructor({ arrivalRadius = 1, dwellSeconds = 1.2 } = {}) {
     this.arrivalRadius = Math.max(0.25, Math.min(2, Number(arrivalRadius) || 0.62));
-    this.dwellSeconds = Math.max(0, Math.min(10, Number(dwellSeconds) || 1.2));
+    const requestedDwell = Number(dwellSeconds);
+    this.dwellSeconds = Number.isFinite(requestedDwell) ? Math.max(0, Math.min(10, requestedDwell)) : 1.2;
     this.agentId = null;
     this.riderId = null;
     this.state = AI_LIFT_STATES.IDLE;
@@ -155,7 +156,8 @@ export class AILiftCoordinator {
       }
     } else if (this.state === AI_LIFT_STATES.UPPER_DWELL) {
       this.timer = Math.max(0, this.timer - dt);
-      if (this.timer <= 0) {
+      if (this.timer <= 1e-6) {
+        this.timer = 0;
         this.state = AI_LIFT_STATES.WAIT_UPPER;
       }
     } else if (this.state === AI_LIFT_STATES.WAIT_UPPER) {
