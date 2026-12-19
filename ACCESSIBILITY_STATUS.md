@@ -54,3 +54,11 @@
 - Added reusable modal focus manager for training completion, Zombies operation board, campaign archive, match results, pause, confirmation, match cinematic and replay viewer.
 - Focus enters the active modal, Tab/Shift+Tab remains contained, Escape triggers the correct close/cancel control, and focus is restored to the previously active element when the modal closes.
 - Keyboard focus behavior and dialog semantics passed automated regression coverage (249/249 tests). Real screen-reader and device validation remains outstanding.
+
+
+## Stage 59 — Menu and panel navigation
+- The selected main-menu destination exposes `aria-current`; dynamically generated panel controls receive fallback accessible names when no explicit label exists.
+- Panel focus order excludes disabled, hidden, inert, aria-hidden and non-rendered controls while retaining the Back button.
+- Keyboard arrow navigation avoids hijacking text editing; range controls clamp to their min/max and dispatch input/change. Xbox A supports radio/checkbox/range controls; B returns.
+- Focus scrolling respects both the in-game reduced-motion preference and the operating-system `prefers-reduced-motion` preference.
+- Verified by GitHub Actions run [50518027796](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518027796): 260/260 automated tests passed. Physical-device and screen-reader testing remains outstanding.
