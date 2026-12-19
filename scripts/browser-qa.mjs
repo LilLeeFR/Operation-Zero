@@ -1,0 +1,176 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { writeFile } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const require = createRequire(import.meta.url);
+const axeSource = require('axe-core/axe.min.js');
+const baseURL = process.env.OPERATION_ZERO_URL || 'http://127.0.0.1:4173';
+const report = {
+  url: baseURL,
+  startedAt: new Date().toISOString(),
+  checks: [],
+  pageErrors: [],
+  failedSameOriginRequests: [],
+  accessibility: [],
+  performance: null,
+};
+const record = (name, details = {}) => {
+  report.checks.push({ name, status: 'passed', ...details });
+  process.stdout.write('PASS ' + name + '\n');
+};
+const browser = await chromium.launch({
+  headless: true,
+  args: [
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-webgl',
+    '--ignore-gpu-blocklist',
+    '--enable-unsafe-swiftshader',
+    '--disable-dev-shm-usage',
+  ],
+});
+
+try {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  page.on('pageerror', error => report.pageErrors.push(error.message));
+  page.on('requestfailed', request => {
+    if (request.url().startsWith(baseURL)) {
+      report.failedSameOriginRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed' });
+    }
+  });
+
+  const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  assert.equal(response?.status(), 200, 'The static game entry point must return HTTP 200.');
+  await page.waitForFunction(() => document.querySelector('#load-text')?.textContent.includes('READY.'), null, { timeout: 90000 });
+  const canvas = page.locator('#game-container canvas').first();
+  await canvas.waitFor({ state: 'attached', timeout: 15000 });
+  const webgl = await canvas.evaluate(element => {
+    const gl = element.getContext('webgl2') || element.getContext('webgl');
+    return {
+      present: Boolean(gl),
+      version: gl?.getParameter(gl.VERSION) || '',
+      renderer: gl?.getParameter(gl.RENDERER) || '',
+      width: element.width,
+      height: element.height,
+    };
+  });
+  assert.equal(webgl.present, true, 'Three.js must create a working WebGL context in Chromium SwiftShader.');
+  assert.ok(webgl.width > 0 && webgl.height > 0, 'The renderer canvas must have a non-zero drawing buffer.');
+  record('Chromium launch and WebGL renderer initialization', webgl);
+
+  await page.keyboard.press('Enter');
+  await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
+  const menuButtons = page.locator('#menu-list > button');
+  assert.equal(await menuButtons.count(), 10, 'All ten main menu sections must be present.');
+  assert.equal(await menuButtons.first().textContent(), 'PLAY');
+  record('Loading screen and complete main menu');
+
+  await page.addScriptTag({ content: axeSource });
+  const runAccessibility = async label => {
+    const result = await page.evaluate(async () => window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+    }));
+    const violations = result.violations.map(item => ({
+      id: item.id,
+      impact: item.impact,
+      description: item.description,
+      nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary })),
+    }));
+    report.accessibility.push({ label, passes: result.passes.length, incomplete: result.incomplete.length, violations });
+    const blocking = violations.filter(item => item.impact === 'critical' || item.impact === 'serious');
+    assert.deepEqual(blocking, [], label + ' has serious or critical axe accessibility violations.');
+    record('Axe accessibility audit: ' + label, { passes: result.passes.length, violations: violations.length });
+  };
+  await runAccessibility('main menu');
+
+  const labels = ['PLAY', 'WEAPONS', 'OPERATORS', 'SETTINGS', 'PLAYER PROFILE', 'MATCH HISTORY', 'REPLAYS', 'ZOMBIES CAREER', 'GAME INFORMATION', 'GAME CODE'];
+  for (const label of labels) {
+    const button = page.locator('#menu-list > button').filter({ hasText: label }).first();
+    await button.click();
+    await page.locator('#panel.active').waitFor({ state: 'visible', timeout: 15000 });
+    assert.equal((await page.locator('#panel-title').textContent()).trim(), label, label + ' panel must open.');
+    if (label === 'PLAY') {
+      assert.equal(await page.locator('[data-deploy-mode]').count(), 10, 'All ten deployment modes must be listed.');
+      assert.ok(await page.locator('#map-select option').count() >= 10, 'All authored maps must be selectable.');
+    }
+    if (label === 'SETTINGS') {
+      await page.locator('#graphics-quality').selectOption('balanced');
+      await page.locator('#hud-scale').evaluate(element => {
+        element.value = '1.1';
+        element.dispatchEvent(new Event('input', { bubbles: true }));
+        element.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('operation-zero-graphics-settings') || 'null'));
+      assert.equal(saved?.quality, 'balanced');
+      assert.equal(saved?.hudScale, 1.1);
+      await runAccessibility('settings panel');
+    }
+    if (label === 'GAME CODE') {
+      assert.ok(await page.locator('#panel-body').textContent().then(value => value.length > 50), 'Game Code panel must render its content.');
+    }
+    record('Main menu section: ' + label);
+    await page.locator('#back-btn').click();
+    await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 10000 });
+  }
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.querySelector('#load-text')?.textContent.includes('READY.'), null, { timeout: 90000 });
+  await page.keyboard.press('Enter');
+  await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
+  await page.locator('#menu-list > button').filter({ hasText: 'SETTINGS' }).click();
+  await page.locator('#panel.active').waitFor({ state: 'visible' });
+  const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('operation-zero-graphics-settings') || 'null'));
+  assert.equal(persisted?.quality, 'balanced', 'Graphics quality must persist after reload.');
+  assert.equal(persisted?.hudScale, 1.1, 'HUD scale must persist after reload.');
+  record('Graphics and HUD settings persistence across reload');
+
+  const launchMode = async (mode, expectedContext) => {
+    if (!await page.locator('#menu.active').isVisible()) {
+      if (await page.locator('#panel.active').isVisible()) await page.locator('#back-btn').click();
+    }
+    await page.locator('#menu-list > button').filter({ hasText: 'PLAY' }).click();
+    await page.locator('[data-deploy-mode="' + mode + '"]').click();
+    await page.waitForFunction(() => document.body.classList.contains('playing') && document.querySelector('#game-hud')?.classList.contains('visible'), null, { timeout: 30000 });
+    const contextText = (await page.locator('#match-context').textContent()).trim();
+    assert.ok(contextText.includes(expectedContext), 'Expected mode context ' + expectedContext + ', got ' + contextText);
+    record('Gameplay launch: ' + mode, { context: contextText });
+    await page.keyboard.press('Escape');
+    await page.locator('#range-pause.visible').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#resume-range').click();
+    await page.waitForFunction(() => !document.querySelector('#range-pause')?.classList.contains('visible'));
+    await page.keyboard.press('Escape');
+    await page.locator('#range-pause.visible').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('#exit-range').click();
+    await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
+    record('Pause, resume and exit flow: ' + mode);
+  };
+  await launchMode('training', 'TRAINING RANGE');
+  await launchMode('ffa', 'FREE-FOR-ALL');
+  await launchMode('zombies', 'ZOMBIES SURVIVAL');
+
+  report.performance = await page.evaluate(() => window.operationZeroDiagnostics?.getPerformanceSnapshot?.() || null);
+  assert.deepEqual(report.pageErrors, [], 'No uncaught browser JavaScript errors are allowed.');
+  assert.deepEqual(report.failedSameOriginRequests, [], 'No same-origin game asset requests may fail.');
+  record('No uncaught browser exceptions or failed local asset requests', {
+    pageErrors: report.pageErrors.length,
+    failedRequests: report.failedSameOriginRequests.length,
+  });
+  report.finishedAt = new Date().toISOString();
+  report.status = 'passed';
+  await writeFile('browser-qa-report.json', JSON.stringify(report, null, 2));
+  process.stdout.write('Browser QA passed: ' + report.checks.length + ' checks.\n');
+} catch (error) {
+  report.status = 'failed';
+  report.failure = { name: error.name, message: error.message, stack: error.stack };
+  report.finishedAt = new Date().toISOString();
+  await writeFile('browser-qa-report.json', JSON.stringify(report, null, 2));
+  throw error;
+} finally {
+  await browser.close();
+}
