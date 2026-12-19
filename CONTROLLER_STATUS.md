@@ -42,3 +42,10 @@ Implementation is complete to the current source-review level. End-to-end browse
 - Primary/secondary switching uses the existing Y controller action. Tactical equipment uses LB and lethal equipment uses RB; both actions already exist in the controller action map and remain remappable.
 - Keyboard equivalents are Q for weapon switching, G for tactical equipment and F for lethal equipment.
 - Controller hardware, full match use and equipment balance remain deferred to Stage 22.
+
+
+## Stages 107 and 110 — reconnect and API resilience
+- Gamepad polling now refreshes the connected device identity when a replacement controller reuses the same Gamepad index, so the status badge and connection state do not remain tied to the previous device.
+- A guarded Gamepad API reader tolerates temporary browser access exceptions and returns to polling, allowing later reconnects without reloading the game.
+- Added unit tests for sparse Gamepad arrays, temporary API exceptions, recovery and same-index device replacement. Browser QA simulates standard Xbox A, B and D-pad navigation and disconnect handling.
+- These are simulated standard Gamepad API checks, not a physical controller, Bluetooth, vibration or device-firmware certification.
