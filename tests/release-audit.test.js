@@ -134,6 +134,7 @@ test('game information panel reports the current verification stage accurately',
   assert.match(menu, /CHECKPOINT\.lastCompletedStage/);
   assert.match(menu, /CHECKPOINT\.nextStage/);
   assert.match(menu, /CHECKPOINT\.finalReleaseStatus/);
+  assert.match(menu, /CHECKPOINT\.deploymentStatus/);
   assert.match(menu, /Easy, Normal and Hard difficulty is selectable in Settings/);
   assert.doesNotMatch(menu, /336 automated tests passed/);
 });
