@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Latest implemented development stage: Stage 142 — release evidence and CI integration. Stages 133–142 add strict Worker traffic/provenance checks, browser QA report validation, safe source manifests, checksum validation, manual gate aggregation and release-candidate audit integration. Current-batch CI verification is pending.
+- Latest implemented development stage: Stage 142 — release evidence and CI integration. Stages 133–142 add strict Worker traffic/provenance checks, browser QA report validation, safe source manifests, checksum validation, manual gate aggregation and release-candidate audit integration. Current-batch CI verification passed: GitHub Actions run 50546967066 passed Node.js 20 syntax validation and 587/587 automated tests. Browser QA run 50546967080 passed 32 local-source checks and 31 live Cloudflare Worker checks; the strict evidence audit validated 207 tracked source files.
 - Stage 22 browser QA is being automated with Chromium/SwiftShader, Playwright and axe-core; this does not replace physical Xbox controller, real GPU/device performance or full assistive-technology testing.
 - Stage 23 release candidates are gated by browser QA and checksummed source packaging. The candidate workflow does not deploy or publish a public release. Cloudflare API inspection observed Worker version 670 receiving 100% traffic in the latest deployment record; deployment metadata did not expose a source Git SHA. Stages 133–142 did not change production routing. Source-to-deployment correspondence remains unverified.
 - Static website: no build step is configured; serve the repository root as a static site.

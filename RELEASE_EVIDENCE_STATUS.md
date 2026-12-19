@@ -32,4 +32,4 @@ GPU-backed browser testing, physical Xbox/controller vibration testing, assistiv
 - Stage 142: run the audit after local and production browser QA in the browser-QA and release-candidate workflows.
 
 ## Verification state
-The first CI run exposed two export-manifest test failures because generated evidence outputs were mistakenly listed as committed project files. Those generated outputs were removed from the in-game source manifest. The corrected commit is awaiting a fresh CI run; no pass result is claimed until it completes.
+The first CI run exposed two export-manifest test failures because generated evidence outputs were mistakenly listed as committed project files. Those generated outputs were removed from the in-game source manifest. A later audit exposed an overly broad `.git` path prefix check that incorrectly rejected `.github` workflow files; path validation was corrected and a regression test added. Final verification passed: 587/587 automated tests, 32 local browser checks, 31 live Worker checks and a 207-file source manifest audit. The release archive checksum path is integrated but still awaits an actual release-candidate workflow run.

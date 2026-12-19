@@ -15,7 +15,7 @@ Current development checkpoint: **Stage 142 complete in source**; **Stage 143 â€
 - **Stage 140:** added a combined release evidence builder for traffic, provenance, QA, artifacts, checksums and manual gates.
 - **Stage 141:** added a CI audit script that hashes tracked source files, validates local/production QA and verifies the release ZIP checksum.
 - **Stage 142:** integrated the audit into release-candidate packaging and added source/evidence artifacts and documentation.
-- Current-batch CI and browser QA have not yet completed; no test pass count is claimed for this batch.
+- GitHub Actions [50546967066](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967066) passed 587/587 automated tests; browser QA [50546967080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967080) passed 32 local and 31 live Worker checks. The release evidence audit passed for 207 tracked files. The release-candidate archive workflow has not yet been dispatched.
 
 ## Stage 91 â€” cross-map connector regression and lifecycle coverage (complete)
 
