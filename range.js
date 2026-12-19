@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -298,6 +298,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const enemies = new Map();
   const zombies = new Map();
   let zombieWaves = null;
+  let zombieMatchModifier = getZombieMatchModifier('standard');
   let zombieProgression = null;
   let zombieMatchKills = 0;
   let zombieElapsed = 0;
@@ -552,10 +553,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     disposeZombieModel(zombie.group);
     zombies.delete(id);
     zombieWaves?.registerKill();
-    zombieProgression?.awardKill({ headshot });
+    const pointsMultiplier = zombieMatchModifier.rewardMultiplier || 1;
+    const killAward = zombieProgression?.awardKill({ headshot });
+    if (pointsMultiplier > 1 && killAward?.amount) zombieProgression?.award(killAward.amount * (pointsMultiplier - 1), 'modifier-bonus');
     if (zombie.archetype !== 'regular') {
       zombieSpecialKills++;
-      if (zombie.bonusPoints) zombieProgression?.award(zombie.bonusPoints, 'special-elimination');
+      if (zombie.bonusPoints) zombieProgression?.award(zombie.bonusPoints * pointsMultiplier, 'special-elimination');
     }
     audioSystem.play('elimination', { intensity: zombie.archetype === 'boss' ? 1.1 : .5 });
     combatFeed.push(zombie.archetypeName.toUpperCase() + ' NEUTRALIZED', headshot ? 'PRECISION HIT' : 'HOSTILE CONTAINMENT UNIT', 'success');
@@ -625,6 +628,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (event.type === 'wave-start') { applyZombieChallengeEvent('wave-reach', event.wave); audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; combatFeed.announce('WAVE ' + event.wave, 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2); }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
+        if (pointsMultiplier > 1 && bonus?.amount) zombieProgression?.award(bonus.amount * (pointsMultiplier - 1), 'modifier-bonus');
         applyZombieChallengeEvent('wave');
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
         audioSystem.play('wave-clear');
@@ -636,7 +640,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       zombie.stunnedRemaining = Math.max(0, zombie.stunnedRemaining - dt);
       zombie.barricadeAttackCooldown = Math.max(0, (zombie.barricadeAttackCooldown || 0) - dt);
       zombie.buffRemaining = Math.max(0, zombie.buffRemaining - dt);
-      zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * (zombie.buffRemaining > 0 ? 1.2 : 1);
+      zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * (zombie.buffRemaining > 0 ? 1.2 : 1) * (zombieMatchModifier.id === 'nightmare' ? 1.12 : 1);
       if (zombie.archetype === 'runner') {
         zombie.runnerCooldown = Math.max(0, zombie.runnerCooldown - dt);
         zombie.runnerBurstRemaining = Math.max(0, zombie.runnerBurstRemaining - dt);
@@ -736,7 +740,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         zombieAttackGrace = .48;
         audioSystem.play(zombie.archetype === 'brute' ? 'brute-impact' : 'zombie-attack', { intensity: .9 });
         audioSystem.play('player-damage', { intensity: .62 });
-        const incomingDamage = hasPerk('fortified', equippedLoadout) ? Math.ceil(zombie.attackDamage * 0.8) : zombie.attackDamage;
+        const modifierDamage = zombieMatchModifier.id === 'nightmare' ? 1.25 : 1;
+        const incomingDamage = Math.ceil((hasPerk('fortified', equippedLoadout) ? zombie.attackDamage * 0.8 : zombie.attackDamage) * modifierDamage);
         playerHealth = Math.max(0, playerHealth - incomingDamage);
         $('aim-status').textContent = zombie.archetype === 'brute' ? 'BRUTE IMPACT · OPERATOR UNDER ATTACK' : 'CONTAINMENT BREACH · OPERATOR UNDER ATTACK';
         if (playerHealth <= 0) {
@@ -754,7 +759,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
   }
 
-  function startZombiesMatch() {
+  function startZombiesMatch(modifierId = 'standard') {
+    zombieMatchModifier = getZombieMatchModifier(modifierId);
     buildZombieArena();
     resetEquipmentCharges();
     objectiveSystem = null; searchDestroy = null; gunGame = null;
@@ -772,7 +778,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     objectiveTagMeshes.clear();
     pendingPlayerShot = null; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
-    zombieWaves = new ZombieWaveSystem();
+    zombieWaves = new ZombieWaveSystem(zombieMatchModifier.waveConfig);
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
     const careerSave = loadSave();
@@ -793,7 +799,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-warning').textContent = '';
     $('ffa-result').classList.remove('visible');
     $('zombies-interaction').textContent = 'E / X  ·  INTERACT WITH STATIONS, GATES OR BARRICADES';
-    $('aim-status').textContent = 'QUARANTINE YARD · WAVE 01';
+    $('aim-status').textContent = 'QUARANTINE YARD · ' + zombieMatchModifier.name + ' · WAVE 01';
+    combatFeed.announce(zombieMatchModifier.name, zombieMatchModifier.description, 'warning', 4);
     renderZombiesHud();
   }
 
@@ -1127,6 +1134,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       barricadesRepaired: runProgress?.barricadeRepairs || 0,
       specialKills: zombieSpecialKills,
       bossesDefeated: zombieBossesDefeated,
+      modifierId: zombieMatchModifier.id,
       challengesCompleted: zombieChallengesCompleted,
       challengeXP: zombieChallengeXP,
       challenges: snapshotZombieRunChallenges(zombieRunChallenges),
@@ -1134,12 +1142,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
     const xpEarned = zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
     const milestoneXP = zombieRecord.newMilestones.reduce((total, item) => total + item.xp, 0);
-    const progression = awardProgressionXP(save, xpEarned + milestoneXP + zombieChallengeXP);
+    const modifierXP = zombieMatchModifier.xpMultiplier || 1;
+    const progression = awardProgressionXP(save, Math.floor((xpEarned + milestoneXP + zombieChallengeXP) * modifierXP));
     writeSave(save);
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
+    $('ffa-result-summary').textContent = 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
@@ -1737,7 +1746,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
   }
 
-  function enter(mode = 'training', mapId = 'training') {
+  function enter(mode = 'training', mapId = 'training', modifierId = 'standard') {
     player.setKeyboardBindings(getKeyboardBindings());
     const requestedMode = mode === 'zombies' ? 'zombies' : mode;
     const nextMap = getMapDefinition(mapId);
@@ -1767,7 +1776,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     weaponSystem.setLoadout(equippedLoadout);
     player.walkSpeed = basePlayerSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
     player.runSpeed = basePlayerRunSpeed * (hasPerk('mobility', equippedLoadout) ? 1.1 : 1);
-    if (activeMode === 'zombies') startZombiesMatch();
+    if (activeMode === 'zombies') startZombiesMatch(modifierId);
     else if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
     else { clearZombies(); matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
     renderWeaponHud();
@@ -1851,7 +1860,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   $('resume-range').onclick = resume;
   $('exit-range').onclick = returnToMenu;
-  $('ffa-rematch').onclick = () => enter(activeMode, activeMode === 'zombies' ? 'blacksite' : activeMap.id);
+  $('ffa-rematch').onclick = () => enter(activeMode, activeMode === 'zombies' ? 'blacksite' : activeMap.id, zombieMatchModifier.id);
   $('ffa-menu').onclick = returnToMenu;
   controller.on('navigate', delta => {
     if (!$('ffa-result').classList.contains('visible')) return;
