@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -112,6 +112,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieAnnexOperationBoardOpen = false;
   let zombieAnnexRecovery = new ZombieAnnexRecoverySystem();
   let zombieAnnexMissions = new ZombieAnnexMissionSystem();
+  let zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem();
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -543,6 +544,34 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return true;
   }
 
+  function applyAnnexOperationChainEvents(events) {
+    if (!Array.isArray(events)) return false;
+    for (const event of events) {
+      zombieProgression?.award(event.reward, event.type === 'operation-complete' ? 'annex-operation-complete' : 'annex-operation-phase');
+      if (event.type === 'phase-complete') {
+        combatFeed.announce('OPERATION PHASE COMPLETE', event.phase.name + ' · +' + event.reward + ' POINTS', 'success', 4);
+        $('aim-status').textContent = event.phase.name + ' COMPLETE · +' + event.reward + ' POINTS';
+      } else if (event.type === 'operation-complete') {
+        combatFeed.announce('ANNEX OPERATION COMPLETE', 'Containment recovery sequence secured · +' + event.reward + ' bonus points', 'success', 5);
+        $('aim-status').textContent = 'ANNEX OPERATION COMPLETE · +' + event.reward + ' BONUS POINTS';
+      }
+    }
+    renderZombiesHud();
+    return true;
+  }
+
+  function startAnnexOperationChain() {
+    if (zombieAnnexOperationChain.status === 'active') return false;
+    const accepted = zombieAnnexOperationChain.accept(zombieAnnexRecovery.upgrades.size, zombieAnnexMissions.variantId);
+    if (!accepted) return false;
+    $('zombies-operation-board').classList.remove('visible');
+    zombieAnnexOperationBoardOpen = false;
+    applyAnnexOperationChainEvents(accepted.events);
+    $('aim-status').textContent = 'ANNEX OPERATION CHAIN ACCEPTED · ' + (zombieAnnexOperationChain.phase?.name || 'SYSTEMS CHECK COMPLETE');
+    combatFeed.announce('OPERATION CHAIN ACCEPTED', 'Containment Recovery Sequence · ' + (zombieAnnexOperationChain.phase?.name || 'FINALIZING'), 'success', 4);
+    return true;
+  }
+
   function launchAnnexOperationVariant(variantId) {
     const variant = ZOMBIE_ANNEX_OPERATION_VARIANTS.find(item => item.id === variantId);
     if (!variant || zombieAnnexMissions.activeId || zombieSectorBossEncounter.status !== 'secured') return false;
@@ -568,6 +597,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     cards.innerHTML = active
       ? '<p class="operation-board-active">ACTIVE: ' + active.name + ' · ' + active.variantName + ' · ' + Math.floor(zombieAnnexMissions.progress) + '/' + active.target + '</p><p>Complete the active objective before selecting another operation.</p>'
       : ZOMBIE_ANNEX_OPERATION_VARIANTS.map(variant => '<button type="button" class="operation-variant" data-annex-variant="' + variant.id + '"><strong>' + variant.name + '</strong><span>' + variant.description + '</span><small>Next objective scales with elite cycle · reward multiplier ×' + variant.rewardMultiplier.toFixed(2) + '</small><b>SELECT OPERATION</b></button>').join('');
+    const chain = zombieAnnexOperationChain.snapshot();
+    $('zombies-operation-chain').innerHTML = chain.status === 'active'
+      ? '<div class="operation-chain-state"><strong>ACTIVE CHAIN · ' + chain.phase.name + '</strong><span>' + chain.progress + ' / ' + chain.phase.target + ' · ' + chain.phase.description + '</span></div>'
+      : '<div class="operation-chain-state"><strong>' + (chain.status === 'completed' ? 'LAST CHAIN COMPLETE' : 'MULTI-PHASE OPERATION') + '</strong><span>Systems stabilization → recovery contract → Annex hostile sweep. Rewards scale with repeat completions.</span><button type="button" class="operation-chain-start" data-annex-chain-start>' + (chain.status === 'completed' ? 'START NEXT OPERATION CHAIN' : 'START CONTAINMENT RECOVERY SEQUENCE') + '</button></div>';
     panel.classList.add('visible');
     zombieAnnexOperationBoardOpen = true;
     const first = cards.querySelector('button');
@@ -589,6 +622,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       combatFeed.announce('ANNEX UPGRADE INSTALLED', upgrade.name + ' · ' + upgrade.description, 'success', 4);
       const missionResult = zombieAnnexMissions.registerUpgrade(zombieAnnexRecovery.upgrades.size);
       if (missionResult?.completed) completeAnnexMission(missionResult);
+      const chainUpdate = zombieAnnexOperationChain.registerUpgrade(zombieAnnexRecovery.upgrades.size);
+      if (Array.isArray(chainUpdate)) applyAnnexOperationChainEvents(chainUpdate);
       audioSystem.play('purchase-confirm'); renderZombiesHud(); return true;
     }
     if (item.type === 'annex-contract') {
@@ -800,7 +835,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (missionResult?.completed) completeAnnexMission(missionResult);
       const contract = zombieAnnexRecovery.registerAnnexKill();
       if (contract && !contract.completed) combatFeed.push('ANNEX CONTRACT PROGRESS', contract.progress + ' / 8 ARCHIVE HOSTILES ELIMINATED', 'info');
-      if (contract?.completed) { zombieProgression?.award(contract.reward, 'annex-recovery-contract'); combatFeed.announce('RECOVERY CONTRACT COMPLETE', '8 Annex hostiles eliminated · +' + contract.reward + ' points', 'success', 4); }
+      if (contract?.completed) {
+        zombieProgression?.award(contract.reward, 'annex-recovery-contract');
+        combatFeed.announce('RECOVERY CONTRACT COMPLETE', '8 Annex hostiles eliminated · +' + contract.reward + ' points', 'success', 4);
+        const chainUpdate = zombieAnnexOperationChain.registerContract();
+        if (Array.isArray(chainUpdate)) applyAnnexOperationChainEvents(chainUpdate);
+      }
+      const chainKillUpdate = zombieAnnexOperationChain.registerKill();
+      if (Array.isArray(chainKillUpdate)) applyAnnexOperationChainEvents(chainKillUpdate);
     }
     applyZombieChallengeEvent('kill');
     if (zombie.archetype !== 'regular') applyZombieChallengeEvent('special');
@@ -858,6 +900,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ? nearby.type === 'annex-upgrade' ? 'E / X  ·  INSTALL ' + nearby.name + '  ·  ' + nearby.cost + ' PTS' : nearby.type === 'annex-contract' ? 'E / X  ·  ' + nearby.name : nearby.type === 'annex-mission' || nearby.type === 'annex-operation-board' ? 'E / X  ·  ' + nearby.name : nearby.type === 'boss-recovery' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
     if (zombieAnnexRecovery.contract.accepted) $('zombies-interaction').textContent = 'ANNEX RECOVERY CONTRACT · ' + zombieAnnexRecovery.contract.progress + '/8 HOSTILES';
+    const chainSnapshot = zombieAnnexOperationChain.snapshot();
+    const chainStatus = $('zombies-operation-chain-status');
+    if (chainStatus) chainStatus.textContent = chainSnapshot.status === 'active'
+      ? 'ANNEX OPERATION · ' + chainSnapshot.phase.name + ' · ' + chainSnapshot.progress + '/' + chainSnapshot.phase.target
+      : chainSnapshot.status === 'completed' ? 'ANNEX OPERATION COMPLETE · ' + chainSnapshot.runsCompleted + ' SECURED'
+      : 'ANNEX OPERATION BOARD · AVAILABLE AFTER ARCHIVE WARDEN DEFEAT';
     const activeAnnexMission = zombieAnnexMissions.activeMission;
     if (activeAnnexMission) $('zombies-interaction').textContent = 'ANNEX MISSION · ' + activeAnnexMission.variantName + ' · ' + activeAnnexMission.name + ' · ' + Math.floor(zombieAnnexMissions.progress) + '/' + activeAnnexMission.target + (activeAnnexMission.event === 'hold' ? ' SECONDS' : '');
     const boss = [...zombies.values()].find(item => item.archetype === 'boss');
@@ -1114,7 +1162,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
-    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieSectorBossSpawned = false;
+    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieSectorBossSpawned = false;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
@@ -1481,6 +1529,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       annexContractPoints: zombieAnnexRecovery.contract.rewardPoints,
       annexMissionsCompleted: zombieAnnexMissions.missionsCompleted,
       annexMissionVariants: { ...zombieAnnexMissions.variantRuns },
+      annexOperationsStarted: zombieAnnexOperationChain.runsStarted,
+      annexOperationsCompleted: zombieAnnexOperationChain.runsCompleted,
+      annexOperationPoints: zombieAnnexOperationChain.totalReward,
+      annexOperationVariantId: zombieAnnexOperationChain.variantId,
       annexMissionPoints: zombieAnnexMissions.totalReward,
       annexMasteryRewards: zombieAnnexMissions.masteryClaimed ? 2500 : 0,
       annexEliteCycles: zombieAnnexMissions.cyclesCompleted,
@@ -2230,6 +2282,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   const operationOptions = $('zombies-operation-options');
   operationOptions.addEventListener('click', event => {
+    const chainButton = event.target.closest('[data-annex-chain-start]');
+    if (chainButton) { startAnnexOperationChain(); return; }
     const choice = event.target.closest('[data-annex-variant]');
     if (choice) launchAnnexOperationVariant(choice.dataset.annexVariant);
   });
