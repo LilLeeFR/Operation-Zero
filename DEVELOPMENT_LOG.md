@@ -362,3 +362,6 @@ Stage 19 — UI polish.
 - Cloudflare deployment API reports version c2c75843-15c8-4c59-ba13-42f8668880a1 at 100% traffic. This is deployment metadata, not proof that the current latest source commit is the exact deployed bundle.
 
 - Added a release-audit regression test that validates all 62 manifest paths are unique and exist in the repository. Updated the Information panel's verification wording to distinguish automated/source checks from live-browser and hardware QA.
+
+- Manifest-audit regression run initially caught one stale test assertion for the Information panel. Updated the expected text; follow-up CI run 50429844787 passed all 45 tests and Node.js 20 syntax validation.
+- Attempted a fresh live Worker HTML smoke check through Browser Rendering. Cloudflare returned HTTP 429 and explicitly requested a 78,594-second wait before another attempt; no retry was made.

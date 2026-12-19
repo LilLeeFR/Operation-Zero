@@ -323,3 +323,11 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Stage 22 remains open; Stage 23 has not begun.
 
 - Additional source-integrity check: the 62-entry GAME CODE manifest was compared with GitHub's recursive repository tree; all 62 paths exist and are unique. This is a repository-tree check, not a live HTTP fetch of all deployed assets.
+
+
+## Stage 22 follow-up — release audit regression
+- Added a regression test for all 62 unique GAME CODE manifest entries and their repository-file existence. The GitHub recursive repository tree check found all 62 entries with no missing or duplicate paths.
+- Updated the Information panel to distinguish automated/source checks from outstanding live-browser, physical-controller and gameplay QA.
+- The first run of the new audit (run 50429800769) found one stale Information-panel test expectation; the assertion was updated.
+- GitHub Actions run [50429844787](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50429844787) passed on commit `11607b206da769e4f440718005524b211e148bb1`: Node.js 20 syntax validation and **45/45 automated tests**.
+- A fresh Cloudflare Browser Rendering smoke request was rate-limited (HTTP 429). Cloudflare instructed waiting 78,594 seconds before retry; no retry was made. Therefore current live HTML/assets were not re-verified in this pass.
