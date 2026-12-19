@@ -921,3 +921,16 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - 111: Settings displays an explicit warning when save write verification fails.
 - 112: connector adapter frame deltas are normalized to finite 0–0.1 second steps.
 - Verification: [50543906069](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906069), 563/563 tests passed. Browser QA [50543906011](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906011), 25 local and 25 production checks passed.
+
+
+## Stages 113–122 — renderer, controller and release-QA hardening
+- 113: renderer now sizes from the game container with safe viewport fallbacks and bounded pixel ratio/frame delta helpers.
+- 114: WebGL context loss pauses drawing; restoration refreshes viewport and resumes. Renderer disposal removes listeners, disconnects ResizeObserver and disposes Three.js resources.
+- 115: hidden documents skip simulation and rendering work.
+- 116: menu idle movement respects prefers-reduced-motion; runtime status is exposed through read-only diagnostics.
+- 117: malformed Gamepad button/axis arrays, null slots, non-finite values and out-of-range axes are normalized to safe input.
+- 118: stale disconnect events cannot detach a replacement controller with the same index but a different ID.
+- 119: browser QA now covers desktop/tablet/phone portrait/landscape, reduced-motion detection and WebGL context loss/restoration.
+- 120: failed browser QA saves a screenshot and both local/production workflows retain failure screenshots as artifacts.
+- 121: renderer runtime source, tests and status document are included in the source export manifest and release audit.
+- 122: documented renderer lifecycle and controller resilience contracts.
