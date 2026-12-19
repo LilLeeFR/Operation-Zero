@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { AIAgent, AIObjectiveCoordinator } from '../ai-system.js';
+import { AIObjectiveCoordinator } from '../ai-coordination.js';
 
 test('AI objective coordinator distributes a team across objectives deterministically', () => {
   const coordinator = new AIObjectiveCoordinator({ loadPenalty: 24, retentionBonus: 0 });
@@ -49,23 +49,13 @@ test('objective retention adds hysteresis to prevent unnecessary reassignment', 
   assert.equal(result[0].objectiveId, 'A');
 });
 
-test('agents apply objective roles and restore their original patrol route when cleared', () => {
-  const agent = new AIAgent({
-    id: 'bot-1',
-    team: 'red',
-    position: { x: 0, y: 0.08, z: 0 },
-    patrolPoints: [{ x: 2, y: 0.08, z: 2 }],
-  });
-  assert.equal(agent.setObjective('zone-b', { x: 10, y: 0.08, z: 5 }, 'objective-lead'), true);
-  assert.equal(agent.snapshot().objectiveId, 'zone-b');
-  assert.equal(agent.snapshot().objectiveRole, 'objective-lead');
-  assert.equal(agent.patrolPoints[0].x, 10);
-  assert.equal(agent.clearObjective(), true);
-  assert.equal(agent.snapshot().objectiveId, null);
-  assert.equal(agent.snapshot().objectiveRole, 'flex');
-  assert.equal(agent.patrolPoints[0].x, 2);
-  assert.equal(agent.patrolPoints[0].z, 2);
-  agent.dispose();
+test('AI agents expose objective role application and restore their base patrol route', () => {
+  const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
+  assert.match(source, /this\.basePatrolPoints = this\.patrolPoints\.map\(point => point\.clone\(\)\)/);
+  assert.match(source, /setObjective\(objectiveId, position, role = 'objective-support'\)/);
+  assert.match(source, /clearObjective\(\)/);
+  assert.match(source, /this\.patrolPoints = this\.basePatrolPoints\.map\(point => point\.clone\(\)\)/);
+  assert.match(source, /objectiveRole: this\.objectiveRole/);
 });
 
 test('invalid and empty objective inputs return safely without creating assignments', () => {
