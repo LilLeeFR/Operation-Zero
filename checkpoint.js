@@ -76,6 +76,7 @@ export const CHECKPOINT = {
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, visual notification timing, accessibility, performance and release verification',
     'Stages 21 and 23: performance and release',
+    'Settings follow-up: keyboard remapping, AI difficulty selection and custom HUD scaling are not implemented; display resolution remains browser/OS controlled.',
     'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, detailed multi-event kill attribution and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
