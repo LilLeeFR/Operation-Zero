@@ -298,7 +298,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     const snapshot = mapDiscoverySystem.snapshot();
     $('aim-status').textContent = 'MAP INTEL RECOVERED · ' + found.title;
-    combatFeed.announce('MAP INTEL RECOVERED', found.name + ' · ' + snapshot.found + '/1 FILE RECOVERED', 'success', 4);
+    combatFeed.push('MAP INTEL RECOVERED', found.name + ' · ' + snapshot.found + '/1 FILE RECOVERED', 'success', 6);
+    combatFeed.announce(found.title, found.text, 'success', 6);
     audioSystem.play('purchase-confirm', { intensity: .75 });
     nearestMapDiscovery = null;
     updateMapDiscoveryPrompt();
