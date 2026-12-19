@@ -1,4 +1,4 @@
-# Objective Mode Integrity — Stages 173–192
+# Objective Mode Integrity — Stages 173–202
 
 ## Implemented
 - AI participant records are normalized into immutable snapshots with finite numeric coordinates and stable bounded IDs.
@@ -42,3 +42,22 @@
 - Source manifest: **211 tracked files** validated against the tested commit. Project export enumerated 209 files.
 - Accessibility caveat remains: Axe reports one moderate `region` landmark violation in each of the main menu and settings audits.
 - Physical GPU, actual Xbox controller/vibration, screen-reader/assistive-technology and representative-device performance remain manual release gates. No Cloudflare deployment was performed and source-to-Worker provenance remains unknown.
+
+## Stages 193–202 — active-map HUD and terminal result integrity
+- Stage 193: changed Domination HUD ownership labels to use the active map's normalized objective-zone definitions instead of the built-in default zone list.
+- Stage 194: centralized objective score and timer formatting in reusable, finite-safe HUD helpers.
+- Stage 195: added map-aware zone-status formatting with explicit BLUE, RED and NEUTRAL ownership labels.
+- Stage 196: stopped Kill Confirmed tag collection immediately when a confirmed tag reaches the score limit.
+- Stage 197: added regression coverage proving tags after the terminal score are not consumed and no extra confirmation events are emitted.
+- Stage 198: added the objective finish reason (SCORE LIMIT or TIME LIMIT) to the final match score summary and match-history score label.
+- Stage 199: used the objective engine's immutable final result snapshot for the match result display.
+- Stage 200: added objective result immutability, elapsed-time and terminal-event idempotency regression coverage.
+- Stage 201: updated accessible HUD assertions to verify the shared score and active-map zone formatters; local and live Worker browser smoke suites passed.
+- Stage 202: synchronized the objective integrity status, development log, test results, project status and development checkpoint.
+
+### Verification
+- GitHub Actions [50553152491](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50553152491): JavaScript syntax validation passed; **647/647 automated tests passed**, 0 failed and 0 skipped.
+- Browser QA [50553152445](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50553152445): **32/32 local checks** and **31/31 live Worker checks** passed.
+- Source manifest validated **213 tracked files**. QA artifact: `17336286280`.
+- The existing moderate Axe `region` landmark violations and physical-device/accessibility/deployment-provenance gates remain open.
+- No Cloudflare deployment was performed.
