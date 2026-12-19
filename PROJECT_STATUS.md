@@ -1,3 +1,9 @@
+## Stage 85 — functional Relay communications terminal (complete)
+- Added a collidable Relay communications-terminal pedestal with a readable CanvasTexture screen, local status light and contextual keyboard E/controller X interaction.
+- The terminal runs a match-local transmission with visible progress, standby/transmitting/completed states, accessible start/completion announcements and interface audio. It resets between matches and does not write player-save data.
+- Replay events reconstruct the terminal state and progress when scrubbing before, during or after transmission. Screen textures are disposed with map-owned resources.
+- Verification: GitHub Actions [50535008809](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535008809) passed Node.js 20 syntax validation and 493/493 automated tests. Browser-rendered screen legibility and physical-device interaction remain Stage 22 checks.
+
 ## Stage 84 — interactive Harbor and Foundry machinery (complete)
 - Harbor now has an elevated cargo crane with a rotating boom and a suspended load that lowers while powered. Foundry has a three-blade exhaust rotor that visibly spins when activated.
 - Each machine is controlled by its existing map-specific E/X switch, resets between matches, records environment-control events and reconstructs motion during replay seeking. Replay updates use recorded snapshots to avoid advancing motion twice.
