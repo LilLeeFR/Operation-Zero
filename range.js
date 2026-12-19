@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem, ZOMBIE_WAVE_CONFIG } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, ZombieAnnexFormationDirector, ZOMBIE_ANNEX_FORMATIONS, ZombieAnnexWaveDirector, ZombieAnnexEventContractSystem, ZOMBIE_ANNEX_EVENT_CONTRACTS, ZombieAnnexTacticalOperationSystem, ZOMBIE_ANNEX_TACTICAL_OPERATIONS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, ZombieAnnexFormationDirector, ZOMBIE_ANNEX_FORMATIONS, ZombieAnnexWaveDirector, ZombieAnnexEventContractSystem, ZOMBIE_ANNEX_EVENT_CONTRACTS, ZombieAnnexTacticalOperationSystem, ZOMBIE_ANNEX_TACTICAL_OPERATIONS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS, getZombieAnnexCampaignChapters } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -109,7 +109,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieObjectiveObjects = new Map();
   let zombieRecoveryObject = null;
   let zombieOperationBoardObject = null;
+  let zombieCampaignArchiveObject = null;
   let zombieAnnexOperationBoardOpen = false;
+  let zombieCampaignArchiveOpen = false;
   let zombieAnnexRecovery = new ZombieAnnexRecoverySystem();
   let zombieAnnexMissions = new ZombieAnnexMissionSystem();
   let zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem();
@@ -137,7 +139,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function buildMapGeometry(mapId = 'training') {
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
     for (const material of mapOwnedMaterials) material.dispose?.();
-    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear();
+    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear(); zombieCampaignArchiveObject = null;
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -310,6 +312,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       terminal.position.set(0, .65, -29.1); terminal.castShadow = true; addMapObject(terminal); world.addStaticMesh(terminal); props.push(terminal);
       const screen = new THREE.Mesh(new THREE.BoxGeometry(1.55, .68, .08), archiveGlow);
       screen.position.set(0, 1.45, -29.48); addMapObject(screen); props.push(screen);
+      const archiveBeaconMaterial = new THREE.MeshBasicMaterial({ color: 0x64d8c2, transparent: true, opacity: .78 });
+      mapOwnedMaterials.push(archiveBeaconMaterial);
+      const archiveBeacon = new THREE.Mesh(new THREE.TorusGeometry(1.25, .065, 7, 32), archiveBeaconMaterial);
+      archiveBeacon.rotation.x = Math.PI / 2; archiveBeacon.position.set(0, .1, -29.1); addMapObject(archiveBeacon); props.push(archiveBeacon);
+      if (sector.id === 'records-annex') zombieCampaignArchiveObject = { base: terminal, screen, beacon: archiveBeacon };
       const lamp = new THREE.PointLight(0x62c9b5, 1.35, 13, 2);
       lamp.position.set(0, 3.8, -26.7); addMapObject(lamp); props.push(lamp);
       for (const object of props) object.visible = false;
@@ -694,8 +701,51 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return true;
   }
 
+  function renderAnnexCampaignArchiveChapter(chapterId) {
+    const save = loadSave();
+    const chapters = getZombieAnnexCampaignChapters(save);
+    const chapter = chapters.find(item => item.id === chapterId) || chapters.find(item => !item.completed) || chapters[0];
+    if (!chapter) return false;
+    const totals = save.profile?.zombieCareerTotals || {};
+    const completedIds = new Set(Array.isArray(save.profile?.zombieAnnexCampaignChapters) ? save.profile.zombieAnnexCampaignChapters : []);
+    const ready = Object.entries(chapter.requirements).every(([key, target]) => Math.max(0, Number(totals[key]) || 0) >= target);
+    const prerequisiteMet = !chapter.requiresChapter || completedIds.has(chapter.requiresChapter);
+    const status = chapter.completed ? 'CHAPTER COMPLETE' : ready && prerequisiteMet ? 'READY · AWARDS AT MATCH RECORD' : 'IN PROGRESS';
+    const objectiveRows = Object.entries(chapter.requirements).map(([key, target]) => {
+      const value = Math.max(0, Math.floor(Number(totals[key]) || 0));
+      const label = key.replace(/([A-Z])/g, ' $1').replaceAll('_', ' ').toUpperCase();
+      return '<div><span>' + label + '</span><strong>' + Math.min(target, value) + ' / ' + target + '</strong></div>';
+    }).join('');
+    $('zombies-campaign-archive-detail').innerHTML = '<header><span>' + status + '</span><b>+' + chapter.rewardXP.toLocaleString() + ' XP</b></header><h3>' + chapter.title + '</h3><p>' + chapter.description + '</p><div class="campaign-archive-objectives">' + objectiveRows + '</div><article class="campaign-archive-intel"><strong>' + (chapter.intelRecovered ? 'RECOVERED STORY INTEL' : 'STORY INTEL SEALED') + '</strong><p>' + (chapter.intelRecovered ? chapter.intel : 'This record is sealed. Complete the chapter objectives and all earlier chapters to recover its contents.') + '</p></article>';
+    for (const button of $('zombies-campaign-archive-tabs').querySelectorAll('[data-campaign-chapter]')) button.setAttribute('aria-pressed', String(button.dataset.campaignChapter === chapter.id));
+    return true;
+  }
+
+  function openAnnexCampaignArchive() {
+    if (activeMode !== 'zombies' || !matchActive || !playerAlive || !zombieProgression?.unlockedDoors.has('north-gate')) return false;
+    const save = loadSave();
+    const chapters = getZombieAnnexCampaignChapters(save);
+    $('zombies-campaign-archive-tabs').innerHTML = chapters.map((chapter, index) => '<button type="button" class="campaign-archive-tab" data-campaign-chapter="' + chapter.id + '" aria-pressed="false"><span>CHAPTER ' + String(index + 1).padStart(2, '0') + '</span><strong>' + chapter.title.split('·').slice(1).join('·').trim() + '</strong><small>' + (chapter.completed ? 'COMPLETE' : 'LOCKED / IN PROGRESS') + '</small></button>').join('');
+    $('zombies-campaign-archive-tabs').onclick = event => { const button = event.target.closest('[data-campaign-chapter]'); if (button) renderAnnexCampaignArchiveChapter(button.dataset.campaignChapter); };
+    const active = chapters.find(item => !item.completed) || chapters[chapters.length - 1];
+    renderAnnexCampaignArchiveChapter(active?.id);
+    $('zombies-campaign-archive').classList.add('visible');
+    zombieCampaignArchiveOpen = true;
+    $('zombies-campaign-archive-close').focus({ preventScroll: true });
+    $('aim-status').textContent = 'ANNEX CAMPAIGN ARCHIVE OPEN · ' + chapters.filter(item => item.completed).length + ' OF ' + chapters.length + ' CHAPTERS COMPLETE';
+    combatFeed.announce('ANNEX CAMPAIGN ARCHIVE', 'Review campaign objectives and recovered story records.', 'info', 4);
+    return true;
+  }
+
+  function closeAnnexCampaignArchive() {
+    zombieCampaignArchiveOpen = false;
+    $('zombies-campaign-archive').classList.remove('visible');
+    canvas.focus();
+  }
+
   function interactZombieProgression(item) {
     if (!zombieProgression || !item || !playerAlive || !matchActive) return false;
+    if (item.type === 'annex-campaign-archive') { openAnnexCampaignArchive(); return true; }
     if (item.type === 'annex-operation-board') {
       openAnnexOperationBoard();
       $('aim-status').textContent = zombieAnnexMissions.activeId ? 'ANNEX OPERATION BOARD · ACTIVE MISSION IN PROGRESS' : 'ANNEX OPERATION BOARD · SELECT A MISSION VARIANT';
@@ -1014,6 +1064,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const nextUpgrade = ZOMBIE_ANNEX_UPGRADES.find(item => !zombieAnnexRecovery.upgrades.has(item.id));
     const boardDistance = Math.hypot(player.position.x - 7.2, player.position.z + 25.2);
     const operationBoardReady = zombieSectorBossEncounter.status === 'secured' && boardDistance <= 5.8;
+    const campaignArchiveDistance = Math.hypot(player.position.x, player.position.z + 29.1);
+    const campaignArchiveReady = Boolean(zombieProgression?.unlockedDoors.has('north-gate') && campaignArchiveDistance <= 4.8);
+    const campaignArchiveAction = campaignArchiveReady ? { type: 'annex-campaign-archive', name: 'OPEN ANNEX CAMPAIGN ARCHIVE', distance: campaignArchiveDistance } : null;
     const recoveryAction = operationBoardReady
       ? { type: 'annex-operation-board', name: 'OPEN ANNEX OPERATION BOARD', distance: boardDistance }
       : recoveryReady && !zombieSectorBossEncounter.recoveryClaimed
@@ -1025,11 +1078,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
             : recoveryReady && !zombieAnnexMissions.activeId
               ? { type: 'annex-mission', name: 'ACCEPT NEXT ANNEX MISSION', distance: recoveryDistance }
               : null;
-    const nearby = recoveryAction || nearbyBase;
+    const nearby = campaignArchiveAction || recoveryAction || nearbyBase;
     if (zombieRecoveryObject) { const unlocked = zombieSectorBossEncounter.status === 'secured'; zombieRecoveryObject.base.visible = unlocked; zombieRecoveryObject.screen.visible = unlocked; zombieRecoveryObject.beacon.visible = unlocked; }
     if (zombieOperationBoardObject) { const unlocked = zombieSectorBossEncounter.status === 'secured'; zombieOperationBoardObject.base.visible = unlocked; zombieOperationBoardObject.screen.visible = unlocked; zombieOperationBoardObject.beacon.visible = unlocked; }
     $('zombies-interaction').textContent = nearby
-      ? nearby.type === 'annex-upgrade' ? 'E / X  ·  INSTALL ' + nearby.name + '  ·  ' + nearby.cost + ' PTS' : nearby.type === 'annex-contract' ? 'E / X  ·  ' + nearby.name : nearby.type === 'annex-mission' || nearby.type === 'annex-operation-board' ? 'E / X  ·  ' + nearby.name : nearby.type === 'boss-recovery' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
+      ? nearby.type === 'annex-campaign-archive' ? 'E / X  ·  ' + nearby.name : nearby.type === 'annex-upgrade' ? 'E / X  ·  INSTALL ' + nearby.name + '  ·  ' + nearby.cost + ' PTS' : nearby.type === 'annex-contract' ? 'E / X  ·  ' + nearby.name : nearby.type === 'annex-mission' || nearby.type === 'annex-operation-board' ? 'E / X  ·  ' + nearby.name : nearby.type === 'boss-recovery' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
     if (zombieAnnexRecovery.contract.accepted) $('zombies-interaction').textContent = 'ANNEX RECOVERY CONTRACT · ' + zombieAnnexRecovery.contract.progress + '/8 HOSTILES';
     const adaptiveSnapshot = zombieAnnexWaveDirector.snapshot();
@@ -1797,6 +1850,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-result-summary').textContent = 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · SECRETS ' + (runProgress?.secretsFound || 0) + ' · SECTOR OBJECTIVES ' + (runProgress?.sectorObjectivesCompleted || 0) + ' · DEFENSE WINS ' + (runProgress?.sectorDefenseWins || 0) + ' · SECTORS CONTROLLED ' + (runProgress?.sectorsControlled || 0) + ' · CONTROL POINTS ' + (runProgress?.sectorControlPoints || 0) + ' · SECRET POINTS ' + (runProgress?.secretPointsEarned || 0) + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + (zombieRecord.newChapters.length ? ' · CHAPTERS ' + zombieRecord.newChapters.map(item => item.title + ' +' + item.rewardXP + ' XP').join(', ') : '') + progressionText;
     $('zombies-hud').classList.remove('visible');
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
+    $('zombies-campaign-archive').classList.remove('visible'); zombieCampaignArchiveOpen = false;
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
   }
@@ -2332,7 +2386,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function update(dt) {
     if (!running) return;
     if (player.enabled && !player.active && !pauseShown) showPause(true);
-    if (pauseShown || zombieAnnexOperationBoardOpen) return;
+    if (pauseShown || zombieAnnexOperationBoardOpen || zombieCampaignArchiveOpen) return;
     visualClock += dt;
     const gameplayInput = controller.getGameplayInput();
     player.setControllerInput(gameplayInput);
@@ -2350,7 +2404,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       : recoveryReady && nextUpgrade ? { ...nextUpgrade, type: 'annex-upgrade', distance: recoveryDistance }
       : recoveryReady && !zombieAnnexRecovery.contract.accepted && zombieAnnexRecovery.contract.completed < 3 ? { type: 'annex-contract', name: 'ACCEPT ANNEX RECOVERY CONTRACT', distance: recoveryDistance }
       : recoveryReady && !zombieAnnexMissions.activeId ? { type: 'annex-mission', name: 'ACCEPT NEXT ANNEX MISSION', distance: recoveryDistance } : null;
-    const nearestZombieInteraction = recoveryAction || nearestZombieBaseInteraction;
+    const campaignArchiveDistance = Math.hypot(player.position.x, player.position.z + 29.1);
+    const campaignArchiveReady = Boolean(zombieProgression?.unlockedDoors.has('north-gate') && campaignArchiveDistance <= 4.8);
+    const campaignArchiveAction = campaignArchiveReady ? { type: 'annex-campaign-archive', name: 'OPEN ANNEX CAMPAIGN ARCHIVE', distance: campaignArchiveDistance } : null;
+    const nearestZombieInteraction = campaignArchiveAction || recoveryAction || nearestZombieBaseInteraction;
     const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
@@ -2541,6 +2598,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     canvas.focus();
   }
   $('zombies-operation-close').onclick = closeAnnexOperationBoard;
+  $('zombies-campaign-archive-close').onclick = closeAnnexCampaignArchive;
+  addEventListener('keydown', event => { if (zombieCampaignArchiveOpen && event.key === 'Escape') { event.preventDefault(); closeAnnexCampaignArchive(); } });
+  controller.on('navigate', delta => { if (!zombieCampaignArchiveOpen) return; const buttons = [...$('zombies-campaign-archive-tabs').querySelectorAll('button')]; if (!buttons.length) return; const current = Math.max(0, buttons.indexOf(document.activeElement)); buttons[(current + delta + buttons.length) % buttons.length].focus({ preventScroll: true }); });
+  controller.on('buttonpress', ({ action }) => { if (!zombieCampaignArchiveOpen) return; if (action === 'jump') document.activeElement?.click?.(); if (action === 'crouch') closeAnnexCampaignArchive(); });
   addEventListener('keydown', event => {
     if (zombieAnnexOperationBoardOpen && event.key === 'Escape') {
       event.preventDefault();
