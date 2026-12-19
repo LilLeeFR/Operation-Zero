@@ -684,3 +684,12 @@ html[data-subtitle-contrast="standard"] .audio-cue-caption { background:rgba(12,
 html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:2px solid #fff; }
 @media(max-width:640px) { .audio-cue-caption { bottom:calc(15vh + env(safe-area-inset-bottom)); width:calc(92vw - 20px); } }
 @media(prefers-reduced-motion:reduce) { .audio-cue-caption { transition:none !important; animation:none !important; } }
+
+
+/* Stage 69 — accessible save recovery and replay storage actions */
+.replay-delete-confirmation { display:flex; flex-wrap:wrap; gap:9px; align-items:center; margin:12px 0; padding:14px; border:1px solid #c87843; background:rgba(24,17,13,.96); box-shadow:0 8px 26px rgba(0,0,0,.32); }
+.replay-delete-confirmation[hidden] { display:none; }
+.replay-delete-confirmation h3 { flex-basis:100%; margin:0; color:#f1b17c; font:700 16px 'Rajdhani',sans-serif; letter-spacing:1.5px; }
+.replay-delete-confirmation p { flex-basis:100%; margin:0 0 4px; color:#e4ded1; font-size:12px; line-height:1.5; }
+.replay-delete-confirmation button:focus-visible { outline:3px solid #ffcf9c; outline-offset:3px; }
+#save-recovery-status, #replay-library-summary, #replay-filter-status { line-height:1.5; }
