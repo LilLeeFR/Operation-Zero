@@ -439,3 +439,9 @@
 
 - AI agents in approach-upper and upper-dwell states now wait at the upper landing when shaft occupancy interrupts traversal instead of being sent to the lower call point.
 - Added upper-state staging regression coverage. CI passed 550/550 automated tests.
+
+## Unreleased — Stage 102 coordinator startup atomicity
+
+- AI lift startup now validates finite actor coordinates and successful external-goal assignment before acquiring coordinator ownership.
+- Failed startup leaves coordinator and actor movement state unchanged.
+- GitHub Actions passed syntax validation and 551/551 automated tests.
