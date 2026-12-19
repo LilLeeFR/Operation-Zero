@@ -1,3 +1,7 @@
+## Stage 22 verification update
+- Added focused DOM-reference and weapon-catalog integrity tests; 16 automated tests and repository-wide syntax validation passed in GitHub Actions run 50420661582 on commit 17a7fdbb9e29881770994f9d1f26ad559d1f811a.
+- Recorded outstanding release blockers: 45-weapon target not met, operator selection unavailable, and GAME CODE source viewer/copy/export not implemented. Browser/controller/device/live-host QA remains outstanding.
+
 ## 2.1.0 — Stage 22 verification infrastructure
 - Added Node.js 20 syntax and core-integrity test commands.
 - Added automated checks for save recovery/migration, graphics settings, XP progression, map catalog structure, source manifest, HTML IDs and relative imports.
