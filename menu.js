@@ -59,7 +59,7 @@ function profileHtml() {
 const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space jump · Esc pause. Xbox-compatible Gamepad API input is available in this build.<br><br>
 <b>MODES:</b> Free-for-All, Team Deathmatch, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game, Zombies.<br><br>
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
-<b>AI:</b> All match opponents are computer-controlled. Difficulty selection and advanced tactics remain unfinished.<br><br>
+<b>AI:</b> Match agents are computer-controlled. Easy, Normal and Hard difficulty is selectable in Settings and applies to the next match; advanced tactics remain in development.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
 <b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 22 Verification · <b>VERIFICATION:</b> 44 automated tests passed; manifest integrity checked; live-browser, physical-controller and gameplay QA remain outstanding`;
 
