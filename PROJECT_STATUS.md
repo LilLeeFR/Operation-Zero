@@ -1,3 +1,9 @@
+## Stage 77 — coordinated AI objective behavior (complete)
+- Added deterministic team-aware AI objective assignment with distance/load balancing and retention hysteresis. Domination agents distribute across control zones; Hardpoint/King of the Hill agents follow the active objective; Kill Confirmed agents pursue eligible opposing-team tags and ignore friendly tags.
+- Agent snapshots expose objective ID and lead/support role. Objective routing replaces the active patrol route while retaining and restoring the original patrol path when objectives are no longer available.
+- Extracted the coordinator into a dependency-free module and included its module/tests in the project export manifest.
+- Verification: GitHub Actions [50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468) passed Node.js 20 syntax validation and 437/437 automated tests. Actual browser-rendered AI movement remains unverified under Stage 22.
+
 ## Stage 76 — multi-event combat attribution (complete)
 - Added a match-scoped, bounded damage attribution ledger with a 12-second contribution window, eight-contributor per-target cap, per-actor hit/headshot/damage/weapon details and once-only elimination resolution.
 - Integrated player weapon hits, AI damage and player area-equipment damage. Replay elimination records now carry attribution metadata, and qualifying assists are announced in the combat feed without changing existing scoring or mode rules.
