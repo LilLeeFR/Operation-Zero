@@ -9,102 +9,118 @@ function makeAgent() {
     id: 'service-bot',
     state: 'patrol',
     position: {
-      x: -8, y: 0.08, z: -1,
+      x: -8, y: 0.09, z: -1,
       set(x, y, z) { this.x = x; this.y = y; this.z = z; },
     },
     velocity: { set() {} },
     externalGoal: null,
     externalMovement: false,
-    goalUpdates: 0,
+    goalCell: null,
+    path: [],
+    pathIndex: 0,
     setExternalGoal(goal, navigation) {
       this.externalGoal = { ...goal };
-      this.navigation = navigation;
-      this.goalUpdates++;
+      this.externalNavigation = navigation;
+      this.goalCell = null;
+      this.path = [];
+      this.pathIndex = 0;
       return true;
     },
     clearExternalGoal() {
       this.externalGoal = null;
+      this.externalNavigation = null;
       this.externalMovement = false;
+      this.goalCell = null;
+      this.path = [];
+      this.pathIndex = 0;
     },
   };
+}
+
+function place(agent, point) {
+  agent.position.set(point.x, point.y, point.z);
+}
+
+function ride(lift, coordinator, agent) {
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) {
+    const movement = lift.update(0.1);
+    if (coordinator.riderId === agent.id) agent.position.y += movement.deltaY;
+    coordinator.update(agent, lift, 0.1);
+  }
 }
 
 test('AI lift coordinator starts only with a valid agent, lift and navigation grid', () => {
   const coordinator = new AILiftCoordinator();
   const lift = new MapLiftSystem('blacksite');
   const agent = makeAgent();
-  assert.equal(coordinator.start(agent, lift, {}), true);
+  const navigation = { id: 'lift-nav' };
+  assert.equal(coordinator.start(agent, lift, navigation), true);
   assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_LOWER);
   assert.equal(coordinator.agentId, agent.id);
-  assert.equal(coordinator.start(agent, lift, {}), false);
-  assert.equal(new AILiftCoordinator().start(agent, new MapLiftSystem('harbor'), {}), false);
+  assert.equal(agent.externalNavigation, navigation);
+  assert.equal(coordinator.start(agent, lift, navigation), false);
+  assert.equal(new AILiftCoordinator().start(agent, new MapLiftSystem('harbor'), navigation), false);
   assert.equal(new AILiftCoordinator().start(agent, lift, null), false);
 });
 
-test('AI reaches the lower call point, boards, rides up and exits onto the upper landing', () => {
+test('AI boards at the lower landing without horizontal teleport and rides to the roof', () => {
   const coordinator = new AILiftCoordinator({ dwellSeconds: 0.2 });
   const lift = new MapLiftSystem('blacksite');
   const agent = makeAgent();
-  assert.equal(coordinator.start(agent, lift, {}), true);
-  const lowerCall = coordinator.lowerCallPoint(lift);
-  agent.position.set(lowerCall.x, lowerCall.y, lowerCall.z);
-  let result = coordinator.update(agent, lift, 0.1);
-  assert.equal(result.state, AI_LIFT_STATES.APPROACH_PLATFORM);
-  const platform = coordinator.platformPoint(lift);
-  agent.position.set(platform.x, platform.y, platform.z);
-  result = coordinator.update(agent, lift, 0.1);
-  assert.equal(result.state, AI_LIFT_STATES.RIDING_UP);
-  assert.equal(result.callRequested, true);
-  assert.equal(coordinator.riderId, agent.id);
+  coordinator.start(agent, lift, {});
+  place(agent, coordinator.lowerCallPoint(lift));
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_PLATFORM);
+  place(agent, { x: 3.5, y: lift.currentY + lift.lift.platformThickness / 2, z: -1 });
+  const boardX = agent.position.x;
+  const boarded = coordinator.update(agent, lift, 0.1);
+  assert.equal(boarded.state, AI_LIFT_STATES.RIDING_UP);
+  assert.equal(boarded.riderId, agent.id);
+  assert.equal(agent.position.x, boardX);
   assert.equal(agent.externalMovement, true);
-  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1); i++) {
-    const step = lift.update(0.1);
-    agent.position.y += step.deltaY;
-    result = coordinator.update(agent, lift, 0.1);
-  }
-  assert.equal(result.state, AI_LIFT_STATES.APPROACH_UPPER);
-  assert.equal(coordinator.riderId, null);
-  assert.equal(agent.externalMovement, false);
+  ride(lift, coordinator, agent);
+  assert.equal(lift.snapshot().atTop, true);
+  assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_UPPER);
   const upper = coordinator.upperLandingPoint(lift);
-  agent.position.set(2, upper.y, upper.z);
-  result = coordinator.update(agent, lift, 0.1);
-  assert.equal(result.state, AI_LIFT_STATES.UPPER_DWELL);
+  assert.ok(upper.x < 2.9);
+  assert.equal(agent.position.x, boardX);
+  place(agent, upper);
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.UPPER_DWELL);
   assert.equal(agent.externalMovement, true);
   coordinator.update(agent, lift, 0.1);
-  result = coordinator.update(agent, lift, 0.1);
-  assert.equal(result.state, AI_LIFT_STATES.APPROACH_UPPER_PLATFORM);
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.WAIT_UPPER);
+  coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_UPPER_PLATFORM);
 });
 
-test('AI boards the upper platform, rides down and restores its original patrol state', () => {
+test('AI waits for the upper lift landing before boarding and exits at the lower call point', () => {
   const coordinator = new AILiftCoordinator({ dwellSeconds: 0 });
   const lift = new MapLiftSystem('blacksite');
   const agent = makeAgent();
   coordinator.start(agent, lift, {});
-  agent.position.set(coordinator.lowerCallPoint(lift).x, 0.09, -1);
+  place(agent, coordinator.lowerCallPoint(lift));
   coordinator.update(agent, lift, 0.1);
-  agent.position.set(4, 0.09, -1);
+  place(agent, coordinator.platformPoint(lift));
   coordinator.update(agent, lift, 0.1);
-  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1); i++) {
-    const step = lift.update(0.1);
-    agent.position.y += step.deltaY;
-    coordinator.update(agent, lift, 0.1);
-  }
-  agent.position.set(2, 2.34, -1);
+  ride(lift, coordinator, agent);
+  place(agent, coordinator.upperLandingPoint(lift));
   coordinator.update(agent, lift, 0.1);
   coordinator.update(agent, lift, 0.1);
+  assert.equal(coordinator.state, AI_LIFT_STATES.WAIT_UPPER);
   coordinator.update(agent, lift, 0.1);
-  agent.position.set(4, 2.34, -1);
-  const result = coordinator.update(agent, lift, 0.1);
-  assert.equal(result.state, AI_LIFT_STATES.RIDING_DOWN);
-  assert.equal(result.callRequested, true);
-  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1); i++) {
-    const step = lift.update(0.1);
-    agent.position.y += step.deltaY;
-    coordinator.update(agent, lift, 0.1);
-  }
+  assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_UPPER_PLATFORM);
+  place(agent, coordinator.platformPoint(lift));
+  const boardX = agent.position.x;
+  const boarded = coordinator.update(agent, lift, 0.1);
+  assert.equal(boarded.state, AI_LIFT_STATES.RIDING_DOWN);
+  assert.equal(agent.position.x, boardX);
+  ride(lift, coordinator, agent);
+  assert.equal(lift.snapshot().atBottom, true);
   assert.equal(coordinator.state, AI_LIFT_STATES.APPROACH_LOWER_EXIT);
-  const lowerCall = coordinator.lowerCallPoint(lift);
-  agent.position.set(lowerCall.x, lowerCall.y, lowerCall.z);
+  assert.equal(agent.position.x, boardX);
+  place(agent, coordinator.lowerCallPoint(lift));
   const completed = coordinator.update(agent, lift, 0.1);
   assert.equal(completed.state, AI_LIFT_STATES.COMPLETE);
   assert.equal(agent.externalMovement, false);
@@ -113,36 +129,74 @@ test('AI boards the upper platform, rides down and restores its original patrol 
   assert.equal(coordinator.riderId, null);
 });
 
-test('AI lift coordinator resets scripted movement without leaving an external goal', () => {
+test('AI does not board while the lift is blocked or between landings', () => {
+  const coordinator = new AILiftCoordinator();
+  const lift = new MapLiftSystem('blacksite');
+  const agent = makeAgent();
+  coordinator.start(agent, lift, {});
+  place(agent, coordinator.lowerCallPoint(lift));
+  coordinator.update(agent, lift, 0.1);
+  place(agent, coordinator.platformPoint(lift));
+  lift.call();
+  lift.update(0.1, { blocked: true });
+  const before = { x: agent.position.x, y: agent.position.y, z: agent.position.z };
+  const result = coordinator.update(agent, lift, 0.1);
+  assert.equal(result.riderId, null);
+  assert.equal(agent.position.x, before.x);
+  assert.equal(agent.position.y, before.y);
+  assert.notEqual(result.state, AI_LIFT_STATES.RIDING_UP);
+});
+
+test('AI route is refreshed when map access changes and the navigation grid is rebuilt', () => {
+  const coordinator = new AILiftCoordinator();
+  const lift = new MapLiftSystem('blacksite');
+  const agent = makeAgent();
+  const closedDoorGrid = { id: 'closed-door' };
+  const openDoorGrid = { id: 'open-door' };
+  coordinator.start(agent, lift, closedDoorGrid);
+  assert.equal(coordinator.setNavigation(openDoorGrid, agent), true);
+  assert.equal(coordinator.navigation, openDoorGrid);
+  assert.equal(agent.externalNavigation, openDoorGrid);
+  assert.equal(agent.goalCell, null);
+  assert.deepEqual(agent.path, []);
+});
+
+test('reset releases the AI rider and restores the original patrol behavior', () => {
   const coordinator = new AILiftCoordinator();
   const agent = makeAgent();
   const lift = new MapLiftSystem('blacksite');
   coordinator.start(agent, lift, {});
+  agent.externalMovement = true;
+  coordinator.riderId = agent.id;
   const reset = coordinator.reset(agent);
   assert.equal(reset.state, AI_LIFT_STATES.IDLE);
   assert.equal(agent.externalGoal, null);
   assert.equal(agent.externalMovement, false);
   assert.equal(agent.state, 'patrol');
+  assert.equal(coordinator.riderId, null);
 });
 
 test('AIAgent external goals override patrol routing and external movement freezes safely', () => {
   const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
-  assert.ok(source.includes('this.externalGoal = null'));
   assert.ok(source.includes('setExternalGoal(goal, navigation)'));
   assert.ok(source.includes('clearExternalGoal()'));
   assert.ok(source.includes('if (this.externalGoal)'));
   assert.ok(source.includes('if (this.externalMovement) { this.velocity.set(0, 0, 0); return; }'));
 });
 
-test('live Blacksite AI lift coordination uses the lift, carries its rider and records calls', () => {
+test('live Blacksite AI lift integration carries the rider and refreshes its private navigation grid', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../ai-lift-coordinator.js', import.meta.url), 'utf8');
   assert.ok(range.includes('new AILiftCoordinator()'));
-  assert.ok(range.includes('new AINavigationGrid(world.colliders.filter(collider => collider !== mapLiftVisual.collider))'));
   assert.ok(range.includes('aiLiftCoordinator.start(enemy.agent, mapLiftSystem, navigation)'));
-  assert.ok(range.includes('aiLiftCoordinator.riderId'));
-  assert.ok(range.includes('enemy.agent.id !== riderId'));
-  assert.ok(range.includes('rider.agent.position.y += state.deltaY'));
   assert.ok(range.includes('aiLiftCoordinator.update(enemy.agent, mapLiftSystem, dt)'));
+  assert.ok(range.includes('aiLiftCoordinator.riderId'));
+  assert.ok(range.includes('rider.agent.position.y += state.deltaY'));
+  assert.ok(range.includes('aiLiftCoordinator.setNavigation(liftNavigation, liftAgent)'));
+  assert.ok(range.includes('world.colliders.filter(collider => collider !== mapLiftVisual.collider)'));
   assert.ok(range.includes("replayRecorder.event('map-lift', { id: mapLiftSystem.lift.id, targetY: result.targetY })"));
   assert.ok(range.includes('aiLiftCoordinator.reset(liftAgent)'));
+  assert.ok(source.includes('agent.position.y = point.y'));
+  assert.ok(!source.includes('agent.position.set(point.x, point.y, point.z)'));
+  assert.ok(source.includes('APPROACH_LOWER_EXIT'));
 });
