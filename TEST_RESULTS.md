@@ -1,3 +1,11 @@
+## Stage 20 — Saving and settings
+- V8 syntax parsing passed for `saves.js`, `settings-system.js`, `controller.js`, `menu.js`, `scene.js`, `main.js` and `checkpoint.js` after module syntax normalization.
+- Isolated save tests passed for fresh profile initialization, repeated persistent writes, last-known-good backup creation/restoration after malformed JSON, raw preservation of unsupported future schema, and v2-to-v3 migration preserving kills and initializing loadouts.
+- Graphics settings tests passed for High default, persisted Balanced/Low selection, invalid-value normalization, and renderer pixel-ratio/shadow-map behavior for each tested quality preset.
+- Controller tests passed for default non-inverted look, persisted invert-Y selection, and correct vertical-axis direction in both modes.
+- Static checks passed for settings UI nodes and handlers, startup renderer application, immediate quality changes, save recovery status/export, controller settings integration, unique HTML IDs and checkpoint manifest.
+- Actual browser storage/quota/private-mode behavior, real GPU visual comparison, physical controller operation, cross-browser persistence and live-host deployment were not tested; defer these to Stage 22.
+
 ## Stage 19 — HUD and interface
 - V8 syntax parsing passed for `ui-system.js`, `range.js`, `menu.js` and `checkpoint.js` after module syntax normalization.
 - Isolated `CombatFeed` tests passed for bounded feed length, safe text insertion, allowed tone values, expiry by delta time, announcement visibility/expiry and full cleanup.
