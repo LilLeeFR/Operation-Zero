@@ -6,6 +6,7 @@ import { GamepadController } from './controller.js';
 import { audioSystem } from './audio-system.js';
 import { installAccessibleDialogFocus } from './accessible-dialogs.js';
 import { getGraphicsSettings, applyGraphicsSettings } from './settings-system.js';
+import { runReleaseDiagnostics } from './release-diagnostics.js';
 
 installAccessibleDialogFocus();
 const controller = new GamepadController();
@@ -60,6 +61,7 @@ async function boot() {
       window.operationZeroDiagnostics = Object.freeze({
         getPerformanceSnapshot: () => viewport?.getPerformanceSnapshot?.() || null,
         getRuntimeStatus: () => viewport?.getRuntimeStatus?.() || null,
+        runReleaseDiagnostics: () => runReleaseDiagnostics({ controller }),
       });
     }],
     ['3D TEST RANGE', async () => {
