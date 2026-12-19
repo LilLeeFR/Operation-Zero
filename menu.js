@@ -243,7 +243,7 @@ function operatorHtml() {
   const filterButtons = filters.map((filter, index) => '<button class="operator-filter' + (index === 0 ? ' selected' : '') + '" type="button" data-operator-filter="' + filter.toLowerCase() + '" aria-pressed="' + String(index === 0) + '">' + filter + '</button>').join('');
   const cards = OPERATORS.map(operator => {
     const active = operator.id === selected.id;
-    return '<button role="listitem" class="operator-card ' + (active ? 'selected' : '') + '" type="button" data-operator-id="' + operator.id + '" data-operator-role="' + operator.role.toLowerCase() + '" aria-pressed="' + String(active) + '" style="--operator-accent:' + operator.accent + '">' +
+    return '<button class="operator-card ' + (active ? 'selected' : '') + '" type="button" data-operator-id="' + operator.id + '" data-operator-role="' + operator.role.toLowerCase() + '" aria-pressed="' + String(active) + '" style="--operator-accent:' + operator.accent + '">' +
       '<span class="operator-sigil" aria-hidden="true">' + operator.name.slice(0, 1) + '</span>' +
       '<span class="operator-card-copy"><strong>' + operator.name + '</strong><small>' + operator.callsign + ' · ' + operator.role + '</small><em>' + operator.description + '</em></span>' +
       '<span class="operator-selected-mark" aria-hidden="true">✓</span></button>';
@@ -251,7 +251,7 @@ function operatorHtml() {
   return '<section class="operator-customization" aria-labelledby="operator-section-title"><p class="note">SELECT YOUR OPERATOR</p>' +
     '<h2 id="operator-section-title">OPERATOR ROSTER</h2><p>Choose an original Operation Zero operator identity. Selection is cosmetic and is saved to this browser profile.</p>' +
     '<div class="operator-filter-bar" role="group" aria-label="Filter operators by role" aria-controls="operator-roster-list">' + filterButtons + '</div>' +
-    '<div class="operator-grid" id="operator-roster-list" role="list" aria-label="Available operators">' + cards + '</div>' +
+    '<div class="operator-grid" id="operator-roster-list" role="group" aria-label="Available operators">' + cards + '</div>' +
     '<p id="operator-selection-status" class="range-note" role="status" aria-live="polite" aria-atomic="true"></p></section>';
 }
 
