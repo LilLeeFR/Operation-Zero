@@ -676,6 +676,7 @@ function bindSettings() {
   $('panel-body').querySelectorAll('[data-remap]').forEach(button => {
     button.addEventListener('click', () => {
       const action = button.dataset.remap;
+      if (getKeyboardRemapping()) cancelKeyboardRemap();
       $('remap-hint').textContent = `PRESS A CONTROLLER BUTTON FOR ${REMAP_LABELS[action]}`;
       controllerInput.beginRemap(action);
     });
@@ -737,9 +738,10 @@ function back() {
     closeResetConfirmation(false);
     return;
   }
-  if (getKeyboardRemapping()) {
+  if (getKeyboardRemapping() || controllerInput?.remappingAction) {
     cancelKeyboardRemap();
-    $('keyboard-remap-hint').textContent = 'KEYBOARD REMAP CANCELLED';
+    controllerInput?.cancelRemap();
+    $('keyboard-remap-hint') && ($('keyboard-remap-hint').textContent = 'REMAP CANCELLED');
     return;
   }
   if (controllerInput?.remappingAction) {
