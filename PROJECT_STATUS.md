@@ -1,14 +1,13 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–54 have committed game implementations recorded in `checkpoint.js`. Stage 54 adds deterministic per-map weather schedules and smooth transitions.
-- Outdoor maps support clear, clouds, rain, heavy rain, fog and thunderstorms; snow is enabled only on suitable maps. Indoor training and Blacksite environments remain weather-free.
-- Weather affects lighting, fog, precipitation particles, cloud layers, wet material response and reflective puddle surfaces. Procedural rain, wind and thunder cues use the existing audio system.
-- Graphics settings now persist a weather-effects toggle and intensity slider. Particle counts and cloud/puddle meshes are bounded to keep the effect workload controlled.
-- Latest Stage 54 verification: GitHub Actions run [50447221753](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447221753), Node.js 20 syntax validation and 224/224 automated tests passed.
-- Stage 55 is next: general environmental destruction and persistent visible damage states.
+- Development stages 1–55 have committed game implementations recorded in `checkpoint.js`. Stage 55 adds match-scoped environmental destruction for crates, glass panels, light fixtures and barriers.
+- Props receive damage from in-game hits, show progressive material damage, and break once. Breaks spawn bounded debris, play type-specific audio and record a replay event.
+- Destruction removes the prop's collision collider and rebuilds AI navigation when active. Debris is capped and cleaned up; all prop damage resets on a new match and is cleared on menu return.
+- Latest Stage 55 verification: GitHub Actions run [50447542711](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447542711), Node.js 20 syntax validation and 231/231 automated tests passed.
+- Stage 56 is next: advanced accessibility settings and consistent in-game application.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
 - Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader audit, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch and exact source-to-deployment correspondence.
-- Additional feature work remains: general environmental destruction, bespoke weapon-specific first-person meshes/animations, licensed/original audio integration and extended balance review. Existing procedural first-person view models, training lessons and dynamic weather are implemented; do not describe these as missing.
+- Additional feature work remains: advanced accessibility polish, bespoke weapon-specific first-person meshes/animations, licensed/original audio integration and extended balance review. Existing procedural first-person view models, training lessons, dynamic weather and match-scoped environmental destruction are implemented.
 
 ## Historical Stage 22 verification records (retain as historical evidence)
 - **45 original fictional weapon profiles** are integrated: 43 primary and 2 secondary. Five starter platforms plus 40 level-gated rewards unlock the complete catalog by Player Level 50.
