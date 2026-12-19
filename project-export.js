@@ -37,12 +37,19 @@ export async function loadProjectFiles(paths, fetcher = globalThis.fetch) {
     throw new Error('Project file list contains duplicate paths.');
   }
   if (typeof fetcher !== 'function') throw new Error('Fetch is unavailable in this browser.');
-  const files = [];
-  for (const path of paths) {
-    const response = await fetcher(path, { cache: 'no-store' });
-    if (!response?.ok) throw new Error(`Could not read ${path} (${response?.status ?? 'network error'})`);
-    files.push({ path, content: await response.text() });
-  }
+  const files = new Array(paths.length);
+  let nextIndex = 0;
+  const workerCount = Math.min(8, paths.length);
+  await Promise.all(Array.from({ length: workerCount }, async () => {
+    while (true) {
+      const index = nextIndex++;
+      if (index >= paths.length) return;
+      const path = paths[index];
+      const response = await fetcher(path, { cache: 'no-store' });
+      if (!response?.ok) throw new Error(`Could not read ${path} (${response?.status ?? 'network error'})`);
+      files[index] = { path, content: await response.text() };
+    }
+  }));
   return files;
 }
 
