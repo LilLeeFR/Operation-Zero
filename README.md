@@ -22,6 +22,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Route-gated physical Records Annex campaign archive terminal with chapter navigation, lifetime objective progress, recovered intel, keyboard/Xbox support and accessible modal focus handling
 - Bounded replay capture and persistence for standard modes and Zombies, with compact actor snapshots, event timelines, validated saves and automatic storage limits
 - Replay Library and 3D reconstruction viewer with actor interpolation, first-person/chase/tactical cameras, timeline seek, pause/resume, restart, speed controls and replay deletion
+- Configurable replay retention and storage budgets with UTF-8 byte estimates, pinned-record protection, previewed cleanup and explicit destructive confirmation; save recovery distinguishes loaded, saved, failed and unavailable states; reset removes stale backup/recovery copies only after a successful new-profile write.
 - Configurable replay retention and storage budgets, pinned-record protection, automatic cleanup and safe cleanup previews
 - Skippable match-ending cinematics reconstructed from actual recorded match samples, with mode-specific titles, orbiting cameras, character animation, audio transitions and saved results
 - Interactive 3D training stations with movement, camera, controller, interface and objective lessons; saved completion and individual lesson replay
