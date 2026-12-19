@@ -15,6 +15,7 @@ import { getZombieCareerMilestones, getZombieAnnexCampaignChapters, ZOMBIE_MATCH
 
 const $ = id => document.getElementById(id);
 let playHandler = null;
+let replayHandler = null;
 let controllerInput = null;
 
 function blip(freq) {
@@ -464,12 +465,37 @@ function zombiesCareerHtml() {
   </section>`;
 }
 
+function escapeReplayText(value) {
+  return String(value ?? '').replace(/[&<>\"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[character]));
+}
+
+function replayDuration(milliseconds) {
+  const seconds = Math.max(0, Math.floor((Number(milliseconds) || 0) / 1000));
+  return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function replayLibraryHtml() {
+  const save = loadSave();
+  const replays = Array.isArray(save.replayHistory) ? save.replayHistory : [];
+  const storageBytes = JSON.stringify(replays).length;
+  const cards = [...replays].reverse().map(record => {
+    const id = escapeReplayText(record.id);
+    const mode = escapeReplayText((record.mode || 'unknown').replaceAll('-', ' ').toUpperCase());
+    const map = escapeReplayText((record.mapId || 'unknown').replaceAll('-', ' ').toUpperCase());
+    const date = record.startedAt && Number.isFinite(Date.parse(record.startedAt)) ? new Date(record.startedAt).toLocaleString() : 'DATE UNAVAILABLE';
+    const result = escapeReplayText(record.result?.outcome || 'RECORDED');
+    return '<article class="replay-library-card"><div class="replay-library-meta"><span>' + mode + '</span><span>' + map + '</span><span>' + date + '</span></div><h3>' + mode + ' · ' + map + '</h3><p>' + replayDuration(record.durationMs) + ' · ' + (record.events?.length || 0) + ' EVENTS · ' + (record.samples?.length || 0) + ' SAMPLES · ' + result + '</p><small>' + (record.truncated ? 'LATEST 150-SECOND WINDOW' : 'RECORDED MATCH') + '</small><div class="replay-library-actions"><button type="button" class="btn" data-replay-play="' + id + '">PLAY REPLAY</button><button type="button" class="remap-btn" data-replay-delete="' + id + '">DELETE</button></div></article>';
+  }).join('');
+  return '<section class="replay-library"><p class="range-note">' + replays.length + ' / 4 SAVED REPLAYS · ' + Math.round(storageBytes / 1024) + ' KB USED · OLDEST RECORDS ARE REMOVED FIRST WHEN STORAGE IS FULL.</p>' + (cards || '<p class="replay-library-empty">NO SAVED MATCH REPLAYS. COMPLETE A MATCH TO CREATE A REPLAY.</p>') + (replays.length ? '<button type="button" class="remap-btn replay-clear-all" data-replay-clear-all>DELETE ALL REPLAYS</button>' : '') + '</section>';
+}
+
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
   ['OPERATORS', operatorHtml],
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
+  ['REPLAYS', replayLibraryHtml],
   ['ZOMBIES CAREER', zombiesCareerHtml],
   ['GAME INFORMATION', () => INFO],
   ['GAME CODE', projectCodeHtml],
@@ -485,6 +511,10 @@ let settingsUnsubscribers = [];
 
 export function setPlayHandler(handler) {
   playHandler = handler;
+}
+
+export function setReplayHandler(handler) {
+  replayHandler = handler;
 }
 
 export function returnToMainMenu() {
@@ -944,7 +974,27 @@ export function initMenu(controller, options = {}) {
     return button;
   });
   $('back-btn').onclick = back;
-  $('panel-body').addEventListener('focusin', event => {
+  $('panel-body').addEventListener('click', event => {
+    const play = event.target.closest('[data-replay-play]');
+    if (play) {
+      const replay = loadSave().replayHistory?.find(item => item.id === play.dataset.replayPlay);
+      if (!replay || typeof replayHandler !== 'function') { toast('Replay unavailable.'); return; }
+      replayHandler(replay);
+      return;
+    }
+    const remove = event.target.closest('[data-replay-delete]');
+    const clearAll = event.target.closest('[data-replay-clear-all]');
+    if (remove || clearAll) {
+      const save = loadSave();
+      save.replayHistory = clearAll ? [] : (save.replayHistory || []).filter(item => item.id !== remove.dataset.replayDelete);
+      writeSave(save);
+      $('panel-body').innerHTML = replayLibraryHtml();
+      panelFocus = 0;
+      focusPanel();
+      toast(clearAll ? 'All replays deleted.' : 'Replay deleted.');
+    }
+  });
+    $('panel-body').addEventListener('focusin', event => {
     const indexOfFocused = panelFocusables().indexOf(event.target);
     if (indexOfFocused >= 0) panelFocus = indexOfFocused;
   });
