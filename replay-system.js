@@ -72,7 +72,7 @@ export function normalizeReplayRecord(value) {
     mapId,
     startedAt: textValue(value.startedAt, 40),
     durationMs: Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(finite(value.durationMs)))),
-    sampleIntervalMs: REPLAY_LIMITS.sampleIntervalMs,
+    sampleIntervalMs: Math.max(100, Math.min(1000, Math.floor(finite(value.sampleIntervalMs, REPLAY_LIMITS.sampleIntervalMs)))),
     timelineOffsetMs: samples[0]?.[0] || 0,
     truncated: Boolean(value.truncated),
     samples,
