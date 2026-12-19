@@ -8,6 +8,8 @@ import {
   setGraphicsSetting,
   onGraphicsSettingsChange,
   applyGraphicsSettings,
+  applyHudScale,
+  normalizeGraphicsSettings,
 } from '../settings-system.js';
 
 function makeStorage(seed = {}) {
@@ -19,7 +21,7 @@ function makeStorage(seed = {}) {
 }
 
 test('graphics settings reject unknown quality values and return independent defaults', () => {
-  assert.deepEqual(normalizeGraphicsSettings({ quality: 'ultra' }), { quality: 'high' });
+  assert.deepEqual(normalizeGraphicsSettings({ quality: 'ultra' }), { quality: 'high', hudScale: 1 });
   assert.deepEqual(normalizeGraphicsSettings(null), { quality: 'high' });
   assert.ok(Object.isFrozen(DEFAULT_GRAPHICS_SETTINGS));
   const first = getGraphicsSettings();
@@ -42,7 +44,7 @@ test('graphics setting changes notify subscribers with isolated snapshots', () =
   const unsubscribe = onGraphicsSettingsChange(settings => received.push(settings));
   try {
     const changed = setGraphicsSetting('quality', 'balanced', storage);
-    assert.deepEqual(changed, { quality: 'balanced' });
+    assert.deepEqual(changed, { quality: 'balanced', hudScale: 1 });
     assert.deepEqual(received, [{ quality: 'balanced' }]);
     received[0].quality = 'low';
     assert.equal(getGraphicsSettings().quality, 'balanced');
@@ -75,7 +77,7 @@ test('renderer quality respects device pixel ratio and handles absent renderer',
     assert.equal(applyGraphicsSettings(renderer, { quality: 'high' }), true);
     assert.equal(renderer.pixelRatio, 1.25);
     assert.equal(renderer.shadowMap.enabled, true);
-    assert.equal(applyGraphicsSettings(renderer, { quality: 'low' }), true);
+    assert.equal(applyGraphicsSettings(renderer, { quality: 'low', hudScale: 1 }), true);
     assert.equal(renderer.pixelRatio, 1);
     assert.equal(renderer.shadowMap.enabled, false);
     assert.equal(applyGraphicsSettings(null), false);
@@ -83,4 +85,18 @@ test('renderer quality respects device pixel ratio and handles absent renderer',
     if (previous === undefined) delete globalThis.devicePixelRatio;
     else globalThis.devicePixelRatio = previous;
   }
+});
+
+test('HUD scale is clamped, persisted and applied without changing renderer quality', () => {
+  const storage = makeStorage();
+  const root = { style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
+  const changed = setGraphicsSetting('hudScale', 1.15, storage);
+  assert.equal(changed.hudScale, 1.15);
+  assert.equal(changed.quality, 'high');
+  assert.equal(JSON.parse(storage.getItem('operation-zero-graphics-settings')).hudScale, 1.15);
+  assert.equal(applyHudScale(changed.hudScale, root), true);
+  assert.equal(root.style.values['--oz-hud-scale'], '1.15');
+  assert.equal(setGraphicsSetting('hudScale', 4, storage).hudScale, 1.2);
+  assert.equal(normalizeGraphicsSettings({ hudScale: 0.1 }).hudScale, 0.8);
+  assert.equal(applyHudScale(1, null), false);
 });

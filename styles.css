@@ -57,7 +57,7 @@ body.playing #scan { opacity: .12; }
 .controller-settings .remap-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 7px; margin-top: 20px; }
 .controller-settings .remap-btn { font-size: 16px; letter-spacing: 1.4px; padding: 8px 12px; border: 1px solid #59605a; background: rgba(20,26,30,.75); color: #d8d2c0; cursor: pointer; text-align: left; }
 .controller-settings .remap-btn:hover, .controller-settings .remap-btn:focus-visible, .controller-settings .remap-btn.controller-focus { border-color: #ff7a1a; outline: 2px solid #ff7a1a66; }
-#game-hud { display: none; position: absolute; inset: 0; z-index: 3; color: #eee8d6; pointer-events: none; }
+#game-hud { display: none; position: absolute; inset: 0; z-index: 3; color: #eee8d6; pointer-events: none; scale: var(--oz-hud-scale, 1); transform-origin: center center; }
 .weapon-hud { position: absolute; right: 32px; bottom: 78px; min-width: 190px; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding: 10px 14px; border-right: 2px solid #ff7a1a; background: linear-gradient(270deg, rgba(5,9,10,.72), transparent); text-shadow: 0 1px 4px #000; }
 .weapon-hud strong { font-size: 17px; letter-spacing: 2px; color: #ffb16e; }
 .weapon-hud span { font: 700 27px 'Rajdhani', sans-serif; font-variant-numeric: tabular-nums; }

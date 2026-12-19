@@ -6,7 +6,7 @@ import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 import { audioSystem } from './audio-system.js';
-import { getGraphicsSettings, setGraphicsSetting } from './settings-system.js';
+import { getGraphicsSettings, setGraphicsSetting, applyHudScale } from './settings-system.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
 import { OPERATORS, getSelectedOperator, setSelectedOperator } from './operator-system.js';
 
@@ -84,6 +84,7 @@ function settingsHtml() {
     <p class="note">STAGE 20 · SAVING AND SETTINGS · COMPLETE</p>
     <h3>GRAPHICS</h3>
     <div class="setting-row"><label for="graphics-quality">RENDER QUALITY</label><select id="graphics-quality"><option value="low" ${graphics.quality === "low" ? "selected" : ""}>LOW · PERFORMANCE</option><option value="balanced" ${graphics.quality === "balanced" ? "selected" : ""}>BALANCED</option><option value="high" ${graphics.quality === "high" ? "selected" : ""}>HIGH · VISUAL QUALITY</option></select></div>
+    <div class="setting-row"><label for="hud-scale">HUD SIZE</label><input id="hud-scale" type="range" min="0.8" max="1.2" step="0.05" value="${graphics.hudScale}"><output id="hud-scale-value" class="setting-value">${Math.round(graphics.hudScale * 100)}%</output></div>
     <h3>PLAYER SAVE</h3><p id="save-recovery-status">${recoveryText}</p>${recoveryButton}
     <h3>AUDIO MIXER</h3>
     <p>Procedural gameplay sounds and low-level environmental ambience. Audio begins after your first click or key press.</p>
@@ -549,6 +550,7 @@ function bindSettings() {
   const vibration = $('controller-vibration');
   const invertY = $('controller-invert-y');
   const graphicsQuality = $('graphics-quality');
+  const hudScale = $('hud-scale');
   const recoveryExport = $('save-recovery-export');
   const audioControls = ['master', 'effects', 'ambience'].map(name => ({
     name,
@@ -564,6 +566,11 @@ function bindSettings() {
     const link = document.createElement('a'); link.href = url; link.download = 'operation-zero-original-save-recovery.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('PRESERVED ORIGINAL SAVE DATA DOWNLOADED');
+  });
+  hudScale?.addEventListener('input', () => {
+    const value = setGraphicsSetting('hudScale', Number(hudScale.value)).hudScale;
+    applyHudScale(value);
+    $('hud-scale-value').textContent = Math.round(value * 100) + '%';
   });
   graphicsQuality?.addEventListener('change', () => {
     const quality = setGraphicsSetting('quality', graphicsQuality.value).quality;
