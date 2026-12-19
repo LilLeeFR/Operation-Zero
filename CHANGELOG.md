@@ -1,3 +1,10 @@
+## 2.0.0 — Stage 20 Saving and Settings
+- Added last-known-good save backups, malformed/unsupported save preservation, automatic backup restoration and downloadable recovery source.
+- Kept save schema v3 and legacy migration while normalizing malformed nested collections and reporting failed storage writes.
+- Added persistent Low/Balanced/High renderer quality with live pixel-ratio and shadow-map application.
+- Added persistent controller inverted vertical look; retained existing audio and controller settings.
+- Added `SETTINGS_AND_SAVES.md`; browser/GPU/controller QA remains deferred to Stage 22.
+
 ## 1.9.0 — Stage 19 HUD and Interface
 - Added contextual mode identity and a bounded combat event feed.
 - Added priority announcements for deployment, Zombie waves, special hostiles and Warden events.
