@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { addZombieModifierXP, calculateZombieModifierXP, recordZombieMatch } from '../zombie-progression.js';
 
 test('modifier XP uses the selected balanced multiplier and rounds down safely', () => {
@@ -52,7 +53,6 @@ test('legacy records and unknown modifiers remain compatible and normalized', ()
 });
 
 test('career UI displays separate modifier performance and awarded XP', () => {
-  const fs = require('node:fs');
   const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.match(menu, /MODIFIER CAREER RECORDS/);
