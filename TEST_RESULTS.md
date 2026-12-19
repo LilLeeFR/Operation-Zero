@@ -1,3 +1,8 @@
+## Stage 51 — replay retention, cleanup and integrity controls
+- GitHub Actions run [50445605962](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445605962) passed Node.js 20 syntax validation and all 199 automated tests (199 passed, 0 failed).
+- Coverage includes replay settings normalization, retention count, storage budget, pinned-record protection, cleanup preview/apply, automatic/manual save behavior, and career-stat preservation.
+- Browser/device storage behavior and physical-controller interactions remain external QA.
+
 ## Stage 50 — replay playback, review and management
 - GitHub Actions run [50445085803](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445085803) passed Node.js 20 syntax validation and all 188 automated tests (188 passed, 0 failed).
 - Coverage includes saved Replay Library listing/actions, viewer controls, recorded actor interpolation, camera perspectives, keyboard/Xbox playback input, replay deletion and integration with the main application.
