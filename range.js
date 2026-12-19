@@ -2672,7 +2672,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     timeline.min = String(record.timelineOffsetMs || 0);
     timeline.max = String(Math.max((record.timelineOffsetMs || 0) + 1, record.durationMs));
     timeline.value = String(Math.min(record.durationMs, replayPlayback.elapsedMs));
-    $('replay-time').textContent = replayTimeLabel(replayPlayback.elapsedMs) + ' / ' + replayTimeLabel(record.durationMs);
+    const replayTimeText = replayTimeLabel(replayPlayback.elapsedMs) + ' / ' + replayTimeLabel(record.durationMs);
+    if ($('replay-time').textContent !== replayTimeText) $('replay-time').textContent = replayTimeText;
+    if (replayPlayback.paused || document.activeElement === timeline) timeline.setAttribute('aria-valuetext', 'Replay position ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs));
     $('replay-toggle').textContent = replayPlayback.paused ? 'RESUME' : 'PAUSE';
     $('replay-speed').value = String(replayPlayback.speed);
     $('replay-camera').value = replayPlayback.cameraMode;
@@ -2680,7 +2682,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const replayStats = [record.result?.kills != null ? 'KILLS ' + record.result.kills : '', record.result?.deaths != null ? 'DEATHS ' + record.result.deaths : ''].filter(Boolean).join(' · ');
     $('replay-viewer-summary').textContent = (record.mapId || 'UNKNOWN MAP').toUpperCase() + ' · ' + String(record.result?.outcome || 'RECORDED').toUpperCase() + ' · ' + (record.events?.length || 0) + ' EVENTS' + (replayStats ? ' · ' + replayStats : '') + (record.truncated ? ' · LATEST WINDOW ONLY' : '');
     const recent = record.events.filter(item => item.timeMs <= replayPlayback.elapsedMs).slice(-4);
-    $('replay-event-feed').textContent = recent.length ? recent.map(item => replayTimeLabel(item.timeMs) + '  ' + item.type.replaceAll('-', ' ').toUpperCase()).join('   ·   ') : 'REPLAY READY · NO RECORDED EVENTS YET';
+    const eventFeedText = recent.length ? recent.map(item => replayTimeLabel(item.timeMs) + '  ' + item.type.replaceAll('-', ' ').toUpperCase()).join('   ·   ') : 'REPLAY READY · NO RECORDED EVENTS YET';
+    if ($('replay-event-feed').textContent !== eventFeedText) $('replay-event-feed').textContent = eventFeedText;
+    const latestEvent = recent[recent.length - 1];
+    const eventKey = latestEvent ? String(latestEvent.timeMs) + '|' + latestEvent.type : '';
+    if (eventKey && replayPlayback.lastAnnouncedEventKey !== eventKey) {
+      replayPlayback.lastAnnouncedEventKey = eventKey;
+      $('replay-event-announcement').textContent = replayTimeLabel(latestEvent.timeMs) + ' · ' + latestEvent.type.replaceAll('-', ' ').toUpperCase();
+    } else if (!eventKey && replayPlayback.lastAnnouncedEventKey) {
+      replayPlayback.lastAnnouncedEventKey = '';
+      $('replay-event-announcement').textContent = 'No recorded events at this replay position.';
+    }
   }
 
   function renderReplayFrame(timeMs) {
