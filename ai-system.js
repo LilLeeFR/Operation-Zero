@@ -276,10 +276,10 @@ export function selectEnemyTarget(agent, candidates, canSee, maxDistance = 26) {
   let bestDistance = maxDistance;
   for (const candidate of candidates) {
     if (candidate.id === agent.id || (candidate.team != null && candidate.team === agent.team)) continue;
-    const distance = agent.position.distanceTo(candidate.position);
-    if (distance < bestDistance && canSee(candidate)) {
+    const distanceSquared = agent.position.distanceToSquared(candidate.position);
+    if (distanceSquared < bestDistance * bestDistance && canSee(candidate)) {
       best = candidate;
-      bestDistance = distance;
+      bestDistance = Math.sqrt(distanceSquared);
     }
   }
   return best;
