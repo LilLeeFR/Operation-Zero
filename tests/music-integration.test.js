@@ -53,6 +53,11 @@ test('main menu and match scenes select their intended original music tracks', (
   assert.match(range, /activeMode === 'zombies' \? 'zombies' : 'combat'/);
   assert.match(range, /\? 'zombies' : 'combat'/);
   assert.match(range, /audioSystem\.setScene\('paused'\)/);
+  assert.match(range, /audioSystem\.play\('rain-ambience'/);
+  assert.match(range, /audioSystem\.play\('wind-ambience'/);
+  assert.match(range, /audioSystem\.play\('thunder-roll'/);
+  assert.match(range, /audioSystem\.play\('victory-sting'/);
+  assert.match(range, /audioSystem\.play\('defeat-sting'/);
   assert.match(range, /audioSystem\.setScene\('menu'\)/);
 });
 
