@@ -4,6 +4,12 @@ export const WEATHER_PROFILES = Object.freeze({
   blacksite: ['clear'],
   dustline: ['clear', 'clouds', 'rain', 'fog', 'thunderstorm'],
   quarry: ['clear', 'clouds', 'rain', 'fog', 'thunderstorm', 'snow'],
+  floodgate: ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm'],
+  foundry: ['clear', 'clouds', 'rain', 'fog', 'thunderstorm'],
+  overpass: ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm'],
+  harbor: ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm'],
+  relay: ['clear', 'clouds', 'rain', 'fog', 'thunderstorm', 'snow'],
+  scrapyard: ['clear', 'clouds', 'rain', 'fog', 'thunderstorm'],
   coastline: ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm'],
   industrial: ['clear', 'clouds', 'rain', 'heavy-rain', 'fog', 'thunderstorm'],
 });
