@@ -102,8 +102,8 @@ test('objective captures, neutralizations, tag confirmations and hardpoint rotat
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /combatFeed\.announce\(friendly \? 'OBJECTIVE CAPTURED' : 'RIVAL OBJECTIVE CAPTURED'/);
   assert.match(range, /combatFeed\.announce\('OBJECTIVE NEUTRALIZED'/);
-  assert.match(range, /combatFeed\.announce\('DOG TAG CONFIRMED'/);
-  assert.match(range, /combatFeed\.announce\('DOG TAG DENIED'/);
+  assert.match(range, /combatFeed\.announce\(friendly \? 'DOG TAG CONFIRMED' : 'RIVAL TAG CONFIRMED'/);
+  assert.match(range, /combatFeed\.announce\(friendly \? 'DOG TAG DENIED' : 'RIVAL TAG DENIED'/);
   assert.match(range, /combatFeed\.announce\('HARDPOINT ROTATED'/);
 });
 
