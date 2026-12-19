@@ -108,6 +108,7 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
     'tests/accessible-event-announcements.test.js',
     'tests/replay-accessibility.test.js',
     'tests/profile-accessibility.test.js',
+    'tests/operator-collection-accessibility.test.js',
     'tests/replay-retention.test.js',
     'tests/cinematic-endings.test.js',
     'training-system.js',
@@ -133,7 +134,7 @@ test('complete GAME CODE manifest contains unique existing repository files', ()
   const manifest = checkpoint.match(/export const PROJECT_FILES = \[([\s\S]*?)\n\];/);
   assert.ok(manifest, 'Project export manifest is declared');
   const paths = [...manifest[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
-  assert.equal(paths.length, 120);
+  assert.equal(paths.length, 121);
   assert.equal(new Set(paths).size, paths.length, 'Manifest paths are unique');
   for (const file of paths) {
     assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
