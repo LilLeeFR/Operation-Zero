@@ -300,6 +300,68 @@ export class ZombieAnnexFormationDirector {
   snapshot() { return { formationsTriggered: this.formationsTriggered, formationsCleared: this.formationsCleared, formationHostilesEliminated: this.formationHostilesEliminated, bonusPoints: this.bonusPoints, pending: [...this.pending.values()].map(item => ({ ...item })), active: [...this.active.values()].map(item => ({ ...item })) }; }
 }
 
+export class ZombieAnnexWaveDirector {
+  constructor() {
+    this.currentProfile = { wave: 0, extraHostiles: 0, spawnIntervalMultiplier: 1, aliveLimitBonus: 0, rewardMultiplier: 1, challenge: null };
+    this.adaptiveEventsTriggered = 0;
+    this.adaptiveHostilesAdded = 0;
+    this.challengesCompleted = 0;
+    this.challengesExpired = 0;
+    this.challengeRewardPoints = 0;
+  }
+  get rewardMultiplier() { return this.currentProfile.rewardMultiplier || 1; }
+  startWave({ wave = 1, surgeActive = false, operationSweep = false, formationsCleared = 0 } = {}) {
+    if (this.currentProfile.challenge && !this.currentProfile.challenge.completed) this.challengesExpired++;
+    const surge = Boolean(surgeActive);
+    const sweep = Boolean(operationSweep);
+    const cleared = Math.max(0, Math.floor(Number(formationsCleared) || 0));
+    const extraHostiles = surge && sweep ? 3 : surge || sweep ? 2 : cleared > 0 && wave >= 10 ? 1 : 0;
+    const profile = surge && sweep
+      ? { spawnIntervalMultiplier: .82, aliveLimitBonus: 2, rewardMultiplier: 1.25 }
+      : surge
+        ? { spawnIntervalMultiplier: .88, aliveLimitBonus: 1, rewardMultiplier: 1.15 }
+        : sweep
+          ? { spawnIntervalMultiplier: .92, aliveLimitBonus: 1, rewardMultiplier: 1.2 }
+          : extraHostiles
+            ? { spawnIntervalMultiplier: .97, aliveLimitBonus: 0, rewardMultiplier: 1.05 }
+            : { spawnIntervalMultiplier: 1, aliveLimitBonus: 0, rewardMultiplier: 1 };
+    const challenge = extraHostiles ? {
+      title: surge && sweep ? 'DUAL CONTAINMENT PRESSURE' : surge ? 'SURGE RESPONSE' : sweep ? 'OPERATION SWEEP' : 'FORMATION CLEANUP',
+      target: extraHostiles,
+      progress: 0,
+      reward: 400 + extraHostiles * 175,
+      completed: false,
+    } : null;
+    this.currentProfile = { wave, extraHostiles, ...profile, challenge };
+    if (extraHostiles) {
+      this.adaptiveEventsTriggered++;
+      this.adaptiveHostilesAdded += extraHostiles;
+    }
+    return this.snapshot();
+  }
+  registerAnnexElimination() {
+    const challenge = this.currentProfile.challenge;
+    if (!challenge || challenge.completed) return false;
+    challenge.progress = Math.min(challenge.target, challenge.progress + 1);
+    if (challenge.progress < challenge.target) return { completed: false, progress: challenge.progress, target: challenge.target };
+    challenge.completed = true;
+    this.challengesCompleted++;
+    this.challengeRewardPoints += challenge.reward;
+    return { completed: true, reward: challenge.reward, title: challenge.title };
+  }
+  snapshot() {
+    return {
+      ...this.currentProfile,
+      challenge: this.currentProfile.challenge ? { ...this.currentProfile.challenge } : null,
+      adaptiveEventsTriggered: this.adaptiveEventsTriggered,
+      adaptiveHostilesAdded: this.adaptiveHostilesAdded,
+      challengesCompleted: this.challengesCompleted,
+      challengesExpired: this.challengesExpired,
+      challengeRewardPoints: this.challengeRewardPoints,
+    };
+  }
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
