@@ -66,15 +66,17 @@ export function inspectBrowserQaReport(report, expectedUrl) {
   const passed = report.checks.filter(item => item?.status === 'passed').length;
   const skipped = report.checks.filter(item => item?.status === 'skipped').length;
   const failed = report.checks.length - passed - skipped;
+  const hasErrorArrays = Array.isArray(report.pageErrors) && Array.isArray(report.failedSameOriginRequests);
   const pageErrors = Array.isArray(report.pageErrors) ? report.pageErrors.length : 0;
   const failedRequests = Array.isArray(report.failedSameOriginRequests) ? report.failedSameOriginRequests.length : 0;
   const urlMatches = !expectedUrl || report.url === expectedUrl;
-  const valid = failed === 0 && skipped === 0 && pageErrors === 0 && failedRequests === 0 && urlMatches;
+  const valid = failed === 0 && skipped === 0 && pageErrors === 0 && failedRequests === 0 && hasErrorArrays && urlMatches;
   const reasons = [];
   if (failed) reasons.push(failed + ' failed check(s)');
   if (skipped) reasons.push(skipped + ' skipped check(s)');
   if (pageErrors) reasons.push(pageErrors + ' page error(s)');
   if (failedRequests) reasons.push(failedRequests + ' failed same-origin request(s)');
+  if (!hasErrorArrays) reasons.push('runtime error/request evidence arrays are missing');
   if (!urlMatches) reasons.push('report URL does not match expected target');
   return {
     status: valid ? 'passed' : 'attention',
