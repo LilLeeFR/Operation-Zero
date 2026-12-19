@@ -1,3 +1,9 @@
+## Stage 22 — Source browser and ZIP export verification passed
+- Added four focused tests for ZIP local/central directory structure, UTF-8 paths and exact contents, CRC-32 checksums, unsafe/duplicate paths, sequential source loading and missing-file errors.
+- Updated the release audit to verify GAME CODE source preview, selected-file copy/download, complete ZIP wiring and manifest coverage.
+- GitHub Actions run `50427865918` passed on commit `ca3d0f4f676b79a7714e5a7a40244bcfe36924ea`: Node.js 20 syntax validation and all 39 automated tests passed (39 passed, 0 failed).
+- No browser, physical-controller, assistive-technology or live-deployment result is claimed.
+
 ## Stage 22 — Source browser and ZIP export (CI pending)
 - Added four tests covering ZIP local/central directory structure, UTF-8 paths and exact contents, CRC-32 checksums, unsafe/duplicate paths, sequential source loading and missing-file errors.
 - Added a release-audit test for GAME CODE menu wiring and manifest coverage of the export module and tests.
