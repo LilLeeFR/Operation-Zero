@@ -1,3 +1,10 @@
+## Stage 51 — replay retention, cleanup and integrity controls
+- Added persistent replay settings for 1 / 2 / 4 retained records, 256 / 512 / 850 KB storage budgets and automatic cleanup enable/disable.
+- Added pinned replay protection, oldest-first cleanup, cleanup preview with estimated bytes freed, explicit apply, storage reporting, delete-one and clear-all controls.
+- Automatic cleanup respects pinned records; if protected records exceed storage limits, new records are rejected instead of silently deleting pinned data. Manual-cleanup mode also rejects over-limit additions until cleanup is applied.
+- Added tests for settings normalization, retention, pinned protection, cleanup previews, storage-budget cleanup, automatic/manual save behavior, and career-stat preservation.
+- GitHub Actions run `50445605962` passed Node.js 20 syntax validation and all 199 tests (199 passed, 0 failed).
+
 ## Stage 50 — replay playback, review and management
 - Added a main-menu Replay Library with saved match summaries, playback actions, per-record deletion, clear-all and storage usage display.
 - Added 3D replay reconstruction using saved actor transforms, interpolation, procedural operator/zombie models and first-person, chase and tactical-overview camera perspectives.
