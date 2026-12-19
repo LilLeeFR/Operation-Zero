@@ -55,6 +55,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   scene.background = new THREE.Color(0x111719);
   scene.fog = new THREE.FogExp2(0x111719, 0.012);
   const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.08, 120);
+  scene.add(camera);
   const weaponViewModel = createWeaponViewModel(camera);
   weaponViewModel.setVisible(false);
 

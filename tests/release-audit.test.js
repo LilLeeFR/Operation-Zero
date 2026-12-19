@@ -163,6 +163,7 @@ test('first-person weapon view model is integrated with weapon events and match 
   assert.match(viewModel, /snapshot\.aiming/);
   assert.match(viewModel, /snapshot\.reloading/);
   assert.match(viewModel, /trigger\(type\)/);
+  assert.match(range, /scene\.add\(camera\)/);
   assert.match(range, /createWeaponViewModel\(camera\)/);
   assert.match(range, /weaponViewModel\.trigger\(event\.type\)/);
   assert.match(range, /weaponViewModel\.update\(dt, weaponState/);
