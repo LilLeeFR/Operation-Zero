@@ -1,6 +1,9 @@
 import { normalizeProgression } from './progression-system.js';
 const KEY = 'operation-zero-save';
+const BACKUP_KEY = 'operation-zero-save-backup';
+const RECOVERY_KEY = 'operation-zero-save-recovery';
 const SAVE_VERSION = 3;
+let recoveryStatus = 'none';
 
 function defaultSave() {
   return {
@@ -20,72 +23,147 @@ function defaultSave() {
   };
 }
 
-export function loadSave() {
+function supportedSave(value) {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value) &&
+    [1, 2, SAVE_VERSION].includes(value.version) &&
+    value.profile && typeof value.profile === 'object' && !Array.isArray(value.profile));
+}
+
+function preserveRecovery(raw, storage) {
+  if (typeof raw !== 'string' || !raw) return;
   try {
-    const data = JSON.parse(localStorage.getItem(KEY));
-    if (data && (data.version === 1 || data.version === 2 || data.version === SAVE_VERSION)) {
-      // Migrate existing player progress without resetting profiles.
-      data.profile ||= {};
-      data.unlockedWeapons ||= [];
-      data.unlockedAttachments ||= [];
-      data.achievements ||= [];
-      data.profile.deaths ??= 0;
-      data.profile.teamMatches ??= 0;
-      data.profile.teamWins ??= 0;
-      data.profile.teamLosses ??= 0;
-      data.profile.teamDraws ??= 0;
-      data.profile.objectiveMatches ??= 0;
-      data.profile.objectiveWins ??= 0;
-      data.profile.objectiveLosses ??= 0;
-      data.profile.objectiveDraws ??= 0;
-      data.profile.searchDestroyMatches ??= 0;
-      data.profile.searchDestroyWins ??= 0;
-      data.profile.searchDestroyLosses ??= 0;
-      data.profile.searchDestroyDraws ??= 0;
-      data.profile.gunGameMatches ??= 0;
-      data.profile.gunGameWins ??= 0;
-      data.profile.gunGameLosses ??= 0;
-      data.profile.gunGameDraws ??= 0;
-      data.profile.zombieKills ??= 0;
-      data.profile.highestWave ??= 0;
-      data.profile.zombieMatches ??= 0;
-      data.profile.zombieDeaths ??= 0;
-      data.profile.zombiePointsEarned ??= 0;
-      data.profile.zombieWeaponsPurchased ??= 0;
-      data.profile.zombieDoorsUnlocked ??= 0;
-      data.profile.zombieBarricadesRepaired ??= 0;
-      data.profile.zombieSpecialKills ??= 0;
-      data.profile.zombieBossesDefeated ??= 0;
-      if (data.version < SAVE_VERSION) {
-        data.weaponLoadouts ||= {};
-        data.equippedWeapon ||= 'arc-carbine';
-        data.unlockedAttachments ||= [];
-        data.activeLoadoutId ||= 'alpha';
-        data.loadouts ||= {};
-        data.loadouts.alpha ||= { primary:data.equippedWeapon,secondary:'ion-sidearm',tactical:'recon-pulse',lethal:'arc-charge',perks:['mobility','fortified','quick-hands'] };
-        data.loadouts.bravo ||= { primary:'vanguard-burst',secondary:'ion-sidearm',tactical:'disruptor',lethal:'pulse-mine',perks:['mobility','quick-hands','scavenger'] };
-        data.loadouts.charlie ||= { primary:'longwatch-dmr',secondary:'closeout-blade',tactical:'recon-pulse',lethal:'arc-charge',perks:['fortified','quick-hands','scavenger'] };
-        data.version = SAVE_VERSION;
-        writeSave(data);
-      }
-      const progression = normalizeProgression(data);
-      if (progression.changed) writeSave(data);
-      return data;
-    }
-  } catch (error) {
-    console.warn('Save data was damaged, so it was reset.', error);
+    // Keep the first unrecognized/corrupt source intact; never replace it with a blank profile.
+    if (!storage.getItem(RECOVERY_KEY)) storage.setItem(RECOVERY_KEY, raw);
+  } catch {}
+}
+
+function readBackup(storage) {
+  try {
+    const raw = storage.getItem(BACKUP_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    return supportedSave(value) ? value : null;
+  } catch { return null; }
+}
+
+export function getSaveRecoveryStatus() {
+  return recoveryStatus;
+}
+
+export function loadSave() {
+  let storage;
+  try { storage = globalThis.localStorage; } catch { storage = null; }
+  if (!storage) {
+    recoveryStatus = 'storage-unavailable';
+    return defaultSave();
   }
-  const fresh = defaultSave();
-  writeSave(fresh);
-  return fresh;
+
+  let raw = null;
+  try { raw = storage.getItem(KEY); }
+  catch {
+    recoveryStatus = 'storage-unavailable';
+    return defaultSave();
+  }
+  if (raw === null) {
+    recoveryStatus = 'none';
+    const fresh = defaultSave();
+    writeSave(fresh);
+    return fresh;
+  }
+
+  let data;
+  try { data = JSON.parse(raw); }
+  catch { data = null; }
+
+  if (!supportedSave(data)) {
+    preserveRecovery(raw, storage);
+    const backup = readBackup(storage);
+    if (backup) {
+      recoveryStatus = 'backup-restored';
+      const progression = normalizeProgression(backup);
+      if (progression.changed) writeSave(backup);
+      else {
+        try { storage.setItem(KEY, JSON.stringify(backup)); } catch {}
+      }
+      return backup;
+    }
+    recoveryStatus = 'source-preserved-new-profile';
+    const fresh = defaultSave();
+    writeSave(fresh);
+    return fresh;
+  }
+
+  recoveryStatus = 'none';
+  // Migrate older profile shapes without discarding existing statistics or equipment.
+  data.profile ||= {};
+  data.unlockedWeapons ||= [];
+  data.unlockedAttachments ||= [];
+  data.achievements ||= [];
+  data.profile.deaths ??= 0;
+  data.profile.teamMatches ??= 0;
+  data.profile.teamWins ??= 0;
+  data.profile.teamLosses ??= 0;
+  data.profile.teamDraws ??= 0;
+  data.profile.objectiveMatches ??= 0;
+  data.profile.objectiveWins ??= 0;
+  data.profile.objectiveLosses ??= 0;
+  data.profile.objectiveDraws ??= 0;
+  data.profile.searchDestroyMatches ??= 0;
+  data.profile.searchDestroyWins ??= 0;
+  data.profile.searchDestroyLosses ??= 0;
+  data.profile.searchDestroyDraws ??= 0;
+  data.profile.gunGameMatches ??= 0;
+  data.profile.gunGameWins ??= 0;
+  data.profile.gunGameLosses ??= 0;
+  data.profile.gunGameDraws ??= 0;
+  data.profile.zombieKills ??= 0;
+  data.profile.highestWave ??= 0;
+  data.profile.zombieMatches ??= 0;
+  data.profile.zombieDeaths ??= 0;
+  data.profile.zombiePointsEarned ??= 0;
+  data.profile.zombieWeaponsPurchased ??= 0;
+  data.profile.zombieDoorsUnlocked ??= 0;
+  data.profile.zombieBarricadesRepaired ??= 0;
+  data.profile.zombieSpecialKills ??= 0;
+  data.profile.zombieBossesDefeated ??= 0;
+  if (data.version < SAVE_VERSION) {
+    data.weaponLoadouts ||= {};
+    data.equippedWeapon ||= 'arc-carbine';
+    data.activeLoadoutId ||= 'alpha';
+    data.loadouts ||= {};
+    data.loadouts.alpha ||= { primary:data.equippedWeapon,secondary:'ion-sidearm',tactical:'recon-pulse',lethal:'arc-charge',perks:['mobility','fortified','quick-hands'] };
+    data.loadouts.bravo ||= { primary:'vanguard-burst',secondary:'ion-sidearm',tactical:'disruptor',lethal:'pulse-mine',perks:['mobility','quick-hands','scavenger'] };
+    data.loadouts.charlie ||= { primary:'longwatch-dmr',secondary:'closeout-blade',tactical:'recon-pulse',lethal:'arc-charge',perks:['fortified','quick-hands','scavenger'] };
+    data.version = SAVE_VERSION;
+    writeSave(data);
+  }
+  const progression = normalizeProgression(data);
+  if (progression.changed) writeSave(data);
+  return data;
 }
 
 export function writeSave(data) {
+  if (!data || typeof data !== 'object' || !data.profile || typeof data.profile !== 'object') return false;
+  let storage;
+  try { storage = globalThis.localStorage; } catch { return false; }
+  if (!storage) return false;
   try {
+    const serialized = JSON.stringify({ ...data, version: SAVE_VERSION });
+    if (typeof serialized !== 'string') return false;
+    const current = storage.getItem(KEY);
+    if (current) {
+      try {
+        const parsed = JSON.parse(current);
+        if (supportedSave(parsed)) storage.setItem(BACKUP_KEY, current);
+        else preserveRecovery(current, storage);
+      } catch { preserveRecovery(current, storage); }
+    }
+    storage.setItem(KEY, serialized);
     data.version = SAVE_VERSION;
-    localStorage.setItem(KEY, JSON.stringify(data));
+    return true;
   } catch (error) {
-    console.warn('Could not save', error);
+    console.warn('Could not save. Existing data was left untouched where storage allowed.', error);
+    return false;
   }
 }
 
