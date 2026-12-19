@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   getSavePersistenceStatus,
   getSaveRecoveryStatus,
@@ -61,4 +62,9 @@ test('save does not report success when storage silently drops the primary write
   } finally {
     restore();
   }
+});
+
+test('settings surface explains when a save write cannot be verified', () => {
+  const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
+  assert.match(menu, /verification-failed' \? ' · SAVE WRITE COULD NOT BE VERIFIED'/);
 });
