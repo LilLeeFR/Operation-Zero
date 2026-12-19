@@ -91,6 +91,22 @@ test('lift replay seeking reconstructs travel and mid-trip direction changes', (
   assert.equal(lift.setReplayState(null, 3600), false);
 });
 
+test('lift replay preserves blocked pauses instead of inventing uninterrupted travel', () => {
+  const lift = new MapLiftSystem('blacksite');
+  const events = [
+    { timeMs: 0, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].highY } },
+    { timeMs: 1000, type: 'map-lift-block', data: { id: 'blacksite-lab-lift', blocked: true } },
+    { timeMs: 1800, type: 'map-lift-block', data: { id: 'blacksite-lab-lift', blocked: false } },
+  ];
+  const paused = lift.setReplayState(events, 1500);
+  assert.equal(paused.blocked, true);
+  assert.ok(Math.abs(paused.currentY - (MAP_LIFTS[0].lowY + (MAP_LIFTS[0].highY - MAP_LIFTS[0].lowY) * (1 / MAP_LIFTS[0].travelSeconds))) < 1e-9);
+  const resumed = lift.setReplayState(events, 2400);
+  const expected = MAP_LIFTS[0].lowY + (MAP_LIFTS[0].highY - MAP_LIFTS[0].lowY) * (1.6 / MAP_LIFTS[0].travelSeconds);
+  assert.equal(resumed.blocked, false);
+  assert.ok(Math.abs(resumed.currentY - expected) < 1e-9);
+});
+
 test('lift reset returns to the lower landing and clears blocked state', () => {
   const lift = new MapLiftSystem('blacksite');
   lift.call();
@@ -114,6 +130,9 @@ test('live Blacksite lift carries grounded player riders, pauses for AI and sync
   assert.ok(range.includes('player.position.y += state.deltaY'));
   assert.ok(range.includes('aiBlocking = [...enemies.values()]'));
   assert.ok(range.includes('mapLiftSystem.update(dt, { blocked: playerBlocking || aiBlocking })'));
+  assert.ok(range.includes("replayRecorder.event('map-lift-block', { id: lift.id, blocked: state.blocked })"));
+  assert.ok(range.includes('block([-3.3,4.1,0],[5.4,0.4,10],darkConcrete)'));
+  assert.ok(range.includes('block([2.35,4.1,2.6],[5.9,0.4,4.8],darkConcrete)'));
   assert.ok(range.includes('new AINavigationGrid(world.colliders)'));
   assert.ok(range.includes("replayRecorder.event('map-lift'"));
   assert.ok(range.includes('mapLiftSystem.setReplayState(replayPlayback.record.events || [], timeMs)'));
