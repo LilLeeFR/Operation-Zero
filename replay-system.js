@@ -266,8 +266,19 @@ export class MatchReplayRecorder {
     return true;
   }
 
-  finish(result = {}) {
+  finish(result = {}, finalActors = null) {
     if (!this.active) return null;
+    if (Array.isArray(finalActors) && this.lastSampleMs < this.elapsedMs) {
+      this.samples.push([
+        Math.floor(this.elapsedMs),
+        finalActors.slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean),
+      ]);
+      this.lastSampleMs = this.elapsedMs;
+      if (this.samples.length > this.maxFrames) {
+        this.samples.shift();
+        this.truncated = true;
+      }
+    }
     this.event('match-end', result);
     this.active = false;
     replaySequence++;
