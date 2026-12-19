@@ -1,3 +1,8 @@
+## Stage 79 animation integration
+
+The shared animation controller now blends gait on movement start/stop, adds restrained idle breathing/head movement, and transitions between idle, moving, alert, engage and stunned poses. Pose blending drives torso lean, arm raise and head tilt. Live AI opponents, Zombies and replay actors pass state-derived pose names to the controller. The pure animation math lives in `character-animation.js`; `visual-system.js` re-exports it for existing callers.
+
+Automated verification: [GitHub Actions run 50531515020](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531515020) passed Node.js 20 syntax validation and 444/444 tests. Visual clipping, timing and GPU cost still require browser runtime review.
 # Character Design and Animation
 
 ## Operator roster
