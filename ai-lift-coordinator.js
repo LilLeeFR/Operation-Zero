@@ -27,15 +27,18 @@ export class AILiftCoordinator {
   }
 
   start(agent, liftSystem, navigation) {
-    if (!agent?.id || !agent.position || typeof agent.setExternalGoal !== 'function' ||
-      !liftSystem?.lift || !navigation || this.state !== AI_LIFT_STATES.IDLE) return false;
+    if (!agent?.id || !agent.position || !Number.isFinite(agent.position.x) ||
+      !Number.isFinite(agent.position.y) || !Number.isFinite(agent.position.z) ||
+      typeof agent.setExternalGoal !== 'function' || !liftSystem?.lift ||
+      !navigation || this.state !== AI_LIFT_STATES.IDLE) return false;
+    const lowerGoal = this.lowerCallPoint(liftSystem);
+    if (agent.setExternalGoal(lowerGoal, navigation) !== true) return false;
     this.agentId = agent.id;
     this.riderId = null;
     this.previousAgentState = agent.state;
     this.navigation = navigation;
     this.state = AI_LIFT_STATES.APPROACH_LOWER;
     agent.externalMovement = false;
-    agent.setExternalGoal(this.lowerCallPoint(liftSystem), navigation);
     return true;
   }
 
