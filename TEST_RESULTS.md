@@ -272,3 +272,5 @@
 ## AI difficulty settings tests
 - Added coverage for default Normal difficulty, accepted Easy/Normal/Hard values, invalid-value normalization, persisted loading, malformed/unavailable storage recovery and isolated snapshots after changes.
 - Integration wiring is source-reviewed; full live match balance and behavior still require browser gameplay QA.
+
+- Added a static integration regression test verifying difficulty profiles, movement/sight/reaction scaling, all three match AI initialization/reset paths, Settings binding and Zombie exclusion.

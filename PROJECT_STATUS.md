@@ -334,6 +334,8 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 
 
 ## Stage 22 — AI difficulty setting
-- Added persistent Easy / Normal / Hard AI difficulty in Settings. It applies on the next match to computer-controlled match opponents through speed, sight-distance and reaction-interval scaling.
+- Added persistent Easy / Normal / Hard AI difficulty in Settings. It applies on the next match to computer-controlled match agents through speed, sight-distance and reaction-interval scaling.
 - Zombies retain their wave/archetype-defined AI stats and are explicitly excluded from match difficulty scaling.
 - Added storage normalization, malformed-storage recovery and persistence tests. Export manifest now contains 64 unique entries, including the AI settings module and its test.
+
+- AI difficulty integration is source-guarded: all three AISystem creation/reset paths receive the persisted value, and Zombie agents are explicitly excluded from the difficulty modifiers.

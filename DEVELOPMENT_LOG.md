@@ -370,3 +370,5 @@ Stage 19 — UI polish.
 - Added a persisted Easy/Normal/Hard selector in Settings.
 - Wired the saved setting into AISystem creation for match opponents. Difficulty changes movement speed, sight distance and decision interval; Zombies remain at Normal base settings so their designed wave/special scaling is preserved.
 - Added a dedicated AI settings module and five Node tests. Updated GAME CODE manifest and release audit to expect 64 unique existing files.
+
+- Added source integration guards for the AI difficulty selector, all three AISystem creation/reset paths and Zombie exclusion. Clarified that the selector applies to all computer-controlled match agents.

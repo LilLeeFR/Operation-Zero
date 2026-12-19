@@ -72,3 +72,5 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Match opponents receive difficulty-specific movement speed, sight distance and AI reaction intervals when the next match is created.
 - Zombies are excluded so their existing wave/archetype progression remains intact.
 - Added five focused tests for defaults, validation, storage recovery and persistence.
+
+- Source audit verifies the saved difficulty is supplied to initial match creation and both match reset paths, while Zombies are explicitly excluded from match difficulty scaling.

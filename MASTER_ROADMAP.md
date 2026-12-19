@@ -12,4 +12,6 @@ The current 62-entry export manifest has been checked against GitHub's recursive
 
 Latest source audit commit `11607b206da769e4f440718005524b211e148bb1` passed GitHub Actions run 50429844787: 45/45 automated tests and Node.js 20 syntax validation. The new release-audit test checks that all 62 export manifest paths are unique and exist. Live Browser Rendering was rate-limited with a 78,594-second retry wait; no second request was made. Stage 22 remains open for live deployment/browser, GPU, physical controller, accessibility and real-device checks.
 
-AI difficulty selection is now implemented in Settings (Easy/Normal/Hard), persisted across sessions and applied to computer-controlled match opponents on the next match. Zombie AI remains governed by wave/archetype settings. Keyboard rebinding remains a known incomplete customization item.
+AI difficulty selection is now implemented in Settings (Easy/Normal/Hard), persisted across sessions and applied to computer-controlled match agents on the next match. Zombie AI remains governed by wave/archetype settings. Keyboard rebinding remains a known incomplete customization item.
+
+A source-integration regression test now guards all three AISystem initialization/reset paths, the Settings selector binding, and the Zombie exclusion from match difficulty modifiers.

@@ -114,3 +114,22 @@ test('complete GAME CODE manifest contains unique existing repository files', ()
     assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
   }
 });
+
+test('AI difficulty settings are wired to all match AI resets and preserve Zombie scaling', () => {
+  const ai = fs.readFileSync(path.join(root, 'ai-system.js'), 'utf8');
+  const range = fs.readFileSync(path.join(root, 'range.js'), 'utf8');
+  const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
+  const settings = fs.readFileSync(path.join(root, 'ai-settings.js'), 'utf8');
+
+  assert.match(settings, /AI_DIFFICULTIES = Object\.freeze\(\['easy', 'normal', 'hard'\]\)/);
+  assert.match(ai, /speedMultiplier: 0\.85/);
+  assert.match(ai, /speedMultiplier: 1\.12/);
+  assert.match(ai, /this\.speed = clamp\(speed \* difficultyProfile\.speedMultiplier/);
+  assert.match(ai, /this\.viewDistance = clamp\(viewDistance \* difficultyProfile\.viewDistanceMultiplier/);
+  assert.match(ai, /this\.thinkInterval = difficultyProfile\.thinkInterval/);
+  assert.match(ai, /config\.team === 'zombies' \? 'normal' : this\.difficulty/);
+  const constructors = [...range.matchAll(/new AISystem\(\{ colliders: world\.colliders, difficulty: getAIDifficultySettings\(\)\.difficulty \}\)/g)];
+  assert.equal(constructors.length, 3, 'Initial match creation and both match reset paths use saved difficulty');
+  assert.match(menu, /id="ai-difficulty"/);
+  assert.match(menu, /setAIDifficulty\(aiDifficulty\.value\)/);
+});
