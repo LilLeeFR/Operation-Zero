@@ -133,10 +133,18 @@ test('objective tag and score normalization safely rejects throwing numeric coer
   assert.equal(normalizeObjectiveScore(0, 1, Symbol('limit')), null);
 });
 
-test('objective agent normalization skips malformed records and throwing accessors', () => {
-  const valid = { id: 'bot-1', team: 'red', position: { x: 0, y: 0, z: 0, distanceTo() { return 0; } } };
+test('objective agent normalization skips malformed records and snapshots valid participants', () => {
+  const position = { x: 0, y: 0, z: 0, distanceTo() { return 0; } };
+  const valid = { id: 'bot-1', team: 'red', position };
   const throwing = Object.defineProperty({}, 'team', { get() { throw new Error('bad agent'); } });
-  assert.deepEqual(normalizeObjectiveAgents([null, throwing, { team: 'green', position: valid.position }, valid]), [valid]);
+  const normalized = normalizeObjectiveAgents([null, throwing, { team: 'green', position }, valid]);
+  assert.equal(normalized.length, 1);
+  assert.deepEqual({ id: normalized[0].id, team: normalized[0].team }, { id: 'bot-1', team: 'red' });
+  assert.notEqual(normalized[0], valid);
+  assert.notEqual(normalized[0].position, position);
+  position.x = 900;
+  assert.equal(normalized[0].position.x, 0);
+  assert.equal(Object.isFrozen(normalized[0]), true);
 });
 
 test('objective mode accepts malformed constructor options without destructuring crashes', () => {
@@ -249,4 +257,69 @@ test('non-function objective event listeners safely fall back to a no-op', () =>
   assert.doesNotThrow(() => mode.addScore('blue', 1));
   assert.equal(mode.snapshot().scores.blue, 1);
   assert.equal(mode.snapshot().eventErrors, 0);
+});
+
+
+test('objective agents can capture and score when the player position is temporarily unavailable', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
+  const agent = { id: 'red-ai', team: 'red', position: { x: 0, y: 0.08, z: 0, distanceTo(other) { return Math.hypot(this.x - other.x, this.y - other.y, this.z - other.z); } } };
+  const snapshot = mode.update(0.1, { playerPosition: null, agents: [agent] });
+  assert.ok(snapshot.scores.red > 0);
+  assert.equal(snapshot.scores.blue, 0);
+});
+
+test('Domination continues processing valid AI participants without a valid player vector', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'domination' });
+  const agent = { id: 'blue-ai', team: 'blue', position: { x: -14, y: 0.08, z: 0, distanceTo(other) { return Math.hypot(this.x - other.x, this.y - other.y, this.z - other.z); } } };
+  for (let i = 0; i < 90; i++) mode.update(0.1, { playerPosition: null, agents: [agent] });
+  assert.equal(mode.zoneOwners.get('A'), 'blue');
+});
+
+test('Kill Confirmed AI collectors can confirm tags while player position is invalid', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed' });
+  mode.addEliminationTag('blue', { x: 0, y: 0.08, z: 0 });
+  const agent = { id: 'red-ai', team: 'red', position: { x: 0, y: 0.08, z: 0, distanceTo(other) { return Math.hypot(this.x - other.x, this.y - other.y, this.z - other.z); } } };
+  const snapshot = mode.update(0.1, { playerPosition: null, agents: [agent] });
+  assert.equal(snapshot.scores.red, 1);
+  assert.equal(snapshot.tags.length, 0);
+});
+
+test('objective participant snapshots ignore later source mutation during the match', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
+  const position = { x: 0, y: 0.08, z: 0, distanceTo(other) { return Math.hypot(this.x - other.x, this.y - other.y, this.z - other.z); } };
+  const agent = { id: 'blue-ai', team: 'blue', position };
+  mode.update(0.1, { playerPosition: null, agents: [agent] });
+  position.x = 1000;
+  agent.team = 'red';
+  for (let i = 0; i < 90; i++) mode.update(0.1, { playerPosition: null, agents: [agent] });
+  assert.equal(mode.zoneOwners.get('HILL'), 'blue');
+});
+
+test('objective agent normalization enforces the participant limit and unique stable IDs', () => {
+  const makeAgent = (id, x = 0) => ({ id, team: 'red', position: { x, y: 0, z: 0, distanceTo() { return 0; } } });
+  const agents = [makeAgent('same'), makeAgent('same'), ...Array.from({ length: 80 }, (_, i) => makeAgent('bot-' + i))];
+  const normalized = normalizeObjectiveAgents(agents);
+  assert.equal(normalized.length, 64);
+  assert.equal(new Set(normalized.map(agent => agent.id)).size, 64);
+});
+
+test('objective update safely contains throwing state accessors and hostile agent arrays', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'hardpoint' });
+  const state = Object.defineProperty({}, 'agents', { get() { throw new Error('unavailable'); } });
+  assert.doesNotThrow(() => mode.update(0.05, state));
+  const hostile = new Proxy([], { get(target, key, receiver) { if (key === 'length') throw new Error('blocked'); return Reflect.get(target, key, receiver); } });
+  assert.doesNotThrow(() => mode.update(0.05, { playerPosition: null, agents: hostile }));
+});
+
+test('invalid player coordinates are copied once and never read again during objective evaluation', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
+  let reads = 0;
+  const playerPosition = {
+    get x() { reads++; return 0; },
+    get y() { reads++; return 0.08; },
+    get z() { reads++; return 0; },
+    distanceTo() { throw new Error('external vector should not be used after snapshot'); },
+  };
+  assert.doesNotThrow(() => mode.update(0.1, { playerPosition }));
+  assert.equal(reads, 3);
 });
