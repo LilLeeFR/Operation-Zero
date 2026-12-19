@@ -593,7 +593,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       zombieProgression?.award(result.reward, 'annex-event-contract');
       $('aim-status').textContent = 'ANNEX EVENT CONTRACT COMPLETE · +' + result.reward + ' POINTS';
       combatFeed.announce('EVENT CONTRACT COMPLETE', result.name + ' · +' + result.reward + ' POINTS', 'success', 5);
-      renderZombiesHud();
     }
   }
 
