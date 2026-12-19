@@ -399,3 +399,7 @@ Stage 19 — UI polish.
 - Hardened Settings so keyboard and controller remapping are mutually exclusive; starting one cancels the other and Back cancels either pending assignment. Added a source regression assertion.
 
 - Follow-up regression run 50431199738 passed 62 tests, zero failures, and Node.js 20 syntax validation after adding keyboard/controller remap mutual-exclusion assertions.
+
+## Stage 24 — Persistent Zombies run records
+
+Implemented in the game code: completed Zombies matches now append a detailed local record, update personal best kills/survival time/points/highest wave, and display the personal-best kill and survival figures on the match result screen. The save keeps at most 20 recent runs. Added regression tests for record creation, non-regression of personal bests, bounded history, and invalid save rejection. Automated verification is pending for commit `ded63affd56fc5acb434b8de9708241e65403394`.
