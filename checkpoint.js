@@ -5,7 +5,7 @@ export const CHECKPOINT = {
   lastCompletedStage: '21 — Performance (reduced AI perception allocations and target-list rebuilding, consolidated Zombies startup navigation rebuilding, throttled Zombies HUD refresh, and added rolling frame/update/render-submission plus renderer workload diagnostics; real-device benchmarks deferred to Stage 22)',
   nextStage: '22 — Full browser/controller/gameplay verification',
   lastCompletedTask: 'Stage 21: optimized AI perception/target selection, Zombies startup/navigation/HUD workloads, and added read-only rolling performance diagnostics',
-  nextRequiredTask: 'Stage 22: run complete browser, gameplay, controller, storage, accessibility, performance and cross-browser verification; use window.operationZeroDiagnostics.getPerformanceSnapshot() to capture frame/update/render-submission timings and renderer draw-call/triangle/memory counters on real devices.',
+  nextRequiredTask: 'Stage 22 verification in progress: added a Node.js 20 syntax/core-integrity test suite and GitHub Actions workflow. Await an actual workflow run; browser gameplay, physical controller, cross-browser storage, Cloudflare runtime and real-device performance remain unverified.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -77,7 +77,7 @@ export const CHECKPOINT = {
     'Stage 21: rolling 180-sample frame/update/render-submission diagnostics plus Three.js draw-call, triangle, geometry and texture counters',
   ],
   incomplete: [
-    'Stage 22: complete real-browser, gameplay, controller, accessibility, storage and device performance verification; no real-device benchmark has yet been recorded',
+    'Stage 22: automated verification workflow has been added but has no recorded run yet; real-browser gameplay, physical controller, cross-browser storage, accessibility and device performance verification remain outstanding',
     'Stage 23: release and deployment verification',
     'Settings follow-up: keyboard remapping, AI difficulty selection and custom HUD scaling are not implemented; display resolution remains browser/OS controlled.',
     'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, detailed multi-event kill attribution and advanced bot tactics remain future polish/integration',
@@ -97,6 +97,6 @@ export const PROJECT_FILES = [
   'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'ui-system.js', 'settings-system.js', 'visual-system.js', 'audio-system.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js', 'zombie-system.js', 'zombie-progression.js', 'zombie-specials.js', 'progression-system.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'SETTINGS_AND_SAVES.md', 'PERFORMANCE_REPORT.md', 'OBJECTIVE_MODES.md', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'VISUAL_UPGRADES.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'SETTINGS_AND_SAVES.md', 'PERFORMANCE_REPORT.md', 'OBJECTIVE_MODES.md', 'package.json', 'tests/core-integrity.test.js', '.github/workflows/verify.yml', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'VISUAL_UPGRADES.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md', 'AUDIO_SYSTEM.md',
 ];
