@@ -17,6 +17,16 @@ export const WEATHER_PROFILES = Object.freeze({
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 const hashSeed = value => { let hash = 2166136261; for (const char of String(value)) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619); return hash >>> 0; };
 
+const WEATHER_METRICS = Object.freeze({
+  clear: { wetness: 0, precipitation: 0, fog: 0, cloudiness: 0 },
+  clouds: { wetness: 0, precipitation: 0, fog: 0, cloudiness: .42 },
+  rain: { wetness: .55, precipitation: .55, fog: .002, cloudiness: .28 },
+  'heavy-rain': { wetness: .9, precipitation: 1, fog: .003, cloudiness: .36 },
+  fog: { wetness: 0, precipitation: 0, fog: .018, cloudiness: .55 },
+  thunderstorm: { wetness: .9, precipitation: .9, fog: .006, cloudiness: .62 },
+  snow: { wetness: .12, precipitation: .5, fog: .003, cloudiness: .24 },
+});
+
 export class DynamicWeatherSystem {
   constructor({ mapId = 'training', seed = 1, enabled = true, intensity = 1 } = {}) {
     this.mapId = String(mapId);
@@ -78,14 +88,17 @@ export class DynamicWeatherSystem {
     if (!this.enabled && this.target !== 'clear') this.setWeather('clear', 12);
     const blend = this.transition;
     const type = blend >= 1 ? this.target : (blend < .5 ? this.current : this.target);
-    const wetTypes = ['rain', 'heavy-rain', 'thunderstorm'];
-    const wetness = this.enabled && wetTypes.includes(type) ? (type === 'heavy-rain' || type === 'thunderstorm' ? .9 : .55) * this.intensity * blend : 0;
-    const precipitation = type === 'snow' ? .5 * this.intensity * blend : wetTypes.includes(type) ? (type === 'heavy-rain' ? 1 : type === 'thunderstorm' ? .9 : .55) * this.intensity * blend : 0;
-    const fog = type === 'fog' ? .018 * this.intensity * blend : type === 'thunderstorm' ? .006 * this.intensity * blend : type === 'rain' || type === 'heavy-rain' ? .002 * this.intensity * blend : 0;
+    const from = WEATHER_METRICS[this.current] || WEATHER_METRICS.clear;
+    const to = WEATHER_METRICS[this.target] || WEATHER_METRICS.clear;
+    const mix = key => ((from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * blend) * (this.enabled ? this.intensity : 0);
+    const wetness = mix('wetness');
+    const precipitation = mix('precipitation');
+    const fog = mix('fog');
+    const cloudiness = mix('cloudiness');
     this.lightningClock += delta;
     const lightning = this.enabled && type === 'thunderstorm' && this.lightningClock >= 7.5;
     if (lightning) this.lightningClock = 0;
-    return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity, wetness, precipitation, fog, lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
+    return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity, wetness, precipitation, fog, cloudiness, lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
   }
 
   snapshot() {
