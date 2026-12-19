@@ -107,6 +107,23 @@ test('lift replay preserves blocked pauses instead of inventing uninterrupted tr
   assert.ok(Math.abs(resumed.currentY - expected) < 1e-9);
 });
 
+test('replay lift pause and resume events preserve the exact stalled travel interval', () => {
+  const lift = new MapLiftSystem('blacksite');
+  const events = [
+    { timeMs: 0, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].highY } },
+    { timeMs: 800, type: 'map-lift-block', data: { id: 'blacksite-lab-lift', blocked: true } },
+    { timeMs: 1800, type: 'map-lift-block', data: { id: 'blacksite-lab-lift', blocked: false } },
+  ];
+  const paused = lift.setReplayState(events, 1300);
+  const expectedPauseY = MAP_LIFTS[0].lowY + lift.speed * 0.8;
+  assert.ok(Math.abs(paused.currentY - expectedPauseY) < 1e-6);
+  assert.equal(paused.blocked, true);
+  const resumed = lift.setReplayState(events, 2300);
+  const expectedResumeY = expectedPauseY + lift.speed * 0.5;
+  assert.ok(Math.abs(resumed.currentY - expectedResumeY) < 1e-6);
+  assert.equal(resumed.blocked, false);
+});
+
 test('lift reset returns to the lower landing and clears blocked state', () => {
   const lift = new MapLiftSystem('blacksite');
   lift.call();
