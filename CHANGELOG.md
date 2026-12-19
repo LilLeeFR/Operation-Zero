@@ -422,3 +422,9 @@
 - Centralized platform transform and dynamic collider refresh with validated ordering and invalid-position rejection.
 - Live and replay lift updates now share the same collider synchronization path.
 - Added both-map navigation-clearance and synchronization tests. CI passed 548/548 tests.
+
+## Unreleased — Stage 99 lift state resilience
+
+- Lift updates now accept only explicit boolean occupancy blocking and safely ignore malformed options/delta values.
+- Added reset recovery coverage from bottom, mid-travel, top, blocked and replay-restored states for both authored lifts.
+- GitHub Actions passed syntax validation and 550/550 automated tests.
