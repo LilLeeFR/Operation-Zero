@@ -1,4 +1,5 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
+import { formatReleaseDiagnostics } from './release-diagnostics.js';
 import { loadSave, resetSave, writeSave, getSaveRecoveryStatus, getSaveRecoveryData, getSavePersistenceStatus } from './saves.js';
 import { normalizeReplaySettings, getReplayStorageReport, previewReplayCleanup, applyReplayCleanup, setReplayPinned, deleteReplayRecord, clearReplayHistory } from './replay-system.js';
 import { normalizeMatchHistory } from './match-history.js';
@@ -86,7 +87,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI:</b> Match agents are computer-controlled. Easy, Normal and Hard difficulty is selectable in Settings and applies to the next match; advanced tactics remain in development.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>COMPLETED:</b> ${CHECKPOINT.lastCompletedStage} · <b>NEXT:</b> ${CHECKPOINT.nextStage}<br><b>DEPLOYMENT:</b> ${CHECKPOINT.deploymentStatus}<br><b>RELEASE STATUS:</b> ${CHECKPOINT.finalReleaseStatus}`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>COMPLETED:</b> ${CHECKPOINT.lastCompletedStage} · <b>NEXT:</b> ${CHECKPOINT.nextStage}<br><b>DEPLOYMENT:</b> ${CHECKPOINT.deploymentStatus}<br><b>RELEASE STATUS:</b> ${CHECKPOINT.finalReleaseStatus}<br><br><h3>LOCAL DEVICE AND BROWSER CHECKS</h3><p>Run a non-destructive capability check for this browser. Physical controller, GPU, screen-reader and cross-device checks still require real hardware and human review.</p><button type="button" class="remap-btn" data-run-release-diagnostics>RUN LOCAL DIAGNOSTICS</button><pre id="release-diagnostics-output" role="status" aria-live="polite">Diagnostics have not been run in this session.</pre>`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -1316,6 +1317,13 @@ export function initMenu(controller, options = {}) {
   });
   $('back-btn').onclick = back;
   $('panel-body').addEventListener('click', event => {
+    const diagnosticsButton = event.target.closest('[data-run-release-diagnostics]');
+    if (diagnosticsButton) {
+      const output = $('release-diagnostics-output');
+      const run = globalThis.operationZeroDiagnostics?.runReleaseDiagnostics;
+      if (output) output.textContent = typeof run === 'function' ? formatReleaseDiagnostics(run()) : 'Local diagnostics are unavailable until the renderer has initialized.';
+      return;
+    }
     const historyReplayButton = event.target.closest('[data-match-history-replay]');
     if (historyReplayButton) {
       const replay = loadSave().replayHistory?.find(item => item.id === historyReplayButton.dataset.matchHistoryReplay);
