@@ -136,3 +136,9 @@
 - Browser QA run [50547314845](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314845) passed **32/32 local-source checks** and **31/31 live Cloudflare Worker checks**.
 - The strict evidence audit passed and hashed **207 tracked source files**.
 - The audit explicitly leaves deployment source-SHA provenance and physical GPU, Xbox/controller vibration, screen-reader and representative-device gates open.
+
+
+## Stages 143–152 verification
+- GitHub Actions run [50547882113](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547882113) passed Node.js syntax validation and **589/589 automated tests** (0 failures).
+- Browser QA run [50547882123](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547882123) was still in progress when this checkpoint was recorded.
+- The release-candidate packaging workflow has not yet run; ZIP entry safety, archive member byte identity and checksum evidence remain pending runtime verification.

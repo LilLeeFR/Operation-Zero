@@ -12,7 +12,7 @@ Stages 133–142 add strict, reusable release evidence checks. They do not deplo
 - Release gates distinguish passed, manual, and blocked. Manual checks never become passed automatically.
 
 ## Current Cloudflare observation
-The Cloudflare API reported the Worker script `operation-zero` with a most recent deployment version number **681** and 100% traffic at the time of the Stage 133 inspection. Its deployment record did not contain a Git commit SHA annotation. This establishes the active version and traffic split, but does **not** establish which GitHub commit produced the deployed assets. The prior checkpoint's version 655 and subsequent version 670 observations were superseded by this latest inspection. Browser QA run 50547314845 subsequently passed against the live Worker after version 681 became active.
+The Cloudflare API reported the Worker script `operation-zero` with a most recent deployment version number **686** and 100% traffic at the time of the Stage 133 inspection. Its deployment record did not contain a Git commit SHA annotation. This establishes the active version and traffic split, but does **not** establish which GitHub commit produced the deployed assets. The prior checkpoint's version 655 and subsequent version 670 observations were superseded by this latest inspection. Browser QA run 50547314845 subsequently passed against the live Worker after version 681 became active.
 
 No deployment was changed by these stages. Existing deployment versions and routing were left untouched.
 
@@ -33,3 +33,19 @@ GPU-backed browser testing, physical Xbox/controller vibration testing, assistiv
 
 ## Verification state
 The first CI run exposed two export-manifest test failures because generated evidence outputs were mistakenly listed as committed project files. Those generated outputs were removed from the in-game source manifest. A later audit exposed an overly broad `.git` path prefix check that incorrectly rejected `.github` workflow files; path validation was corrected and a regression test added. Final verification passed: 587/587 automated tests, 32 local browser checks, 31 live Worker checks and a 207-file source manifest audit. The release archive checksum path is integrated but still awaits an actual release-candidate workflow run.
+
+
+## Stages 143–152 implementation record
+- Stage 143: bind the generated source manifest to the exact checked-out full Git SHA and schema version.
+- Stage 144: reject unsafe archive entry paths and symbolic links.
+- Stage 145: require every tracked source file to be present in the ZIP.
+- Stage 146: extract every tracked file from the archive and verify its exact byte size and SHA-256 against the source manifest.
+- Stage 147: verify the archive checksum record against the archive's actual SHA-256 and exact filename.
+- Stage 148: include source commit, archive digest, byte size, entry count and individually verified file count in archive evidence.
+- Stage 149: include source/archive identity in release metadata without claiming Cloudflare provenance.
+- Stage 150: exclude nested Git metadata, node_modules, environment files, secrets and credential directories from packaging.
+- Stage 151: add regression coverage for invalid source identities, traversal, duplicate/missing paths and symbolic links.
+- Stage 152: complete CI and actual release-candidate workflow verification before declaring the candidate packaged.
+
+## Current verification
+GitHub Actions run 50547882113 passed syntax validation and 589/589 automated tests. Browser QA run 50547882123 was still running when this checkpoint was written. The release-candidate ZIP integrity workflow has not yet been executed; no archive is claimed as verified.

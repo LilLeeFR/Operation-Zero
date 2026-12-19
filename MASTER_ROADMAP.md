@@ -337,3 +337,7 @@ Implementation and integration are complete. GitHub Actions run 50546195601 pass
 
 ## Stages 143–152 — source-bound release candidate integrity
 The release evidence audit validates the source manifest's exact commit identity, archive path safety, duplicate and symlink rejection, complete tracked-file coverage, per-file SHA-256 and size after ZIP extraction, and archive-level checksum. Packaging excludes nested Git metadata, node_modules, environment files, secrets and credential files. Release metadata includes the archive digest and source commit while explicitly preserving unknown Cloudflare provenance. Physical-device gates remain manual.
+
+
+## Stages 143–152 — source-bound release candidate integrity
+Implemented source-manifest commit binding, ZIP path/duplicate/symlink checks, tracked-file completeness, extracted member byte-size/SHA-256 verification, archive checksum validation and source/archive release metadata. Automated tests passed 589/589. Browser QA and actual candidate packaging are not complete until their workflows pass.

@@ -112,3 +112,7 @@ GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 sy
 - Game Information now exposes RUN LOCAL DIAGNOSTICS. It reports browser WebGL, viewport, local storage, Gamepad API/haptic exposure, reduced-motion/forced-colors, keyboard and Web Audio API capabilities.
 - Screen-reader review remains manual; the page does not infer assistive-technology use. Physical controller, vibration, GPU and cross-device persistence still require real-device verification.
 - The diagnostic probe does not modify player save data and does not transmit collected data.
+
+
+## Stage 143–152 release-candidate integrity
+Implementation is complete in source. Automated verification passed 589/589 tests. Browser QA run 50547882123 was still running at the time of this checkpoint. Do not mark the release archive verified until the release-candidate workflow has actually generated the ZIP and its entry/content/checksum audit passed. Cloudflare source-SHA provenance and physical-device gates remain open.

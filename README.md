@@ -100,3 +100,7 @@ Game Information includes a local release-diagnostics panel. These checks report
 
 ### Release-candidate integrity
 Release packaging binds the generated source manifest to the checked-out commit, rejects unsafe ZIP entries, verifies every tracked source file byte-for-byte against its manifest, and records the archive SHA-256 and source identity. Deployment provenance and physical-device gates remain separate and are never inferred from a successful package build.
+
+
+### Current development checkpoint
+Stages 143–152 add commit-bound source manifests, safe ZIP-entry checks, full tracked-file archive coverage, extracted per-file SHA-256/size verification, and archive checksum metadata. The latest automated run passed 589/589 tests. Browser QA and release-candidate packaging are still awaiting their final workflow results. No production deployment is performed by release packaging.

@@ -1,6 +1,18 @@
 # Operation Zero — Current project checkpoint
 
 - Latest implemented development stage: **Stage 152 — source-bound release candidate integrity**.
+- Automated verification: **589/589 tests passed**, run [50547882113](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547882113).
+- Browser QA: run [50547882123](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547882123) was still running at this checkpoint; no result is claimed.
+- Stage 143–152 implementation includes exact source-commit manifest binding, safe ZIP entry validation, path traversal/duplicate/symlink rejection, full tracked-file coverage, per-file extracted SHA-256 and size verification, archive checksum validation, release metadata identity, and packaging exclusions for Git metadata, dependencies, environment files, secrets and credentials.
+- Cloudflare API inspection observed Worker version **686** at 100% traffic. Its deployment metadata exposes no source Git SHA; provenance remains unknown. No deployment or routing was changed by these stages.
+- Open release gates: actual release-candidate archive workflow execution and inspection, physical GPU testing, Xbox/controller vibration testing, screen-reader review, representative-device performance and source-to-deployment provenance.
+- Next development checkpoint: **Stage 153 — post-batch release evidence and provenance follow-through**.
+
+---
+
+# Operation Zero — Current project checkpoint
+
+- Latest implemented development stage: **Stage 152 — source-bound release candidate integrity**.
 - Automated verification: **587/587 tests passed**, run [50547314800](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314800).
 - Browser QA: **32 local checks and 31 live Cloudflare Worker checks passed**, run [50547314845](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314845).
 - Release evidence audit: **207 tracked source files** hashed and validated.
