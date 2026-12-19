@@ -108,3 +108,7 @@ Stages 143–152 add commit-bound source manifests, safe ZIP-entry checks, full 
 
 ### Verified release candidate
 Stages 143–152 produced a verified release-candidate artifact (GitHub Actions artifact ID 17333987581, run 50548569338). Automated verification passed 589/589 tests, browser QA passed 32 local and 31 live Worker checks, and the 207-file source inventory plus ZIP contents/checksums were validated. This is not a public release; hardware, assistive-technology and deployment-source provenance gates remain open.
+
+
+### Verified release candidate
+Stages 143–152 include objective-mode gameplay input/scoring hardening and source-bound release archive validation. Automated verification passed 594/594 tests, browser QA passed 32 local and 31 live Worker checks, and the 209-file source inventory plus ZIP contents/checksums were validated. Verified GitHub Actions artifact ID 17334012830 (run 50549105222). This is not a public release; hardware, assistive-technology and deployment-source provenance gates remain open.

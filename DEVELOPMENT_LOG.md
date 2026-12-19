@@ -959,3 +959,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Verification run 50548558142 passed 589/589 tests. Browser QA run 50548558152 passed 32 local and 31 live Worker checks and audited 207 tracked files.
 - Release-candidate run 50548569338 passed ZIP integrity and archive SHA-256 verification and uploaded artifact 17333987581 (5,551,929 bytes).
 - Cloudflare Worker version 691 was observed at 100% traffic and passed live browser QA; deployment metadata did not expose source SHA. Physical hardware/accessibility gates and source provenance remain open. No production deployment was performed.
+
+
+## 2026-12-19 — Stages 143–152 final verification
+- Stage 143: Hardened existing objective-mode gameplay. Kill Confirmed elimination tags reject invalid teams/coordinates; objective scoring rejects non-finite and non-positive awards, caps at the score limit and emits the actual awarded amount; malformed player and AI positions are excluded from objective updates. Added pure validation helpers and regression tests.
+- Stages 144–152: Bound source manifests to the checked-out Git SHA; rejected unsafe/duplicate/traversal/symlink ZIP entries; required all tracked files in the archive; verified every extracted file's byte size and SHA-256; verified archive checksum; recorded source/archive identity; excluded Git metadata, dependencies, environment files, secrets and credentials.
+- Verification run 50549019548 passed 594/594 tests. Browser QA run 50549019629 passed 32 local and 31 live Worker checks and audited 209 tracked files.
+- Release-candidate run 50549105222 passed ZIP integrity and archive SHA-256 verification and uploaded artifact 17334012830 (5,523,361 bytes).
+- Cloudflare Worker version 694 was observed at 100% traffic and passed live browser QA; deployment metadata did not expose source SHA. Physical hardware/accessibility gates and source provenance remain open. No production deployment was performed.

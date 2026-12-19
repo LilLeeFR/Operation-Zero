@@ -60,3 +60,16 @@ GitHub Actions run 50547882113 passed syntax validation and 589/589 automated te
 - Candidate source commit: fb5017710e672a97c45e68267bc5f6556be715fa.
 - Cloudflare Worker version 691 was at 100% traffic; live QA passed after it became active. Deployment metadata did not expose a Git SHA. Provenance remains unknown.
 - This is a verified release candidate, not a public release. Physical-device and assistive-technology gates remain open.
+
+
+## Final Stage 143–152 verification
+- Stage 143 objective-mode gameplay hardening rejects malformed Kill Confirmed tag input, invalid score awards and malformed participant positions; capped scoring emits only awarded points. Added validation helpers and regression tests.
+- Stages 144–152 implement commit-bound source manifests, ZIP entry safety, complete tracked-file coverage, extracted per-file size/SHA-256 checks, archive checksum validation, source/archive metadata and safe packaging exclusions.
+- Automated tests: **594/594 passed**, run [50549019548](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50549019548).
+- Browser QA: **32 local / 31 live** passed, run [50549019629](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50549019629).
+- Evidence audit: 209 tracked source files hashed and validated.
+- Release-candidate workflow [50549105222](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50549105222) passed ZIP integrity, archive-entry safety, tracked-file coverage, per-file byte-size/SHA-256 checks and archive SHA-256 verification.
+- Uploaded artifact ID **17334012830**, 5,523,361 bytes, artifact digest sha256:0b331b4091ac3343eefe6c034d99e50801fda6084053b88cfda104f7458ffa1a.
+- Candidate source commit: 38bc4702ef9a39b0cf9c9046790cd513e239f128.
+- Cloudflare Worker version 694 was at 100% traffic; live QA passed after it became active. Deployment metadata did not expose a Git SHA. Provenance remains unknown.
+- This is a verified release candidate, not a public release. Physical-device and assistive-technology gates remain open.

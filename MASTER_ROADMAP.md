@@ -345,3 +345,7 @@ Implemented source-manifest commit binding, ZIP path/duplicate/symlink checks, t
 
 ## Stages 143–152 — verification outcome
 589/589 automated tests passed; 32 local and 31 live Worker browser checks passed; 207 tracked source files were audited. Release-candidate workflow 50548569338 passed archive integrity and SHA-256 checks and uploaded artifact 17333987581. The candidate is verified, not publicly released. Cloudflare source-SHA provenance and physical-device/assistive-technology checks remain open.
+
+
+## Stages 143–152 — verification outcome
+Stage 143 hardens Kill Confirmed tag validation, objective score awards and participant positions in the live game. Stages 144–152 add commit-bound manifests, ZIP safety and per-file integrity checks. 594/594 automated tests passed; 32 local and 31 live Worker browser checks passed; 209 tracked source files were audited. Release-candidate workflow 50549105222 passed archive integrity and SHA-256 checks and uploaded artifact 17334012830. The candidate is verified, not publicly released. Cloudflare source-SHA provenance and physical-device/assistive-technology checks remain open.
