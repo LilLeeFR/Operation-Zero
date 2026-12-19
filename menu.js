@@ -77,7 +77,7 @@ function settingsHtml() {
     return `<button class="remap-btn" type="button" data-remap="${action}">${label}: ${BUTTON_NAMES[index] || `BUTTON ${index}`} · REMAP</button>`;
   }).join('');
   return `<div class="controller-settings">
-    <p class="note">STAGE 20 · SAVING AND SETTINGS</p>
+    <p class="note">STAGE 20 · SAVING AND SETTINGS · COMPLETE</p>
     <h3>GRAPHICS</h3>
     <div class="setting-row"><label for="graphics-quality">RENDER QUALITY</label><select id="graphics-quality"><option value="low" ${graphics.quality === "low" ? "selected" : ""}>LOW · PERFORMANCE</option><option value="balanced" ${graphics.quality === "balanced" ? "selected" : ""}>BALANCED</option><option value="high" ${graphics.quality === "high" ? "selected" : ""}>HIGH · VISUAL QUALITY</option></select></div>
     <h3>PLAYER SAVE</h3><p id="save-recovery-status">${recoveryText}</p>${recoveryButton}
