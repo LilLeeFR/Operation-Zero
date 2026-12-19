@@ -1,3 +1,10 @@
+## Stage 90 verification — 2026-12-19
+- GitHub Actions: [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641) — success.
+- JavaScript syntax validation: passed.
+- Automated tests: 530 passed, 0 failed, 0 skipped.
+- Added coverage for Foundry lift registration, independent travel, landing alignment, navigation obstruction changes, replay reconstruction, reset and shared live-map/AI integration. Existing Blacksite lift and replay regression tests pass.
+- Browser-rendered Foundry lift operation, player/AI riding and replay playback remain Stage 22 checks.
+
 ## Stage 89 verification — 2026-12-19
 - GitHub Actions: [50538207946](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538207946) — success.
 - JavaScript syntax validation: passed.
