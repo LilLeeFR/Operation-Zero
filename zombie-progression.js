@@ -130,6 +130,77 @@ export class ZombieAnnexMissionSystem {
  snapshot(){const mission=this.activeMission;return {activeId:this.activeId,progress:this.progress,completedIds:[...this.completed],completedCount:this.completed.size,totalReward:this.totalReward,masteryClaimed:this.masteryClaimed,cyclesCompleted:this.cyclesCompleted,cycleNumber:this.cycleNumber,missionsCompleted:this.missionsCompleted,elitePoints:this.elitePoints,variantId:this.variantId,variantRuns:{...this.variantRuns},cosmeticUnlocked:this.masteryClaimed,activeMission:mission?{...mission}:null};}
 }
 
+export const ZOMBIE_ANNEX_OPERATION_CHAIN = Object.freeze({
+  id: 'annex-containment-recovery',
+  name: 'CONTAINMENT RECOVERY SEQUENCE',
+  description: 'Stabilize Annex systems, complete a recovery contract, then clear the remaining hostiles.',
+  phases: Object.freeze([
+    Object.freeze({ id: 'systems', name: 'STABILIZE ANNEX SYSTEMS', event: 'upgrade', target: 2, reward: 600 }),
+    Object.freeze({ id: 'contract', name: 'COMPLETE A RECOVERY CONTRACT', event: 'contract', target: 1, reward: 1000 }),
+    Object.freeze({ id: 'sweep', name: 'CLEAR ANNEX HOSTILES', event: 'kill', target: 12, reward: 1400 }),
+  ]),
+  completionReward: 2500,
+});
+
+export class ZombieAnnexOperationChainSystem {
+  constructor() { this.status = 'ready'; this.phaseIndex = 0; this.progress = 0; this.runsStarted = 0; this.runsCompleted = 0; this.totalReward = 0; this.variantId = 'standard'; this.currentTarget = 0; }
+  get phase() {
+    const base = ZOMBIE_ANNEX_OPERATION_CHAIN.phases[this.phaseIndex];
+    if (!base || this.status !== 'active') return null;
+    return { ...base, target: this.currentTarget, reward: Math.round(base.reward * (1 + (this.runsStarted - 1) * .15) * getZombieAnnexOperationVariant(this.variantId).rewardMultiplier), variantId: this.variantId };
+  }
+  accept(upgradeCount = 0, variantId = 'standard') {
+    if (this.status === 'active') return false;
+    this.status = 'active'; this.phaseIndex = 0; this.progress = 0; this.runsStarted++; this.variantId = getZombieAnnexOperationVariant(variantId).id;
+    const scale = 1 + (this.runsStarted - 1) * .15;
+    const variant = getZombieAnnexOperationVariant(this.variantId);
+    this.currentTarget = Math.max(1, Math.ceil(ZOMBIE_ANNEX_OPERATION_CHAIN.phases[0].target * scale * variant.targetMultiplier));
+    this.progress = Math.min(this.currentTarget, Math.max(0, Math.floor(upgradeCount)));
+    const events = [];
+    if (this.progress >= this.currentTarget) events.push(...this.advancePhase());
+    return { accepted: true, snapshot: this.snapshot(), events };
+  }
+  registerUpgrade(count) {
+    if (this.status !== 'active' || this.phase?.event !== 'upgrade') return false;
+    this.progress = Math.min(this.currentTarget, Math.max(this.progress, Math.floor(Number(count) || 0)));
+    return this.progress >= this.currentTarget ? this.advancePhase() : this.snapshot();
+  }
+  registerContract() { return this.advance('contract', 1); }
+  registerKill() { return this.advance('kill', 1); }
+  advance(event, amount) {
+    const phase = this.phase;
+    if (!phase || phase.event !== event || amount <= 0) return false;
+    this.progress = Math.min(this.currentTarget, this.progress + amount);
+    return this.progress >= this.currentTarget ? this.advancePhase() : this.snapshot();
+  }
+  advancePhase() {
+    const completedPhase = this.phase;
+    if (!completedPhase) return [];
+    const reward = completedPhase.reward;
+    this.totalReward += reward;
+    const events = [{ type: 'phase-complete', phase: completedPhase, reward }];
+    this.phaseIndex++;
+    this.progress = 0;
+    if (this.phaseIndex >= ZOMBIE_ANNEX_OPERATION_CHAIN.phases.length) {
+      this.status = 'completed';
+      this.runsCompleted++;
+      const completionReward = Math.round(ZOMBIE_ANNEX_OPERATION_CHAIN.completionReward * (1 + (this.runsStarted - 1) * .15) * getZombieAnnexOperationVariant(this.variantId).rewardMultiplier);
+      this.totalReward += completionReward;
+      events.push({ type: 'operation-complete', reward: completionReward, variantId: this.variantId });
+    } else {
+      const next = ZOMBIE_ANNEX_OPERATION_CHAIN.phases[this.phaseIndex];
+      const scale = 1 + (this.runsStarted - 1) * .15;
+      const variant = getZombieAnnexOperationVariant(this.variantId);
+      this.currentTarget = Math.max(1, Math.ceil(next.target * scale * (next.event === 'kill' ? variant.targetMultiplier : 1)));
+    }
+    return events;
+  }
+  snapshot() {
+    const phase = this.phase;
+    return { status: this.status, phaseIndex: this.phaseIndex, phase: phase ? { ...phase } : null, progress: this.progress, runsStarted: this.runsStarted, runsCompleted: this.runsCompleted, totalReward: this.totalReward, variantId: this.variantId };
+  }
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
