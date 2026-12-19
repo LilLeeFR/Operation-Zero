@@ -95,3 +95,9 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Added movement sway, aim pose, fire recoil, reload movement and switch transition; integrated through existing weapon events and per-frame snapshots.
 - Added four unit tests plus integration assertions. Export manifest now contains 68 unique paths.
 - Visual fidelity and GPU performance have not been confirmed in a real WebGL browser.
+
+## Latest automated verification
+- GitHub Actions run 50430873623 passed on 1df8e4c363d40e69638610e47bd4ace0b9942ff5: **62/62 tests**, Node.js 20 syntax validation passed.
+- The weapon-viewmodel tests are dependency-free source checks because the CI environment does not install Three.js. They cover class profiles, event-driven animation, visibility and disposal. The actual WebGL render still needs a browser.
+- GAME CODE manifest: 68 unique repository files.
+- Physical controller, GPU/browser, accessibility and real-device QA remain unverified; Stage 23 release sign-off has not started.

@@ -391,3 +391,5 @@ Stage 19 — UI polish.
 - Added weapon-viewmodel.js, a camera-attached procedural 3D weapon model with class-based geometry and per-weapon rebuilds.
 - Integrated firing, reload and switch events, plus aim/movement/reload state for recoil and motion animation.
 - Added hide/show lifecycle and geometry/material cleanup. Added focused tests and updated the GAME CODE manifest.
+
+- Replaced the initial Three.js-importing weapon-viewmodel unit tests with dependency-free source tests after CI confirmed the repository's Node test environment does not install runtime Three.js. Updated the in-game verification count and manifest count; final CI run 50430873623 passed 62/62 tests.

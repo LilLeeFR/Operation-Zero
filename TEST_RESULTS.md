@@ -305,3 +305,11 @@
 - Added tests for camera attachment, class-specific silhouettes, recoil/aim/reload/movement animation, visibility and safe disposal.
 - Static integration tests verify event, snapshot and menu/gameplay lifecycle wiring.
 - Automated geometry tests do not prove visual quality, GPU compatibility or frame-time impact; those require browser gameplay QA.
+
+
+## First-person weapon view model verification — run 50430873623
+- Commit: `1df8e4c363d40e69638610e47bd4ace0b9942ff5`
+- Node.js 20 syntax validation: passed.
+- Automated tests: **62 passed, 0 failed**.
+- Added dependency-free source tests for camera attachment, seven silhouette categories, weapon ID rebuilds, recoil/aim/reload/switch/movement animation and resource cleanup. Integration test covers WeaponSystem event/snapshot and match lifecycle wiring.
+- Actual rendered appearance, GPU performance and physical-device behavior remain unverified.

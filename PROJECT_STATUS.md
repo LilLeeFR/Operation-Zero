@@ -377,3 +377,11 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added per-frame movement sway, aiming pose, recoil kick, reload motion and switch transition, driven by existing WeaponSystem events/snapshots.
 - The view model is hidden in the main menu and shown during gameplay. Rebuilds only when the equipped weapon ID changes; generated geometries/materials are disposed on rebuild and teardown.
 - Added four unit tests and source integration checks. GAME CODE manifest now contains 68 unique entries.
+
+
+## Stage 22 — automated feature verification checkpoint
+- GitHub Actions run [50430873623](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50430873623) passed on commit `1df8e4c363d40e69638610e47bd4ace0b9942ff5`: Node.js 20 syntax validation and **62/62 automated tests**.
+- Keyboard rebinding covers 13 actions, persists, prevents duplicate keys, supports reset/cancel, and refreshes the player's bindings before each match.
+- Added procedural camera-attached first-person weapon models with seven class silhouettes and firing recoil, aim, reload, switch and movement sway animation. Four source-level tests cover model construction profiles, animation wiring and cleanup; a source integration check verifies match lifecycle and WeaponSystem connections.
+- GAME CODE manifest contains 68 unique existing files. The first weapon-model test draft attempted to import Three.js directly, but the CI test environment intentionally does not install runtime packages. It was replaced with dependency-free source tests; the final run passed.
+- Live WebGL appearance/performance, physical controller, accessibility and real-device checks remain outstanding. Browser Rendering is still under Cloudflare's rate limit; no retry was attempted.
