@@ -46,6 +46,15 @@ export function isOnLiftPlatform(lift, position, edgeInset = 0.08) {
   return isInsideLiftFootprint(lift, position, -edgeInset);
 }
 
+export function syncLiftPlatformCollider(platform, collider, currentY) {
+  if (!platform?.position || typeof platform.updateMatrixWorld !== 'function' ||
+    typeof collider?.setFromObject !== 'function' || !Number.isFinite(currentY)) return false;
+  platform.position.y = currentY;
+  platform.updateMatrixWorld(true);
+  collider.setFromObject(platform);
+  return true;
+}
+
 export class MapLiftSystem {
   constructor(mapId) {
     this.mapId = typeof mapId === 'string' ? mapId : '';
