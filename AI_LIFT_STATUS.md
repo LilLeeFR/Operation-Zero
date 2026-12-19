@@ -1,3 +1,9 @@
+## Stage 91 — map transition cleanup and isolation
+- `buildMapGeometry` now resets the active connector sequencer and adapter, restores the AI participant's prior state and clears its external movement goal, and resets the old map's lift before removing old geometry.
+- Blacksite and Foundry lift instances retain independent travel and blocked state. Replay events are filtered by each lift's unique connector ID.
+- GitHub Actions [50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866) passed syntax validation and 533/533 automated tests.
+- Actual browser map transitions during active traversal remain unverified.
+
 ## Stage 90 — Foundry lift adapter
 - Added a second map-specific physical lift definition, `foundry-maintenance-lift`, on the Foundry multiplayer map. The existing shared builder creates the lift platform, shaft rails, upper landing, call panels and status light, and tracks the moving platform collider.
 - The active map's lift is registered in the multi-level graph and passed through the AI connector sequencer. The existing lift coordinator owns approach, boarding, rider carry, occupancy pauses and disembarkation. Replay events are filtered by the lift's unique ID.
