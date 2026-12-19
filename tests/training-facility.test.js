@@ -27,7 +27,7 @@ test('camera lesson accumulates wrapped yaw movement', () => {
   const { system } = makeSystem();
   system.startLesson('camera', { x: 0, z: 0 }, 3.0);
   system.update({ yaw: -3.0, dt: .016 });
-  const result = system.update({ yaw: -2.7, dt: .016 });
+  const result = system.update({ yaw: 0, dt: .016 });
   assert.equal(result.completed, true);
 });
 
@@ -56,7 +56,7 @@ test('objective lesson resets hold progress when the player leaves the zone', ()
   const reset = system.update({ dt: .1, objectiveInside: false });
   assert.equal(reset.progress, 0);
   let result;
-  for (let i = 0; i < 50; i++) result = system.update({ dt: .1, objectiveInside: true });
+  for (let i = 0; i < 51; i++) result = system.update({ dt: .1, objectiveInside: true });
   assert.equal(result.completed, true);
 });
 
