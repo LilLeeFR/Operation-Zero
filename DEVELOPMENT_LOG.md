@@ -1,3 +1,11 @@
+## Stage 64 — accessible operator, cosmetics and collection navigation
+
+- Operator roster is now a semantic list with an explicitly controlled region; operator cards expose listitem and pressed state semantics.
+- Role filters expose pressed state, hide nonmatching cards and announce the number of visible operators plus the selected operator.
+- Annex cosmetic rewards are all displayed with explicit locked/unlocked state, collection progress status and accessible list semantics.
+- Career milestone empty states are outside list containers.
+- Added five regression tests. GitHub Actions run `50519872042` passed Node.js 20 syntax validation and 292/292 automated tests.
+
 ## Stage 63 — accessible player profile and progression dashboards
 
 - Player profile now exposes named selected-operator, progression, upcoming-reward and unlocked-collection regions.
