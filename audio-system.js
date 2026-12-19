@@ -194,7 +194,7 @@ export class AudioSystem {
   }
 
   play(name, options = {}) {
-    if (!this.context || !this.unlocked || this.settings.muted || this.settings.effects <= 0) return false;
+    if (!this.context || !this.unlocked || this.settings.muted || (options.channel !== 'music' && options.channel !== 'dialogue' && this.settings.effects <= 0)) return false;
     const context = this.context;
     const preset = SOUND_BANK[name];
     if (!preset) return false;
