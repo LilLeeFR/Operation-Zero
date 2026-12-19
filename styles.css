@@ -376,3 +376,5 @@ body.playing #toast { display: none; }
 .operation-chain-start{justify-self:start;padding:10px 14px;border:1px solid #8ce4d1;background:#163b3a;color:#eafff8;font-weight:800;letter-spacing:.06em;cursor:pointer}
 .operation-chain-start:hover,.operation-chain-start:focus-visible{outline:2px solid #d0fff2;outline-offset:2px;background:#245b54}
 #zombies-operation-chain-status{grid-column:1/-1;color:#9de4cf;font-size:10px;font-weight:700;letter-spacing:.7px;line-height:1.35}
+
+#zombies-surge-status{grid-column:1/-1;color:#ffc17b;font-size:10px;font-weight:800;letter-spacing:.7px;line-height:1.35}
