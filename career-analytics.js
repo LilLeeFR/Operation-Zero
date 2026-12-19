@@ -1,6 +1,6 @@
 import { normalizeMatchHistory } from './match-history.js';
 
-const safeCount = value => Math.max(0, Math.min(1_000_000, Math.floor(Number.isFinite(Number(value)) ? Number(value) : 0)));
+const safeCount = value => Math.max(0, Math.min(1_000_000_000, Math.floor(Number.isFinite(Number(value)) ? Number(value) : 0)));
 const ratio = (numerator, denominator) => denominator > 0 ? numerator / denominator : null;
 
 export function buildCareerAnalytics(history, replayHistory = [], profile = {}) {
@@ -56,7 +56,7 @@ export function buildCareerAnalytics(history, replayHistory = [], profile = {}) 
       bestWave: Math.max(safeCount(safeProfile.highestWave), zombies.reduce((best, record) => Math.max(best, safeCount(record.wave)), 0)),
       bestSurvivalSeconds: Math.max(safeCount(safeProfile.zombieBestSurvivalSeconds), zombies.reduce((best, record) => Math.max(best, safeCount(record.survivalSeconds)), 0)),
       totalKills: Math.max(safeCount(safeProfile.zombieKills), zombies.reduce((sum, record) => sum + safeCount(record.kills), 0)),
-      bestKills: safeCount(safeProfile.zombieBestKills),
+      bestKills: Math.max(safeCount(safeProfile.zombieBestKills), zombies.reduce((best, record) => Math.max(best, safeCount(record.kills)), 0)),
       bestPoints: safeCount(safeProfile.zombieBestPoints),
     },
     replayLinkedCount: replayLinked.length,
