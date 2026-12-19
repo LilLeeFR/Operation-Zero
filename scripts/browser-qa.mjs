@@ -242,6 +242,15 @@ try {
     await button.click();
     await page.locator('#panel.active').waitFor({ state: 'visible', timeout: 15000 });
     assert.equal((await page.locator('#panel-title').textContent()).trim(), label, label + ' panel must open.');
+    if (label === 'GAME INFORMATION') {
+      await page.locator('[data-run-release-diagnostics]').click();
+      const diagnosticText = await page.locator('#release-diagnostics-output').textContent();
+      assert.match(diagnosticText, /LOCAL RELEASE DIAGNOSTICS/);
+      assert.match(diagnosticText, /Browser save storage/);
+      assert.match(diagnosticText, /Screen-reader review/);
+      assert.match(diagnosticText, /not a release certification/i);
+      record('Local release diagnostics report and manual hardware/accessibility boundaries');
+    }
     if (label === 'PLAY') {
       assert.equal(await page.locator('[data-deploy-mode]').count(), 10, 'All ten deployment modes must be listed.');
       assert.ok(await page.locator('#map-select option').count() >= 10, 'All authored maps must be selectable.');
