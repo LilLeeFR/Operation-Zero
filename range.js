@@ -581,7 +581,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       mapControlSystem.reset();
       if (active) mapControlSystem.toggle(control.id);
       applyMapControlVisualState(active, control.id, control.color);
-    harborCraneSystem?.setActive(active);
+    }
+    if (harborCraneSystem?.available) {
+      harborCraneSystem.setReplayState(replayPlayback.record.events, timeMs, control.id);
+      updateHarborCrane(0);
     }
     if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(active, false, true);
     if (mapMachinerySystem?.mechanism) {
