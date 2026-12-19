@@ -14,6 +14,8 @@ test('career analytics is integrated into Match History using validated saved re
   assert.match(menu, /incomplete exits are excluded/i);
   assert.match(menu, /lifetime figures use saved career counters/i);
   assert.match(menu, /data-career-mode-filter/);
+  assert.match(menu, /no matches for this mode appear in the latest five-match trend/);
+  assert.match(menu, /style="height:' \+ Math\.round\(item\.kills \/ maxKills \* 100\) \+ '%"/);
   assert.match(menu, /career-chart-grid/);
   assert.match(menu, /career-trend-table/);
   assert.match(menu, /data-match-history-replay/);
