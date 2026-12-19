@@ -139,3 +139,7 @@ Important gameplay audio cues have visual captions in a polite atomic status reg
 
 ## Stage 69 — save recovery and replay storage
 Save health/recovery and persistence outcomes are polite status messages. Preserved-save export distinguishes request from success. Replay storage usage/pinned counts are labelled; pin, retention, budget, cleanup, delete and clear-all actions expose consequences and confirmations. Profile reset is also confirmed. Focus is restored after actions, and storage failures are not reported as saved. Automated verification: 365/365 tests in run 50523042267.
+
+
+## Stage 71 — Match History accessibility
+Match History is a main-menu destination with a labelled heading, polite summary/filter statuses, labelled search and mode filters, semantic list/article/time/detail structures, readable empty states and replay actions only when the referenced replay is still saved. Incomplete exits are disclosed separately from completed matches. Verified with 395/395 automated tests in run 50524311642.
