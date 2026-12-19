@@ -735,9 +735,36 @@ export const ZOMBIE_CAREER_MILESTONES = Object.freeze([
   { id: 'zombie-annex-campaign-elite', name: 'QUARANTINE LEGEND', description: 'Complete ten tactical operations, ten surges and ten adaptive challenges.', xp: 3000, cosmeticId: 'quarantine-legend-banner', test: totals => totals.annexTacticalOperationsCompleted >= 10 && totals.annexSurgesCompleted >= 10 && totals.annexAdaptiveChallengesCompleted >= 10 },
 ]);
 
+const ZOMBIE_MILESTONE_REQUIREMENTS = Object.freeze({
+  'zombie-first-blood': Object.freeze({ kills: 1 }),
+  'zombie-wave-five': Object.freeze({ highestWave: 5 }),
+  'zombie-wave-ten': Object.freeze({ highestWave: 10 }),
+  'zombie-wave-twenty': Object.freeze({ highestWave: 20 }),
+  'zombie-kills-100': Object.freeze({ kills: 100 }),
+  'zombie-kills-500': Object.freeze({ kills: 500 }),
+  'zombie-boss-one': Object.freeze({ bossesDefeated: 1 }),
+  'zombie-boss-five': Object.freeze({ bossesDefeated: 5 }),
+  'zombie-quartermaster': Object.freeze({ weaponsPurchased: 10 }),
+  'zombie-engineer': Object.freeze({ barricadesRepaired: 25 }),
+  'zombie-annex-first-command': Object.freeze({ annexTacticalOperationsCompleted: 1 }),
+  'zombie-annex-surge-veteran': Object.freeze({ annexSurgesCompleted: 5, annexFormationsCleared: 5 }),
+  'zombie-annex-operation-master': Object.freeze({ annexTacticalOperationsCompleted: 5, annexEventContractsCompleted: 5 }),
+  'zombie-annex-campaign-elite': Object.freeze({ annexTacticalOperationsCompleted: 10, annexSurgesCompleted: 10, annexAdaptiveChallengesCompleted: 10 }),
+});
+
 export function getZombieCareerMilestones(save) {
   const unlocked = new Set(Array.isArray(save?.zombieCareerMilestones) ? save.zombieCareerMilestones : []);
-  return ZOMBIE_CAREER_MILESTONES.map(item => ({ ...item, unlocked: unlocked.has(item.id) }));
+  const totals = save?.profile?.zombieCareerTotals || {};
+  const number = value => Math.max(0, Math.floor(Number(value) || 0));
+  return ZOMBIE_CAREER_MILESTONES.map(item => {
+    const requirements = Object.entries(ZOMBIE_MILESTONE_REQUIREMENTS[item.id] || {}).map(([key, target]) => {
+      const current = Math.min(target, number(totals[key]));
+      return { key, current, target, percent: Math.round(current / target * 100) };
+    });
+    const progressPercent = requirements.length ? Math.min(...requirements.map(requirement => requirement.percent)) : 0;
+    const ready = item.test(totals);
+    return { ...item, unlocked: unlocked.has(item.id), ready, requirements, progressPercent };
+  });
 }
 
 function awardZombieCareerMilestones(save) {
