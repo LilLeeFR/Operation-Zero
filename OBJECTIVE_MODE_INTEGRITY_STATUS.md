@@ -70,3 +70,12 @@
 - `buildObjectiveTargets` centralizes mode-specific target snapshots and is used by the live range loop. Active rotating objectives are refreshed from the current objective system state.
 - Automated verification: [50554318353](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318353), **658/658 tests passed**. Browser QA: [50554318336](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336), 32 local and 31 live Worker checks passed.
 - No production deployment was performed. Physical-device, screen-reader and Worker source-provenance gates remain open.
+
+
+## Stages 213–222 — objective lifecycle and respawn integrity
+- Shared objective-tag cleanup safely disposes geometry and single/array materials. The same cleanup path is used during match startup, mode changes, terminal completion and menu return.
+- Match completion clears pending respawn timers and queued shots, resets held combat inputs, clears objective-tag visuals and hides objective markers.
+- Enemy respawn scheduling is centralized, finite-validated, capped at 30 seconds, rejects duplicate timers and rejects inactive/finished or Search & Destroy round-based states.
+- Gun Game progression registers a defeated opponent only after an accepted respawn schedule.
+- Automated verification [50554877258](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877258): **669/669 tests passed**. Browser QA [50554877324](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324): 32 local and 31 live Worker checks passed.
+- No production deployment was performed. Physical-device, screen-reader and Worker source-provenance gates remain open.
