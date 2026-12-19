@@ -186,3 +186,14 @@ test('live combat and Zombies match completion pass terminal actor snapshots to 
   assert.match(range, /replayRecorder\.finish\([\s\S]*terminalReplayActors\)/);
   assert.match(range, /replayRecorder\.finish\([\s\S]*collectReplayActors\(\)\)/);
 });
+
+
+test('terminal actor snapshot replaces a same-timestamp frame instead of creating duplicate replay times', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 1, y: 0, z: 0 } }]);
+  const replay = recorder.finish({ outcome: 'win' }, [{ id: 'player', team: 'blue', position: { x: 9, y: 0, z: 0 } }]);
+  assert.equal(replay.samples.length, 1);
+  assert.equal(replay.samples[0][0], 100);
+  assert.equal(replay.samples[0][1][0][2], 9);
+});
