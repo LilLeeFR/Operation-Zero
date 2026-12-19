@@ -48,7 +48,7 @@ export function normalizeObjectiveAgents(agents, options = {}) {
         const agent = agents[index];
         if (!agent || (agent.team !== 'blue' && agent.team !== 'red')) continue;
         const sourcePosition = agent.position;
-        if (!isFiniteObjectiveVector(sourcePosition)) continue;
+        if (!sourcePosition || typeof sourcePosition !== 'object') continue;
         const x = safeNumber(sourcePosition.x);
         const y = safeNumber(sourcePosition.y);
         const z = safeNumber(sourcePosition.z);
