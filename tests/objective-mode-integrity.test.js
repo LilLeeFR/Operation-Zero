@@ -108,13 +108,13 @@ test('live objective event handler presents a final match result to the player',
 });
 
 test('completed objective result is immutable and includes the authoritative outcome', () => {
-  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', duration: 60 });
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', duration: 0.05 });
   assert.equal(mode.getResult(), null);
-  mode.update(12, { playerPosition: null });
+  mode.update(0.1, { playerPosition: null });
   const result = mode.getResult();
   assert.deepEqual(result, {
     mode: 'kill-confirmed', winner: 'draw', reason: 'time-limit',
-    scores: { blue: 0, red: 0 }, duration: 60, elapsed: 60, scoreLimit: 30,
+    scores: { blue: 0, red: 0 }, duration: 0.05, elapsed: 0.05, scoreLimit: 30,
   });
   assert.equal(Object.isFrozen(result), true);
   assert.equal(Object.isFrozen(result.scores), true);
