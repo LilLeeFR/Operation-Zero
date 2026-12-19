@@ -14,7 +14,7 @@
 - Pure state tests cover map availability, open/closed toggles, idempotent state changes, invalid input and reset behavior.
 - Occupancy tests cover players/agents inside the threshold, clear positions, invalid positions and custom bounds.
 - Range integration tests cover gate construction, world-collider insertion/removal, animated movement, switch integration, AI navigation refresh, replay restoration and occupied-threshold close refusal.
-- Final GitHub Actions verification is pending; do not treat source assertions as rendered browser verification.
+- GitHub Actions [50533516048](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533516048) passed Node.js 20 syntax validation and 472/472 automated tests. This is source and automated-test verification, not rendered browser verification.
 
 ## Remaining runtime checks
 
