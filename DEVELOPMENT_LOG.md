@@ -1,3 +1,11 @@
+## Stage 77 — coordinated AI objective behavior
+
+- Added a dependency-free, deterministic AI objective coordinator with team-aware assignment, bounded objective/agent counts, distance scoring, load balancing and retention hysteresis.
+- Integrated balanced Domination zone assignments, active Hardpoint/King of the Hill objective routing and Kill Confirmed tag collection. Opponents ignore tags dropped by their own team. Agent snapshots expose objective ID and lead/support role.
+- Objective routes use a single active waypoint and preserve each agent's original patrol route for restoration when the objective disappears. The coordinator is separated from Three.js runtime code so its rules can be exercised in Node-based CI.
+- Added regression coverage for deterministic balancing, team separation, friendly-tag exclusion, retention, invalid inputs, route restoration integration and role state. The new module and test are included in the project export manifest.
+- Verification: GitHub Actions [50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468) passed Node.js 20 syntax validation and 437/437 automated tests. Browser-rendered AI movement and physical-device gameplay remain Stage 22 runtime QA.
+
 ## Stage 76 — multi-event combat attribution
 
 - Added a bounded per-target damage ledger that retains actor, damage, hit/headshot counts, latest weapon and recency. Recent contributions expire after 12 seconds; each target is limited to eight contributors and elimination resolution consumes its ledger once.
