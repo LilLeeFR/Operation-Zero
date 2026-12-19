@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile, writeFile, stat } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { basename, resolve } from 'node:path';
 import { inspectBrowserQaReport, inspectArtifactManifest, inspectChecksumRecord } from '../release-evidence.js';
@@ -69,7 +69,11 @@ const evidence = {
   archive,
   status: archive ? 'candidate-verified-manual-gates-open' : 'source-and-browser-evidence-verified',
 };
-await writeFile('SOURCE-MANIFEST.json', JSON.stringify(sourceManifest, null, 2) + '\n');
-await writeFile('release-evidence-report.json', JSON.stringify(evidence, null, 2) + '\n');
+if (archive) {
+  await writeFile('release-evidence-archive-verification.json', JSON.stringify({ generatedAt: evidence.generatedAt, sourceCommit: evidence.sourceCommit, archive, status: 'verified' }, null, 2) + '\n');
+} else {
+  await writeFile('SOURCE-MANIFEST.json', JSON.stringify(sourceManifest, null, 2) + '\n');
+  await writeFile('release-evidence-report.json', JSON.stringify(evidence, null, 2) + '\n');
+}
 process.stdout.write('Release evidence audit passed: local and production browser QA, ' + files.length + ' tracked source files' + (archive ? ', archive SHA-256 verified' : '') + '.\n');
 process.stdout.write('Deployment provenance and physical hardware/accessibility gates remain explicitly open.\n');
