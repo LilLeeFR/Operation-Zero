@@ -39,3 +39,9 @@
 - Objective/team score identity is textual (Blue/Red) and does not depend on team color alone.
 - Existing combat announcements, Zombies warnings and toast status use polite live regions.
 - Source and automated regression checks passed 244/244 tests. This is not a full WCAG or screen-reader certification; real assistive-technology testing remains outstanding.
+
+
+## Stage 58 — Modal focus management
+- Added reusable modal focus manager for training completion, Zombies operation board, campaign archive, match results, pause, confirmation, match cinematic and replay viewer.
+- Focus enters the active modal, Tab/Shift+Tab remains contained, Escape triggers the correct close/cancel control, and focus is restored to the previously active element when the modal closes.
+- Keyboard focus behavior and dialog semantics passed automated regression coverage (249/249 tests). Real screen-reader and device validation remains outstanding.
