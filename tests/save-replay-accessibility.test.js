@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { loadSave, writeSave, getSavePersistenceStatus, getSaveRecoveryStatus, getSaveRecoveryData } from '../saves.js';
+import { loadSave, resetSave, writeSave, getSavePersistenceStatus, getSaveRecoveryStatus, getSaveRecoveryData } from '../saves.js';
 
 const validSave = () => ({ version: 3, profile: {} });
 
@@ -47,6 +47,28 @@ test('healthy, recovered and unavailable save states are reported without losing
     loadSave();
     assert.equal(getSaveRecoveryStatus(), 'storage-unavailable');
     assert.equal(getSavePersistenceStatus(), 'storage-unavailable');
+  });
+});
+
+
+test('confirmed save reset removes old backup and recovery copies after the new profile is saved', () => {
+  const values = new Map([
+    ['operation-zero-save', JSON.stringify(validSave())],
+    ['operation-zero-save-backup', JSON.stringify(validSave())],
+    ['operation-zero-save-recovery', '{old-corrupt-data'],
+  ]);
+  withStorage({
+    getItem(key) { return values.get(key) ?? null; },
+    setItem(key, value) { values.set(key, value); },
+    removeItem(key) { values.delete(key); },
+  }, () => {
+    const fresh = resetSave();
+    assert.equal(fresh.profile.level, 1);
+    assert.equal(getSavePersistenceStatus(), 'saved');
+    assert.equal(getSaveRecoveryStatus(), 'none');
+    assert.equal(values.has('operation-zero-save-backup'), false);
+    assert.equal(values.has('operation-zero-save-recovery'), false);
+    assert.equal(JSON.parse(values.get('operation-zero-save')).profile.level, 1);
   });
 });
 
