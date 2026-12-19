@@ -57,6 +57,8 @@ class ObjectiveVector {
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const MAX_OBJECTIVE_TAGS = 64;
+export const MAX_OBJECTIVE_FRAME_SECONDS = 5;
+const MAX_OBJECTIVE_STEP_SECONDS = 0.1;
 
 export class ObjectiveModeSystem {
   constructor(options = {}) {
@@ -258,17 +260,26 @@ export class ObjectiveModeSystem {
       playerPosition = null;
     }
     const agents = normalizeObjectiveAgents(rawAgents);
-    const dt = normalizeObjectiveDeltaSeconds(deltaSeconds, 0.1);
-    this.remaining = Math.max(0, this.remaining - dt);
+    // Preserve elapsed match time after a slow frame, while keeping objective
+    // simulation steps small and bounded for stable capture/rotation behavior.
+    const elapsed = normalizeObjectiveDeltaSeconds(deltaSeconds, MAX_OBJECTIVE_FRAME_SECONDS);
+    this.remaining = Math.max(0, this.remaining - elapsed);
     if (this.remaining <= 0) {
       this._finish('time-limit');
       return this.snapshot();
     }
-    if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
-    else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
-    else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
-    if (this.scores.blue >= this.definition.scoreLimit || this.scores.red >= this.definition.scoreLimit) this._finish('score-limit');
-    else if (this.remaining <= 0) this._finish('time-limit');
+    let pending = elapsed;
+    while (pending > 0 && !this.finished) {
+      const dt = Math.min(pending, MAX_OBJECTIVE_STEP_SECONDS);
+      if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
+      else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
+      else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
+      pending = Math.max(0, pending - dt);
+      if (this.scores.blue >= this.definition.scoreLimit || this.scores.red >= this.definition.scoreLimit) {
+        this._finish('score-limit');
+      }
+    }
+    if (!this.finished && this.remaining <= 0) this._finish('time-limit');
     return this.snapshot();
   }
 
