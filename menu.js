@@ -326,9 +326,9 @@ function zombiesCareerHtml() {
   ];
   const modifierStats = ZOMBIE_MATCH_MODIFIERS.map(modifier => {
     const stats = profile.zombieModifierStats?.[modifier.id] || {};
-    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked), sectorObjectivesCompleted: number(stats.sectorObjectivesCompleted), sectorDefenseWins: number(stats.sectorDefenseWins), sectorsControlled: number(stats.sectorsControlled), sectorControlPoints: number(stats.sectorControlPoints) };
+    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked), sectorObjectivesCompleted: number(stats.sectorObjectivesCompleted), annexUpgradesPurchased: number(stats.annexUpgradesPurchased), annexContractsCompleted: number(stats.annexContractsCompleted), annexContractPoints: number(stats.annexContractPoints), sectorDefenseWins: number(stats.sectorDefenseWins), sectorsControlled: number(stats.sectorsControlled), sectorControlPoints: number(stats.sectorControlPoints) };
   });
-  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked, sectorObjectivesCompleted, sectorDefenseWins, sectorsControlled, sectorControlPoints }) => `
+  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked, sectorObjectivesCompleted, annexUpgradesPurchased, annexContractsCompleted, annexContractPoints, sectorDefenseWins, sectorsControlled, sectorControlPoints }) => `
     <article class="zombie-modifier-stat">
       <header><strong>${modifier.name}</strong><span>${matches} RUN${matches === 1 ? '' : 'S'}</span></header>
       <div><span>BEST WAVE</span><b>${highestWave}</b></div>
@@ -343,6 +343,9 @@ function zombiesCareerHtml() {
       <div><span>DEFENSE WINS</span><b>${sectorDefenseWins}</b></div>
       <div><span>SECTORS CONTROLLED</span><b>${sectorsControlled}</b></div>
       <div><span>CONTROL POINTS</span><b>${sectorControlPoints.toLocaleString()}</b></div>
+      <div><span>ANNEX UPGRADES</span><b>${annexUpgradesPurchased}</b></div>
+      <div><span>RECOVERY CONTRACTS</span><b>${annexContractsCompleted}</b></div>
+      <div><span>CONTRACT POINTS</span><b>${annexContractPoints.toLocaleString()}</b></div>
     </article>`).join('');
   const runRows = history.map(({ record, timestamp }, index) => {
     const wave = Math.max(1, number(record.wave));
@@ -369,6 +372,9 @@ function zombiesCareerHtml() {
           <div><dt>Relay defense wins</dt><dd>${number(record.sectorDefenseWins)}</dd></div>
           <div><dt>Sectors controlled</dt><dd>${number(record.sectorsControlled)}</dd></div>
           <div><dt>Sector control points</dt><dd>${number(record.sectorControlPoints).toLocaleString()}</dd></div>
+          <div><dt>Annex security upgrades</dt><dd>${number(record.annexUpgradesPurchased)}</dd></div>
+          <div><dt>Recovery contracts completed</dt><dd>${number(record.annexContractsCompleted)}</dd></div>
+          <div><dt>Recovery contract points</dt><dd>${number(record.annexContractPoints).toLocaleString()}</dd></div>
           <div><dt>Match modifier</dt><dd>${String(record.modifierId || 'standard').replaceAll('-', ' ').toUpperCase()}</dd></div>
           ${Array.isArray(record.challenges) ? record.challenges.map(item => `<div><dt>${item.title || 'Challenge'}</dt><dd>${item.completed ? 'COMPLETE' : number(item.progress) + ' / ' + number(item.target)}</dd></div>`).join('') : ''}
         </dl>
