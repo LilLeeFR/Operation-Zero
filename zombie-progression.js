@@ -692,6 +692,10 @@ export const ZOMBIE_CAREER_MILESTONES = Object.freeze([
   { id: 'zombie-boss-five', name: 'WARDEN HUNTER', description: 'Defeat five Warden bosses.', xp: 1200, test: totals => totals.bossesDefeated >= 5 },
   { id: 'zombie-quartermaster', name: 'FULLY ARMED', description: 'Purchase 10 wall weapons across all runs.', xp: 350, test: totals => totals.weaponsPurchased >= 10 },
   { id: 'zombie-engineer', name: 'BARRICADE ENGINEER', description: 'Repair 25 barricade boards across all runs.', xp: 350, test: totals => totals.barricadesRepaired >= 25 },
+  { id: 'zombie-annex-first-command', name: 'ANNEX COMMANDER', description: 'Complete your first Annex tactical operation.', xp: 800, cosmeticId: 'annex-command-patch', test: totals => totals.annexTacticalOperationsCompleted >= 1 },
+  { id: 'zombie-annex-surge-veteran', name: 'VENT WARDEN', description: 'Contain five surges and clear five Annex formations.', xp: 1200, cosmeticId: 'vent-warden-emblem', test: totals => totals.annexSurgesCompleted >= 5 && totals.annexFormationsCleared >= 5 },
+  { id: 'zombie-annex-operation-master', name: 'ANNEX STRATEGIST', description: 'Complete five tactical operations and five event contracts.', xp: 2000, cosmeticId: 'annex-strategist-crest', test: totals => totals.annexTacticalOperationsCompleted >= 5 && totals.annexEventContractsCompleted >= 5 },
+  { id: 'zombie-annex-campaign-elite', name: 'QUARANTINE LEGEND', description: 'Complete ten tactical operations, ten surges and ten adaptive challenges.', xp: 3000, cosmeticId: 'quarantine-legend-banner', test: totals => totals.annexTacticalOperationsCompleted >= 10 && totals.annexSurgesCompleted >= 10 && totals.annexAdaptiveChallengesCompleted >= 10 },
 ]);
 
 export function getZombieCareerMilestones(save) {
@@ -703,10 +707,12 @@ function awardZombieCareerMilestones(save) {
   const totals = save.profile.zombieCareerTotals;
   const unlocked = new Set(Array.isArray(save.zombieCareerMilestones) ? save.zombieCareerMilestones : []);
   const newlyUnlocked = [];
+  save.profile.zombieAnnexCampaignCosmetics = Array.isArray(save.profile.zombieAnnexCampaignCosmetics) ? [...new Set(save.profile.zombieAnnexCampaignCosmetics.filter(id => typeof id === 'string'))] : [];
   for (const milestone of ZOMBIE_CAREER_MILESTONES) {
     if (unlocked.has(milestone.id) || !milestone.test(totals)) continue;
     unlocked.add(milestone.id);
-    newlyUnlocked.push({ id: milestone.id, name: milestone.name, description: milestone.description, xp: milestone.xp });
+    if (milestone.cosmeticId && !save.profile.zombieAnnexCampaignCosmetics.includes(milestone.cosmeticId)) save.profile.zombieAnnexCampaignCosmetics.push(milestone.cosmeticId);
+    newlyUnlocked.push({ id: milestone.id, name: milestone.name, description: milestone.description, xp: milestone.xp, cosmeticId: milestone.cosmeticId || null });
   }
   save.zombieCareerMilestones = [...unlocked];
   return newlyUnlocked;
