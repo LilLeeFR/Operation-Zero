@@ -46,3 +46,24 @@ test('replay playback controls have associated labels and dialog focus semantics
   assert.match(html, /aria-labelledby="replay-viewer-title"/);
   assert.match(html, /aria-describedby="replay-viewer-summary"/);
 });
+
+
+test('settings provide polite confirmation after audio, graphics and accessibility slider changes', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /control\.input\?\.addEventListener\('change', \(\) => toast\(control\.name\.toUpperCase\(\) \+ ' VOLUME: '/);
+  assert.match(menu, /hudScale\?\.addEventListener\('change', \(\) => toast\('HUD SCALE: '/);
+  assert.match(menu, /weatherIntensity\?\.addEventListener\('change', \(\) => toast\('WEATHER INTENSITY: '/);
+  assert.match(menu, /input\.addEventListener\('change', \(\) => toast\(name === 'textScale'/);
+  assert.match(menu, /role="status" aria-live="polite"/);
+});
+
+test('controller, mute and accessibility toggles confirm committed setting values', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /CONTROLLER SENSITIVITY: '/);
+  assert.match(menu, /CONTROLLER DEAD ZONE: '/);
+  assert.match(menu, /CONTROLLER VIBRATION: '/);
+  assert.match(menu, /INVERT CONTROLLER Y: '/);
+  assert.match(menu, /AUDIO MUTE: '/);
+  assert.match(menu, /HIGH CONTRAST/);
+  assert.match(menu, /REDUCED CAMERA MOTION/);
+});
