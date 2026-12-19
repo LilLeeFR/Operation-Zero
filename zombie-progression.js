@@ -266,6 +266,7 @@ export function recordZombieMatch(save, result = {}) {
     challengeXP: number(result.challengeXP),
     secretsFound: number(result.secretsFound),
     secretPointsEarned: number(result.secretPointsEarned),
+    sectorsUnlocked: number(result.sectorsUnlocked),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
     challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
   };
@@ -285,6 +286,7 @@ export function recordZombieMatch(save, result = {}) {
   stats.bossesDefeated = number(stats.bossesDefeated) + record.bossesDefeated;
   stats.secretsFound = number(stats.secretsFound) + record.secretsFound;
   stats.secretPointsEarned = number(stats.secretPointsEarned) + record.secretPointsEarned;
+  stats.sectorsUnlocked = number(stats.sectorsUnlocked) + record.sectorsUnlocked;
   save.profile.zombieModifierStats[record.modifierId] = stats;
   save.zombieMatchHistory.push(record);
   if (save.zombieMatchHistory.length > 20) save.zombieMatchHistory.splice(0, save.zombieMatchHistory.length - 20);
