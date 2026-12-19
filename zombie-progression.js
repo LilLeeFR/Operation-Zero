@@ -16,10 +16,15 @@ export const ZOMBIE_BARRICADES = Object.freeze([
   Object.freeze({ id: 'south-window', name: 'SOUTH WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: 0, z: 27 }) }),
 ]);
 
+export const ZOMBIE_MAP_SECTORS = Object.freeze([
+  Object.freeze({ id: 'records-annex', name: 'RECORDS ANNEX', routeId: 'north-gate', description: 'A sealed archive sector beyond the Research Wing gate.', position: Object.freeze({ x: 0, z: -26.5 }) }),
+]);
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
   Object.freeze({ id: 'evacuation-ledger', name: 'EVACUATION LEDGER', clue: 'An evacuation ledger abandoned near the south-east service lane.', position: Object.freeze({ x: 24, z: 24 }), reward: 1000 }),
+  Object.freeze({ id: 'annex-black-ledger', name: 'ANNEX BLACK LEDGER', clue: 'A classified ledger is stored inside the locked Records Annex.', position: Object.freeze({ x: 0, z: -27 }), reward: 1500, routeId: 'north-gate' }),
 ]);
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -115,7 +120,7 @@ export class ZombieProgressionSystem {
       { ...this.ammoStation, type: 'ammo' },
       ...this.routeGates.filter(item => !this.unlockedDoors.has(item.id)).map(item => ({ ...item, type: 'route', cost: item.cost })),
       ...this.barricadeDefinitions.filter(item => (this.barricadeBoards.get(item.id) || 0) < item.maxBoards).map(item => ({ ...item, type: 'barricade', cost: item.costPerBoard, boards: this.barricadeBoards.get(item.id) || 0, maxBoards: item.maxBoards })),
-      ...this.mapSecrets.filter(item => !this.collectedSecrets.has(item.id)).map(item => ({ ...item, type: 'secret', cost: 0 })),
+      ...this.mapSecrets.filter(item => !this.collectedSecrets.has(item.id) && (!item.routeId || this.unlockedDoors.has(item.routeId))).map(item => ({ ...item, type: 'secret', cost: 0 })),
     ];
     let nearest = null;
     for (const item of candidates) {
