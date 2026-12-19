@@ -6,8 +6,9 @@
 - Stage 56 verification: GitHub Actions run [50516908714](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50516908714), Node.js 20 syntax validation and 239/239 automated tests passed.
 - Stage 57 verification: GitHub Actions run [50517239259](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517239259), Node.js 20 syntax validation and 244/244 automated tests passed.
 - Stage 58 verification: GitHub Actions run [50517534908](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517534908), Node.js 20 syntax validation and 249/249 automated tests passed.
+- Stage 59 verification: GitHub Actions run [50518027796](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518027796), Node.js 20 syntax validation and 260/260 automated tests passed.
 - Stage 59 verification: GitHub Actions run [50518003483](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518003483), Node.js 20 syntax validation and 260/260 automated tests passed. Focus traversal filters hidden/disabled controls, generated controls receive fallback accessible names, text editing retains arrow-key behavior, range controls are bounded, Xbox controls can activate common input types, and reduced-motion-aware focus styling is applied.
-- Stage 59 is next: accessible menu and keyboard/controller navigation audit across main menu, settings, customization, loadouts, Zombies Career, Replay Library and Game Code.
+- Stage 60 is next: gameplay/training accessibility and input consistency, including contextual prompts, live interaction status and safe controller disconnect/reconnect behavior.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Color-vision filters are approximations and have not been validated with users. Full WCAG/screen-reader, keyboard-only, physical controller, mobile/tablet and representative-device QA remain outstanding.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
