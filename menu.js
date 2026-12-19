@@ -406,6 +406,7 @@ function zombiesCareerHtml() {
           <div><dt>Challenges completed</dt><dd>${number(record.challengesCompleted)}</dd></div>
           <div><dt>Challenge XP earned</dt><dd>${number(record.challengeXP)}</dd></div>
           <div><dt>Career XP awarded</dt><dd>${number(record.xpEarned).toLocaleString()}</dd></div>
+          <div><dt>Annex chapters unlocked</dt><dd>${Array.isArray(record.newChapters) && record.newChapters.length ? record.newChapters.map(item => item.title).join(' · ') : 'None this run'}</dd></div>
           <div><dt>Hidden secrets recovered</dt><dd>${number(record.secretsFound)}</dd></div>
           <div><dt>Secret bonus points</dt><dd>${number(record.secretPointsEarned).toLocaleString()}</dd></div>
           <div><dt>New sectors opened</dt><dd>${number(record.sectorsUnlocked)}</dd></div>
