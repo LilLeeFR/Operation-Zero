@@ -2056,6 +2056,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function setMatchResultDetails(entries) {
+    $('match-result-announcement').textContent = '';
     const list = $('ffa-result-details');
     if (!list) return;
     const fragment = document.createDocumentFragment();
@@ -3327,10 +3328,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); announceReplayStatus('Replay speed set to ' + replayPlayback.speed + ' times.'); } });
   $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = event.target.value; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay camera: ' + event.target.options[event.target.selectedIndex].text + '.'); } });
   controller.on('navigate', delta => { if (replayPlayback) seekReplay(replayPlayback.elapsedMs + delta * 5000, true); });
-  controller.on('buttonpress', ({ action }) => { if (!replayPlayback) return; if (replayPlayback.cinematic) { if (action === 'jump' || action === 'crouch') finishMatchEndCinematic(); return; } if (action === 'jump') toggleReplayPlayback(); if (action === 'crouch') returnToMenu(); });
+  controller.on('buttonpress', ({ action }) => { if (!replayPlayback) return; if (replayPlayback.cinematic) { if (action === 'jump' || action === 'crouch') finishMatchEndCinematic(true); return; } if (action === 'jump') toggleReplayPlayback(); if (action === 'crouch') returnToMenu(); });
   addEventListener('keydown', event => {
     if (!replayPlayback) return;
-    if (replayPlayback.cinematic) { if (event.key === 'Escape' || event.code === 'Space' || event.key === 'Enter') { event.preventDefault(); finishMatchEndCinematic(); } return; }
+    if (replayPlayback.cinematic) { if (event.key === 'Escape' || event.code === 'Space' || event.key === 'Enter') { event.preventDefault(); finishMatchEndCinematic(true); } return; }
     if (event.key === 'Escape') { event.preventDefault(); returnToMenu(); return; }
     if (event.target?.closest?.('input,select,button')) return;
     if (event.code === 'Space') { event.preventDefault(); toggleReplayPlayback(); }
