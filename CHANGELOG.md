@@ -398,3 +398,9 @@
 - Tightened connector definition and update validation; malformed IDs, costs, points and flags are rejected without mutating graph state.
 - Graph revision now reflects travel-cost, direction and connector-kind changes, ensuring traversal plans re-evaluate when routing behavior changes.
 - Added immutability and mutation regression coverage. CI passed 538/538 automated tests.
+
+## Unreleased — Stage 95 connector recovery diagnostics
+
+- Added explicit blocked reasons for connector adapter failures, blocked results, invalid statuses and unavailable routes.
+- Added safe replan/recovery coverage for blocked physical connectors, preserving actor ownership and avoiding unsafe adapter detachment.
+- GitHub Actions passed syntax validation and 540/540 automated tests.
