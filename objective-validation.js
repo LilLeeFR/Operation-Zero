@@ -18,11 +18,16 @@ export function isFiniteObjectiveVector(position) {
 
 export function normalizeEliminationTag(team, position) {
   if ((team !== 'blue' && team !== 'red') || !position || typeof position !== 'object') return null;
-  const x = safeNumber(position.x);
-  const y = position.y === undefined || position.y === null ? 0.08 : safeNumber(position.y);
-  const z = safeNumber(position.z);
-  if (![x, y, z].every(Number.isFinite)) return null;
-  return { team, position: { x, y, z } };
+  try {
+    const x = safeNumber(position.x);
+    const rawY = position.y;
+    const y = rawY === undefined || rawY === null ? 0.08 : safeNumber(rawY);
+    const z = safeNumber(position.z);
+    if (![x, y, z].every(Number.isFinite)) return null;
+    return { team, position: { x, y, z } };
+  } catch {
+    return null;
+  }
 }
 
 export function normalizeObjectiveAgents(agents) {
@@ -56,15 +61,20 @@ export function normalizeObjectiveZones(zones, options = {}) {
   const ids = new Set();
   const normalized = [];
   for (const zone of zones) {
-    if (!zone || typeof zone !== 'object' || Array.isArray(zone)) return null;
-    const id = typeof zone.id === 'string' ? zone.id.trim().slice(0, 24) : '';
-    let x, z;
-    try { x = Number(zone.x); z = Number(zone.z); } catch { return null; }
-    if (!id || ids.has(id) || !Number.isFinite(x) || !Number.isFinite(z)) return null;
-    ids.add(id);
-    const name = typeof zone.name === 'string' && zone.name.trim()
-      ? zone.name.trim().slice(0, 48) : id;
-    normalized.push({ id, name, x, z });
+    try {
+      if (!zone || typeof zone !== 'object' || Array.isArray(zone)) return null;
+      const id = typeof zone.id === 'string' ? zone.id.trim().slice(0, 24) : '';
+      const x = safeNumber(zone.x);
+      const z = safeNumber(zone.z);
+      if (!id || ids.has(id) || !Number.isFinite(x) || !Number.isFinite(z)) return null;
+      ids.add(id);
+      const rawName = zone.name;
+      const name = typeof rawName === 'string' && rawName.trim()
+        ? rawName.trim().slice(0, 48) : id;
+      normalized.push({ id, name, x, z });
+    } catch {
+      return null;
+    }
   }
   return normalized;
 }

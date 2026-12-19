@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeObjectiveZones, normalizeObjectiveDeltaSeconds, normalizeObjectiveDuration } from '../objective-validation.js';
-import { ObjectiveModeSystem, MAX_OBJECTIVE_TAGS } from '../objective-modes.js';
+import { normalizeEliminationTag, normalizeObjectiveAgents, normalizeObjectiveScore, normalizeObjectiveZones, normalizeObjectiveDeltaSeconds, normalizeObjectiveDuration } from '../objective-validation.js';
+import { OBJECTIVE_DEFINITIONS, ObjectiveModeSystem, MAX_OBJECTIVE_TAGS } from '../objective-modes.js';
 
 test('objective zone overrides require unique IDs and finite coordinates', () => {
   assert.deepEqual(normalizeObjectiveZones([{ id: 'A', x: 1, z: 2 }]), [{ id: 'A', name: 'A', x: 1, z: 2 }]);
@@ -204,4 +204,11 @@ test('objective event reason is bounded and defaults safely for non-string value
   const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: value => { if (value.type === 'score') event = value; } });
   mode.addScore('blue', 1, 'R'.repeat(1000));
   assert.equal(event.reason.length, 48);
+});
+
+test('objective tag and zone normalization rejects throwing property accessors', () => {
+  const badPosition = Object.defineProperty({}, 'x', { get() { throw new Error('bad coordinate'); } });
+  const badZone = Object.defineProperty({ id: 'A', z: 0 }, 'x', { get() { throw new Error('bad zone'); } });
+  assert.equal(normalizeEliminationTag('blue', badPosition), null);
+  assert.equal(normalizeObjectiveZones([badZone]), null);
 });
