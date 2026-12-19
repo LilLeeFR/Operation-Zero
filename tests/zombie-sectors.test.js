@@ -44,7 +44,7 @@ test('the live arena builds and reveals the annex only when its route opens', ()
   const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
   assert.match(range, /ZOMBIE_MAP_SECTORS/);
   assert.match(range, /zombieSectorObjects\.set/);
-  assert.match(range, /sector\.routeId === id/);
+  assert.match(range, /entry\.routeId === id/);
   assert.match(range, /object\.visible = true/);
   assert.match(range, /sectorsUnlocked: ZOMBIE_MAP_SECTORS/);
   assert.match(menu, /SECTORS OPENED/);
