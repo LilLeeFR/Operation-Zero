@@ -48,6 +48,7 @@ test('map discovery terminals, contextual prompts and input paths are integrated
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   const saves = fs.readFileSync(new URL('../saves.js', import.meta.url), 'utf8');
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
   assert.match(range, /new MapDiscoverySystem\(activeMap\.id, loadSave\(\)\.profile\.mapIntelFound\)/);
   assert.match(range, /buildMapDiscoveryConsole\(\)/);
   assert.match(range, /collectMapDiscovery\(nearestMapDiscovery\.id\)/);
@@ -59,6 +60,9 @@ test('map discovery terminals, contextual prompts and input paths are integrated
   assert.ok(range.indexOf('if (!writeSave(save))', collectStart) < range.indexOf('mapDiscoverySystem.collect(id)', collectStart));
   assert.match(saves, /normalizeMapDiscoveries\(data\.profile\.mapIntelFound\)/);
   assert.match(html, /id="map-intel-interaction"/);
+  assert.match(menu, /getMapDiscoveries\(\)/);
+  assert.match(menu, /MAP INTEL ARCHIVE/);
+  assert.match(menu, /mapIntel\.length/);
 });
 
 test('legacy profile saves initialize and persist a validated map intel collection', () => {
