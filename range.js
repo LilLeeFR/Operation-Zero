@@ -348,14 +348,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       rebuildAINavigationForMapAccess();
     }
     if (animate && result.changed) {
-      floodgateGateAnimation = {
+      mapAccessAnimation = {
         from: currentY,
         to: open ? mapAccessVisual.openY : mapAccessVisual.closedY,
         elapsed: 0,
         duration: 0.85,
       };
     } else {
-      floodgateGateAnimation = null;
+      mapAccessAnimation = null;
       mapAccessVisual.panel.position.y = open ? mapAccessVisual.openY : mapAccessVisual.closedY;
       mapAccessVisual.panel.updateMatrixWorld(true);
     }
