@@ -334,9 +334,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         effect.light.intensity = active ? 1.25 : 0.12;
       }
     }
-    environmentLamp.color.setHex(active ? color : 0x657276);
-    environmentLamp.emissive.setHex(active ? color : 0x162326);
-    environmentLamp.emissiveIntensity = active ? 2.1 : 0.18;
   }
 
   function resetMapControl() {
@@ -559,7 +556,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     world.colliders.length = 0;
     activeFloorMaterial?.dispose();
     activeMap = getMapDefinition(mapId);
-    environmentLamp.color.setHex(0xffbd78); environmentLamp.emissive.setHex(0xff8736); environmentLamp.emissiveIntensity = 0.18;
     mapDiscoverySystem = includeMapIntel ? new MapDiscoverySystem(activeMap.id, loadSave().profile.mapIntelFound) : null;
     mapControlSystem = includeMapIntel ? new MapControlSystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
