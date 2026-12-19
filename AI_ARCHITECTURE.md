@@ -36,3 +36,11 @@ Stage 6 establishes reusable AI foundations only. It does not add live opponents
 - `selectEnemyTarget(agent, candidates, canSee, maxDistance)` selects the nearest visible opponent within range.
 - It excludes the acting agent and any candidate carrying the same team identifier.
 - FFA continues to work by assigning each rival a unique team identifier; Team Deathmatch uses shared BLUE/RED identifiers to prevent friendly targeting.
+
+
+## Stage 76 — multi-event combat damage attribution
+- `combat-attribution.js` maintains a bounded, match-scoped ledger per target. Each contribution records actor identity, accumulated damage, hit count, headshot count, most recent weapon identifier and last-hit time.
+- Contributions expire after a 12-second window. The ledger is bounded to eight contributors per target and is cleared when a new standard combat match begins; resolving an elimination consumes that target's ledger exactly once.
+- The elimination resolver identifies the credited actor, qualifying assists (20 or more contribution damage), per-actor damage summaries and total recent damage. It does not alter health, scoring or mode rules.
+- Standard player weapon hits, AI damage and player area-equipment damage feed the ledger. Assist announcements are shown in the combat feed and attribution metadata is attached to the recorded replay elimination event.
+- Automated tests cover multi-hit/headshot aggregation, assist threshold, expired contributions, malformed/self damage, contributor bounds, reset and live range/replay wiring. Real rendered combat and replay playback remain part of Stage 22 runtime QA.
