@@ -104,7 +104,8 @@ function cleanReplayCandidates(value) {
 export function normalizeReplayHistory(value) {
   const records = cleanReplayCandidates(value);
   const pinned = records.filter(record => record.pinned).slice(-REPLAY_LIMITS.maxRecords);
-  const unpinned = records.filter(record => !record.pinned).slice(-Math.max(0, REPLAY_LIMITS.maxRecords - pinned.length));
+  const unpinnedLimit = Math.max(0, REPLAY_LIMITS.maxRecords - pinned.length);
+  const unpinned = unpinnedLimit ? records.filter(record => !record.pinned).slice(-unpinnedLimit) : [];
   const keep = new Set([...pinned, ...unpinned].map(record => record.id));
   const retained = records.filter(record => keep.has(record.id));
   while (retained.length > 1 && JSON.stringify(retained).length > REPLAY_LIMITS.maxStoredBytes) {
