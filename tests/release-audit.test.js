@@ -81,6 +81,7 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
   const requiredExportFiles = [
     'renderer-runtime.js',
     'tests/renderer-runtime.test.js',
+    'RENDERER_RUNTIME_STATUS.md',
     'ai-settings.js',
     'keyboard-settings.js',
     'tests/keyboard-settings.test.js',
