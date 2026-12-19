@@ -94,3 +94,6 @@ Stage 59 improves accessible menu selection semantics, panel focus order, dynami
 
 
 Stage 60 extends accessible controls and status feedback into gameplay and training. Keyboard/Xbox prompts update when the active input device changes, disconnect/reconnect events are announced, lost input is cleared, and accessible text/contrast/motion settings apply to live overlays.
+
+
+Game Information includes a local release-diagnostics panel. These checks report browser capabilities and distinguish automated probes from physical-device and screen-reader review; they do not constitute release certification.
