@@ -491,6 +491,25 @@ function replayDuration(milliseconds) {
   return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
 }
 
+function applyReplayLibraryFilter() {
+  const records = $('replay-library-records');
+  if (!records) return;
+  const cards = [...records.querySelectorAll('[data-replay-card]')];
+  const query = ($('replay-search')?.value || '').trim().toLowerCase();
+  const mode = $('replay-mode-filter')?.value || 'all';
+  let visible = 0;
+  for (const card of cards) {
+    const matchesMode = mode === 'all' || card.dataset.replayMode === mode;
+    const matchesSearch = !query || (card.dataset.replaySearch || '').includes(query);
+    card.hidden = !(matchesMode && matchesSearch);
+    if (!card.hidden) visible++;
+  }
+  const empty = $('replay-filter-empty');
+  if (empty) empty.hidden = cards.length === 0 || visible > 0;
+  const status = $('replay-filter-status');
+  if (status) status.textContent = !cards.length ? '' : visible ? 'Showing ' + visible + ' of ' + cards.length + ' saved replays.' : 'No saved replays match these filters.';
+}
+
 function replayLibraryHtml() {
   const save = loadSave();
   const replays = Array.isArray(save.replayHistory) ? save.replayHistory : [];
@@ -499,15 +518,33 @@ function replayLibraryHtml() {
   const storageBytes = report.bytes;
   const cards = [...replays].reverse().map(record => {
     const id = escapeReplayText(record.id);
+    const modeId = escapeReplayText(String(record.mode || 'unknown').toLowerCase());
     const mode = escapeReplayText((record.mode || 'unknown').replaceAll('-', ' ').toUpperCase());
     const map = escapeReplayText((record.mapId || 'unknown').replaceAll('-', ' ').toUpperCase());
-    const date = record.startedAt && Number.isFinite(Date.parse(record.startedAt)) ? new Date(record.startedAt).toLocaleString() : 'DATE UNAVAILABLE';
+    const date = escapeReplayText(record.startedAt && Number.isFinite(Date.parse(record.startedAt)) ? new Date(record.startedAt).toLocaleString() : 'DATE UNAVAILABLE');
     const result = escapeReplayText(record.result?.outcome || 'RECORDED');
     const stats = [record.result?.kills != null ? 'KILLS ' + record.result.kills : '', record.result?.deaths != null ? 'DEATHS ' + record.result.deaths : ''].filter(Boolean).join(' · ');
-    return '<article class="replay-library-card"><div class="replay-library-meta"><span>' + mode + '</span><span>' + map + '</span><span>' + date + '</span>' + (record.pinned ? '<span>PINNED</span>' : '') + '</div><h3>' + mode + ' · ' + map + '</h3><p>' + replayDuration(record.durationMs) + ' · ' + (record.events?.length || 0) + ' EVENTS · ' + (record.samples?.length || 0) + ' SAMPLES · ' + result + (stats ? ' · ' + escapeReplayText(stats) : '') + '</p><small>' + (record.truncated ? 'LATEST 150-SECOND WINDOW' : 'RECORDED MATCH') + '</small><div class="replay-library-actions"><button type="button" class="btn" data-replay-play="' + id + '">PLAY REPLAY</button><button type="button" class="remap-btn" data-replay-pin="' + id + '">' + (record.pinned ? 'UNPIN' : 'PIN') + '</button><button type="button" class="remap-btn" data-replay-delete="' + id + '">DELETE</button></div></article>';
+    const search = escapeReplayText([mode, map, date, result, stats].join(' ').toLowerCase());
+    const pinLabel = record.pinned ? 'UNPIN' : 'PIN';
+    return '<article class="replay-library-card" role="listitem" data-replay-card data-replay-mode="' + modeId + '" data-replay-search="' + search + '" aria-label="Saved replay ' + mode + ' on ' + map + ', ' + date + ', ' + result + '">' +
+      '<div class="replay-library-meta"><span>' + mode + '</span><span>' + map + '</span><span>' + date + '</span>' + (record.pinned ? '<span>PINNED</span>' : '') + '</div>' +
+      '<h3>' + mode + ' · ' + map + '</h3><p>' + replayDuration(record.durationMs) + ' · ' + (record.events?.length || 0) + ' EVENTS · ' + (record.samples?.length || 0) + ' SAMPLES · ' + result + (stats ? ' · ' + escapeReplayText(stats) : '') + '</p>' +
+      '<small>' + (record.truncated ? 'LATEST 150-SECOND WINDOW' : 'RECORDED MATCH') + '</small><div class="replay-library-actions">' +
+      '<button type="button" class="btn" data-replay-play="' + id + '" aria-label="Play replay ' + mode + ' on ' + map + '">PLAY REPLAY</button>' +
+      '<button type="button" class="remap-btn" data-replay-pin="' + id + '" aria-label="' + pinLabel + ' replay ' + mode + ' on ' + map + '">' + pinLabel + '</button>' +
+      '<button type="button" class="remap-btn" data-replay-delete="' + id + '" aria-label="Delete replay ' + mode + ' on ' + map + '">DELETE</button></div></article>';
   }).join('');
+  const modeOptions = [...new Set(replays.map(record => String(record.mode || 'unknown').toLowerCase()))].sort().map(mode =>
+    '<option value="' + escapeReplayText(mode) + '">' + escapeReplayText(mode.replaceAll('-', ' ').toUpperCase()) + '</option>'
+  ).join('');
+  const filters = replays.length ? '<div class="replay-library-filters"><label for="replay-search">SEARCH SAVED REPLAYS<input id="replay-search" data-replay-search type="search" autocomplete="off" placeholder="Search mode, map or result"></label><label for="replay-mode-filter">FILTER BY MODE<select id="replay-mode-filter" data-replay-mode-filter><option value="all">ALL MODES</option>' + modeOptions + '</select></label></div>' : '';
   const settingsHtml = '<div class="replay-library-settings"><label>KEEP RECORDS<select data-replay-retention><option value="1"' + (settings.retentionCount === 1 ? ' selected' : '') + '>1</option><option value="2"' + (settings.retentionCount === 2 ? ' selected' : '') + '>2</option><option value="4"' + (settings.retentionCount === 4 ? ' selected' : '') + '>4</option></select></label><label>STORAGE BUDGET<select data-replay-budget><option value="256"' + (settings.maxStorageKB === 256 ? ' selected' : '') + '>256 KB</option><option value="512"' + (settings.maxStorageKB === 512 ? ' selected' : '') + '>512 KB</option><option value="850"' + (settings.maxStorageKB === 850 ? ' selected' : '') + '>850 KB</option></select></label><label class="replay-auto-cleanup"><input type="checkbox" data-replay-auto-cleanup' + (settings.autoCleanup ? ' checked' : '') + '> AUTO CLEANUP</label><button type="button" class="remap-btn" data-replay-preview-cleanup>PREVIEW CLEANUP</button></div>';
-  return '<section class="replay-library"><p class="range-note">' + replays.length + ' / 4 SAVED REPLAYS · ' + Math.round(storageBytes / 1000) + ' / ' + settings.maxStorageKB + ' KB USED · ' + report.pinnedCount + ' PINNED · AUTO CLEANUP ' + (settings.autoCleanup ? 'ON' : 'OFF') + '</p>' + settingsHtml + '<div id="replay-cleanup-preview" aria-live="polite"></div>' + (cards || '<p class="replay-library-empty">NO SAVED MATCH REPLAYS. COMPLETE A MATCH TO CREATE A REPLAY.</p>') + (replays.length ? '<button type="button" class="remap-btn replay-clear-all" data-replay-clear-all>DELETE ALL REPLAYS</button>' : '') + '</section>';
+  return '<section class="replay-library" aria-labelledby="replay-library-title"><h2 id="replay-library-title">REPLAY LIBRARY</h2><p class="range-note" id="replay-library-summary">' + replays.length + ' / 4 SAVED REPLAYS · ' + Math.round(storageBytes / 1000) + ' / ' + settings.maxStorageKB + ' KB USED · ' + report.pinnedCount + ' PINNED · AUTO CLEANUP ' + (settings.autoCleanup ? 'ON' : 'OFF') + '</p>' +
+    settingsHtml + filters + '<div id="replay-cleanup-preview" role="status" aria-live="polite"></div><div id="replay-library-records" role="list" aria-label="Saved match replays">' +
+    (cards || '<p class="replay-library-empty" role="listitem" aria-label="No saved match replays">NO SAVED MATCH REPLAYS. COMPLETE A MATCH TO CREATE A REPLAY.</p>') +
+    '<p id="replay-filter-empty" class="replay-library-empty" role="status" hidden>NO REPLAYS MATCH THE SELECTED FILTERS.</p></div>' +
+    '<p id="replay-filter-status" role="status" aria-live="polite" aria-atomic="true">' + (replays.length ? 'Showing ' + replays.length + ' of ' + replays.length + ' saved replays.' : '') + '</p>' +
+    (replays.length ? '<button type="button" class="remap-btn replay-clear-all" data-replay-clear-all aria-label="Delete all saved replays">DELETE ALL REPLAYS</button>' : '') + '</section>';
 }
 
 const ITEMS = [
