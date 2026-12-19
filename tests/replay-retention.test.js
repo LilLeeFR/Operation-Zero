@@ -112,6 +112,26 @@ test('storage-budget preview never deletes pinned records even when they exceed 
   assert.equal(preview.remainingCount, 2);
 });
 
+
+test('replay storage report uses UTF-8 byte estimates and the same KiB budget as cleanup', () => {
+  const replay = makeReplay('utf8');
+  replay.mapId = 'café-東京';
+  const save = { replaySettings: { retentionCount: 4, maxStorageKB: 256, autoCleanup: true }, replayHistory: [replay] };
+  const report = getReplayStorageReport(save);
+  const expectedBytes = new TextEncoder().encode(JSON.stringify([replay])).length;
+  assert.equal(report.bytes, expectedBytes);
+  assert.equal(report.budgetBytes, 256 * 1024);
+  assert.equal(report.overBudget, expectedBytes > 256 * 1024);
+});
+
+test('cleanup preview reports UTF-8 bytes freed and never selects pinned records', () => {
+  const save = { replaySettings: { retentionCount: 1, maxStorageKB: 850, autoCleanup: true }, replayHistory: [makeReplay('pinned', true), makeReplay('remove-a'), makeReplay('remove-b')] };
+  const preview = previewReplayCleanup(save);
+  assert.equal(preview.removeCount, 2);
+  assert.ok(preview.bytesFreed > 0);
+  assert.equal(preview.afterBytes, new TextEncoder().encode(JSON.stringify([save.replayHistory[0]])).length);
+});
+
 test('save migration and Replay Library expose persistent retention and cleanup controls', () => {
   const saves = fs.readFileSync(new URL('../saves.js', import.meta.url), 'utf8');
   const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
