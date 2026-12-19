@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current stage: Stage 23 release preparation. Baseline commit `b48220f5b19f2a07f866e08cd4179a04ea3760db` passed GitHub Actions run `50431280093`: Node.js 20 syntax validation and 62/62 automated tests. The 45-weapon catalog, six operator identities, individual-file GAME CODE browser, full text export and ZIP export are implemented. Stage 22 external verification gates remain open: GPU-enabled gameplay, physical controller hardware, full assistive-technology behavior and real-device performance. No final release is published.
+- Current stage: Stage 23 release preparation. Latest release-preparation commit `d4bd628e42eb72299fe68708121f97969e40893d` passed GitHub Actions run `50431563178`: Node.js 20 syntax validation and 63/63 automated tests. The 45-weapon catalog, six operator identities, individual-file GAME CODE browser, full text export and ZIP export are implemented. Stage 22 external verification gates remain open: GPU-enabled gameplay, physical controller hardware, full assistive-technology behavior and real-device performance. No final release is published.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 

@@ -157,3 +157,5 @@
 ## 2.1.0 — Stage 23 release preparation
 - Added release-readiness documentation and a CI-gated source archive workflow.
 - No public release, version bump or production deployment is included in this preparation checkpoint.
+
+- Added regression coverage for release workflow CI gating, artifact retention, non-deployment behavior and documented release blockers. Stage 23 CI passed 63/63 tests.

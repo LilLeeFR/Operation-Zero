@@ -3,10 +3,10 @@
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
 - Stage: 23 — Release and deployment preparation.
-- Latest verified baseline before this Stage 23 change: commit `b48220f5b19f2a07f866e08cd4179a04ea3760db`, GitHub Actions run [50431280093](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431280093).
-- Baseline CI: Node.js 20 syntax validation and 62 automated tests passed.
+- Latest Stage 23 source checkpoint: commit `d4bd628e42eb72299fe68708121f97969e40893d`, GitHub Actions run [50431563178](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431563178).
+- CI: Node.js 20 syntax validation and 63 automated tests passed.
 - No public GitHub Release has been created by this work.
-- No new Cloudflare deployment is claimed.
+- Cloudflare currently reports Worker version 213 at 100% traffic, created 2026-12-19T02:25:58Z. Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
 
 ## Release candidate packaging
 The `.github/workflows/release-candidate.yml` workflow is manually triggerable and can also run for a `v*` tag. It first runs the same syntax and automated test suite as normal CI. Only after that succeeds does it create a ZIP of the repository source and upload it as a GitHub Actions artifact.
@@ -37,3 +37,7 @@ This runs repository-wide JavaScript syntax validation and the Node.js test suit
 
 ## Current known limitations
 Cloudflare Browser Rendering previously returned HTTP 429 and instructed waiting 78,594 seconds before retry; no retry was made. Prior Browser Rendering sessions also had WebGL disabled, so they cannot establish real GPU gameplay. Physical hardware, full assistive-technology behavior and representative device performance have not been tested here.
+
+
+## Latest source verification
+GitHub Actions run 50431563178 passed: 63/63 automated tests and Node.js 20 syntax validation. The release candidate packaging job itself has not yet been triggered; no downloadable ZIP artifact is claimed.
