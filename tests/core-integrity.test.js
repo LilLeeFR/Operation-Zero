@@ -76,6 +76,51 @@ test('version 2 save migrates to version 3 without losing profile statistics', (
   assert.equal(JSON.parse(storage.getItem('operation-zero-save')).version, 3);
 });
 
+
+test('valid backup restores a malformed primary save and preserves its source', () => {
+  const backup = { version: 3, profile: { level: 4, xp: 2500, kills: 12 }, unlockedWeapons: ['arc-carbine'], unlockedAttachments: [], weaponLoadouts: {}, equippedWeapon: 'arc-carbine', activeLoadoutId: 'alpha', loadouts: {}, achievements: [] };
+  const raw = '{truncated-primary';
+  const storage = makeStorage({
+    'operation-zero-save': raw,
+    'operation-zero-save-backup': JSON.stringify(backup),
+  });
+  globalThis.localStorage = storage;
+
+  const restored = loadSave();
+  assert.equal(getSaveRecoveryStatus(), 'backup-restored');
+  assert.equal(restored.profile.kills, 12);
+  assert.equal(getSaveRecoveryData(), raw);
+  assert.equal(JSON.parse(storage.getItem('operation-zero-save')).profile.kills, 12);
+});
+
+test('write failure reports false and leaves the primary save untouched', () => {
+  const original = JSON.stringify({ version: 3, profile: { level: 2, xp: 500, kills: 3 } });
+  const storage = {
+    getItem(key) { return key === 'operation-zero-save' ? original : null; },
+    setItem() { throw new Error('simulated quota failure'); },
+  };
+  globalThis.localStorage = storage;
+  const next = { version: 3, profile: { level: 3, xp: 1250, kills: 9 } };
+
+  assert.equal(writeSave(next), false);
+  assert.equal(storage.getItem('operation-zero-save'), original);
+});
+
+test('save loading falls back safely when browser storage is unavailable', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('storage blocked'); } });
+    const save = loadSave();
+    assert.equal(save.version, 3);
+    assert.equal(save.profile.level, 1);
+    assert.equal(getSaveRecoveryStatus(), 'storage-unavailable');
+    assert.equal(writeSave(save), false);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
+
 test('graphics settings normalize, persist and apply supported quality presets', () => {
   const storage = makeStorage();
   assert.equal(loadGraphicsSettings(storage).quality, 'high');
