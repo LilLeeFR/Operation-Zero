@@ -91,3 +91,22 @@ test('audio and accessibility setting changes provide concise status confirmatio
   assert.match(menu, /accessibilityStatus\.textContent = message/);
   assert.match(menu, /getAccessibilitySaveStatus\(\)/);
 });
+
+
+test('replay cleanup requires explicit confirmation and restores focus when cancelled', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /id="replay-cleanup-confirmation"[^>]*role="alertdialog"/);
+  assert.match(menu, /This permanently deletes the unpinned replay record/);
+  assert.match(menu, /data-replay-cleanup-confirm/);
+  assert.match(menu, /data-replay-cleanup-cancel/);
+  assert.match(menu, /preview\.removeCount\) \{ \\$\('replay-cleanup-preview'\)/);
+  assert.match(menu, /cleanupCancel/);
+  assert.match(menu, /\(apply \|\| preview \|\| \\$\('replay-cleanup-preview'\)\)\?\.focus/);
+});
+
+test('Replay Library exposes an explicitly labelled estimated storage value', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /aria-label="Replay storage usage estimate and saved record count"/);
+  assert.match(menu, /KiB ESTIMATED/);
+  assert.match(menu, /Math\.round\(storageBytes \/ 1024\)/);
+});
