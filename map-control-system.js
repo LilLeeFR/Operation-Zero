@@ -41,6 +41,11 @@ export class MapControlSystem {
     return { ...this.control, active: this.active, action: this.active ? 'activated' : 'deactivated' };
   }
 
+  reset() {
+    this.active = false;
+    return this.snapshot();
+  }
+
   snapshot() {
     return { mapId: this.mapId, controlId: this.control?.id || null, active: this.active };
   }
