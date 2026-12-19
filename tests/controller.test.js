@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readGamepads } from '../controller.js';
+import { GamepadController, readGamepads } from '../controller.js';
 
 test('Gamepad API reads connected devices without exposing sparse entries', () => {
   const first = { index: 0, connected: true };
@@ -21,4 +21,31 @@ test('Gamepad API access failures return an empty poll result and remain recover
   available = true;
   assert.equal(readGamepads(source)[0].index, 0);
   assert.deepEqual(readGamepads(null), []);
+});
+
+test('controller polling refreshes a replacement device that reuses the same index', () => {
+  const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  let currentPad = { index: 0, id: 'Xbox One Controller', connected: true, axes: [], buttons: [] };
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { getGamepads: () => [currentPad] } });
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 1 });
+  try {
+    const controller = new GamepadController();
+    controller.running = true;
+    const connections = [];
+    controller.on('connection', event => connections.push(event.id));
+    controller.poll();
+    assert.match(controller.getStatus(), /Xbox One Controller/);
+
+    currentPad = { index: 0, id: 'Xbox Series Controller', connected: true, axes: [], buttons: [] };
+    controller.poll();
+    assert.match(controller.getStatus(), /Xbox Series Controller/);
+    assert.deepEqual(connections, ['Xbox One Controller', 'Xbox Series Controller']);
+    controller.running = false;
+  } finally {
+    if (previousNavigator) Object.defineProperty(globalThis, 'navigator', previousNavigator);
+    else delete globalThis.navigator;
+    if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf);
+    else delete globalThis.requestAnimationFrame;
+  }
 });
