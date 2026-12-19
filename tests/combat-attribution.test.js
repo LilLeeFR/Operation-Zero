@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { DamageAttributionLedger, DAMAGE_ASSIST_MINIMUM, DAMAGE_ATTRIBUTION_WINDOW_MS } from '../combat-attribution.js';
 
 function clock() { let now = 1000; return { now: () => now, advance: ms => { now += ms; } }; }
@@ -58,4 +59,13 @@ test('contributor count is bounded and reset clears match attribution', () => {
   assert.equal(ledger.snapshot()[0].contributors.length, 2);
   ledger.reset();
   assert.deepEqual(ledger.snapshot(), []);
+});
+
+test('combat attribution is connected to live match damage and replay elimination events', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(source, /combatAttribution\.recordDamage\(hit\.object\.userData\.enemyId, 'player'/);
+  assert.match(source, /combatAttribution\.recordDamage\(target\.id, id, botDamage/);
+  assert.match(source, /combatAttribution\.recordDamage\(id, 'player', damage, \{ weaponId: 'equipment-area' \}\)/);
+  assert.match(source, /attribution\.assists\.length/);
+  assert.match(source, /replayRecorder\.event\('elimination', \{ actorId: attackerId, targetId: id, team: defeatedTeam, attribution \}\)/);
 });
