@@ -69,3 +69,7 @@ The Records Annex now contains an operation board unlocked after the Archive War
 - Containment Hold: 1.5 hold-duration multiplier, 1.15 multiplier for other objectives and 1.25 reward multiplier.
 
 Elite-cycle scaling is applied before the selected variant multiplier. Completed variant counts are stored in each Zombies match record, per-match-modifier career stats and lifetime career totals. The board is keyboard and controller accessible and pauses match simulation while open. Verification: 128/128 automated tests passed in GitHub Actions run 50441220554.
+
+
+## Multi-phase Annex operation chain — Stage 40
+The operation board can launch the Containment Recovery Sequence. Its three phases require both Annex security upgrades, one completed eight-hostile recovery contract, and a scaled Annex hostile sweep. Each phase pays points; the full sequence adds a completion bonus. Repeat operations increase hostile requirements and rewards, while the permanent two-upgrade phase remains fixed so it can be completed again. The live range advances phases from actual upgrade purchases, recovery-contract completions and Annex eliminations. Chain starts, completions, points and per-variant totals persist in match history, modifier career stats and lifetime career totals. Verification: 132/132 automated tests passed in GitHub Actions run 50441499657.
