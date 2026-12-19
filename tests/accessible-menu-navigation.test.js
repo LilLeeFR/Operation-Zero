@@ -53,3 +53,10 @@ test('main menu and panel navigation prompts identify the current stage', () => 
   assert.match(menu, /element\.setAttribute\('aria-label', fallback/);
   assert.match(menu, /reducedMotionRequested\(\) \? 'auto' : 'smooth'/);
 });
+
+test('menu keyboard navigation prevents arrow and Enter defaults while selecting sections', () => {
+  const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
+  assert.match(menu, /if \(\['ArrowDown', 's', 'S'\]\.includes\(event\.key\)\) \{\s*event\.preventDefault\(\)/);
+  assert.match(menu, /if \(\['ArrowUp', 'w', 'W'\]\.includes\(event\.key\)\) \{\s*event\.preventDefault\(\)/);
+  assert.match(menu, /if \(event\.key === 'Enter'\) \{\s*event\.preventDefault\(\)\s*select\(index\)/);
+});
