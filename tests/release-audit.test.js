@@ -191,5 +191,5 @@ test('Stage 23 release packaging is verification-gated and does not deploy or pu
   assert.ok(readiness.includes('Physical Xbox controller'));
   assert.ok(readiness.includes('Screen-reader'));
   assert.ok(readiness.includes('Real-device performance'));
-  assert.ok(readme.includes('Stage 23 release preparation'));
+  assert.ok(readme.includes('Stage 23 adds a manually triggered release-candidate packaging workflow'));
 });
