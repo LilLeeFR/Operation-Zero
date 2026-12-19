@@ -651,6 +651,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return isOnLiftPlatform(mapLiftSystem?.lift, position, 0.08);
   }
 
+  function resetMapLiftTraversal({ resetLift = true, syncVisual = false } = {}) {
+    const liftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
+    aiConnectorSequencer.reset();
+    aiLiftCoordinator.reset(liftAgent);
+    if (resetLift) mapLiftSystem?.reset();
+    if (syncVisual && mapLiftSystem?.lift) applyMapLiftVisualState(mapLiftSystem.currentY);
+  }
+
   function updateMapLift(dt) {
     if (!mapLiftSystem?.lift || replayPlayback || !mapLiftVisual) return;
     const lift = mapLiftSystem.lift;
@@ -687,8 +695,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!mapLiftSystem?.lift || !mapLiftVisual || replayPlayback || !matchActive) return;
     let enemy = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId) : null;
     if (aiLiftCoordinator.agentId && !enemy) {
-      aiConnectorSequencer.reset();
-      aiLiftCoordinator.reset();
+      resetMapLiftTraversal({ resetLift: false });
       return;
     }
     if (!aiLiftCoordinator.agentId) {
@@ -830,9 +837,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function resetMapControl() {
-    const liftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
-    aiConnectorSequencer.reset();
-    aiLiftCoordinator.reset(liftAgent);
+    resetMapLiftTraversal({ syncVisual: true });
     if (!mapControlSystem) return;
     mapControlSystem.reset();
     applyMapControlVisualState(false);
@@ -841,8 +846,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateHarborCrane(0);
     mapMachinerySystem?.reset();
     applyMapMachineryVisualState(false, 0);
-    mapLiftSystem?.reset();
-    if (mapLiftSystem?.lift) applyMapLiftVisualState(mapLiftSystem.currentY, false);
     nearestMapLift = null;
     resetRelayTerminal();
     nearestMapControl = null;
@@ -1078,10 +1081,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
-    const previousLiftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
-    aiConnectorSequencer.reset();
-    aiLiftCoordinator.reset(previousLiftAgent);
-    mapLiftSystem?.reset();
+    resetMapLiftTraversal();
     clearWeatherVisuals();
     for (const object of mapObjects) { scene.remove(object); object.traverse?.(child => child.geometry?.dispose()); }
     for (const texture of mapOwnedTextures) texture.dispose?.();
