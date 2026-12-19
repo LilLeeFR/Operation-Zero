@@ -291,3 +291,28 @@ test('Foundry AI completes a full round trip through its own lift and upper land
   assert.equal(coordinator.navigation, null);
   assert.equal(coordinator.previousAgentState, null);
 });
+
+test('coordinator startup rejects invalid actor positions and failed goal assignment atomically', () => {
+  const lift = new MapLiftSystem('blacksite');
+  const coordinator = new AILiftCoordinator();
+  const invalidAgent = makeAgent();
+  let invalidGoalCalls = 0;
+  invalidAgent.position.x = NaN;
+  invalidAgent.setExternalGoal = () => { invalidGoalCalls++; return true; };
+  assert.equal(coordinator.start(invalidAgent, lift, {}), false);
+  assert.equal(invalidGoalCalls, 0);
+  assert.equal(coordinator.state, AI_LIFT_STATES.IDLE);
+  assert.equal(coordinator.agentId, null);
+  assert.equal(coordinator.navigation, null);
+
+  const rejectedAgent = makeAgent();
+  rejectedAgent.externalMovement = true;
+  rejectedAgent.setExternalGoal = () => false;
+  assert.equal(coordinator.start(rejectedAgent, lift, {}), false);
+  assert.equal(coordinator.state, AI_LIFT_STATES.IDLE);
+  assert.equal(coordinator.agentId, null);
+  assert.equal(coordinator.riderId, null);
+  assert.equal(coordinator.navigation, null);
+  assert.equal(coordinator.previousAgentState, null);
+  assert.equal(rejectedAgent.externalMovement, true);
+});
