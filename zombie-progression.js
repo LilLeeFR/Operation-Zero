@@ -456,8 +456,8 @@ export function awardZombieAnnexCampaignChapters(save = {}) {
   const number = value => Math.max(0, Math.floor(Number(value) || 0));
   save.profile ||= {};
   save.profile.zombieCareerTotals ||= {};
-  save.profile.zombieAnnexCampaignChapters = Array.isArray(save.profile.zombieAnnexCampaignChapters) ? [...new Set(save.profile.zombieAnnexCampaignChapters)] : [];
-  save.profile.zombieAnnexStoryIntel = Array.isArray(save.profile.zombieAnnexStoryIntel) ? [...new Set(save.profile.zombieAnnexStoryIntel)] : [];
+  save.profile.zombieAnnexCampaignChapters = Array.isArray(save.profile.zombieAnnexCampaignChapters) ? [...new Set(save.profile.zombieAnnexCampaignChapters.filter(id => ZOMBIE_ANNEX_CAMPAIGN_CHAPTERS.some(chapter => chapter.id === id)))] : [];
+  save.profile.zombieAnnexStoryIntel = Array.isArray(save.profile.zombieAnnexStoryIntel) ? [...new Set(save.profile.zombieAnnexStoryIntel.filter(id => ZOMBIE_ANNEX_CAMPAIGN_CHAPTERS.some(chapter => chapter.intelId === id)))] : [];
   save.profile.zombieAnnexCampaignChapterXP = number(save.profile.zombieAnnexCampaignChapterXP);
   const completed = new Set(save.profile.zombieAnnexCampaignChapters);
   const totals = save.profile.zombieCareerTotals;
