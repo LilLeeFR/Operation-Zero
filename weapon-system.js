@@ -3,6 +3,46 @@ import { getWeaponBuild } from './gunsmith.js';
 import { getActiveLoadout } from './loadout-system.js';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+const ADDITIONAL_WEAPON_CATALOG = Object.freeze([
+  { id: 'helix-repeater', name: 'HELIX REPEATER', className: 'ENERGY CARBINE', magazineSize: 28, startingReserve: 112, fireInterval: 0.1, reloadDuration: 1.55, aimFov: 60 },
+  { id: 'prism-smg', name: 'PRISM SMG', className: 'PULSE SMG', magazineSize: 36, startingReserve: 144, fireInterval: 0.075, reloadDuration: 2, aimFov: 68 },
+  { id: 'nova-burst', name: 'NOVA BURST', className: 'BURST RIFLE', magazineSize: 21, startingReserve: 84, fireInterval: 0.18, reloadDuration: 1.75, aimFov: 60 },
+  { id: 'ion-scatter', name: 'ION SCATTER', className: 'ENERGY SCATTERGUN', magazineSize: 8, startingReserve: 40, fireInterval: 0.58, reloadDuration: 2.2, aimFov: 72 },
+  { id: 'rift-dmr', name: 'RIFT DMR', className: 'PRECISION RIFLE', magazineSize: 12, startingReserve: 60, fireInterval: 0.43, reloadDuration: 1.8, aimFov: 54 },
+  { id: 'eclipse-rail', name: 'ECLIPSE RAIL', className: 'RAIL RIFLE', magazineSize: 6, startingReserve: 30, fireInterval: 0.78, reloadDuration: 2.3, aimFov: 48 },
+  { id: 'solstice-carbine', name: 'SOLSTICE CARBINE', className: 'ENERGY RIFLE', magazineSize: 30, startingReserve: 120, fireInterval: 0.11, reloadDuration: 1.7, aimFov: 62 },
+  { id: 'vortex-smg', name: 'VORTEX SMG', className: 'PULSE SMG', magazineSize: 32, startingReserve: 128, fireInterval: 0.09, reloadDuration: 1.95, aimFov: 66 },
+  { id: 'aegis-burst', name: 'AEGIS BURST', className: 'BURST RIFLE', magazineSize: 24, startingReserve: 96, fireInterval: 0.2, reloadDuration: 1.85, aimFov: 59 },
+  { id: 'comet-dmr', name: 'COMET DMR', className: 'PRECISION RIFLE', magazineSize: 10, startingReserve: 50, fireInterval: 0.46, reloadDuration: 1.65, aimFov: 52 },
+  { id: 'titan-cannon', name: 'TITAN CANNON', className: 'SUPPORT ENERGY CANNON', magazineSize: 40, startingReserve: 120, fireInterval: 0.14, reloadDuration: 2.5, aimFov: 70 },
+  { id: 'lumen-beam', name: 'LUMEN BEAM', className: 'BEAM RIFLE', magazineSize: 18, startingReserve: 90, fireInterval: 0.13, reloadDuration: 2, aimFov: 58 },
+  { id: 'spectre-carbine', name: 'SPECTRE CARBINE', className: 'ENERGY RIFLE', magazineSize: 27, startingReserve: 108, fireInterval: 0.105, reloadDuration: 1.7, aimFov: 61 },
+  { id: 'cascade-smg', name: 'CASCADE SMG', className: 'PULSE SMG', magazineSize: 34, startingReserve: 136, fireInterval: 0.08, reloadDuration: 2.05, aimFov: 67 },
+  { id: 'quasar-burst', name: 'QUASAR BURST', className: 'BURST RIFLE', magazineSize: 15, startingReserve: 75, fireInterval: 0.17, reloadDuration: 1.9, aimFov: 56 },
+  { id: 'monarch-dmr', name: 'MONARCH DMR', className: 'PRECISION RIFLE', magazineSize: 14, startingReserve: 70, fireInterval: 0.42, reloadDuration: 1.85, aimFov: 53 },
+  { id: 'palisade-rail', name: 'PALISADE RAIL', className: 'RAIL RIFLE', magazineSize: 4, startingReserve: 24, fireInterval: 0.9, reloadDuration: 2.4, aimFov: 46 },
+  { id: 'ember-carbine', name: 'EMBER CARBINE', className: 'ENERGY RIFLE', magazineSize: 25, startingReserve: 100, fireInterval: 0.12, reloadDuration: 1.6, aimFov: 63 },
+  { id: 'cyclone-smg', name: 'CYCLONE SMG', className: 'PULSE SMG', magazineSize: 38, startingReserve: 152, fireInterval: 0.07, reloadDuration: 2.15, aimFov: 69 },
+  { id: 'zenith-burst', name: 'ZENITH BURST', className: 'BURST RIFLE', magazineSize: 20, startingReserve: 80, fireInterval: 0.16, reloadDuration: 1.75, aimFov: 57 },
+  { id: 'atlas-dmr', name: 'ATLAS DMR', className: 'PRECISION RIFLE', magazineSize: 11, startingReserve: 55, fireInterval: 0.45, reloadDuration: 1.7, aimFov: 50 },
+  { id: 'aurora-cannon', name: 'AURORA CANNON', className: 'SUPPORT ENERGY CANNON', magazineSize: 32, startingReserve: 96, fireInterval: 0.19, reloadDuration: 2.3, aimFov: 68 },
+  { id: 'pulse-lance', name: 'PULSE LANCE', className: 'BEAM RIFLE', magazineSize: 16, startingReserve: 80, fireInterval: 0.2, reloadDuration: 1.8, aimFov: 52 },
+  { id: 'tempest-carbine', name: 'TEMPEST CARBINE', className: 'ENERGY RIFLE', magazineSize: 29, startingReserve: 116, fireInterval: 0.095, reloadDuration: 1.75, aimFov: 60 },
+  { id: 'glacier-smg', name: 'GLACIER SMG', className: 'PULSE SMG', magazineSize: 30, startingReserve: 150, fireInterval: 0.082, reloadDuration: 2, aimFov: 65 },
+  { id: 'solar-burst', name: 'SOLAR BURST', className: 'BURST RIFLE', magazineSize: 24, startingReserve: 96, fireInterval: 0.21, reloadDuration: 1.9, aimFov: 58 },
+  { id: 'oracle-dmr', name: 'ORACLE DMR', className: 'PRECISION RIFLE', magazineSize: 8, startingReserve: 48, fireInterval: 0.5, reloadDuration: 1.6, aimFov: 49 },
+  { id: 'bastion-rail', name: 'BASTION RAIL', className: 'RAIL RIFLE', magazineSize: 7, startingReserve: 35, fireInterval: 0.74, reloadDuration: 2.2, aimFov: 47 },
+  { id: 'wildfire-carbine', name: 'WILDFIRE CARBINE', className: 'ENERGY RIFLE', magazineSize: 33, startingReserve: 132, fireInterval: 0.105, reloadDuration: 1.9, aimFov: 64 },
+  { id: 'mirage-smg', name: 'MIRAGE SMG', className: 'PULSE SMG', magazineSize: 28, startingReserve: 140, fireInterval: 0.072, reloadDuration: 1.85, aimFov: 66 },
+  { id: 'falcon-burst', name: 'FALCON BURST', className: 'BURST RIFLE', magazineSize: 18, startingReserve: 90, fireInterval: 0.155, reloadDuration: 1.7, aimFov: 55 },
+  { id: 'horizon-dmr', name: 'HORIZON DMR', className: 'PRECISION RIFLE', magazineSize: 13, startingReserve: 65, fireInterval: 0.4, reloadDuration: 1.75, aimFov: 51 },
+  { id: 'nova-cannon', name: 'NOVA CANNON', className: 'SUPPORT ENERGY CANNON', magazineSize: 20, startingReserve: 80, fireInterval: 0.26, reloadDuration: 2.4, aimFov: 70 },
+  { id: 'starlight-beam', name: 'STARLIGHT BEAM', className: 'BEAM RIFLE', magazineSize: 22, startingReserve: 110, fireInterval: 0.15, reloadDuration: 2.1, aimFov: 59 },
+  { id: 'nightfall-carbine', name: 'NIGHTFALL CARBINE', className: 'ENERGY RIFLE', magazineSize: 26, startingReserve: 104, fireInterval: 0.11, reloadDuration: 1.65, aimFov: 62 },
+  { id: 'ranger-smg', name: 'RANGER SMG', className: 'PULSE SMG', magazineSize: 35, startingReserve: 140, fireInterval: 0.085, reloadDuration: 2, aimFov: 67 },
+  { id: 'apex-burst', name: 'APEX BURST', className: 'BURST RIFLE', magazineSize: 16, startingReserve: 80, fireInterval: 0.14, reloadDuration: 1.9, aimFov: 54 },
+].map(item => Object.freeze(item)));
+
 export const WEAPON_CATALOG = Object.freeze([
   Object.freeze({ id: 'arc-carbine', name: 'ARC CARBINE', className: 'ENERGY RIFLE', magazineSize: 24, startingReserve: 96, fireInterval: 0.115, reloadDuration: 1.65, aimFov: 62 }),
   Object.freeze({ id: 'ion-sidearm', name: 'ION SIDEARM', className: 'ENERGY SIDEARM', magazineSize: 12, startingReserve: 48, fireInterval: 0.24, reloadDuration: 1.25, aimFov: 68 }),
@@ -12,6 +52,7 @@ export const WEAPON_CATALOG = Object.freeze([
   Object.freeze({ id: 'longwatch-dmr', name: 'LONGWATCH DMR', className: 'PRECISION RIFLE', magazineSize: 10, startingReserve: 50, fireInterval: 0.48, reloadDuration: 1.7, aimFov: 54 }),
   Object.freeze({ id: 'sentinel-rail', name: 'SENTINEL RAIL', className: 'RAIL RIFLE', magazineSize: 5, startingReserve: 25, fireInterval: 0.82, reloadDuration: 2.25, aimFov: 48 }),
   Object.freeze({ id: 'closeout-blade', name: 'CLOSEOUT BLADE', className: 'MELEE', magazineSize: 1, startingReserve: 0, fireInterval: 0.75, reloadDuration: 0.1, aimFov: 76 }),
+  ...ADDITIONAL_WEAPON_CATALOG,
 ]);
 
 export class WeaponSystem {
