@@ -1,3 +1,10 @@
+## Stage 72 — career archive analytics and performance trends
+
+- Added `career-analytics.js` to combine validated completed match history with saved lifetime profile counters. Lifetime dashboard values include matches, wins/losses/draws, K/D, accuracy, headshots and XP; mode breakdowns are explicitly limited to the latest 20 retained records.
+- Per-mode tables report W/L/D, eliminations, deaths, XP, win rate, K/D and average XP. Recent form and five-match elimination/XP charts are backed by an exact-value accessible table; mode filters update both chart bars and table rows.
+- Zombies run totals and best wave/kills/survival/points use persistent career records with validated history fallback. Recent trend rows link to replays only when those replay IDs remain retained. Incomplete exits remain separate from completed statistics.
+- Zero denominators and inconsistent legacy counters produce N/A rather than invented or impossible rates. GitHub Actions run `50525195921` passed Node.js 20 syntax validation and 412/412 tests.
+
 ## Stage 71 — persistent match history and career archive
 
 - Added `match-history.js` with validated record normalization, duplicate-ID handling, a 20-record cap and replay-reference validation. Save migration normalizes match history after replay history so deleted/expired replay IDs are cleared.
