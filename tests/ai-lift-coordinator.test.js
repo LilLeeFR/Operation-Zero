@@ -278,4 +278,6 @@ test('Foundry AI completes a full round trip through its own lift and upper land
   assert.equal(agent.state, 'patrol');
   assert.equal(coordinator.agentId, null);
   assert.equal(coordinator.riderId, null);
+  assert.equal(coordinator.navigation, null);
+  assert.equal(coordinator.previousAgentState, null);
 });
