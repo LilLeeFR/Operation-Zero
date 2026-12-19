@@ -93,6 +93,8 @@ function settingsHtml() {
     <h3>GRAPHICS</h3>
     <div class="setting-row"><label for="graphics-quality">RENDER QUALITY</label><select id="graphics-quality"><option value="low" ${graphics.quality === "low" ? "selected" : ""}>LOW · PERFORMANCE</option><option value="balanced" ${graphics.quality === "balanced" ? "selected" : ""}>BALANCED</option><option value="high" ${graphics.quality === "high" ? "selected" : ""}>HIGH · VISUAL QUALITY</option></select></div>
     <div class="setting-row"><label for="hud-scale">HUD SIZE</label><input id="hud-scale" type="range" min="0.8" max="1.2" step="0.05" value="${graphics.hudScale}"><output id="hud-scale-value" class="setting-value">${Math.round(graphics.hudScale * 100)}%</output></div>
+    <div class="setting-row"><label for="weather-effects">DYNAMIC WEATHER EFFECTS</label><input id="weather-effects" type="checkbox" ${graphics.weatherEffects ? "checked" : ""}><output id="weather-effects-value" class="setting-value">${graphics.weatherEffects ? "ON" : "OFF"}</output></div>
+    <div class="setting-row"><label for="weather-intensity">WEATHER INTENSITY</label><input id="weather-intensity" type="range" min="0" max="1.5" step="0.1" value="${graphics.weatherIntensity}"><output id="weather-intensity-value" class="setting-value">${Math.round(graphics.weatherIntensity * 100)}%</output></div>
     <div class="setting-row"><label for="ai-difficulty">AI DIFFICULTY</label><select id="ai-difficulty"><option value="easy" ${aiSettings.difficulty === "easy" ? "selected" : ""}>EASY</option><option value="normal" ${aiSettings.difficulty === "normal" ? "selected" : ""}>NORMAL</option><option value="hard" ${aiSettings.difficulty === "hard" ? "selected" : ""}>HARD</option></select></div><p class="range-note">Difficulty applies to computer-controlled match agents in the next match. Zombies keep their wave-defined archetype stats.</p>
     <h3>PLAYER SAVE</h3><p id="save-recovery-status">${recoveryText}</p>${recoveryButton}
     <h3>AUDIO MIXER</h3>
@@ -764,6 +766,8 @@ function bindSettings() {
   const invertY = $('controller-invert-y');
   const graphicsQuality = $('graphics-quality');
   const hudScale = $('hud-scale');
+  const weatherEffects = $('weather-effects');
+  const weatherIntensity = $('weather-intensity');
   const aiDifficulty = $('ai-difficulty');
   const keyboardReset = $('keyboard-reset');
   const recoveryExport = $('save-recovery-export');
@@ -791,6 +795,8 @@ function bindSettings() {
     applyHudScale(value);
     $('hud-scale-value').textContent = Math.round(value * 100) + '%';
   });
+  weatherEffects?.addEventListener('change', () => { const value = setGraphicsSetting('weatherEffects', weatherEffects.checked).weatherEffects; $('weather-effects-value').textContent = value ? 'ON' : 'OFF'; toast('WEATHER EFFECTS: ' + (value ? 'ON' : 'OFF')); });
+  weatherIntensity?.addEventListener('input', () => { const value = setGraphicsSetting('weatherIntensity', Number(weatherIntensity.value)).weatherIntensity; $('weather-intensity-value').textContent = Math.round(value * 100) + '%'; });
   graphicsQuality?.addEventListener('change', () => {
     const quality = setGraphicsSetting('quality', graphicsQuality.value).quality;
     applyGraphicsQuality?.(quality);
