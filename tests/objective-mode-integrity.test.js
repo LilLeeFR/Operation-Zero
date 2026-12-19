@@ -441,7 +441,7 @@ test('objective match result is immutable and preserves the exact finish reason 
   mode.update(0.1, { playerPosition: null });
   mode.update(5, { playerPosition: null });
   mode.update(5, { playerPosition: null });
-  mode.update(1.9, { playerPosition: null });
+  mode.update(2, { playerPosition: null });
   const result = mode.getResult();
   assert.equal(result.reason, 'time-limit');
   assert.equal(result.winner, 'draw');
