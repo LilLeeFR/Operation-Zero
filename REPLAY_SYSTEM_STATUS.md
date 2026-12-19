@@ -38,3 +38,13 @@ This verification covers source behavior and automated tests only. It does not e
 GitHub Actions run [50445085803](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445085803) passed Node.js 20 syntax validation and 188/188 automated tests.
 
 Actual GPU/browser playback quality, physical-controller behavior and measured playback performance have not yet been verified.
+
+## Stage 51 retention and cleanup controls
+
+- Added persistent replay settings for retention count (1 / 2 / 4), storage budget (256 / 512 / 850 KB) and automatic cleanup.
+- Added per-record pin/unpin controls. Pinned records are protected from automatic and manual cleanup; if protected records exceed the budget, the system reports the condition rather than deleting them.
+- Added cleanup preview with removal count, estimated bytes freed and projected remaining records. Applying cleanup is a separate explicit action.
+- Added storage report, delete-one and clear-all actions. Replay deletion and cleanup operate only on replay history and do not alter career statistics or match history.
+- New replay saves automatically remove oldest eligible unpinned records when automatic cleanup is enabled. With automatic cleanup disabled, over-limit additions are rejected until the player applies cleanup.
+
+GitHub Actions run [50445605962](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445605962) passed Node.js 20 syntax validation and 199/199 automated tests.
