@@ -86,3 +86,12 @@ GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 sy
 - Control prompts update for keyboard or Xbox controller, including sprint, jump, crouch and interaction.
 - Controller disconnect/reconnect is announced; disconnect clears stale input and cancels remapping. Training prompts announce only changed lesson/status text; Zombies nearby-interaction instructions are labelled without repeated live announcements.
 - Text scaling, high contrast and reduced-motion settings apply to live gameplay/training/replay overlays. Physical-device and screen-reader verification remain external.
+
+
+## December 19, 2026 — Stages 103–112 and Stage 22/23 verification update
+- Stages 103–112 were implemented in the existing game, including AI lift retry resilience, replay seek validation, save write read-back verification, keyboard navigation behavior, controller reconnect handling, Gamepad API failure recovery and connector frame-delta normalization.
+- Automated verification: GitHub Actions [50543906069](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906069) passed Node.js syntax validation and 563/563 tests.
+- Browser verification: [50543906011](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906011) passed 25 checks against the local repository and 25 checks against the live Cloudflare Worker. Coverage included Chromium WebGL via SwiftShader, all ten menu sections, source manifest/ZIP export, keyboard navigation, simulated Xbox A/B/D-pad input and disconnect, axe checks on menu/settings, settings persistence, and Training/FFA/Zombies launch/pause/resume/exit.
+- The release-candidate workflow now repeats browser QA against the live Worker and packages separate local/production reports, a source ZIP, SHA-256 checksum and source/workflow metadata.
+- Stage 22 is automated-browser verified, but not fully signed off: physical GPU/browser rendering, physical Xbox controller/reconnect/vibration, real screen-reader use, representative mobile/desktop performance and cross-browser persistence remain unverified.
+- Stage 23 candidate packaging is implemented, but final release sign-off remains blocked until the outstanding Stage 22 hardware/accessibility checks and source-commit-to-Worker provenance are confirmed. No final public release has been created.
