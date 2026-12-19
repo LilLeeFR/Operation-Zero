@@ -1,3 +1,11 @@
+## Stage 49 — match replay capture and saved replay records
+- Added a bounded recorder for standard match modes and Zombies, starting with match lifecycle and capturing compact player/AI/Zombies transforms and state snapshots at approximately 3 Hz.
+- Captured event timeline includes actor spawns, shots, eliminations, objective changes, round results, Zombies wave starts, player-down events and match start/end.
+- Added versioned replay records with mode/map/timing/result metadata, 12-actor frame cap, rolling 450-frame sample window, 600-event cap, four saved records and an approximately 850 KB storage budget.
+- Added save migration and normalization for replay history, including invalid/corrupt record rejection and oldest-first cleanup; aborted matches discard partial captures.
+- Added replay recorder unit/integration tests and project export manifest coverage. Playback/review UI is explicitly left for Stage 50.
+- GitHub Actions run `50444399746` passed Node.js 20 syntax validation and all 182 tests (182 passed, 0 failed). Actual playback rendering and measured frame-time impact remain unverified.
+
 ## Stage 48 — in-world Annex campaign archive and objective tracking
 - Added a physical, route-gated Records Annex campaign archive terminal using the existing Annex terminal structure, with a dedicated beacon and chapter-state lighting.
 - Added a read-only archive dialog backed by saved campaign progression: chapter tabs, locked/ready/complete states, lifetime objective progress, reward XP and recovered story intel.
