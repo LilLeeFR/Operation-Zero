@@ -88,6 +88,7 @@ test('Harbor switch drives crane motion and replay seeking restores its active s
   assert.match(controls, /Swing the crane boom and lower the suspended cargo load/);
   assert.match(range, /function buildHarborCrane\(\)/);
   assert.match(range, /function updateHarborCrane\(dt\)/);
+  assert.match(range, /replayPlayback \? harborCraneSystem\?\.snapshot\(\) : harborCraneSystem\?\.update\(dt\)/);
   assert.match(range, /harborCraneSystem\?\.setActive\(result\.active\)/);
   assert.match(range, /harborCraneSystem\.setReplayState\(replayPlayback\.record\.events, timeMs, control\.id\)/);
   assert.match(range, /updateHarborCrane\(0\)/);
