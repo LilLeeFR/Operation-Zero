@@ -1,6 +1,14 @@
 const SHA = /^[a-f0-9]{40}$/i;
 const DIGEST = /^[a-f0-9]{64}$/i;
-const SAFE_PATH = /^(?!\/)(?!.*(?:^|\/)\.\.?($|\/))(?!.*\\)(?!.*(?:^|\/)(?:\.git|node_modules|\.env(?:\.|$)))(?!.*(?:^|\/)(?:secrets?|credentials?)(?:\/|$))[A-Za-z0-9._/-]+$/i;
+function safeArtifactPath(path) {
+  if (typeof path !== 'string' || !path || path.startsWith('/') || path.includes('\\\\')) return false;
+  const segments = path.split('/');
+  return segments.every(segment => segment && segment !== '.' && segment !== '..' &&
+    segment !== '.git' && segment !== 'node_modules' &&
+    !/^\\.env(?:\\.|$)/i.test(segment) &&
+    !/^(?:secrets?|credentials?)$/i.test(segment) &&
+    /^[A-Za-z0-9._-]+$/.test(segment));
+}
 const STATUS = new Set(['passed', 'manual', 'blocked']);
 
 export function normalizeSourceSha(value) {
@@ -95,7 +103,7 @@ export function inspectArtifactManifest(manifest, requiredPaths = []) {
   const missing = [];
   for (const file of manifest.files) {
     const path = typeof file?.path === 'string' ? file.path : '';
-    if (!path || !SAFE_PATH.test(path)) unsafe.push(path || '(missing path)');
+    if (!path || !safeArtifactPath(path)) unsafe.push(path || '(missing path)');
     if (path && names.has(path)) duplicates.push(path);
     if (path) names.add(path);
     if (!DIGEST.test(file?.sha256 || '')) unsafe.push(path ? path + ' (invalid SHA-256)' : '(invalid SHA-256)');
