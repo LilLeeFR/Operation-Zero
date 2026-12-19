@@ -728,3 +728,28 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
 .match-history-empty { padding:18px 12px; border:1px dashed rgba(125,148,139,.3); color:#aebdb4; font-size:11px; line-height:1.5; text-align:center; }
 .match-history-card button:focus-visible,.match-history-filters input:focus-visible,.match-history-filters select:focus-visible { outline:3px solid #9ae6d3; outline-offset:3px; }
 @media(max-width:640px) { .match-history-filters { grid-template-columns:1fr; } .match-history-card dl { grid-template-columns:repeat(2,minmax(0,1fr)); } .match-history-card > header { flex-direction:column; gap:5px; } .match-history-card time { text-align:left; } }
+
+.career-analytics { margin: 24px 0; padding: 18px; border: 1px solid #4a514c; background: rgba(8,12,13,.72); }
+.career-analytics > h3 { margin-top: 0; color: #ffb16e; letter-spacing: 2px; }
+.career-analytics-summary { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 16px 0; }
+.career-analytics-summary > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 12px; background: #182024; border-left: 2px solid #ff7a1a; }
+.career-analytics-summary span { color: #abb0a3; font-size: 12px; letter-spacing: 1px; }
+.career-analytics-summary strong { color: #f1ead6; font-size: 24px; font-variant-numeric: tabular-nums; }
+.career-analytics-table-wrap { overflow-x: auto; margin: 16px 0; }
+.career-analytics-table { width: 100%; min-width: 620px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.career-analytics-table caption { text-align: left; color: #ffb16e; padding: 8px 0; }
+.career-analytics-table th, .career-analytics-table td { padding: 8px 10px; border-bottom: 1px solid #38413e; text-align: right; }
+.career-analytics-table th:first-child, .career-analytics-table td:first-child { text-align: left; }
+.career-analytics-table thead { color: #ffb16e; }
+.career-trend-list { display: grid; gap: 7px; padding-left: 24px; }
+.career-trend-list li { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding: 8px; background: #182024; }
+.career-trend-list time, .career-trend-list span { color: #abb0a3; }
+.career-trend-list b { color: #f1ead6; }
+@media (max-width: 680px) {
+  .career-analytics-summary { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .career-analytics { padding: 12px; }
+  .career-trend-list li { gap: 5px 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .career-analytics * { scroll-behavior: auto !important; }
+}
