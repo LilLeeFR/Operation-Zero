@@ -224,3 +224,12 @@
 - QA artifact [17335609951](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324/artifacts/17335609951).
 - Earlier lifecycle test attempts exposed test-only source-range assertions that ended before the function under test; the assertions were corrected. Final verification passed on commit 36e0d246b77b0529990f5c64d99cd88a9eff5972.
 - No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
+
+
+## Stages 223–232 — objective lifecycle and terminal replay verification
+- GitHub Actions verification [50555658500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658500): JavaScript syntax validation passed; **684/684 automated tests passed**, 0 failures, 0 skipped.
+- Browser QA [50555658513](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513): **32/32 local-source checks** and **31/31 live Worker checks** passed.
+- Browser logs report no uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **214 tracked source files**.
+- QA artifact [17337665060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513/artifacts/17337665060).
+- During integration, the first lifecycle regression runs exposed stale source-boundary assertions and a duplicate wave declaration in the incomplete-exit cleanup refactor. The declaration was removed, assertions were aligned with shared cleanup helpers, and the final verification passed on commit `bf86a03f87bcaec88555182c82e5e6d8a2137c25`.
+- No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
