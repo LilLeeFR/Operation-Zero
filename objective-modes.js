@@ -52,13 +52,15 @@ export class ObjectiveModeSystem {
     this.definition = normalizedZones
       ? { ...OBJECTIVE_DEFINITIONS[mode], zones: normalizedZones }
       : OBJECTIVE_DEFINITIONS[mode];
-    this.duration = duration;
-    this.remaining = duration;
+    this.duration = Number.isFinite(Number(duration)) && Number(duration) > 0
+      ? Math.min(3600, Number(duration)) : 240;
+    this.remaining = this.duration;
     this.scores = { blue: 0, red: 0 };
     this.zoneOwners = new Map(this.definition.zones.map(zone => [zone.id, null]));
     this.zoneProgress = new Map(this.definition.zones.map(zone => [zone.id, 0]));
     this.activeZoneIndex = 0;
-    this.rotationRemaining = this.definition.rotationSeconds || 0;
+    this.definition = { ...this.definition, rotationSeconds: Number.isFinite(Number(this.definition.rotationSeconds)) && Number(this.definition.rotationSeconds) > 0 ? Math.min(300, Number(this.definition.rotationSeconds)) : 0 };
+    this.rotationRemaining = this.definition.rotationSeconds;
     this.tags = [];
     this.nextTagId = 1;
     this.onEvent = onEvent;

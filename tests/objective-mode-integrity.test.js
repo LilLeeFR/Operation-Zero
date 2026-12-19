@@ -25,3 +25,11 @@ test('valid map objective zones are normalized and isolated from caller mutation
   assert.equal(mode.definition.zones[0].x, 4);
   assert.equal(mode.definition.zones[0].name, 'Custom West');
 });
+
+test('objective match duration and hardpoint rotation are finite and bounded', () => {
+  assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: NaN }).duration, 240);
+  assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: -5 }).duration, 240);
+  assert.equal(new ObjectiveModeSystem({ mode: 'domination', duration: 9000 }).duration, 3600);
+  const hardpoint = new ObjectiveModeSystem({ mode: 'hardpoint' });
+  assert.equal(hardpoint.rotationRemaining, 45);
+});
