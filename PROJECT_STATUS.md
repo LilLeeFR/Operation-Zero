@@ -14,7 +14,7 @@ LAST_COMPLETED_STAGE: 21 — Performance (AI perception allocations and target-l
 - Added package.json with Node.js 20 syntax-check and core-integrity test commands.
 - Added tests/core-integrity.test.js covering save initialization, last-known-good backup, malformed/unsupported save recovery, v2 migration, graphics settings persistence/application, XP progression boundaries, authored map data structure, project manifest file existence, HTML ID uniqueness, literal menu/range DOM lookup declarations, static accessibility semantics and reduced-motion preference presence, and relative JavaScript import resolution.
 - Added .github/workflows/verify.yml to run syntax checks and the test suite on normal GitHub pushes, pull requests and manual dispatch.
-- Verified from the GitHub API that the workflow file is active. The Actions run list currently contains zero runs, so no automated test result is claimed yet.
+- Verified from the GitHub API that the workflow file is active. The workflow completed successfully on commit ee26d410e7d6f1e8996e09434e37c7e1a809dd4f; syntax and core-integrity checks passed.
 - Browser gameplay, accessibility, physical controller, cross-browser storage, Cloudflare runtime and real-device performance remain unverified.
 
 ## Implemented foundation
