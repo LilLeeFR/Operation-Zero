@@ -1,0 +1,107 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay } from '../replay-system.js';
+
+function makeReplay(id = 'test-replay') {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
+  recorder.start({ mode: 'ffa', mapId: 'test-map', startedAt: '2026-12-19T00:00:00.000Z' });
+  recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 1.26, y: 0, z: -2.24 }, yaw: 1.236, state: 'active' }]);
+  const replay = recorder.finish({ outcome: 'win', kills: 4 });
+  replay.id = id;
+  return replay;
+}
+
+test('replay recorder requires valid mode/map and starts a timestamped match timeline', () => {
+  const recorder = new MatchReplayRecorder();
+  assert.equal(recorder.start({ mode: '', mapId: 'map' }), false);
+  assert.equal(recorder.start({ mode: 'ffa', mapId: 'arena' }), true);
+  assert.equal(recorder.snapshot().active, true);
+  assert.equal(recorder.snapshot().eventCount, 1);
+});
+
+test('replay sampling is throttled, compact and records actor transform/state', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
+  recorder.start({ mode: 'tdm', mapId: 'foundry' });
+  const actors = [{ id: 'player', team: 'blue', position: { x: 1.26, y: 2, z: -2.24 }, yaw: 1.236, state: 'active' }];
+  assert.equal(recorder.update(.05, actors), false);
+  assert.equal(recorder.update(.05, actors), true);
+  const replay = recorder.finish({ outcome: 'draw' });
+  assert.deepEqual(replay.samples[0][1][0], ['player', 'blue', 1.3, 2, -2.2, 1.24, 'active']);
+  assert.equal(replay.result.outcome, 'draw');
+});
+
+test('replay recorder bounds frame and event history while retaining recent samples', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100, maxFrames: 2, maxEvents: 3, maxActorsPerFrame: 2 });
+  recorder.start({ mode: 'zombies', mapId: 'blacksite' });
+  for (let index = 0; index < 4; index++) {
+    recorder.update(.1, [
+      { id: 'player', team: 'blue', position: { x: index, y: 0, z: 0 }, yaw: 0, state: 'active' },
+      { id: 'warden', team: 'zombies', position: { x: 0, y: 0, z: index }, yaw: 1, state: 'boss' },
+      { id: 'extra', team: 'zombies', position: { x: 4, y: 0, z: 4 }, state: 'regular' },
+    ]);
+    recorder.event('wave', { wave: index + 1 });
+  }
+  const replay = recorder.finish({ outcome: 'containment-lost' });
+  assert.equal(replay.samples.length, 2);
+  assert.equal(replay.samples[0][0], 300);
+  assert.equal(replay.samples[0][1].length, 2);
+  assert.equal(replay.events.length, 3);
+  assert.equal(replay.truncated, true);
+});
+
+test('finished replay is immutable and recorder can be restarted for a new match', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 0, y: 0, z: 0 } }]);
+  const first = recorder.finish({ outcome: 'loss' });
+  assert.equal(recorder.event('late-event'), false);
+  assert.equal(recorder.start({ mode: 'gun-game', mapId: 'foundry' }), true);
+  assert.equal(recorder.snapshot().sampleCount, 0);
+  assert.notEqual(first.id, recorder.finish({ outcome: 'draw' })?.id);
+});
+
+test('replay normalization rejects malformed records and bounds untrusted arrays and values', () => {
+  assert.equal(normalizeReplayRecord(null), null);
+  assert.equal(normalizeReplayRecord({ version: 2 }), null);
+  const replay = normalizeReplayRecord({
+    version: 1, id: 'safe', mode: 'ffa', mapId: 'arena', durationMs: 999999999,
+    samples: [[-4, [{ id: 'player', position: { x: 1, y: 2, z: 3 }, state: 'active' }]]],
+    events: [{ timeMs: -2, type: 'objective', data: { text: 'ok', invalid: {} } }],
+    result: { outcome: 'win', extra: { unsafe: true } },
+  });
+  assert.equal(replay.durationMs, REPLAY_LIMITS.maxDurationMs);
+  assert.equal(replay.samples[0][0], 0);
+  assert.deepEqual(replay.events[0].data, { text: 'ok' });
+  assert.deepEqual(replay.result, { outcome: 'win' });
+});
+
+test('replay history stores bounded recent records and drops corrupted legacy entries', () => {
+  const save = { profile: {}, replayHistory: [null, { version: 99 }] };
+  for (let index = 0; index < 6; index++) {
+    const result = storeMatchReplay(save, makeReplay('run-' + index));
+    assert.equal(result.stored, true);
+  }
+  assert.equal(save.replayHistory.length, REPLAY_LIMITS.maxRecords);
+  assert.deepEqual(save.replayHistory.map(item => item.id), ['run-2', 'run-3', 'run-4', 'run-5']);
+  assert.equal(normalizeReplayHistory([null, { version: 1 }, makeReplay('valid')]).length, 1);
+});
+
+test('replay storage rejects invalid saves and malformed replay records', () => {
+  assert.equal(storeMatchReplay(null, makeReplay()).stored, false);
+  assert.equal(storeMatchReplay({ profile: {} }, null).stored, false);
+});
+
+test('save migration and live match lifecycle are connected to replay capture and storage', () => {
+  const saves = fs.readFileSync(new URL('../saves.js', import.meta.url), 'utf8');
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const checkpoint = fs.readFileSync(new URL('../checkpoint.js', import.meta.url), 'utf8');
+  assert.match(saves, /replayHistory: \[\]/);
+  assert.match(saves, /normalizeReplayHistory\(data\.replayHistory\)/);
+  assert.match(range, /new MatchReplayRecorder\(/);
+  assert.match(range, /replayRecorder\.start\(\{ mode: activeMode, mapId: activeMap\.id \}\)/);
+  assert.match(range, /replayRecorder\.update\(dt, collectReplayActors\(\)\)/);
+  assert.match(range, /storeMatchReplay\(save, replay\)/);
+  assert.match(checkpoint, /'replay-system\.js'/);
+  assert.match(checkpoint, /'tests\/replay-system\.test\.js'/);
+});
