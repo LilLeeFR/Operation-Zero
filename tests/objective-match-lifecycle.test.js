@@ -135,3 +135,25 @@ test('Zombies startup reuses combat teardown before constructing its new AI syst
   assert.match(start, /aiSystem = new AISystem/);
   assert.doesNotMatch(start, /aiSystem\?\.dispose\(\)/);
 });
+
+
+test('incomplete match exit records an incomplete departure without awarding completion progression', () => {
+  const exit = source.slice(source.indexOf('  function exitActiveMatch()'), source.indexOf('  function finishMatch()'));
+  assert.match(exit, /incompleteMatches = Math\.max\(0, Number\(save\.profile\.incompleteMatches\) \|\| 0\) \+ 1/);
+  assert.match(exit, /NO WIN OR LOSS/);
+  assert.doesNotMatch(exit, /awardProgressionXP\(/);
+  assert.doesNotMatch(exit, /recordMatchHistory\(/);
+  assert.doesNotMatch(exit, /replayRecorder\.finish\(/);
+});
+
+test('completed match captures the final replay actors before disposing live combat actors', () => {
+  const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
+  assert.ok(finish.indexOf('const terminalReplayActors = collectReplayActors()') < finish.indexOf('clearCombatRuntimeActors()'));
+  assert.match(finish, /replayRecorder\.finish\([\s\S]*terminalReplayActors\)/);
+});
+
+test('Zombies completion captures the final hostile actors in its replay', () => {
+  const finish = source.slice(source.indexOf('  function finishZombiesMatch()'), source.indexOf('  function exitActiveMatch()'));
+  assert.match(finish, /replayRecorder\.finish\([\s\S]*collectReplayActors\(\)\)/);
+  assert.match(finish, /const wave = state\?\.wave \|\| 1/);
+});
