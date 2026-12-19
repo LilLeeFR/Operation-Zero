@@ -113,7 +113,18 @@ try {
       await runAccessibility('settings panel');
     }
     if (label === 'GAME CODE') {
-      assert.ok(await page.locator('#panel-body').textContent().then(value => value.length > 50), 'Game Code panel must render its content.');
+      await page.waitForFunction(() => document.getElementById('project-export-status')?.textContent.startsWith('Loaded '), null, { timeout: 120000 });
+      const fileCount = await page.locator('#project-file-select option').count();
+      assert.ok(fileCount > 100, 'The complete project source manifest must be loaded.');
+      await page.locator('#project-file-select').selectOption({ index: fileCount - 1 });
+      assert.ok((await page.locator('#project-file-content').inputValue()).length > 0, 'The selected source file must have content.');
+      const zipDownloadPromise = page.waitForEvent('download');
+      await page.locator('#project-download-zip').click();
+      const zipDownload = await zipDownloadPromise;
+      assert.equal(zipDownload.suggestedFilename(), 'operation-zero-project.zip');
+      await page.waitForFunction(() => document.getElementById('project-export-status')?.textContent.includes('Downloaded complete project ZIP'));
+      report.projectExportFiles = fileCount;
+      record('Complete source manifest fetch and project ZIP export', { files: fileCount, archive: zipDownload.suggestedFilename() });
     }
     record('Main menu section: ' + label);
     await page.locator('#back-btn').click();
@@ -135,7 +146,7 @@ try {
     if (!await page.locator('#menu.active').isVisible()) {
       if (await page.locator('#panel.active').isVisible()) await page.locator('#back-btn').click();
     }
-    await page.locator('#menu-list > button').filter({ hasText: 'PLAY' }).click();
+    await page.locator('#menu-list > button').first().click();
     await page.locator('[data-deploy-mode="' + mode + '"]').click();
     await page.waitForFunction(() => document.body.classList.contains('playing') && document.querySelector('#game-hud')?.classList.contains('visible'), null, { timeout: 30000 });
     const contextText = (await page.locator('#match-context').textContent()).trim();
