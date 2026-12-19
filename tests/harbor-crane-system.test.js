@@ -33,6 +33,22 @@ test('deactivation returns the crane boom and cargo to their home positions', ()
   assert.equal(crane.snapshot().active, false);
 });
 
+test('replay seeking reconstructs crane motion from recorded activation intervals', () => {
+  const crane = new HarborCraneSystem('harbor');
+  const events = [
+    { type: 'environment-control', timeMs: 1000, data: { id: 'harbor-crane-markers', active: true } },
+    { type: 'environment-control', timeMs: 4000, data: { id: 'harbor-crane-markers', active: false } },
+  ];
+  const active = crane.setReplayState(events, 2500);
+  assert.equal(active.active, true);
+  assert.ok(active.angle > 0 && active.loadDrop > 0);
+  const returning = crane.setReplayState(events, 5000);
+  assert.equal(returning.active, false);
+  assert.ok(returning.angle < active.angle);
+  assert.ok(returning.loadDrop < active.loadDrop);
+  assert.equal(crane.setReplayState(null, 5000), false);
+});
+
 test('crane motion clamps elapsed time, ignores invalid deltas and resets deterministically', () => {
   const crane = new HarborCraneSystem('harbor');
   crane.setActive(true);
