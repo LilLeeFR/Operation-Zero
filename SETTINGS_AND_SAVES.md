@@ -45,4 +45,11 @@ Source-level and isolated storage/controller/renderer tests passed for Stage 20.
 ## Explicit browser/platform limitations
 
 - Browser JavaScript cannot switch the user's operating-system display mode or force a monitor resolution; the game responds to browser viewport resizing instead.
-- Keyboard key rebinding, an AI difficulty selector and a custom HUD scale control are not yet implemented. Existing keyboard controls, AI behavior and HUD layout remain unchanged; these are not represented as completed settings.
+- Keyboard key rebinding, AI difficulty selection and custom HUD scale are implemented and persisted. Graphics preferences include quality and weather controls. Accessibility preferences are separately stored and applied; see `ACCESSIBILITY_STATUS.md`.
+
+
+## Stage 56 — Accessibility preferences
+- Accessibility settings persist in `operation-zero-accessibility-settings` and normalize safely on load.
+- Available controls: standard/protanopia/deuteranopia/tritanopia 3D-view filters, high-contrast UI, text scale, subtitle scale/background/contrast, reduced interface motion, reduced camera-look sensitivity and reduced screen-shake preference.
+- Reduced camera motion updates the existing first-person mouse and controller look sensitivity while a match is active.
+- Full screen-reader/WCAG and device testing remains external; color-vision filters are visual approximations.
