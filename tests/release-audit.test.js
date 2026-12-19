@@ -36,15 +36,15 @@ test('literal menu and combat element lookups resolve to declared or generated I
 test('weapon catalog contains 45 unique fictional profiles and all primary loadout IDs', () => {
   const source = fs.readFileSync(path.join(root, 'weapon-system.js'), 'utf8');
   const loadouts = fs.readFileSync(path.join(root, 'loadout-system.js'), 'utf8');
-  const catalogBlock = source.match(/export const WEAPON_CATALOG = Object\\.freeze\\(\\[([\\s\\S]*?)\\n\\]\\);/);
-  const additionalBlock = source.match(/const ADDITIONAL_WEAPON_CATALOG = Object\\.freeze\\(\\[([\\s\\S]*?)\\]\\.map/);
+  const catalogBlock = source.match(/export const WEAPON_CATALOG = Object\.freeze\(\[([\s\S]*?)\n\]\);/);
+  const additionalBlock = source.match(/const ADDITIONAL_WEAPON_CATALOG = Object\.freeze\(\[([\s\S]*?)\]\.map/);
   assert.ok(catalogBlock, 'Weapon catalog declaration is present');
   assert.ok(additionalBlock, 'Additional catalog declaration is present');
   const sourceEntries = catalogBlock[1] + additionalBlock[1];
-  const ids = [...sourceEntries.matchAll(/id:\\s*'([^']+)'/g)].map(match => match[1]);
-  const names = [...sourceEntries.matchAll(/name:\\s*'([^']+)'/g)].map(match => match[1]);
-  const primaryBlock = loadouts.match(/export const PRIMARY_WEAPON_IDS = Object\\.freeze\\(\\[([\\s\\S]*?)\\n\\]\\);/);
-  const secondaryBlock = loadouts.match(/export const SECONDARY_WEAPON_IDS = Object\\.freeze\\(\\[([\\s\\S]*?)\\]\\);/);
+  const ids = [...sourceEntries.matchAll(/id:\s*'([^']+)'/g)].map(match => match[1]);
+  const names = [...sourceEntries.matchAll(/name:\s*'([^']+)'/g)].map(match => match[1]);
+  const primaryBlock = loadouts.match(/export const PRIMARY_WEAPON_IDS = Object\.freeze\(\[([\s\S]*?)\n\]\);/);
+  const secondaryBlock = loadouts.match(/export const SECONDARY_WEAPON_IDS = Object\.freeze\(\[([\s\S]*?)\]\);/);
   assert.ok(primaryBlock && secondaryBlock, 'Loadout weapon slots are declared');
   const primaryIds = [...primaryBlock[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
   const secondaryIds = [...secondaryBlock[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
