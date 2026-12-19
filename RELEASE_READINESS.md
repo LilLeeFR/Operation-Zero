@@ -2,8 +2,8 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 58 is the latest completed gameplay stage; Stage 59 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 58 verification: GitHub Actions run [50517534908](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517534908), Node.js 20 syntax validation and 249/249 automated tests passed. Accessible modal focus behavior has source/test coverage; user validation, screen-reader and device QA remain external.
+- Development checkpoint: Stage 59 is the latest completed gameplay stage; Stage 60 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Latest Stage 59 verification: GitHub Actions run [50518027796](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518027796), Node.js 20 syntax validation and 260/260 automated tests passed. Accessible menu/panel navigation has source/test coverage; user validation, screen-reader and device QA remain external.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
 - Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
@@ -74,3 +74,9 @@ GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 sy
 ## Stage 58 modal accessibility
 - Major modal overlays are labelled as modal dialogs, move focus inside when opened, trap Tab/Shift+Tab, invoke a dialog-specific Escape action and restore focus after close.
 - Keyboard focus behavior is automated-test covered; actual assistive-technology and physical-device behavior remains unverified.
+
+
+## Stage 59 navigation accessibility
+- Menu selection exposes aria-current; panel focus order excludes disabled, hidden, inert and non-rendered controls.
+- Dynamic controls without labels receive readable fallback names. Keyboard arrows preserve text editing, and Xbox A/B navigation supports checkboxes, radios and range controls.
+- Focus scrolling respects in-game and operating-system reduced-motion preferences. Keyboard/controller hardware verification remains external.
