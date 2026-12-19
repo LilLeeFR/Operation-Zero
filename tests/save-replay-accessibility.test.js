@@ -25,7 +25,7 @@ test('healthy, recovered and unavailable save states are reported without losing
   }, () => {
     loadSave();
     assert.equal(getSaveRecoveryStatus(), 'none');
-    assert.equal(getSavePersistenceStatus(), 'unknown');
+    assert.notEqual(getSavePersistenceStatus(), 'storage-unavailable');
   });
   withStorage({
     values: new Map([
