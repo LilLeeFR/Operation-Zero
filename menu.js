@@ -921,12 +921,19 @@ function bindSettings() {
   ];
   if (!sensitivity) return;
   recoveryExport?.addEventListener('click', () => {
+    const status = $('save-recovery-status');
     const raw = getSaveRecoveryData();
-    if (!raw) { toast('NO PRESERVED RECOVERY DATA FOUND'); return; }
-    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
-    const link = document.createElement('a'); link.href = url; link.download = 'operation-zero-original-save-recovery.json'; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    toast('PRESERVED ORIGINAL SAVE DATA DOWNLOADED');
+    if (!raw) { if (status) status.textContent = 'NO PRESERVED RECOVERY DATA FOUND · CURRENT PROFILE UNCHANGED'; toast('NO PRESERVED RECOVERY DATA FOUND'); return; }
+    try {
+      const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+      const link = document.createElement('a'); link.href = url; link.download = 'operation-zero-original-save-recovery.json'; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (status) status.textContent = 'PRESERVED SAVE EXPORT REQUESTED · CHECK BROWSER DOWNLOADS · CURRENT PROFILE UNCHANGED';
+      toast('PRESERVED SAVE EXPORT REQUESTED · CHECK BROWSER DOWNLOADS');
+    } catch {
+      if (status) status.textContent = 'SAVE EXPORT FAILED · CURRENT PROFILE UNCHANGED';
+      toast('SAVE EXPORT FAILED · CURRENT PROFILE UNCHANGED');
+    }
   });
   aiDifficulty?.addEventListener('change', () => {
     const value = setAIDifficulty(aiDifficulty.value).difficulty;
