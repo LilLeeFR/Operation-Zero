@@ -33,13 +33,14 @@ const browser = await chromium.launch({
   ],
 });
 
+let page;
 try {
   const context = await browser.newContext({
     viewport: { width: 1440, height: 900 },
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   });
-  const page = await context.newPage();
+  page = await context.newPage();
   page.on('pageerror', error => report.pageErrors.push(error.message));
   page.on('requestfailed', request => {
     if (!request.url().startsWith(baseURL)) return;
@@ -68,6 +69,59 @@ try {
   assert.equal(webgl.present, true, 'Three.js must create a working WebGL context in Chromium SwiftShader.');
   assert.ok(webgl.width > 0 && webgl.height > 0, 'The renderer canvas must have a non-zero drawing buffer.');
   record('Chromium launch and WebGL renderer initialization', webgl);
+
+  const runtimeStatus = await page.evaluate(() => window.operationZeroDiagnostics?.getRuntimeStatus?.() || null);
+  assert.equal(runtimeStatus?.reducedMotion, true, 'The renderer must detect the emulated reduced-motion preference.');
+  record('Renderer reports reduced-motion preference', runtimeStatus);
+
+  const viewportProfiles = [
+    { name: 'desktop', width: 1440, height: 900 },
+    { name: 'tablet portrait', width: 768, height: 1024 },
+    { name: 'phone portrait', width: 390, height: 844 },
+    { name: 'phone landscape', width: 844, height: 390 },
+  ];
+  for (const profile of viewportProfiles) {
+    await page.setViewportSize({ width: profile.width, height: profile.height });
+    await page.waitForFunction(() => {
+      const canvas = document.querySelector('#game-container canvas');
+      const rect = canvas?.getBoundingClientRect();
+      return Boolean(rect && rect.width > 0 && rect.height > 0);
+    });
+    const dimensions = await page.locator('#game-container canvas').evaluate(canvas => {
+      const rect = canvas.getBoundingClientRect();
+      return { width: Math.round(rect.width), height: Math.round(rect.height), bufferWidth: canvas.width, bufferHeight: canvas.height };
+    });
+    assert.ok(dimensions.width > 0 && dimensions.height > 0, profile.name + ' renderer viewport must remain visible.');
+    record('Responsive renderer viewport: ' + profile.name, dimensions);
+  }
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  const contextRecovery = await page.evaluate(async () => {
+    const canvasElement = document.querySelector('#game-container canvas');
+    const gl = canvasElement?.getContext('webgl2') || canvasElement?.getContext('webgl');
+    const extension = gl?.getExtension('WEBGL_lose_context');
+    if (!extension) return { supported: false };
+    extension.loseContext();
+    await new Promise(resolve => setTimeout(resolve, 80));
+    const lost = window.operationZeroDiagnostics?.getRuntimeStatus?.()?.contextLost;
+    extension.restoreContext();
+    return await new Promise(resolve => {
+      const started = performance.now();
+      const poll = () => {
+        const restored = window.operationZeroDiagnostics?.getRuntimeStatus?.()?.contextLost === false;
+        if (restored || performance.now() - started > 5000) resolve({ supported: true, lost, restored });
+        else requestAnimationFrame(poll);
+      };
+      poll();
+    });
+  });
+  if (contextRecovery.supported) {
+    assert.equal(contextRecovery.lost, true, 'Renderer must pause while WebGL context is lost.');
+    assert.equal(contextRecovery.restored, true, 'Renderer must resume after WebGL context restoration.');
+    record('WebGL context-loss and restoration recovery', contextRecovery);
+  } else {
+    report.checks.push({ name: 'WebGL context-loss extension availability', status: 'skipped', reason: 'Browser does not expose WEBGL_lose_context.' });
+  }
 
   await page.keyboard.press('Enter');
   await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
@@ -284,6 +338,11 @@ try {
   report.failure = { name: error.name, message: error.message, stack: error.stack };
   report.finishedAt = new Date().toISOString();
   await writeFile(reportPath, JSON.stringify(report, null, 2));
+  if (page) {
+    try {
+      await page.screenshot({ path: reportPath.replace(/\\.json$/i, '-failure.png'), fullPage: true });
+    } catch {}
+  }
   throw error;
 } finally {
   await browser.close();
