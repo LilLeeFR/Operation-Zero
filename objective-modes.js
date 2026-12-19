@@ -239,15 +239,11 @@ export class ObjectiveModeSystem {
     if (this.finished) return this.snapshot();
     let playerPosition = null;
     let rawAgents = [];
-    try {
-      if (state && typeof state === 'object') {
-        playerPosition = state.playerPosition ?? null;
-        rawAgents = state.agents ?? [];
-      }
-    } catch {
-      // A transient or hostile state accessor must not stop the objective clock.
-      playerPosition = null;
-      rawAgents = [];
+    if (state && typeof state === 'object') {
+      // State fields are isolated: a broken player accessor must not discard valid
+      // AI participants, and a broken agent accessor must not discard the player.
+      try { playerPosition = state.playerPosition ?? null; } catch { playerPosition = null; }
+      try { rawAgents = state.agents ?? []; } catch { rawAgents = []; }
     }
     try {
       if (playerPosition && typeof playerPosition === 'object') {
