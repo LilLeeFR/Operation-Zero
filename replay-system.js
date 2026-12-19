@@ -1,9 +1,9 @@
 export const REPLAY_LIMITS = Object.freeze({
   sampleIntervalMs: 333,
   maxDurationMs: 14400000,
-  maxFrames: 540,
-  maxActorsPerFrame: 16,
-  maxEvents: 1200,
+  maxFrames: 450,
+  maxActorsPerFrame: 12,
+  maxEvents: 600,
   maxRecords: 4,
   maxStoredBytes: 850000,
 });
@@ -17,8 +17,8 @@ const quantize = value => Math.round(finite(value) * 10) / 10;
 function cleanPayload(payload = {}) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {};
   const clean = {};
-  for (const [key, value] of Object.entries(payload).slice(0, 12)) {
-    if (typeof value === 'string') clean[key.slice(0, 32)] = value.slice(0, 72);
+  for (const [key, value] of Object.entries(payload).slice(0, 8)) {
+    if (typeof value === 'string') clean[key.slice(0, 32)] = value.slice(0, 48);
     else if (typeof value === 'boolean') clean[key.slice(0, 32)] = value;
     else if (Number.isFinite(value)) clean[key.slice(0, 32)] = Math.round(value * 100) / 100;
   }
@@ -27,17 +27,17 @@ function cleanPayload(payload = {}) {
 
 function cleanActor(actor) {
   if (!actor || typeof actor !== 'object') return null;
-  const id = textValue(actor.id, 40);
+  const id = textValue(actor.id, 24);
   if (!id) return null;
   const position = actor.position || actor;
   return [
     id,
-    textValue(actor.team, 16),
+    textValue(actor.team, 12),
     quantize(position.x),
     quantize(position.y),
     quantize(position.z),
     quantize(actor.yaw),
-    textValue(actor.state, 24),
+    textValue(actor.state, 16),
   ];
 }
 
