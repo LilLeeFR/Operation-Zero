@@ -210,7 +210,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!weatherSystem) return;
     const settings = getGraphicsSettings(); weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
     const weather = weatherSystem.update(dt);
-    const rain = ['rain', 'heavy-rain', 'thunderstorm'].includes(weather.type); const snow = weather.type === 'snow';
+    const rainTypes = ['rain', 'heavy-rain', 'thunderstorm'];
+    const hasRain = rainTypes.includes(weather.current) || rainTypes.includes(weather.target);
+    const hasSnow = weather.current === 'snow' || weather.target === 'snow';
+    const rain = hasRain && (!hasSnow || weather.blend < .5) && weather.precipitation > .02;
+    const snow = hasSnow && (!hasRain || weather.blend >= .5) && weather.precipitation > .02;
     if (weatherParticles) {
       weatherParticles.visible = weather.enabled && settings.weatherEffects && weather.intensity > 0 && (rain || snow);
       weatherParticles.material.color.setHex(snow ? 0xf2f5ff : 0xa8c9dc); weatherParticles.material.size = snow ? .11 : .055; weatherParticles.material.opacity = Math.min(.75, weather.precipitation * .65);
