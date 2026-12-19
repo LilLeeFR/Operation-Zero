@@ -2512,6 +2512,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     objectiveTagMeshes.clear();
   }
 
+  function scheduleEnemyRespawn(id, delaySeconds = 4.5) {
+    if (!matchActive || matchOver || searchDestroy || typeof id !== 'string' || !id.trim()) return false;
+    let delay = Number.NaN;
+    try { delay = Number(delaySeconds); } catch {}
+    if (!Number.isFinite(delay) || delay <= 0) return false;
+    respawnTimers.set(id, Math.min(30, delay));
+    return true;
+  }
+
   function spawnEnemy(definition) {
     if (!aiSystem || enemies.has(definition.id)) return;
     const team = activeMode === 'ffa' || activeMode === 'gun-game' ? definition.id : definition.team;
@@ -2715,11 +2724,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (searchDestroy && matchActive && !matchOver) {
       const roundResult = searchDestroy.eliminate(defeatedTeam);
       if (roundResult) resolveSearchDestroyRound(roundResult);
-    } else if (matchActive && !matchOver && activeMode !== 'gun-game') {
-      respawnTimers.set(id, 4.5);
-    } else if (matchActive && !matchOver) {
-      gunGame?.register(id);
-      respawnTimers.set(id, 4.5);
+    } else if (activeMode === 'gun-game') {
+      if (scheduleEnemyRespawn(id)) gunGame?.register(id);
+    } else {
+      scheduleEnemyRespawn(id);
     }
     renderFfaHud();
   }
