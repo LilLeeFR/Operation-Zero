@@ -73,6 +73,18 @@ try {
   assert.equal(await menuButtons.first().textContent(), 'PLAY');
   record('Loading screen and complete main menu');
 
+  await menuButtons.first().focus();
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'WEAPONS', 'Arrow Down must move keyboard focus to WEAPONS.');
+  await page.keyboard.press('ArrowUp');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'PLAY', 'Arrow Up must return keyboard focus to PLAY.');
+  await page.keyboard.press('Enter');
+  await page.locator('#panel.active').waitFor({ state: 'visible', timeout: 10000 });
+  assert.equal((await page.locator('#panel-title').textContent()).trim(), 'PLAY');
+  await page.keyboard.press('Escape');
+  await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 10000 });
+  record('Keyboard-only menu focus, arrow navigation, selection and return');
+
   const gamepad = await page.evaluate(() => {
     const pad = {
       id: 'Xbox Wireless Controller (automated simulation)',
