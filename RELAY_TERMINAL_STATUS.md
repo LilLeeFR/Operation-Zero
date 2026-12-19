@@ -18,3 +18,8 @@ The Relay terminal tests cover map availability, placement clearance, proximity,
 - Verify keyboard/controller interaction range and status announcements in browser.
 - Scrub replays before, during and after transmission and confirm the display matches.
 - Confirm the pedestal does not obstruct the Relay objective or AI routes on device.
+
+
+## Final automated verification
+- GitHub Actions [50535008809](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535008809) passed Node.js 20 syntax validation and 493/493 automated tests.
+- Browser-rendered screen legibility, physical-device input and actual replay playback remain Stage 22 checks.
