@@ -27,7 +27,7 @@ import { EnvironmentalDamageSystem } from './environment-destruction.js';
 import { MapDiscoverySystem, normalizeMapDiscoveries } from './map-discovery-system.js';
 import { MapControlSystem } from './map-control-system.js';
 import { MapGateSystem } from './map-gate-system.js';
-import { MapAccessSystem } from './map-access-system.js';
+import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -306,14 +306,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function isFloodgateThresholdOccupied() {
-    const occupiesThreshold = position => Boolean(position &&
-      Number.isFinite(position.x) && Number.isFinite(position.z) &&
-      Math.abs(position.x) < 6.15 && Math.abs(position.z) < 0.72);
-    if (occupiesThreshold(player.position)) return true;
-    for (const enemy of enemies.values()) {
-      if (occupiesThreshold(enemy.agent.position)) return true;
-    }
-    return false;
+    return isAccessThresholdOccupied([
+      player.position,
+      ...[...enemies.values()].map(enemy => enemy.agent.position),
+    ]);
   }
 
   function rebuildAINavigationForMapAccess() {
