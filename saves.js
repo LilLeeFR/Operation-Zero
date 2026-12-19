@@ -50,6 +50,11 @@ export function getSaveRecoveryStatus() {
   return recoveryStatus;
 }
 
+export function getSaveRecoveryData() {
+  try { return globalThis.localStorage?.getItem(RECOVERY_KEY) || ''; }
+  catch { return ''; }
+}
+
 export function loadSave() {
   let storage;
   try { storage = globalThis.localStorage; } catch { storage = null; }
