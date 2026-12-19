@@ -337,3 +337,13 @@ body.playing #toast { display: none; }
 
 /* Stage 28 — selectable Zombies match modifiers */
 .modifier-description { margin:4px 0 12px; max-width:560px; color:#c5bca8; font-size:14px; letter-spacing:.4px; line-height:1.4; }
+
+/* Stage 29 — per-modifier career records */
+.zombie-modifier-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0 22px; }
+.zombie-modifier-stat { min-width:0; padding:13px; border:1px solid rgba(205,181,139,.22); background:rgba(10,14,18,.72); }
+.zombie-modifier-stat header { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.zombie-modifier-stat header strong { font-size:12px; letter-spacing:.7px; }
+.zombie-modifier-stat header span,.zombie-modifier-stat div span { color:#a69d8c; font-size:10px; letter-spacing:.7px; }
+.zombie-modifier-stat div { display:flex; justify-content:space-between; gap:8px; padding:4px 0; border-top:1px solid rgba(205,181,139,.1); }
+.zombie-modifier-stat div b { font-variant-numeric:tabular-nums; }
+@media(max-width:640px) { .zombie-modifier-stats { grid-template-columns:1fr; } }
