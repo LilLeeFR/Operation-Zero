@@ -494,3 +494,11 @@
 - Automated tests: 244 passed, 0 failed.
 - Coverage includes FFA/Zombies/boss/training progressbar semantics, live progress values, textual Blue/Red identity, named status regions and regression checks.
 - Full screen-reader and representative-device verification remain external.
+
+
+## Stage 58 verification — 2026-12-19
+- GitHub Actions: [50517534908](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517534908) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 249 passed, 0 failed.
+- Coverage includes dialog focus entry, focus restoration, Tab/Shift+Tab containment, Escape action dispatch, duplicate installation cleanup and labelled modal markup.
+- Actual screen-reader and physical-device verification remain external.
