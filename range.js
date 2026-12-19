@@ -103,6 +103,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const mapOwnedMaterials = [];
   const trainingStations = new Map();
   let trainingSystem = null;
+  let trainingHudClock = 0;
+  let trainingCompletionShown = false;
   const zombieDoorMeshes = new Map();
   const zombieDoorColliders = new Map();
   const zombieBarricadeObjects = new Map();
@@ -2403,6 +2405,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (event.code === keys.reload) keyboardReload = true;
     if (event.code === keys.switchWeapon) keyboardSwitch = true;
     if (event.code === keys.interact) keyboardInteract = true;
+    if (activeMode === 'training' && event.code === 'Space') trainingSystem?.recordAction('jump');
+    if (activeMode === 'training' && event.code === 'KeyC') trainingSystem?.recordAction('crouch');
     if (event.code === keys.tactical) keyboardTactical = true;
     if (event.code === keys.lethal) keyboardLethal = true;
   };
@@ -2428,6 +2432,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function showPause(show) {
     pauseShown = show;
+    if (activeMode === 'training' && trainingSystem) trainingSystem.recordAction(show ? 'pause-open' : 'pause-resume');
     audioSystem.play(show ? 'ui-back' : 'ui-select', { intensity: .55 });
     audioSystem.setScene(show ? 'paused' : activeMode === 'zombies' ? 'zombies' : 'combat');
     pauseScreen.classList.toggle('visible', show);
@@ -2642,10 +2647,58 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return true;
   }
 
+  function renderTrainingHud(nearest = null) {
+    if (!trainingSystem) return;
+    const state = trainingSystem.snapshot();
+    const lesson = state.activeLesson;
+    $('training-progress-label').textContent = state.completedCount + ' / ' + state.totalLessons + ' COMPLETE';
+    $('training-lesson-title').textContent = lesson ? lesson.name : 'SELECT A TRAINING STATION';
+    $('training-lesson-instruction').textContent = lesson ? lesson.instruction : 'Approach a marked station and press E or X to begin. Completed lessons can be replayed at any time.';
+    $('training-progress-fill').style.width = Math.round((lesson ? state.progress : 0) * 100) + '%';
+    $('training-station-prompt').textContent = lesson ? 'LESSON ACTIVE · FOLLOW THE GUIDANCE ABOVE' : nearest ? 'E / X · ' + (state.completed.includes(nearest.id) ? 'REPLAY ' : 'START ') + nearest.name : 'APPROACH A MARKED STATION TO BEGIN';
+  }
+
+  function startTrainingLesson(id) {
+    if (!trainingSystem || trainingCompletionShown) return false;
+    const state = trainingSystem.startLesson(id, player.position, player.yaw);
+    if (!state) return false;
+    trainingHudClock = 0;
+    renderTrainingHud(trainingSystem.nearestStation(player.position));
+    combatFeed.announce('TRAINING LESSON', state.activeLesson.name, 'info', 3.5);
+    audioSystem.play('ui-select', { intensity: .7 });
+    return true;
+  }
+
+  function completeTrainingLesson(result) {
+    const station = trainingStations.get(result.lesson.id);
+    if (station) { station.screen.material.color.setHex(0x72ffb2); station.screen.material.emissive.setHex(0x2a8c62); station.beacon.material.color.setHex(0x72ffb2); station.light.color.setHex(0x72ffb2); }
+    writeSave(trainingSystem.save);
+    renderTrainingHud(trainingSystem.nearestStation(player.position));
+    combatFeed.announce('LESSON COMPLETE', result.lesson.name + (result.newlyCompleted ? ' · PROGRESS SAVED' : ' · PRACTICE COMPLETE'), 'success', 4);
+    audioSystem.play('purchase-confirm', { intensity: .9 });
+    if (result.allCompleted && result.newlyCompleted) {
+      trainingCompletionShown = true;
+      $('training-complete').classList.add('visible');
+      $('training-complete-return').focus({ preventScroll: true });
+      audioSystem.play('victory-sting');
+    }
+  }
+
+  function updateTrainingFacility(dt, gameplayInput) {
+    if (!trainingSystem || !trainingSystem.activeLesson || trainingCompletionShown) return;
+    if (gameplayInput.pressed.jump) trainingSystem.recordAction('jump');
+    if (gameplayInput.pressed.crouch) trainingSystem.recordAction('crouch');
+    const objectiveInside = Math.hypot(player.position.x - 10, player.position.z - 10) <= 3.2;
+    const result = trainingSystem.update({ position: player.position, yaw: player.yaw, dt, objectiveInside });
+    if (result.completed) completeTrainingLesson(result);
+    trainingHudClock -= dt;
+    if (trainingHudClock <= 0) { trainingHudClock = .12; renderTrainingHud(trainingSystem.nearestStation(player.position)); }
+  }
+
   function update(dt) {
     if (!running) return;
     if (player.enabled && !player.active && !pauseShown) showPause(true);
-    if (pauseShown || zombieAnnexOperationBoardOpen || zombieCampaignArchiveOpen) return;
+    if (pauseShown || trainingCompletionShown || zombieAnnexOperationBoardOpen || zombieCampaignArchiveOpen) return;
     if (replayPlayback) { updateReplayPlayback(dt); return; }
     visualClock += dt;
     const gameplayInput = controller.getGameplayInput();
@@ -2653,6 +2706,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const effectivePressed = { ...gameplayInput.pressed };
     const effectiveActions = { ...gameplayInput.actions, fire: Boolean(gameplayInput.actions.fire && playerAlive) };
     const nearSearchSite = Boolean(searchDestroy && playerAlive && searchSites.some(site => Math.hypot(player.position.x - site.x, player.position.z - site.z) <= 3.6));
+    const nearestTrainingStation = activeMode === 'training' ? trainingSystem?.nearestStation(player.position, 4.5) : null;
     const nearestZombieBaseInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
     const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
     const recoveryReady = zombieSectorBossEncounter.status === 'secured' && recoveryDistance <= 5.8;
@@ -2668,7 +2722,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const campaignArchiveReady = Boolean(zombieProgression?.unlockedDoors.has('north-gate') && campaignArchiveDistance <= 4.8);
     const campaignArchiveAction = campaignArchiveReady ? { type: 'annex-campaign-archive', name: 'OPEN ANNEX CAMPAIGN ARCHIVE', distance: campaignArchiveDistance } : null;
     const nearestZombieInteraction = campaignArchiveAction || recoveryAction || nearestZombieBaseInteraction;
-    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload);
+    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload) || (activeMode === 'training' && Boolean(nearestTrainingStation) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
     if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
@@ -2684,7 +2738,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     keyboardSwitch = false;
     if (playerAlive && (effectivePressed.tactical || keyboardTactical)) useTacticalEquipment();
     if (playerAlive && (effectivePressed.lethal || keyboardLethal)) useLethalEquipment();
+    if (activeMode === 'training') updateTrainingFacility(dt, gameplayInput);
     if (playerAlive && activeMode === 'zombies' && (keyboardInteract || controllerInteracting)) interactZombieProgression(nearestZombieInteraction);
+    if (playerAlive && activeMode === 'training' && (keyboardInteract || controllerInteracting) && nearestTrainingStation) startTrainingLesson(nearestTrainingStation.id);
     keyboardInteract = false;
     keyboardTactical = false;
     keyboardLethal = false;
@@ -2739,6 +2795,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
+    trainingCompletionShown = false;
+    if (activeMode === 'training') {
+      trainingSystem = new TrainingFacilitySystem(loadSave());
+      $('training-hud').classList.add('visible'); $('training-complete').classList.remove('visible');
+      for (const id of trainingSystem.snapshot().completed) { const station = trainingStations.get(id); if (station) { station.screen.material.color.setHex(0x72ffb2); station.beacon.material.color.setHex(0x72ffb2); station.light.color.setHex(0x72ffb2); } }
+      renderTrainingHud(trainingSystem.nearestStation(player.position));
+    } else { trainingSystem = null; $('training-hud').classList.remove('visible'); $('training-complete').classList.remove('visible'); }
     const modeLabels = { training:'TRAINING RANGE', ffa:'FREE-FOR-ALL', tdm:'TEAM DEATHMATCH', domination:'DOMINATION', hardpoint:'HARDPOINT', 'kill-confirmed':'KILL CONFIRMED', 'king-of-hill':'KING OF THE HILL', 'search-destroy':'SEARCH & DESTROY', 'gun-game':'GUN GAME', zombies:'ZOMBIES SURVIVAL' };
     const selectedOperator = getSelectedOperator();
     $('match-context').textContent = (modeLabels[activeMode] || 'TRAINING RANGE') + ' · ' + selectedOperator.name;
@@ -2788,6 +2851,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-hud').classList.remove('visible');
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.remove('visible');
+    $('training-hud').classList.remove('visible'); $('training-complete').classList.remove('visible'); trainingCompletionShown = false; trainingSystem = null;
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
     player.stop();
@@ -2861,6 +2925,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     canvas.focus();
   }
   $('zombies-operation-close').onclick = closeAnnexOperationBoard;
+  $('training-complete-return').onclick = returnToMenu;
   $('match-cinematic-skip').onclick = finishMatchEndCinematic;
   $('replay-toggle').onclick = toggleReplayPlayback;
   $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); };
