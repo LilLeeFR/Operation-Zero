@@ -802,3 +802,13 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - AI navigation obstruction state is refreshed when the platform crosses the actor-clearance threshold. Match reset returns the platform to the lower landing.
 - Replay records target changes and blocked/unblocked transitions; seeking reconstructs the platform position while preserving pauses rather than inventing uninterrupted travel.
 - Verification: GitHub Actions [50535938971](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535938971) passed Node.js 20 syntax validation and 504/504 automated tests. Rendered boarding/traversal and physical-device checks remain Stage 22 QA.
+
+## Stage 92 — map-specific AI connector traversal validation (complete)
+
+- Added a deterministic Foundry AI lift round-trip covering lower staging, boarding, ascending, upper landing, dwell/wait, return boarding, descending and lower-floor exit.
+- Corrected the Foundry upper landing so its edge meets the lift platform exit without overlapping the platform's arrival zone.
+- Fixed a coordinator lifecycle leak: after a safe lower exit, the AI's previous patrol state is restored and the coordinator releases agent/rider ownership, navigation and saved-state references.
+- Added regression assertions for complete ownership/reference cleanup.
+- Verification: GitHub Actions [50539026956](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539026956) passed JavaScript syntax validation and **534/534 automated tests**. Earlier failed runs exposed and helped fix the landing and ownership issues; they are superseded by this successful run.
+- Browser-rendered lift traversal, physical-device operation and replay playback remain Stage 22 runtime checks.
+
