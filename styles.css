@@ -368,3 +368,11 @@ body.playing #toast { display: none; }
 .operation-board-close{margin:4px 0 12px}
 .operation-board-card>small{display:block;color:#91aaa6}
 @media(max-width:560px){#zombies-operation-options{grid-template-columns:1fr}.operation-variant{min-height:112px}}
+
+#zombies-operation-chain{margin:10px 0 14px}
+.operation-chain-state{display:grid;gap:8px;padding:14px;border:1px solid rgba(115,177,171,.45);background:rgba(24,52,54,.62)}
+.operation-chain-state strong{color:#9ce7d4;font-size:12px;letter-spacing:.07em}
+.operation-chain-state span{color:#c2d2cd;font-size:12px;line-height:1.5}
+.operation-chain-start{justify-self:start;padding:10px 14px;border:1px solid #8ce4d1;background:#163b3a;color:#eafff8;font-weight:800;letter-spacing:.06em;cursor:pointer}
+.operation-chain-start:hover,.operation-chain-start:focus-visible{outline:2px solid #d0fff2;outline-offset:2px;background:#245b54}
+#zombies-operation-chain-status{grid-column:1/-1;color:#9de4cf;font-size:10px;font-weight:700;letter-spacing:.7px;line-height:1.35}
