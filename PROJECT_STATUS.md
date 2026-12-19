@@ -1,13 +1,13 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–51 have committed game implementations recorded in `checkpoint.js`. Stage 51 adds configurable replay retention, storage budgets, pinned-record protection and cleanup preview/apply controls.
-- Players can choose to keep 1, 2 or 4 recent records, set a 256 / 512 / 850 KB storage budget, and enable or disable automatic cleanup. Individual replays can be pinned to protect them from cleanup.
-- Cleanup previews report records and bytes to be removed without mutating the save. Applying cleanup removes eligible unpinned records; deletion and cleanup do not alter career statistics or match history.
-- Automatic cleanup runs when a new replay is saved. If automatic cleanup is disabled or all records are pinned, a new replay is rejected rather than silently deleting protected data.
-- Latest Stage 51 verification: GitHub Actions run [50445605962](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445605962), Node.js 20 syntax validation and 199/199 automated tests passed.
-- Stage 52 is next: cinematic match endings. Actual GPU/browser playback quality, physical-controller behavior and measured replay performance remain unverified external QA.
+- Development stages 1–52 have committed game implementations recorded in `checkpoint.js`. Stage 52 adds skippable match-ending cinematics driven by actual recorded replay samples.
+- Standard modes and Zombies use the final recorded match segment, existing operator/Zombies models and animations, and an orbiting cinematic camera. Titles and camera treatments vary by mode; Zombies uses its own containment-loss presentation.
+- Match statistics, progression and replay-save outcomes are committed before cinematic playback. Skip controls support keyboard and Xbox; completion reveals the existing result screen. If no usable replay sample exists, the result screen appears immediately.
+- Audio scene transitions are connected to the existing audio system. Cinematic playback does not award progression or mutate career records a second time.
+- Latest Stage 52 verification: GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445981228), Node.js 20 syntax validation and 207/207 automated tests passed.
+- Stage 53 is next: complete the training facility with guided lessons, interactive stations, controller/interface/objective tutorials and saved lesson completion. Current training is a static range and does not yet meet those requirements.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
-- Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader and keyboard-only review, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch, and exact source-to-deployment correspondence.
+- Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader audit, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch and exact source-to-deployment correspondence.
 - Feature polish still open: bespoke weapon-specific first-person meshes/animations and extended balance review. Existing procedural first-person view models are implemented; the earlier blanket claim that weapon view models are unavailable is stale.
 
 ## Historical Stage 22 verification records (retain as historical evidence)
