@@ -5,7 +5,7 @@
 - Keyboard arrow navigation no longer steals caret movement from text inputs and textareas. Tab/Shift+Tab and Escape/Backspace continue to provide predictable panel traversal and return behavior.
 - Xbox navigation can activate radio and checkbox controls and adjust focused range controls. Range values clamp to configured minimum/maximum and dispatch both input and change events.
 - Consistent visible focus indicators are applied to native panel controls. Focus scrolling honors the saved reduced-motion setting.
-- Automated regression tests cover focus filtering, accessible names, keyboard text editing, range adjustment, controller activation and navigation prompts. Physical controller and assistive-technology verification remains part of external device QA.
+- Automated regression tests cover focus filtering, accessible names, keyboard text editing, range adjustment, controller activation and navigation prompts. GitHub Actions run `50518003483` passed Node.js 20 syntax validation and 260/260 automated tests. Physical controller and assistive-technology verification remains part of external device QA.
 
 ## Stage 52 — cinematic match endings and result presentation
 - Added a short, skippable match-ending cinematic driven by the final recorded match samples rather than fabricated actor movement.
