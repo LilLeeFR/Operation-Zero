@@ -1,3 +1,9 @@
+## Stage 88 — reusable multi-level AI navigation
+- Added `multi-level-navigation.js` with validated connector definitions, directed and bidirectional graph edges, multi-hop shortest-travel-time routing, level-aware staging lookup, dynamic blocked/disabled state and graph revision tracking.
+- Integrated the graph with the existing Blacksite service lift. AI assignment checks route availability and staging before the physical lift coordinator starts; live obstruction and replay seeking synchronize connector state.
+- Preserved flat A* navigation on maps without authored connectors and added the new source/test/status document to the project export manifest.
+- Verification: GitHub Actions [50537982618](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50537982618) passed Node.js syntax validation and 521/521 tests. Browser runtime remains Stage 22.
+
 ## Stage 84 — interactive Harbor and Foundry machinery
 - Added the Harbor cargo crane: a mast, pivoting boom, cable and suspended cargo load. The Harbor switch smoothly swings the boom and lowers the cargo; deactivation returns it home.
 - Added the Foundry three-blade exhaust rotor, driven by the Foundry switch. Both machinery systems are map-owned visual objects, avoid world collision/navigation changes, reset between matches and record switch events.
