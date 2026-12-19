@@ -2456,13 +2456,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     buildZombieArena();
     resetEquipmentCharges();
     objectiveSystem = null; searchDestroy = null; gunGame = null;
-    aiSystem?.dispose();
-    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
-    enemies.clear(); respawnTimers.clear(); botRecords.clear();
+    clearCombatRuntimeActors();
+    botRecords.clear();
     clearZombies();
     clearObjectiveMarkers();
     clearObjectiveTagMeshes();
-    pendingPlayerShot = null; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
     zombieWaves = new ZombieWaveSystem(zombieMatchModifier.waveConfig);
     zombieProgression = new ZombieProgressionSystem();
