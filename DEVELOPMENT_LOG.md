@@ -889,3 +889,12 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Verification: GitHub Actions [50540484685](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540484685) passed syntax validation and **550/550 automated tests**.
 - Live browser transition testing remains Stage 22 runtime QA.
 
+
+## Stage 101 — AI lift traversal edge-case regression coverage (complete)
+
+- Corrected upper-level clearance staging so AI agents in approach-upper, upper-dwell, wait-upper and approach-upper-platform states remain at the upper landing when the shaft is occupied.
+- Previously, a clearance interruption during approach/dwell could redirect the AI to the lower call point even though it was on the upper level.
+- Added regression coverage for every upper-level state while preserving lower-level staging behavior.
+- Verification: GitHub Actions [50540617440](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540617440) passed syntax validation and **550/550 automated tests**.
+- Rendered AI movement and physical-device behavior remain Stage 22 runtime QA.
+
