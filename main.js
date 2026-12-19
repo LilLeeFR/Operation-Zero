@@ -59,6 +59,7 @@ async function boot() {
       applyGraphicsSettings(viewport.renderer, getGraphicsSettings());
       window.operationZeroDiagnostics = Object.freeze({
         getPerformanceSnapshot: () => viewport?.getPerformanceSnapshot?.() || null,
+        getRuntimeStatus: () => viewport?.getRuntimeStatus?.() || null,
       });
     }],
     ['3D TEST RANGE', async () => {
