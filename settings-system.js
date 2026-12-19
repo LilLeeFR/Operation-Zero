@@ -7,18 +7,18 @@ export function normalizeGraphicsSettings(value) {
   return { quality };
 }
 
-export function loadGraphicsSettings(storage = globalThis.localStorage) {
-  try { return normalizeGraphicsSettings(JSON.parse(storage?.getItem(STORAGE_KEY) || 'null')); }
+export function loadGraphicsSettings(storage) {
+  try { storage ??= globalThis.localStorage; return normalizeGraphicsSettings(JSON.parse(storage?.getItem(STORAGE_KEY) || 'null'));
   catch { return { ...DEFAULT_GRAPHICS_SETTINGS }; }
 }
 
 let current = loadGraphicsSettings();
 const listeners = new Set();
 export function getGraphicsSettings() { return { ...current }; }
-export function setGraphicsSetting(name, value, storage = globalThis.localStorage) {
+export function setGraphicsSetting(name, value, storage) {
   if (name !== 'quality') return getGraphicsSettings();
   current = normalizeGraphicsSettings({ quality: value });
-  try { storage?.setItem(STORAGE_KEY, JSON.stringify(current)); } catch {}
+  try { storage ??= globalThis.localStorage; storage?.setItem(STORAGE_KEY, JSON.stringify(current)); } catch {}
   for (const listener of listeners) listener(getGraphicsSettings());
   return getGraphicsSettings();
 }
