@@ -40,10 +40,12 @@ export function normalizeObjectiveAgents(agents, options = {}) {
     const maxAgents = Number.isFinite(requestedLimit)
       ? Math.max(1, Math.min(MAX_OBJECTIVE_AGENTS, Math.floor(requestedLimit)))
       : MAX_OBJECTIVE_AGENTS;
-    const length = Math.min(agents.length, maxAgents);
+    // Bound the scan independently from the unique-participant limit so early
+    // duplicate IDs do not silently reduce the usable participant count.
+    const scanLimit = Math.min(agents.length, maxAgents * 4);
     const normalized = [];
     const seenIds = new Set();
-    for (let index = 0; index < length; index++) {
+    for (let index = 0; index < scanLimit && normalized.length < maxAgents; index++) {
       try {
         const agent = agents[index];
         if (!agent || (agent.team !== 'blue' && agent.team !== 'red')) continue;
