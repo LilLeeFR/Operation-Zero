@@ -1,8 +1,8 @@
 ## Stage 86 — Blacksite service lift (complete)
-- Added a physically collidable moving service platform inside the Blacksite laboratory, with a lower landing, upper service walkway and roof opening for player clearance.
+- Added a physically collidable moving service platform inside the Blacksite laboratory, with a lower landing, rooftop landing and clear roof shaft for player clearance.
 - Grounded player riders move with the platform. Movement pauses if the player is in the shaft but not riding or an AI agent occupies the lift footprint, preventing entrapment. The platform collider follows its position and AI navigation refreshes when the platform crosses the navigation-clearance threshold.
 - Contextual E/X controls call the lift from either landing. Match reset returns it to the lower landing. Replay records target and blocked/unblocked transitions, reconstructing motion and pauses during seeking.
-- Verification: GitHub Actions [50535723054](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535723054) passed Node.js 20 syntax validation and 502/502 automated tests. Browser-rendered boarding, traversal and physical-device checks remain Stage 22 QA.
+- Verification: GitHub Actions [50535938971](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535938971) passed Node.js 20 syntax validation and 504/504 automated tests. Browser-rendered boarding, traversal and physical-device checks remain Stage 22 QA.
 
 ## Stage 85 — functional Relay communications terminal (complete)
 - Added a collidable Relay communications-terminal pedestal with a readable CanvasTexture screen, local status light and contextual keyboard E/controller X interaction.
