@@ -186,10 +186,11 @@ export const CHECKPOINT = {
   lastVerifiedBuild: 'GitHub Actions run 50532080157 — Node.js 20 syntax validation passed.',
   lastTestResults: '459/459 automated tests passed; 0 failed in GitHub Actions run 50532080157.',
   unverifiedFeatures: [
-    'Browser-rendered combat and replay playback for Stage 76.',
+    'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
+    'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'No Stage 79 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
+  deploymentStatus: 'No Stage 80 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
   finalReleaseStatus: 'Not released. Stage 22 external runtime/device QA and Stage 23 release sign-off remain open.'
 };
 
