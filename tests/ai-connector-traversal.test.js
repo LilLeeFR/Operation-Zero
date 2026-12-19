@@ -154,3 +154,40 @@ test('map-specific lift routes select only their own adapter and connector-free 
   assert.equal(noLiftSequence.snapshot().state, 'idle');
   assert.equal(noLiftSequence.agent, null);
 });
+
+test('connector obstruction waits for a safe staging point, then recovers without losing actor ownership', () => {
+  const graph = new MultiLevelNavigationGraph([connector('service-lift', 'ground', 'roof')]);
+  const calls = { starts: 0, resets: 0 };
+  let safe = false;
+  const physicalAdapter = {
+    start() { calls.starts++; return true; },
+    update() { return { status: 'active' }; },
+    reset() { calls.resets++; },
+    safeToReplan() { return safe; },
+  };
+  const agent = { id: 'recovery-agent' };
+  const sequence = new AIConnectorTraversalSequencer();
+  assert.equal(sequence.start(agent, graph, new Map([['service-lift', physicalAdapter]]), 'ground', 'roof'), true);
+  graph.update('service-lift', { blocked: true });
+  assert.equal(sequence.notifyConnectorChanged(), false);
+  assert.equal(sequence.snapshot().state, 'traversing');
+  assert.equal(calls.resets, 0);
+  assert.equal(sequence.snapshot().agentId, agent.id);
+
+  safe = true;
+  assert.equal(sequence.notifyConnectorChanged(), false);
+  assert.equal(sequence.snapshot().state, 'blocked');
+  assert.equal(sequence.snapshot().agentId, agent.id);
+  assert.equal(calls.resets, 1);
+  assert.equal(calls.starts, 1);
+
+  graph.update('service-lift', { blocked: false });
+  assert.equal(sequence.notifyConnectorChanged(), true);
+  assert.equal(sequence.snapshot().state, 'traversing');
+  assert.equal(sequence.snapshot().activeConnectorId, 'service-lift');
+  assert.equal(sequence.snapshot().agentId, agent.id);
+  assert.equal(calls.resets, 1);
+  assert.equal(calls.starts, 2);
+  sequence.reset();
+  assert.equal(calls.resets, 2);
+});
