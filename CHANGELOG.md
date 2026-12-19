@@ -1,3 +1,9 @@
+## Stage 90 — second authored vertical AI connector ✔
+- Added Foundry Maintenance Lift with map-specific physical geometry, upper landing, moving collision and independent travel.
+- Integrated Foundry lift with multi-level AI route registration, connector sequencing, occupancy safeguards, navigation updates and replay reconstruction.
+- Preserved Blacksite lift behavior and flat-navigation fallback on maps without lifts.
+- GitHub Actions [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641): syntax passed; 530/530 tests passed.
+
 ## Stage 89 — multi-connector AI traversal sequencing ✔
 - Added adapter-based multi-hop AI connector execution, safe replanning, blocked-route recovery and lifecycle cleanup.
 - Integrated Blacksite lift traversal through the sequencer while preserving existing lift safety and flat-navigation fallback.
