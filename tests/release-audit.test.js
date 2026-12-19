@@ -105,7 +105,7 @@ test('game information panel reports the current verification stage accurately',
   assert.match(menu, /STAGE:<\/b> 40 Zombies Annex multi-phase operation chains and escalating objectives/);
   assert.match(menu, /132 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding/);
   assert.match(menu, /Easy, Normal and Hard difficulty is selectable in Settings/);
-  assert.match(menu, /128 automated tests passed/);
+  assert.match(menu, /132 automated tests passed/);
   assert.doesNotMatch(menu, /STAGE:<\/b> 22 Verification/);
 });
 
