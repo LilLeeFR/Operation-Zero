@@ -397,3 +397,24 @@ test('player and AI objective state fields fail independently when both accessor
   assert.ok(snapshot.scores.red > 0);
   assert.equal(snapshot.scores.blue, 0);
 });
+
+
+test('objective clock preserves bounded elapsed time across a slow frame', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill', duration: 30 });
+  const snapshot = mode.update(0.8, { playerPosition: null });
+  assert.equal(snapshot.remaining, 29.2);
+});
+
+test('objective simulation substeps preserve multiple hardpoint rotations after a slow frame', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'hardpoint', duration: 30 });
+  mode.rotationRemaining = 0.05;
+  const snapshot = mode.update(1.1, { playerPosition: null });
+  assert.equal(snapshot.activeZone.id, '03');
+  assert.ok(Math.abs(snapshot.rotationRemaining - 43.95) < 1e-9);
+});
+
+test('objective elapsed time is capped after a long suspended-tab interval', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill', duration: 30 });
+  const snapshot = mode.update(1000, { playerPosition: null });
+  assert.equal(snapshot.remaining, 25);
+});
