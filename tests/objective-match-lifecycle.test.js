@@ -79,3 +79,14 @@ test('Search and Destroy round transition clears prior respawns and restores a f
   assert.match(nextRound, /player\.position\.copy\(playerSpawn\)/);
   assert.match(nextRound, /player\.start\(\)/);
 });
+
+
+test('terminal objective completion hides remaining objective markers', () => {
+  const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
+  assert.match(finish, /objectiveMarkerGroup\.visible = false/);
+});
+
+test('enemy respawn scheduler does not overwrite an existing pending timer', () => {
+  const helper = source.slice(source.indexOf('  function scheduleEnemyRespawn('), source.indexOf('  function spawnEnemy('));
+  assert.match(helper, /respawnTimers\.has\(id\)/);
+});
