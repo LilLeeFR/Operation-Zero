@@ -8,6 +8,8 @@ export const REPLAY_LIMITS = Object.freeze({
   maxStoredBytes: 850000,
 });
 
+export const DEFAULT_REPLAY_SETTINGS = Object.freeze({ retentionCount: 4, maxStorageKB: 850, autoCleanup: true });
+
 let replaySequence = 0;
 
 const textValue = (value, limit = 48) => typeof value === 'string' ? value.slice(0, limit) : '';
@@ -78,18 +80,115 @@ export function normalizeReplayRecord(value) {
     sampleIntervalMs: Math.max(100, Math.min(1000, Math.floor(finite(value.sampleIntervalMs, REPLAY_LIMITS.sampleIntervalMs)))),
     timelineOffsetMs: samples[0]?.[0] || 0,
     truncated: Boolean(value.truncated),
+    pinned: Boolean(value.pinned),
     samples,
     events,
     result: cleanPayload(value.result),
   };
 }
 
+export function normalizeReplaySettings(value = {}) {
+  const retention = Math.floor(finite(value?.retentionCount, DEFAULT_REPLAY_SETTINGS.retentionCount));
+  const budget = Math.floor(finite(value?.maxStorageKB, DEFAULT_REPLAY_SETTINGS.maxStorageKB));
+  return {
+    retentionCount: [1, 2, 4].includes(retention) ? retention : DEFAULT_REPLAY_SETTINGS.retentionCount,
+    maxStorageKB: [256, 512, 850].includes(budget) ? budget : DEFAULT_REPLAY_SETTINGS.maxStorageKB,
+    autoCleanup: value?.autoCleanup !== false,
+  };
+}
+
+function cleanReplayCandidates(value) {
+  return Array.isArray(value) ? value.slice(-(REPLAY_LIMITS.maxRecords + 1)).map(normalizeReplayRecord).filter(Boolean) : [];
+}
+
 export function normalizeReplayHistory(value) {
-  if (!Array.isArray(value)) return [];
-  const records = value.map(normalizeReplayRecord).filter(Boolean).slice(-REPLAY_LIMITS.maxRecords);
-  while (records.length > 1 && JSON.stringify(records).length > REPLAY_LIMITS.maxStoredBytes) records.shift();
-  if (records.length === 1 && JSON.stringify(records).length > REPLAY_LIMITS.maxStoredBytes) return [];
-  return records;
+  const records = cleanReplayCandidates(value);
+  const pinned = records.filter(record => record.pinned).slice(-REPLAY_LIMITS.maxRecords);
+  const unpinned = records.filter(record => !record.pinned).slice(-Math.max(0, REPLAY_LIMITS.maxRecords - pinned.length));
+  const keep = new Set([...pinned, ...unpinned].map(record => record.id));
+  const retained = records.filter(record => keep.has(record.id));
+  while (retained.length > 1 && JSON.stringify(retained).length > REPLAY_LIMITS.maxStoredBytes) {
+    const oldestUnpinned = retained.findIndex(record => !record.pinned);
+    if (oldestUnpinned < 0) break;
+    retained.splice(oldestUnpinned, 1);
+  }
+  if (retained.length === 1 && JSON.stringify(retained).length > REPLAY_LIMITS.maxStoredBytes && !retained[0].pinned) return [];
+  return retained;
+}
+
+export function getReplayStorageReport(save = {}) {
+  const settings = normalizeReplaySettings(save.replaySettings);
+  const records = normalizeReplayHistory(save.replayHistory);
+  const bytes = JSON.stringify(records).length;
+  return {
+    count: records.length,
+    pinnedCount: records.filter(record => record.pinned).length,
+    bytes,
+    budgetBytes: settings.maxStorageKB * 1024,
+    retentionCount: settings.retentionCount,
+    autoCleanup: settings.autoCleanup,
+    overBudget: bytes > settings.maxStorageKB * 1024,
+  };
+}
+
+export function previewReplayCleanup(save = {}) {
+  const settings = normalizeReplaySettings(save.replaySettings);
+  const records = cleanReplayCandidates(save.replayHistory);
+  const removeIds = new Set();
+  const pinnedCount = records.filter(record => record.pinned).length;
+  const unpinned = records.filter(record => !record.pinned);
+  const allowedUnpinned = Math.max(0, settings.retentionCount - pinnedCount);
+  for (const record of unpinned.slice(0, Math.max(0, unpinned.length - allowedUnpinned))) removeIds.add(record.id);
+  let retained = records.filter(record => !removeIds.has(record.id));
+  const budget = Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1024);
+  while (JSON.stringify(retained).length > budget) {
+    const oldest = retained.find(record => !record.pinned);
+    if (!oldest) break;
+    removeIds.add(oldest.id);
+    retained = retained.filter(record => record.id !== oldest.id);
+  }
+  const beforeBytes = JSON.stringify(records).length;
+  const afterBytes = JSON.stringify(retained).length;
+  return {
+    settings,
+    removeIds: [...removeIds],
+    removeCount: removeIds.size,
+    beforeBytes,
+    afterBytes,
+    bytesFreed: Math.max(0, beforeBytes - afterBytes),
+    remainingCount: retained.length,
+    overBudget: afterBytes > budget,
+  };
+}
+
+export function applyReplayCleanup(save = {}) {
+  if (!save || typeof save !== 'object') return { applied: false, removeCount: 0 };
+  const preview = previewReplayCleanup(save);
+  const remove = new Set(preview.removeIds);
+  save.replaySettings = preview.settings;
+  save.replayHistory = cleanReplayCandidates(save.replayHistory).filter(record => !remove.has(record.id));
+  return { ...preview, applied: true };
+}
+
+export function setReplayPinned(save, replayId, pinned = true) {
+  if (!save || typeof save !== 'object' || !Array.isArray(save.replayHistory)) return false;
+  const record = save.replayHistory.find(item => item.id === replayId);
+  if (!record) return false;
+  record.pinned = Boolean(pinned);
+  return true;
+}
+
+export function deleteReplayRecord(save, replayId) {
+  if (!save || typeof save !== 'object' || !Array.isArray(save.replayHistory)) return false;
+  const before = save.replayHistory.length;
+  save.replayHistory = save.replayHistory.filter(item => item.id !== replayId);
+  return save.replayHistory.length !== before;
+}
+
+export function clearReplayHistory(save) {
+  if (!save || typeof save !== 'object') return false;
+  save.replayHistory = [];
+  return true;
 }
 
 export class MatchReplayRecorder {
@@ -185,11 +284,23 @@ export function storeMatchReplay(save, replay) {
   if (!save || typeof save !== 'object' || !save.profile || typeof save.profile !== 'object') return { stored: false, reason: 'invalid-save' };
   const normalized = normalizeReplayRecord(replay);
   if (!normalized) return { stored: false, reason: 'invalid-replay' };
-  const records = normalizeReplayHistory(save.replayHistory);
-  records.push(normalized);
-  while (records.length > REPLAY_LIMITS.maxRecords) records.shift();
-  while (records.length > 1 && JSON.stringify(records).length > REPLAY_LIMITS.maxStoredBytes) records.shift();
-  if (JSON.stringify(records).length > REPLAY_LIMITS.maxStoredBytes) return { stored: false, reason: 'size-limit' };
-  save.replayHistory = records;
-  return { stored: true, replayId: normalized.id, recordCount: records.length };
+  const settings = normalizeReplaySettings(save.replaySettings);
+  const records = [...normalizeReplayHistory(save.replayHistory), normalized];
+  const candidate = { replayHistory: records, replaySettings: settings };
+  const preview = previewReplayCleanup(candidate);
+  let retained = records;
+  if (settings.autoCleanup) {
+    const remove = new Set(preview.removeIds);
+    retained = records.filter(record => !remove.has(record.id));
+    if (preview.overBudget || retained.length > REPLAY_LIMITS.maxRecords) return { stored: false, reason: 'pinned-storage-budget' };
+  } else {
+    const bytes = JSON.stringify(records).length;
+    if (records.length > settings.retentionCount || records.length > REPLAY_LIMITS.maxRecords || bytes > settings.maxStorageKB * 1024 || bytes > REPLAY_LIMITS.maxStoredBytes) {
+      return { stored: false, reason: 'cleanup-required' };
+    }
+  }
+  if (!retained.some(record => record.id === normalized.id)) return { stored: false, reason: 'retention-limit' };
+  save.replaySettings = settings;
+  save.replayHistory = retained;
+  return { stored: true, replayId: normalized.id, recordCount: retained.length };
 }
