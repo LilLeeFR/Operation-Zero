@@ -2,8 +2,8 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 59 is the latest completed gameplay stage; Stage 60 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 59 verification: GitHub Actions run [50518027796](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518027796), Node.js 20 syntax validation and 260/260 automated tests passed. Accessible menu/panel navigation has source/test coverage; user validation, screen-reader and device QA remain external.
+- Development checkpoint: Stage 60 is the latest completed gameplay stage; Stage 61 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Latest Stage 60 verification: GitHub Actions run [50518257219](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50518257219), Node.js 20 syntax validation and 265/265 automated tests passed. Gameplay/training accessibility and controller fallback have source/test coverage; user validation, screen-reader and device QA remain external.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
 - Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
@@ -80,3 +80,9 @@ GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 sy
 - Menu selection exposes aria-current; panel focus order excludes disabled, hidden, inert and non-rendered controls.
 - Dynamic controls without labels receive readable fallback names. Keyboard arrows preserve text editing, and Xbox A/B navigation supports checkboxes, radios and range controls.
 - Focus scrolling respects in-game and operating-system reduced-motion preferences. Keyboard/controller hardware verification remains external.
+
+
+## Stage 60 gameplay accessibility
+- Control prompts update for keyboard or Xbox controller, including sprint, jump, crouch and interaction.
+- Controller disconnect/reconnect is announced; disconnect clears stale input and cancels remapping. Training prompts announce only changed lesson/status text; Zombies nearby-interaction instructions are labelled without repeated live announcements.
+- Text scaling, high contrast and reduced-motion settings apply to live gameplay/training/replay overlays. Physical-device and screen-reader verification remain external.
