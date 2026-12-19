@@ -19,6 +19,72 @@ export const AI_DIFFICULTY_PROFILES = Object.freeze({
 export function normalizeAIDifficulty(value) {
   return Object.hasOwn(AI_DIFFICULTY_PROFILES, value) ? value : 'normal';
 }
+
+
+export class AIObjectiveCoordinator {
+  constructor({ maxObjectives = 8, loadPenalty = 18, retentionBonus = 4 } = {}) {
+    this.maxObjectives = Math.max(1, Math.min(16, Math.floor(Number(maxObjectives) || 8)));
+    this.loadPenalty = clamp(Number.isFinite(Number(loadPenalty)) ? Number(loadPenalty) : 18, 0, 100);
+    this.retentionBonus = clamp(Number.isFinite(Number(retentionBonus)) ? Number(retentionBonus) : 4, 0, 20);
+  }
+
+  assign(agents = [], objectives = []) {
+    if (!Array.isArray(agents) || !Array.isArray(objectives)) return [];
+    const validObjectives = objectives
+      .filter(item => item && typeof item.id === 'string' && item.id.trim() &&
+        Number.isFinite(Number(item.x ?? item.position?.x)) && Number.isFinite(Number(item.z ?? item.position?.z)))
+      .map(item => ({
+        id: item.id.trim().slice(0, 48),
+        x: Number(item.x ?? item.position.x),
+        z: Number(item.z ?? item.position.z),
+        team: typeof item.team === 'string' ? item.team : null,
+      }))
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .slice(0, this.maxObjectives);
+    if (!validObjectives.length) return [];
+
+    const validAgents = agents
+      .filter(agent => agent && typeof agent.id === 'string' && agent.position &&
+        Number.isFinite(agent.position.x) && Number.isFinite(agent.position.z))
+      .slice(0, 64)
+      .sort((a, b) => String(a.team || '').localeCompare(String(b.team || '')) || a.id.localeCompare(b.id));
+    const teams = new Map();
+    for (const agent of validAgents) {
+      const team = typeof agent.team === 'string' ? agent.team : '';
+      if (!teams.has(team)) teams.set(team, []);
+      teams.get(team).push(agent);
+    }
+
+    const assignments = [];
+    for (const [team, members] of teams) {
+      const eligible = validObjectives.filter(objective => !objective.team || objective.team !== team);
+      if (!eligible.length) continue;
+      const occupancy = new Map(eligible.map(objective => [objective.id, 0]));
+      for (const agent of members) {
+        let selected = null;
+        let selectedScore = Infinity;
+        for (const objective of eligible) {
+          const distance = Math.hypot(agent.position.x - objective.x, agent.position.z - objective.z);
+          const retained = agent.objectiveId === objective.id ? this.retentionBonus : 0;
+          const score = distance + occupancy.get(objective.id) * this.loadPenalty - retained;
+          if (score < selectedScore || (score === selectedScore && objective.id < selected.id)) {
+            selected = objective;
+            selectedScore = score;
+          }
+        }
+        const count = occupancy.get(selected.id);
+        occupancy.set(selected.id, count + 1);
+        assignments.push({
+          agentId: agent.id,
+          team,
+          objectiveId: selected.id,
+          role: count === 0 ? 'objective-lead' : 'objective-support',
+        });
+      }
+    }
+    return assignments.sort((a, b) => a.agentId.localeCompare(b.agentId));
+  }
+}
 const cellKey = (x, z) => x + ',' + z;
 
 class MinHeap {
@@ -177,6 +243,9 @@ export class AIAgent {
     this.velocity = new THREE.Vector3();
     this.forward = new THREE.Vector3(0, 0, 1);
     this.patrolPoints = patrolPoints.map(point => new THREE.Vector3(point.x, point.y ?? 0.08, point.z));
+    this.basePatrolPoints = this.patrolPoints.map(point => point.clone());
+    this.objectiveId = null;
+    this.objectiveRole = 'flex';
     this.patrolIndex = 0;
     this.difficulty = normalizeAIDifficulty(difficulty);
     const difficultyProfile = AI_DIFFICULTY_PROFILES[this.difficulty];
@@ -210,6 +279,37 @@ export class AIAgent {
       this.forward.z * toTarget.z * inverseDistance;
     if (facingDot < Math.cos(this.viewAngle * 0.5)) return false;
     return !colliders.some(box => segmentIntersectsBox(eye, targetPoint, box));
+  }
+
+  setObjective(objectiveId, position, role = 'objective-support') {
+    if (typeof objectiveId !== 'string' || !objectiveId || !position ||
+      !Number.isFinite(position.x) || !Number.isFinite(position.z)) return false;
+    const changed = this.objectiveId !== objectiveId ||
+      !this.patrolPoints[0] ||
+      Math.hypot(this.patrolPoints[0].x - position.x, this.patrolPoints[0].z - position.z) > 0.25;
+    this.objectiveId = objectiveId;
+    this.objectiveRole = role === 'objective-lead' ? 'objective-lead' : 'objective-support';
+    if (!this.patrolPoints.length) this.patrolPoints.push(new THREE.Vector3(position.x, position.y ?? 0.08, position.z));
+    else this.patrolPoints[0].set(position.x, position.y ?? 0.08, position.z);
+    if (changed) {
+      this.patrolIndex = 0;
+      this.goalCell = null;
+      if (this.state === AI_STATES.IDLE) this.state = AI_STATES.PATROL;
+    }
+    return changed;
+  }
+
+  clearObjective() {
+    if (!this.objectiveId) return false;
+    this.objectiveId = null;
+    this.objectiveRole = 'flex';
+    this.patrolPoints = this.basePatrolPoints.map(point => point.clone());
+    this.patrolIndex = 0;
+    this.goalCell = null;
+    this.path = [];
+    this.pathIndex = 0;
+    this.state = this.patrolPoints.length ? AI_STATES.PATROL : AI_STATES.IDLE;
+    return true;
   }
 
   setGoal(goal, navigation) {
@@ -277,7 +377,7 @@ export class AIAgent {
 
   disable() { this.state = AI_STATES.DISABLED; this.velocity.set(0, 0, 0); this.path = []; }
   snapshot() {
-    return { id: this.id, team: this.team, state: this.state,
+    return { id: this.id, team: this.team, state: this.state, objectiveId: this.objectiveId, objectiveRole: this.objectiveRole,
       position: { x: this.position.x, y: this.position.y, z: this.position.z },
       velocity: { x: this.velocity.x, y: this.velocity.y, z: this.velocity.z } };
   }
