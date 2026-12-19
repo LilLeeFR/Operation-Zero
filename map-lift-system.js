@@ -128,7 +128,7 @@ export class MapLiftSystem {
   }
 
   setReplayState(events, timeMs) {
-    if (!this.lift || !Array.isArray(events) || !Number.isFinite(timeMs)) return false;
+    if (!this.lift || !Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     const previousNavigationBlocked = this.navigationBlocked;
     let currentY = this.lift.lowY;
     let targetY = this.lift.lowY;
