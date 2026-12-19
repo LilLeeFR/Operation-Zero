@@ -410,3 +410,9 @@
 - Added shared lift shaft occupancy and platform support checks. Occupancy includes a safety margin; rider carry requires actual support on the platform surface.
 - Added Blacksite/Foundry landing alignment, overlap and height regression tests.
 - GitHub Actions passed syntax validation and 543/543 automated tests.
+
+## Unreleased — Stage 97 lift replay event integrity
+
+- Lift replay now filters events by connector ID and validated payloads, then applies events in stable chronological order, even when the source array is out of order.
+- Added reverse-seek, malformed event and cross-lift isolation tests.
+- GitHub Actions passed syntax validation and 545/545 automated tests.
