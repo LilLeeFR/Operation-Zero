@@ -48,6 +48,40 @@ test('leg and arm pivots use opposing gait phases and the torso/head add subtle 
   assert.ok(Math.abs(idle.head.rotation.x - idle.torso.rotation.x * (-0.8 / 0.55)) < 1e-12);
 });
 
+test('alert and engage poses blend smoothly without snapping limb or torso rotations', () => {
+  const rig = makeRig();
+  animateCharacter(rig, 0, 0, 1, 'idle');
+  animateCharacter(rig, 0.016, 0, 1, 'engage');
+  assert.equal(rig.motionState.pose, 'engage');
+  assert.ok(rig.motionState.lean > 0 && rig.motionState.lean < 0.055);
+  assert.ok(rig.motionState.armRaise > 0 && rig.motionState.armRaise < 0.13);
+  for (let frame = 2; frame <= 35; frame++) animateCharacter(rig, frame / 60, 0, 1, 'engage');
+  assert.ok(rig.motionState.lean > 0.05);
+  const beforeStagger = rig.motionState.lean;
+  animateCharacter(rig, 36 / 60, 0, 1, 'stunned');
+  assert.ok(rig.motionState.lean < beforeStagger);
+  for (let frame = 37; frame <= 80; frame++) animateCharacter(rig, frame / 60, 0, 1, 'stunned');
+  assert.ok(rig.motionState.lean < 0);
+  assert.ok(rig.motionState.headTilt > 0);
+});
+
+test('invalid character pose values safely return to the neutral auto pose', () => {
+  const rig = makeRig();
+  animateCharacter(rig, 0, 0, 1, 'unsupported');
+  assert.equal(rig.motionState.pose, 'auto');
+  assert.equal(rig.motionState.lean, 0);
+  assert.equal(rig.motionState.armRaise, 0);
+  assert.equal(rig.motionState.headTilt, 0);
+});
+
+test('live AI and replay update paths pass explicit presentation states to the shared rig', async () => {
+  const fs = await import('node:fs');
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /animateCharacter\(zombie\.animation,[^\n]+zombiePose\)/);
+  assert.match(range, /animateCharacter\(enemy\.animation,[^\n]+enemyPose\)/);
+  assert.match(range, /animateCharacter\(model\.animation,[^\n]+replayPose\)/);
+});
+
 test('animation handles missing rigs and invalid time/speed/stride values safely', () => {
   assert.equal(animateCharacter(null, 0, 1), undefined);
   const rig = makeRig();
