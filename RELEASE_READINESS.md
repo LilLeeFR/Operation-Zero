@@ -41,3 +41,9 @@ Cloudflare Browser Rendering previously returned HTTP 429 and instructed waiting
 
 ## Latest source verification
 GitHub Actions run 50431563178 passed: 63/63 automated tests and Node.js 20 syntax validation. The release candidate packaging job itself has not yet been triggered; no downloadable ZIP artifact is claimed.
+
+
+## Release-candidate branch snapshot
+- Candidate branch: `release-candidate/2.1.0-rc.1`.
+- This is a packaging/verification candidate only, not a public release tag.
+- The branch push triggers the release-candidate workflow, which must pass the full verification suite before producing a downloadable ZIP artifact.
