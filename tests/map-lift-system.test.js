@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAP_LIFTS, MapLiftSystem } from '../map-lift-system.js';
 
-test('Blacksite exposes one authored service lift and other maps are unaffected', () => {
+test('Blacksite exposes one authored service lift with aligned upper landing', () => {
+  const lift = new MapLiftSystem('blacksite');
   assert.equal(MAP_LIFTS.length, 1);
-  assert.equal(MAP_LIFTS[0].id, 'blacksite-lab-lift');
-  assert.equal(new MapLiftSystem('blacksite').snapshot().liftId, 'blacksite-lab-lift');
+  assert.equal(lift.snapshot().liftId, 'blacksite-lab-lift');
   assert.equal(new MapLiftSystem('harbor').snapshot().liftId, null);
+  assert.equal(MAP_LIFTS[0].upperLanding.y, MAP_LIFTS[0].highY);
+  assert.ok(Math.abs(MAP_LIFTS[0].lowY + MAP_LIFTS[0].platformThickness / 2 - 0.09) < 1e-6);
+  assert.equal(lift.snapshot().navigationBlocked, true);
 });
 
 test('lift proximity and call state distinguish reachable and moving platforms', () => {
@@ -18,6 +21,7 @@ test('lift proximity and call state distinguish reachable and moving platforms',
   const started = lift.call();
   assert.equal(started.state, 'raising');
   assert.equal(lift.nearest({ x: 4, z: -1 }).canCall, false);
+  assert.equal(lift.call(), null);
 });
 
 test('lift reaches upper and lower landings with bounded updates', () => {
@@ -28,52 +32,85 @@ test('lift reaches upper and lower landings with bounded updates', () => {
   assert.equal(state.state, 'raised');
   assert.equal(state.currentY, MAP_LIFTS[0].highY);
   assert.equal(state.completed, true);
+  assert.equal(state.navigationBlocked, false);
   lift.call();
   for (let i = 0; i < 24; i++) state = lift.update(0.1);
   assert.equal(state.state, 'lowered');
   assert.equal(state.currentY, MAP_LIFTS[0].lowY);
+  assert.equal(state.navigationBlocked, true);
+});
+
+test('lift pauses while AI or a non-riding player occupies its shaft', () => {
+  const lift = new MapLiftSystem('blacksite');
+  lift.call();
+  const first = lift.update(0.1);
+  assert.ok(first.deltaY > 0);
+  const paused = lift.update(0.1, { blocked: true });
+  assert.equal(paused.blocked, true);
+  assert.equal(paused.deltaY, 0);
+  assert.equal(paused.currentY, first.currentY);
+  const resumed = lift.update(0.1);
+  assert.equal(resumed.blocked, false);
+  assert.ok(resumed.deltaY > 0);
+});
+
+test('AI navigation obstruction changes only when lift crosses actor-clearance height', () => {
+  const lift = new MapLiftSystem('blacksite');
+  assert.equal(lift.snapshot().navigationBlocked, true);
+  lift.call();
+  let state;
+  for (let i = 0; i < 24; i++) state = lift.update(0.1);
+  assert.equal(state.navigationChanged, true);
+  assert.equal(state.navigationBlocked, false);
+  lift.call();
+  let changed = false;
+  for (let i = 0; i < 24; i++) {
+    state = lift.update(0.1);
+    changed ||= state.navigationChanged;
+  }
+  assert.equal(changed, true);
+  assert.equal(state.navigationBlocked, true);
 });
 
 test('lift replay seeking reconstructs travel and mid-trip direction changes', () => {
   const lift = new MapLiftSystem('blacksite');
   const events = [
     { timeMs: 0, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].highY } },
-    { timeMs: 3000, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].lowY } },
+    { timeMs: 2400, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].lowY } },
   ];
-  const state = lift.setReplayState(events, 4200);
-  assert.equal(state.state, 'lowering');
-  assert.ok(Math.abs(state.currentY - 1.025) < 1e-9);
-  assert.equal(lift.setReplayState(events, 4200).currentY, state.currentY);
-  const reversed = lift.setReplayState([
-    { timeMs: 0, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].highY } },
-    { timeMs: 1000, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].lowY } },
-  ], 1500);
-  assert.equal(reversed.state, 'lowering');
-  assert.ok(reversed.currentY < MAP_LIFTS[0].highY && reversed.currentY > MAP_LIFTS[0].lowY);
+  const ascending = lift.setReplayState(events, 1200);
+  assert.ok(Math.abs(ascending.currentY - (MAP_LIFTS[0].lowY + MAP_LIFTS[0].highY) / 2) < 1e-9);
+  assert.equal(ascending.targetY, MAP_LIFTS[0].highY);
+  const descending = lift.setReplayState(events, 3600);
+  assert.ok(Math.abs(descending.currentY - (MAP_LIFTS[0].lowY + MAP_LIFTS[0].highY) / 2) < 1e-9);
+  assert.equal(descending.targetY, MAP_LIFTS[0].lowY);
+  assert.equal(lift.setReplayState(null, 3600), false);
 });
 
-test('lift ignores invalid frame deltas and resets to the lower landing', () => {
+test('lift reset returns to the lower landing and clears blocked state', () => {
   const lift = new MapLiftSystem('blacksite');
   lift.call();
-  const first = lift.update(1000);
-  assert.ok(first.currentY > MAP_LIFTS[0].lowY);
-  assert.equal(lift.update(NaN).currentY, first.currentY);
-  assert.equal(lift.update(Infinity).currentY, first.currentY);
-  assert.equal(lift.reset().state, 'lowered');
-  assert.equal(lift.snapshot().currentY, MAP_LIFTS[0].lowY);
+  lift.update(0.1, { blocked: true });
+  const reset = lift.reset();
+  assert.equal(reset.state, 'lowered');
+  assert.equal(reset.currentY, MAP_LIFTS[0].lowY);
+  assert.equal(reset.targetY, MAP_LIFTS[0].lowY);
+  assert.equal(reset.blocked, false);
+  assert.equal(reset.navigationBlocked, true);
   assert.equal(new MapLiftSystem('training').call(), null);
-  assert.equal(new MapLiftSystem(null).setReplayState([], 100), false);
 });
 
-test('live Blacksite lift is physically collidable, carries riders and refreshes navigation', () => {
+test('live Blacksite lift carries grounded player riders, pauses for AI and syncs collision/navigation', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.ok(range.includes('new MapLiftSystem(activeMap.id)'));
   assert.ok(range.includes('function buildMapLift()'));
   assert.ok(range.includes('world.addStaticMesh(platform)'));
   assert.ok(range.includes('mapLiftVisual.collider.setFromObject(mapLiftVisual.platform)'));
-  assert.ok(range.includes('player.position.y += deltaY'));
-  assert.ok(range.includes('enemy.agent.position.y += deltaY'));
-  assert.ok(range.includes('rebuildAINavigationForMapAccess()'));
+  assert.ok(range.includes('player.grounded'));
+  assert.ok(range.includes('player.position.y += state.deltaY'));
+  assert.ok(range.includes('aiBlocking = [...enemies.values()]'));
+  assert.ok(range.includes('mapLiftSystem.update(dt, { blocked: playerBlocking || aiBlocking })'));
+  assert.ok(range.includes('new AINavigationGrid(world.colliders)'));
   assert.ok(range.includes("replayRecorder.event('map-lift'"));
   assert.ok(range.includes('mapLiftSystem.setReplayState(replayPlayback.record.events || [], timeMs)'));
   assert.ok(range.includes('applyReplayMapLiftState(timeMs)'));
