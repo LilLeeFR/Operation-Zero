@@ -1,3 +1,9 @@
+## Stage 76 — multi-event combat attribution (implementation complete; CI verification pending)
+- Added a match-scoped, bounded damage attribution ledger with a 12-second contribution window, eight-contributor per-target cap, per-actor hit/headshot/damage/weapon details and once-only elimination resolution.
+- Integrated player weapon hits, AI damage and player area-equipment damage. Replay elimination records now carry attribution metadata, and qualifying assists are announced in the combat feed without changing existing scoring or mode rules.
+- Added unit and live-source integration regression tests. Added the module and test to the GAME CODE project export manifest.
+- Final CI result and exact test count will be recorded after the workflow completes. Browser-rendered combat/replay playback and physical-device behavior remain Stage 22 checks.
+
 ## Stage 73 — original soundtrack integration (complete)
 - Added three original 32-bar soundtrack compositions for the main menu, standard combat and Zombies; source MIDI, rendered MP3 loops, MIT attribution and a checksum/duration manifest are committed.
 - Integrated scene-aware looping playback with a separate music gain, pause attenuation, 1.6-second crossfades, muted/zero-volume handling, autoplay gesture unlock and player cleanup.
