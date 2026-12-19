@@ -214,8 +214,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         weatherParticles.geometry.attributes.position.needsUpdate = true;
       }
     }
-    const cloudiness = weather.type === 'clouds' ? .42 : weather.type === 'fog' ? .55 : rain ? .28 : snow ? .24 : 0;
-    sun.intensity = weatherBaseSunIntensity * (1 - cloudiness * weather.intensity); ambientLight.intensity = weatherBaseAmbientIntensity * (1 - cloudiness * .35);
+    const cloudiness = weather.cloudiness || 0;
+    sun.intensity = weatherBaseSunIntensity * (1 - cloudiness); ambientLight.intensity = weatherBaseAmbientIntensity * (1 - cloudiness * .35);
     if (weather.fog > 0) { if (!weatherFog) weatherFog = new THREE.FogExp2(0x8999a1, weather.fog); weatherFog.density = weather.fog; scene.fog = weatherFog; } else scene.fog = weatherBaseFog;
     for (const baseline of weatherMaterialBaselines.values()) { baseline.material.roughness = Math.max(.08, baseline.roughness - weather.wetness * .55); baseline.material.metalness = Math.min(1, baseline.metalness + weather.wetness * .18); }
     weatherAudioClock += dt;
