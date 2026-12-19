@@ -459,3 +459,12 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Zombies run challenges expose descriptions, completion state and bounded progress values without live-announcing every increment; the existing event feed announces challenge completion.
 - Zombies career milestones expose individual lifetime requirements and bottleneck progress; Annex campaign chapters expose previous-chapter prerequisites, auto-award state and per-requirement progress.
 - GitHub Actions run [50520434568](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50520434568) passed Node.js 20 syntax validation and 311/311 automated tests.
+
+
+## Stage 68 — accessible audio, subtitles and sound cues
+- Important gameplay audio cues now emit visual captions through a polite atomic status region, including when audio is muted or browser audio is unavailable.
+- Captions cover wave and boss transitions, special-hostile cues, equipment/purchase feedback, environmental destruction and match-end stings; repeated identical cues are throttled.
+- Caption typography, contrast and background follow the saved subtitle accessibility preferences.
+- Audio and subtitle setting changes confirm whether local persistence succeeded. Objective-critical visual announcements remain independent of audio playback.
+- No authored music tracks or voiced dialogue are included in this build; the settings UI discloses that limitation.
+- GitHub Actions run [50522134936](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50522134936) passed Node.js 20 syntax validation and 347/347 tests.
