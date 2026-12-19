@@ -770,8 +770,8 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v${CHECKPOINT.version} · STAGE ${CHECKPOINT.currentStage.split(' — ')[0]} · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v${CHECKPOINT.version} · STAGE ${CHECKPOINT.currentStage.split(' — ')[0]} · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? `v${CHECKPOINT.version} · STAGE ${CHECKPOINT.currentStage.split(' — ')[0]} · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK`
+    : `v${CHECKPOINT.version} · STAGE ${CHECKPOINT.currentStage.split(' — ')[0]} · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK`;
 }
 
 function ensurePanelControlNames() {
