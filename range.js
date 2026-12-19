@@ -298,9 +298,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       rail.position.set(mechanism.position.x + side * (mechanism.width / 2 + 0.1), mechanism.position.y, mechanism.position.z);
       addMapObject(rail);
     }
-    const header = new THREE.Mesh(new THREE.BoxGeometry(mechanism.width + 0.38, 0.2, mechanism.depth + 0.2), frameMaterial);
-    header.position.set(mechanism.position.x, mechanism.position.y + mechanism.height / 2 + 0.12, mechanism.position.z);
-    addMapObject(header);
+    if (mechanism.openOffsetY < 0) {
+      const header = new THREE.Mesh(new THREE.BoxGeometry(mechanism.width + 0.38, 0.2, mechanism.depth + 0.2), frameMaterial);
+      header.position.set(mechanism.position.x, mechanism.position.y + mechanism.height / 2 + 0.02, mechanism.position.z);
+      addMapObject(header);
+    }
     world.addStaticMesh(panel);
     mapAccessVisual = {
       panel,
