@@ -50,7 +50,10 @@ test('crane motion clamps elapsed time, ignores invalid deltas and resets determ
 
 test('Harbor switch drives crane motion and replay seeking restores its active state', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const controls = fs.readFileSync(new URL('../map-control-system.js', import.meta.url), 'utf8');
   assert.match(range, /new HarborCraneSystem\(activeMap\.id\)/);
+  assert.match(controls, /HARBOR CRANE CONTROL/);
+  assert.match(controls, /Swing the crane boom and lower the suspended cargo load/);
   assert.match(range, /function buildHarborCrane\(\)/);
   assert.match(range, /function updateHarborCrane\(dt\)/);
   assert.match(range, /harborCraneSystem\?\.setActive\(result\.active\)/);
