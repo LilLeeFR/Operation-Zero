@@ -2055,6 +2055,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   }
 
+  function getReplayResultLabel(replay, replayStored, saveSucceeded) {
+    if (!replay) return 'NOT RECORDED';
+    if (replayStored?.stored) return saveSucceeded ? 'SAVED LOCALLY' : 'CREATED BUT NOT PERSISTED · SAVE FAILED';
+    if (replayStored?.reason === 'cleanup-required') return 'NOT SAVED · CLEANUP REQUIRED';
+    if (replayStored?.reason === 'storage-unavailable') return 'NOT SAVED · STORAGE UNAVAILABLE';
+    return 'NOT SAVED';
+  }
+
   function setMatchResultDetails(entries) {
     $('match-result-announcement').textContent = '';
     const list = $('ffa-result-details');
@@ -2171,7 +2179,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     const survivalText = Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0');
     const bestSurvivalText = Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0');
-    const replayText = replayStored.stored ? 'SAVED' : replay ? replayStored.reason === 'cleanup-required' ? 'NOT SAVED · CLEANUP REQUIRED' : 'NOT SAVED' : 'NOT RECORDED';
+    const replayText = getReplayResultLabel(replay, replayStored, saveSucceeded);
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
     $('ffa-result-summary').textContent = 'CONTAINMENT LOST · ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + survivalText + ' · +' + progression.earned + ' XP';
     setMatchResultDetails([
@@ -2314,7 +2322,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       : gunGame ? 'YOUR TIER ' + (playerTier + 1) + '/' + gunGame.ladder.length + ' · LEAD TIER ' + (leader + 1) + '/' + gunGame.ladder.length
       : teamMode ? 'BLUE ' + teamScores.blue.toFixed(0) + ' · RED ' + teamScores.red.toFixed(0)
       : 'ELIMINATIONS ' + playerKills + ' · RIVAL LEAD ' + leader;
-    const replayText = replayStored.stored ? 'SAVED' : replay ? replayStored.reason === 'cleanup-required' ? 'NOT SAVED · CLEANUP REQUIRED' : 'NOT SAVED' : 'NOT RECORDED';
+    const replayText = getReplayResultLabel(replay, replayStored, saveSucceeded);
     $('ffa-result-title').textContent = outcomeText;
     $('ffa-result-summary').textContent = outcomeText + ' · ' + modeLabel + ' · ' + scoreLabel + ' · ' + playerKills + ' ELIMINATIONS · ' + playerDeaths + ' DEATHS · +' + progression.earned + ' XP';
     setMatchResultDetails([
