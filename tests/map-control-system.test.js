@@ -27,6 +27,8 @@ test('each multiplayer map has one unique interactive control with an authored e
       assert.equal(lampOverlapsCover, false, item.mapId + ' auxiliary lamp overlaps authored cover');
     }
   }
+  assert.match(getMapControl('floodgate').effect, /canal access gate/i);
+  assert.match(getMapControl('blacksite').effect, /security shutter/i);
   assert.equal(getMapControl('training'), null);
 });
 
