@@ -564,6 +564,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
   }
 
+  function resetRelayTerminal() {
+    relayTerminalSystem?.reset();
+    updateRelayTerminalVisual();
+    nearestRelayTerminal = null;
+  }
+
   function buildMapControlConsole() {
     const control = mapControlSystem?.control;
     if (!control) return;
@@ -641,9 +647,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateHarborCrane(0);
     mapMachinerySystem?.reset();
     applyMapMachineryVisualState(false, 0);
-    relayTerminalSystem?.reset();
-    updateRelayTerminalVisual();
-    nearestRelayTerminal = null;
+    resetRelayTerminal();
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
   }
