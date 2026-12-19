@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current stage: Stage 23 release preparation. Latest release-preparation commit `d4bd628e42eb72299fe68708121f97969e40893d` passed GitHub Actions run `50431563178`: Node.js 20 syntax validation and 63/63 automated tests. The 45-weapon catalog, six operator identities, individual-file GAME CODE browser, full text export and ZIP export are implemented. Release-candidate branch `release-candidate/2.1.0-rc.1` passed its packaging workflow and produced an integrity-checked 75-file source ZIP. Stage 22 external verification gates remain open: GPU-enabled gameplay, physical controller hardware, full assistive-technology behavior and real-device performance. No final release is published.
+- Current completed development stage: Stage 38 — Zombies Annex elite operations, repeatable mission rotations and mastery cosmetics. Stage 39 is next and has not started. GitHub Actions run [50440534910](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440534910) passed Node.js 20 syntax validation and all 123 automated tests (123 passed, 0 failed). The Stage 38 follow-up checkpoint audit also passed in run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
