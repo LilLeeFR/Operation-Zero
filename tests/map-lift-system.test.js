@@ -323,7 +323,7 @@ test('live and replay lift updates share the validated dynamic collider synchron
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.ok(range.includes('syncLiftPlatformCollider(mapLiftVisual.platform, mapLiftVisual.collider, currentY)'));
   assert.ok(range.includes('applyMapLiftVisualState(state.currentY, false)'));
-  assert.ok(range.includes('mapLiftSystem.reset()'));
+  assert.ok(range.includes('mapLiftSystem?.reset()'));
 });
 
 test('both lift maps clear navigation obstruction when rising and restore it when descending', () => {
