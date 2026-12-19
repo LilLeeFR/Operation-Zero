@@ -2,8 +2,8 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 42 is the latest completed gameplay stage; Stage 43 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 42 gameplay verification: GitHub Actions run [50442029756](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50442029756), Node.js 20 syntax validation and 142/142 automated tests passed.
+- Development checkpoint: Stage 43 is the latest completed gameplay stage; Stage 44 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Latest Stage 43 gameplay verification: GitHub Actions run [50442314548](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50442314548), Node.js 20 syntax validation and 148/148 automated tests passed.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
 - Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
@@ -40,7 +40,7 @@ Cloudflare Browser Rendering previously returned HTTP 429 and instructed waiting
 
 
 ## Latest source verification
-GitHub Actions run 50442029756 passed: 142/142 automated tests and Node.js 20 syntax validation for the Stage 42 gameplay changes. Earlier release-candidate archives are historical artifacts, not final releases; no public release or production deployment is claimed.
+GitHub Actions run 50442314548 passed: 148/148 automated tests and Node.js 20 syntax validation for the Stage 43 gameplay changes. Earlier release-candidate archives are historical artifacts, not final releases; no public release or production deployment is claimed.
 
 
 ## Candidate archive produced
