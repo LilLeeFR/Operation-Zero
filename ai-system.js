@@ -196,6 +196,9 @@ export class AIAgent {
     this.path = [];
     this.pathIndex = 0;
     this.goalCell = null;
+    this.externalGoal = null;
+    this.externalNavigation = null;
+    this.externalMovement = false;
     this.disposed = false;
     this._eye = new THREE.Vector3();
     this._targetPoint = new THREE.Vector3();
@@ -247,6 +250,25 @@ export class AIAgent {
     return true;
   }
 
+  setExternalGoal(goal, navigation) {
+    if (!goal || !Number.isFinite(goal.x) || !Number.isFinite(goal.z) || !navigation) return false;
+    this.externalGoal = new THREE.Vector3(goal.x, goal.y ?? this.position.y, goal.z);
+    this.externalNavigation = navigation;
+    this.goalCell = null;
+    this.path = [];
+    this.pathIndex = 0;
+    return true;
+  }
+
+  clearExternalGoal() {
+    this.externalGoal = null;
+    this.externalNavigation = null;
+    this.externalMovement = false;
+    this.goalCell = null;
+    this.path = [];
+    this.pathIndex = 0;
+  }
+
   setGoal(goal, navigation) {
     if (!goal) { this.path = []; this.pathIndex = 0; return; }
     const cell = navigation.worldToCell(goal);
@@ -258,6 +280,10 @@ export class AIAgent {
   }
 
   think(dt, target, navigation, colliders) {
+    if (this.externalGoal) {
+      this.setGoal(this.externalGoal, this.externalNavigation || navigation);
+      return;
+    }
     this.thinkRemaining -= dt;
     if (this.thinkRemaining > 0) return;
     this.thinkRemaining = this.thinkInterval + (this.id.length % 4) * 0.025;
@@ -290,6 +316,7 @@ export class AIAgent {
 
   update(deltaSeconds, target, navigation, colliders = []) {
     if (this.disposed || this.state === AI_STATES.DISABLED) return;
+    if (this.externalMovement) { this.velocity.set(0, 0, 0); return; }
     const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
     if (this.state === AI_STATES.INVESTIGATE) this.investigationRemaining = Math.max(0, this.investigationRemaining - dt);
     this.think(dt, target, navigation, colliders);
@@ -314,9 +341,9 @@ export class AIAgent {
   snapshot() {
     return { id: this.id, team: this.team, state: this.state, objectiveId: this.objectiveId, objectiveRole: this.objectiveRole,
       position: { x: this.position.x, y: this.position.y, z: this.position.z },
-      velocity: { x: this.velocity.x, y: this.velocity.y, z: this.velocity.z } };
+      velocity: { x: this.velocity.x, y: this.velocity.y, z: this.velocity.z }, externalMovement: this.externalMovement };
   }
-  dispose() { this.disposed = true; this.path = []; this.patrolPoints.length = 0; }
+  dispose() { this.disposed = true; this.externalGoal = null; this.externalNavigation = null; this.path = []; this.patrolPoints.length = 0; }
 }
 
 export function selectEnemyTarget(agent, candidates, canSee, maxDistance = 26) {
