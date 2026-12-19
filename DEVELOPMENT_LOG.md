@@ -1,3 +1,10 @@
+## Stage 70 — accessible match results and cinematic flow
+
+- Standard and Zombies results now present concise atomic live summaries and separate structured details for final outcome, score, combat/survival statistics, progression, save state and replay state.
+- Result outcomes distinguish victory, defeat, draw and incomplete match exits. Abandoning an active match records an incomplete exit separately and does not award a completed match, win/loss, completion XP or replay.
+- Cinematic skip has a clear accessible name, supports keyboard and Xbox input, announces the skip through a separate polite status, and returns focus to the results actions. Result details are not frame-updated live regions.
+- GitHub Actions run `50523666450` passed Node.js 20 syntax validation and 379/379 tests.
+
 ## Stage 69 — accessible save recovery and replay storage
 
 - Save status distinguishes successful writes, valid existing saves, unavailable browser storage and failed writes; recovery status remains visible through a polite live status region.
