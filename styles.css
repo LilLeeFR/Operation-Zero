@@ -547,3 +547,47 @@ html.oz-reduced-screen-shake .oz-screen-shake { animation:none !important; trans
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Stage 60 — carry accessibility text scale and contrast into live gameplay overlays */
+#game-hud .hud-top,
+#game-hud .hud-bottom,
+#ffa-hud,
+#zombies-hud,
+#objective-hud,
+#training-hud .training-hud-panel,
+#training-complete .training-complete-card,
+#match-cinematic .match-cinematic-card,
+#replay-viewer .replay-viewer-panel,
+#ffa-result .pause-card,
+#range-pause .pause-card,
+#confirm-overlay .pause-card {
+  zoom: var(--oz-text-scale, 1);
+}
+html.oz-high-contrast #game-hud,
+html.oz-high-contrast #ffa-hud,
+html.oz-high-contrast #zombies-hud,
+html.oz-high-contrast #objective-hud,
+html.oz-high-contrast #training-hud,
+html.oz-high-contrast #training-complete,
+html.oz-high-contrast #match-cinematic,
+html.oz-high-contrast #replay-viewer {
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+html.oz-high-contrast #game-hud .hud-top,
+html.oz-high-contrast #game-hud .hud-bottom,
+html.oz-high-contrast #ffa-hud .ffa-stat,
+html.oz-high-contrast #zombies-hud .zombies-stat,
+html.oz-high-contrast #objective-hud,
+html.oz-high-contrast .training-hud-panel {
+  border-color: rgba(255,255,255,.9);
+  background-color: rgba(0,0,0,.88);
+}
+html.oz-high-contrast #ffa-hud .ffa-health-track,
+html.oz-high-contrast #zombies-hud .zombies-health-track,
+html.oz-high-contrast #zombies-hud .zombies-boss-track,
+html.oz-high-contrast #training-hud .training-progress-track {
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+}
