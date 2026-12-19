@@ -2933,10 +2933,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return true;
   }
 
-  function finishMatchEndCinematic() {
+  function finishMatchEndCinematic(skipped = false) {
     if (!replayPlayback?.cinematic) return;
     clearReplayActors();
     $('match-cinematic').classList.remove('visible'); $('ffa-result').classList.add('visible');
+    if (skipped) $('ffa-result-summary').textContent += ' · CINEMATIC SKIPPED';
     running = false; audioSystem.setScene('paused');
     $('ffa-rematch').focus({ preventScroll: true });
   }
@@ -3274,7 +3275,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
   $('zombies-operation-close').onclick = closeAnnexOperationBoard;
   $('training-complete-return').onclick = returnToMenu;
-  $('match-cinematic-skip').onclick = finishMatchEndCinematic;
+  $('match-cinematic-skip').onclick = () => finishMatchEndCinematic(true);
   $('replay-toggle').onclick = toggleReplayPlayback;
   $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay restarted from the beginning.'); };
   $('replay-exit').onclick = returnToMenu;
