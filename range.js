@@ -56,6 +56,31 @@ function makeGroundTexture() {
 
 export async function createTestRange({ canvas, viewport, controller, onReturn }) {
   const combatFeed = new CombatFeed({ feed: $('combat-feed'), announcement: $('combat-announcement'), limit: 4 });
+  let audioCueUnsubscribe = null;
+  let audioCueTimer = null;
+  function showAudioCueCaption(cue) {
+    const caption = $('audio-cue-caption');
+    if (!caption || !cue?.label) return;
+    caption.textContent = cue.label + ' · ' + (cue.detail || '');
+    caption.classList.add('visible');
+    if (audioCueTimer) clearTimeout(audioCueTimer);
+    audioCueTimer = setTimeout(() => {
+      caption.classList.remove('visible');
+      caption.textContent = '';
+      audioCueTimer = null;
+    }, 3200);
+  }
+  function attachAudioCueCaptions() {
+    if (!audioCueUnsubscribe) audioCueUnsubscribe = audioSystem.onCue(showAudioCueCaption);
+  }
+  function detachAudioCueCaptions() {
+    audioCueUnsubscribe?.();
+    audioCueUnsubscribe = null;
+    if (audioCueTimer) clearTimeout(audioCueTimer);
+    audioCueTimer = null;
+    const caption = $('audio-cue-caption');
+    if (caption) { caption.classList.remove('visible'); caption.textContent = ''; }
+  }
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x111719);
   scene.fog = new THREE.FogExp2(0x111719, 0.012);
@@ -3064,6 +3089,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('match-context').textContent = (modeLabels[activeMode] || 'TRAINING RANGE') + ' · ' + selectedOperator.name;
     combatFeed.clear();
     combatFeed.announce(modeLabels[activeMode] || 'TRAINING RANGE', activeMode === 'zombies' ? 'SURVIVE THE QUARANTINE WAVES' : 'DEPLOYMENT READY', 'neutral', 2.5);
+    attachAudioCueCaptions();
     audioSystem.setScene(activeMode === 'zombies' ? 'zombies' : 'combat');
     footstepTimer = 0;
     wasGrounded = Boolean(player.grounded);
@@ -3091,6 +3117,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function returnToMenu() {
+    detachAudioCueCaptions();
     replayRecorder.cancel();
     clearReplayActors();
     resetEquipmentCharges();
