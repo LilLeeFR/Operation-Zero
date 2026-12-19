@@ -27,6 +27,7 @@ import { EnvironmentalDamageSystem } from './environment-destruction.js';
 import { MapDiscoverySystem, normalizeMapDiscoveries } from './map-discovery-system.js';
 import { MapControlSystem } from './map-control-system.js';
 import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.js';
+import { MapMachinerySystem } from './map-machinery-system.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -162,6 +163,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapAccessSystem = null;
   let mapAccessVisual = null;
   let mapAccessAnimation = null;
+  let mapMachinerySystem = null;
+  let mapMachineryVisual = null;
   let nearestMapDiscovery = null;
   let nearestMapControl = null;
   let lastMapDiscoveryPrompt = '';
@@ -375,6 +378,46 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (progress >= 1) mapAccessAnimation = null;
   }
 
+  function buildMapMachinery() {
+    const mechanism = mapMachinerySystem?.mechanism;
+    if (!mechanism) return;
+    const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x26373b, metalness: 0.82, roughness: 0.32 });
+    const bladeMaterial = new THREE.MeshStandardMaterial({ color: 0x718184, metalness: 0.78, roughness: 0.3, emissive: 0x17282a, emissiveIntensity: 0.12 });
+    mapOwnedMaterials.push(frameMaterial, bladeMaterial);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(mechanism.radius, 0.11, 8, 32), frameMaterial);
+    ring.position.set(mechanism.position.x, mechanism.position.y, mechanism.position.z);
+    addMapObject(ring);
+    const rotor = new THREE.Group();
+    rotor.position.set(mechanism.position.x, mechanism.position.y, mechanism.position.z + 0.08);
+    for (const angle of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(mechanism.radius * 1.35, 0.18, 0.12), bladeMaterial);
+      blade.position.set(Math.cos(angle) * mechanism.radius * 0.35, Math.sin(angle) * mechanism.radius * 0.35, 0);
+      blade.rotation.z = angle;
+      blade.castShadow = true;
+      rotor.add(blade);
+    }
+    const hub = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), frameMaterial);
+    rotor.add(hub);
+    addMapObject(rotor);
+    const light = new THREE.PointLight(0xe07a42, 0.12, 6, 2);
+    light.position.set(mechanism.position.x, mechanism.position.y, mechanism.position.z + 0.4);
+    addMapObject(light);
+    mapMachineryVisual = { rotor, light, bladeMaterial };
+  }
+
+  function applyMapMachineryVisualState(active, angle = mapMachinerySystem?.angle || 0) {
+    if (!mapMachineryVisual) return;
+    mapMachineryVisual.rotor.rotation.z = Number.isFinite(angle) ? angle : 0;
+    mapMachineryVisual.light.intensity = active ? 1.25 : 0.12;
+    mapMachineryVisual.bladeMaterial.emissiveIntensity = active ? 0.72 : 0.12;
+  }
+
+  function updateMapMachinery(dt) {
+    const state = mapMachinerySystem?.update(dt);
+    if (!state?.mechanismId) return;
+    applyMapMachineryVisualState(state.active, state.angle);
+  }
+
   function buildMapControlConsole() {
     const control = mapControlSystem?.control;
     if (!control) return;
@@ -448,6 +491,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapControlSystem.reset();
     applyMapControlVisualState(false);
     if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(false, false, true);
+    mapMachinerySystem?.reset();
+    applyMapMachineryVisualState(false, 0);
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
   }
@@ -463,6 +508,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       return false;
     }
     applyMapControlVisualState(result.active, result.id, result.color);
+    mapMachinerySystem?.setActive(result.active);
+    applyMapMachineryVisualState(result.active, mapMachinerySystem?.angle || 0);
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
     combatFeed.announce(result.title, result.effect + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY'), result.active ? 'success' : 'neutral', 4);
     audioSystem.play('ui-select', { intensity: .7 });
@@ -476,15 +523,25 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const control = mapControlSystem?.control;
     if (!control || !replayPlayback) return;
     let active = false;
+    let activeSinceMs = 0;
     for (const event of replayPlayback.record.events || []) {
       if (event.timeMs > timeMs) break;
-      if (event.type === 'environment-control' && event.data?.id === control.id) active = Boolean(event.data.active);
+      if (event.type === 'environment-control' && event.data?.id === control.id) {
+        active = Boolean(event.data.active);
+        activeSinceMs = active ? event.timeMs : 0;
+      }
     }
-    if (mapControlSystem.active === active) return;
-    mapControlSystem.reset();
-    if (active) mapControlSystem.toggle(control.id);
-    applyMapControlVisualState(active, control.id, control.color);
+    if (mapControlSystem.active !== active) {
+      mapControlSystem.reset();
+      if (active) mapControlSystem.toggle(control.id);
+      applyMapControlVisualState(active, control.id, control.color);
+    }
     if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(active, false, true);
+    if (mapMachinerySystem?.mechanism) {
+      const elapsedSeconds = active ? Math.max(0, timeMs - activeSinceMs) / 1000 : 0;
+      mapMachinerySystem.setReplayState(active, elapsedSeconds);
+      applyMapMachineryVisualState(active, mapMachinerySystem.angle);
+    }
   }
 
   function updateMapDiscoveryPrompt() {
@@ -666,7 +723,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const object of mapObjects) { scene.remove(object); object.traverse?.(child => child.geometry?.dispose()); }
     for (const material of mapOwnedMaterials) material.dispose?.();
     zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear(); zombieCampaignArchiveObject = null;
-    mapDiscoveryObjects.clear(); mapControlObjects.clear(); mapAccessVisual = null; mapAccessAnimation = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
+    mapDiscoveryObjects.clear(); mapControlObjects.clear(); mapAccessVisual = null; mapAccessAnimation = null; mapMachineryVisual = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -675,6 +732,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapDiscoverySystem = includeMapIntel ? new MapDiscoverySystem(activeMap.id, loadSave().profile.mapIntelFound) : null;
     mapControlSystem = includeMapIntel ? new MapControlSystem(activeMap.id) : null;
     mapAccessSystem = includeMapIntel ? new MapAccessSystem(activeMap.id) : null;
+    mapMachinerySystem = includeMapIntel ? new MapMachinerySystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
     block([0,-0.5,0],[64,1,64],activeFloorMaterial);
@@ -746,6 +804,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     buildMapAccessMechanism();
+    buildMapMachinery();
     // Repeated industrial structure and light fixtures give every arena a consistent scale and visual finish.
     for (const y of [0.42, 5.02]) {
       block([0,y,-30.86],[62,0.12,0.18],environmentTrim,{collision:false});
@@ -3491,6 +3550,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (activeMode === 'training') updateTrainingFacility(dt, gameplayInput);
     updateWeatherVisuals(dt);
     updateMapAccessAnimation(dt);
+    updateMapMachinery(dt);
     updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting)) {
       if (nearestMapControl) interactMapControl(nearestMapControl.id);
