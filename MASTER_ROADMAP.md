@@ -1,3 +1,5 @@
+Current development checkpoint: **Stage 78 complete** (439/439 automated tests passed in [run 50531224878](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531224878)); **Stage 79 — character animation and operator presentation** is next. All 45 weapons have deterministic individual first-person visual profiles across seven families, per-weapon geometry/material details, family-specific recoil/bob and saved Gunsmith attachment geometry. Browser/GPU rendering and device checks remain part of Stage 22; Stage 23 release sign-off remains open.
+
 # Operation Zero Roadmap
 
 Current development checkpoint: **Stage 77 complete** (437/437 automated tests passed in [run 50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468)); **Stage 78 — weapon-specific first-person presentation** is next. Stage 22 external runtime/device QA and Stage 23 final release sign-off remain open. Stage 56 accessibility implementation is documented in `ACCESSIBILITY_STATUS.md`; color-vision filters are approximations and recorded dialogue is not present.
