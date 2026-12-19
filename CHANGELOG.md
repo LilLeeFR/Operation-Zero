@@ -4,7 +4,7 @@
 - Replay timeline exposes a readable position value while paused/seeking and automatically pauses when focused, avoiding continuous screen-reader value changes during playback.
 - Match and Zombies result summaries use the existing polite status region. Replay viewer retains labelled modal semantics and the shared focus manager's focus restoration.
 - Audio, graphics, controller and accessibility settings provide concise confirmation after committed changes; range controls do not toast on every input event.
-- Added seven regression tests. GitHub Actions run `50518976184` passed Node.js 20 syntax validation and 280/280 automated tests.
+- Added nine regression tests. GitHub Actions run `50519231809` passed Node.js 20 syntax validation and 282/282 automated tests.
 
 ## Stage 61 — accessible in-game objective and event feedback
 
