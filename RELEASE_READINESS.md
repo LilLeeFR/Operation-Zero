@@ -2,8 +2,8 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 47 is the latest completed gameplay stage; Stage 48 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 47 gameplay verification: GitHub Actions run [50443386772](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50443386772), Node.js 20 syntax validation and 169/169 automated tests passed.
+- Development checkpoint: Stage 48 is the latest completed gameplay stage; Stage 49 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Latest Stage 48 gameplay verification: GitHub Actions run [50443757115](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50443757115), Node.js 20 syntax validation and 174/174 automated tests passed.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
 - Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
