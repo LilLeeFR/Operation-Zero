@@ -2,11 +2,13 @@
 
 ## Verified remotely
 - Repository: https://github.com/LilLeeFR/Operation-Zero (main)
-- Latest code change: `ca3d0f4f676b79a7714e5a7a40244bcfe36924ea`
-- Latest automated verification: GitHub Actions run `50427865918` — successful.
+- Latest code change: `26a3f0e4a7db46728edef4e58d4b7c79db134ec6`
+- Latest automated verification: GitHub Actions run `50427991902` — successful.
 - Node.js 20 syntax validation passed.
 - Automated tests: 39 passed, 0 failed.
 - GAME CODE now includes source browsing, selected-file preview/copy/download, complete text export and project ZIP export.
+- Keyboard and controller focus handling includes the source preview and file selector.
+- Cloudflare account API reports an enabled workers.dev subdomain and a 100% deployment record for Worker version 174. This is account-side configuration evidence only; public URL content and gameplay rendering were not verified.
 - The in-game Information panel displays Stage 22 Verification and distinguishes automated checks from outstanding manual checks.
 - Documentation/checkpoint follow-up commits also passed CI:
   - `007a65b3e7fea4a9bc8e7370ba8ac33405091fe4`
