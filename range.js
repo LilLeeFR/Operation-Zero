@@ -1154,6 +1154,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
       if (event.type === 'wave-start') {
+        replayRecorder.event('wave-start', { wave: event.wave });
         applyZombieChallengeEvent('wave-reach', event.wave); audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 });
         const adaptive = zombieAnnexWaveDirector.startWave({
           wave: event.wave,
@@ -1199,7 +1200,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         playerHealth = Math.max(0, playerHealth - lockdown.damage);
         audioSystem.play('player-damage', { intensity: .72 });
         combatFeed.push('LOCKDOWN EXPOSURE', '-' + lockdown.damage + ' HEALTH · RETURN TO THE ANNEX', 'warning');
-        if (playerHealth <= 0) { playerAlive = false; playerDeaths++; player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0); finishMatch(); return; }
+        if (playerHealth <= 0) { replayRecorder.event('player-down', { cause: 'annex-lockdown', wave: currentWave }); playerAlive = false; playerDeaths++; player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0); finishMatch(); return; }
       }
       if (lockdown.status === 'breached') {
         $('aim-status').textContent = 'ANNEX LOCKDOWN BREACHED · ARCHIVE WARDEN REMAINS ACTIVE';
@@ -1928,7 +1929,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       xpEarned = playerKills * 75 + (draw ? 50 : 0);
     }
     const progression = awardProgressionXP(save, xpEarned);
-    const replay = replayRecorder.finish({ outcome: draw ? 'draw' : won ? 'win' : 'loss', kills: playerKills, deaths: playerDeaths, score: teamMode ? { blue: teamScores.blue, red: teamScores.red } : playerKills });
+    const replay = replayRecorder.finish({ outcome: draw ? 'draw' : won ? 'win' : 'loss', kills: playerKills, deaths: playerDeaths, score: playerKills, blueScore: teamMode ? teamScores.blue : 0, redScore: teamMode ? teamScores.red : 0 });
     const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
     if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
     writeSave(save);
