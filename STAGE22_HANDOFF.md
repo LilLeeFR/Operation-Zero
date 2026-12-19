@@ -116,3 +116,11 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - The browser QA workflow now runs on main pushes and pull requests, tests local source and the deployed Worker, and uploads separate reports.
 - Cloudflare API independently reported the operation-zero Worker deployment at 100% traffic. The deployment API does not expose a source Git SHA, so the exact commit-to-deployed-version relationship is not yet proven.
 - Physical GPU rendering, physical Xbox hardware/vibration, real screen-reader operation, cross-browser persistence and representative-device performance still require owner/device validation. Simulated controller and SwiftShader tests do not replace these checks.
+
+
+## December 19, 2026 — renderer/controller QA extension
+- Browser workflow [50544909175](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909175) passed 31 local and 31 live Worker checks.
+- New automated cases resize the renderer through desktop, tablet portrait, phone portrait and phone landscape profiles, verify reduced-motion detection, and force WebGL context loss/restoration in Chromium when the extension is available.
+- Node verification [50544909126](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909126) passed 570/570 tests.
+- Controller regression tests now cover malformed arrays/values and stale disconnect events from a replaced same-index controller.
+- Remaining external checks still require physical devices and assistive technology; these automated tests are not a substitute.
