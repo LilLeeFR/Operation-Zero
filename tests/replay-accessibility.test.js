@@ -85,7 +85,7 @@ test('replay play, pause, seek, restart, speed and camera changes announce only 
 test('audio and accessibility setting changes provide concise status confirmations after adjustment', () => {
   const menu = read('menu.js');
   assert.ok(menu.includes("control.name.toUpperCase() + ' VOLUME: '"));
-  assert.match(menu, /input\.addEventListener\('change', \(\) => toast\(name === 'textScale'/);
+  assert.match(menu, /input\.addEventListener\('change', \(\) => \{ const value = Math\.round\(getAccessibilitySettings\(\)\[name\] \* 100\)/);
   assert.match(menu, /const labels = \{ colorVision:/);
   assert.match(menu, /const message = \(labels\[name\] \|\| name\.toUpperCase\(\)\)/);
   assert.match(menu, /accessibilityStatus\.textContent = message/);
