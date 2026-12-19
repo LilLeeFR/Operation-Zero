@@ -64,7 +64,7 @@ export class ZombieSectorBossEncounter {
     else if (this.remaining <= 0) this.status = 'breached';
     return { ...this.snapshot(), damage };
   }
-  defeatBoss() { if (this.status !== 'active' || this.rewardPaid) return false; this.status = 'secured'; this.remaining = 0; this.rewardPaid = true; return { reward: ZOMBIE_SECTOR_BOSS.reward, status: this.status }; }
+  defeatBoss() { if (!['active', 'breached'].includes(this.status) || this.rewardPaid) return false; this.status = 'secured'; this.remaining = 0; this.rewardPaid = true; return { reward: ZOMBIE_SECTOR_BOSS.reward, status: this.status }; }
   claimRecovery() {
     if (this.status !== 'secured' || this.recoveryClaimed) return false;
     this.recoveryClaimed = true;
