@@ -1,6 +1,72 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ZombieAnnexMissionSystem, recordZombieMatch } from '../zombie-progression.js';
-test('Annex rotations repeat with escalating elite targets and rewards',()=>{const m=new ZombieAnnexMissionSystem();let r;for(let i=0;i<3;i++){const a=m.acceptNext(2),x=a.mission;if(x.event==='kill')for(let k=0;k<x.target;k++)r=m.registerKill();else if(x.event==='hold')r=m.update(x.target,{insideAnnex:true});else r=m.registerUpgrade(2);assert.equal(r.completed,true);}assert.equal(m.snapshot().completedCount,3);const n=m.acceptNext(2).mission;assert.equal(n.cycle,2);assert.equal(n.elite,true);assert.equal(n.target,12);assert.equal(n.reward,1440);for(let k=0;k<12;k++)r=m.registerKill();assert.equal(r.reward,1440);});
-test('first full Annex rotation unlocks Containment Crest once',()=>{const m=new ZombieAnnexMissionSystem();let r;for(let i=0;i<3;i++){const x=m.acceptNext(2).mission;if(x.event==='kill')for(let k=0;k<x.target;k++)r=m.registerKill();else if(x.event==='hold')r=m.update(x.target,{insideAnnex:true});else r=m.registerUpgrade(2);}assert.equal(r.mastery,true);assert.equal(m.snapshot().cosmeticUnlocked,true);});
-test('elite rotation career totals persist per modifier and lifetime',()=>{const save={profile:{}};const r=recordZombieMatch(save,{modifierId:'blitz',annexEliteCycles:2,annexElitePoints:4200,annexMasteryCosmetics:1});assert.equal(save.profile.zombieModifierStats.blitz.annexEliteCycles,2);assert.equal(save.profile.zombieCareerTotals.annexElitePoints,4200);assert.equal(r.annexMasteryCosmetics,1);});
+
+function completeMission(system, upgradeCount = 0) {
+  const accepted = system.acceptNext(upgradeCount);
+  assert.ok(accepted && accepted.accepted, 'next mission should be available');
+  const mission = accepted.mission;
+  let result;
+  if (mission.event === 'kill') {
+    for (let i = 0; i < mission.target; i++) result = system.registerKill();
+  } else if (mission.event === 'hold') {
+    result = system.update(mission.target, { insideAnnex: true });
+  } else {
+    result = system.registerUpgrade(mission.target);
+  }
+  assert.equal(result.completed, true);
+  return result;
+}
+
+test('Annex mission rotations remain available and scale targets and rewards each cycle', () => {
+  const system = new ZombieAnnexMissionSystem();
+  for (let i = 0; i < 3; i++) completeMission(system);
+  assert.equal(system.missionsCompleted, 3);
+  assert.equal(system.cyclesCompleted, 0);
+  const elite = system.acceptNext();
+  assert.equal(elite.accepted, true);
+  assert.equal(elite.mission.cycle, 2);
+  assert.equal(elite.mission.elite, true);
+  assert.equal(elite.mission.target, 12);
+  assert.equal(elite.mission.reward, 1440);
+  for (let i = 0; i < 2; i++) completeMission(system);
+  const eliteFinish = completeMission(system);
+  assert.equal(eliteFinish.eliteCycleComplete, true);
+  assert.equal(system.cyclesCompleted, 1);
+  assert.equal(system.missionsCompleted, 6);
+});
+
+test('Containment Crest mastery unlocks once and is persisted to the player profile', () => {
+  const system = new ZombieAnnexMissionSystem();
+  let result;
+  for (let i = 0; i < 3; i++) result = completeMission(system);
+  assert.equal(result.mastery, true);
+  assert.equal(result.masteryReward, 2500);
+  assert.equal(system.snapshot().cosmeticUnlocked, true);
+  const save = { profile: {} };
+  const first = recordZombieMatch(save, { annexMasteryCosmetics: 1 });
+  const second = recordZombieMatch(save, { annexMasteryCosmetics: 1 });
+  assert.equal(first.annexMasteryCosmetics, 1);
+  assert.equal(second.annexMasteryCosmetics, 0);
+  assert.equal(save.profile.zombieContainmentCrestUnlocked, true);
+  assert.equal(save.profile.zombieCareerTotals.annexMasteryCosmetics, 1);
+});
+
+test('career records retain cumulative mission and completed elite-rotation totals', () => {
+  const system = new ZombieAnnexMissionSystem();
+  for (let i = 0; i < 3; i++) completeMission(system);
+  system.acceptNext();
+  for (let i = 0; i < 3; i++) completeMission(system);
+  const save = { profile: {} };
+  const record = recordZombieMatch(save, {
+    annexMissionsCompleted: system.missionsCompleted,
+    annexMissionPoints: system.totalReward,
+    annexEliteCycles: system.cyclesCompleted,
+    annexElitePoints: system.elitePoints,
+  });
+  assert.equal(record.annexMissionsCompleted, 6);
+  assert.equal(record.annexEliteCycles, 1);
+  assert.ok(record.annexElitePoints > 0);
+  assert.equal(save.profile.zombieCareerTotals.annexMissionsCompleted, 6);
+  assert.equal(save.profile.zombieCareerTotals.annexEliteCycles, 1);
+});
