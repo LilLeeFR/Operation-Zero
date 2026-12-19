@@ -107,3 +107,12 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Keyboard and controller remapping cannot be active simultaneously; changing remap types or leaving Settings cancels the previous pending remap.
 
 - Keyboard/controller remapping sessions are mutually exclusive and cancel safely. GitHub Actions run 50431199738 passed **62/62 tests** and Node.js 20 syntax validation on 149aa4487c45bb7f1070f66b777bf58a960245ba.
+
+
+## December 19, 2026 — current automated verification
+- Latest main-branch verification: [50543906069](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906069), syntax check passed, 563/563 automated tests passed.
+- Latest browser QA: [50543906011](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906011), 25/25 local-source checks and 25/25 live Cloudflare Worker checks passed.
+- Both browser runs used Chromium with SwiftShader WebGL. They verified the loading screen, ten main menu sections, GAME CODE manifest and ZIP export, keyboard navigation, simulated Xbox A/B/D-pad controls and disconnect, axe audits on main menu/settings, graphics/HUD persistence, and Training/FFA/Zombies gameplay pause/resume/exit.
+- The browser QA workflow now runs on main pushes and pull requests, tests local source and the deployed Worker, and uploads separate reports.
+- Cloudflare API independently reported the operation-zero Worker deployment at 100% traffic. The deployment API does not expose a source Git SHA, so the exact commit-to-deployed-version relationship is not yet proven.
+- Physical GPU rendering, physical Xbox hardware/vibration, real screen-reader operation, cross-browser persistence and representative-device performance still require owner/device validation. Simulated controller and SwiftShader tests do not replace these checks.
