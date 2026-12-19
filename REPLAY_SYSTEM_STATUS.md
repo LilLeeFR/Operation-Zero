@@ -1,0 +1,32 @@
+# Replay System Status
+
+## Current implementation
+
+Stage 49 adds replay capture and persistence to supported match modes and Zombies.
+
+- Capture starts with each supported match and is discarded when the player exits before match completion.
+- Samples are collected at approximately 3 Hz and store compact actor transforms and state identifiers for the player and AI/Zombies.
+- Each frame is capped at 12 actors. A rolling 450-frame window retains approximately the most recent 150 seconds of sampled movement.
+- Events include match start/end, actor spawns, shots, eliminations, objective updates, Search and Destroy round results, Zombies wave starts and player-down events.
+- Replay metadata stores mode, map, start time, duration, sample interval, timeline offset, truncation status and match result.
+- Saved records are validated and normalized. Corrupted/unsupported entries are dropped, and save migration adds the replay history field without resetting existing progress.
+- Storage is bounded to four recent replay records and approximately 850 KB total. Older records are removed first when the storage budget is exceeded.
+
+## Data and integration
+
+- Recorder and validation: replay-system.js
+- Match lifecycle and actor/event capture: range.js
+- Save migration and persistence: saves.js
+- Automated coverage: tests/replay-system.test.js
+
+The recorder advances from game update deltas and stops sampling while the match simulation is paused. Saved replays are not yet exposed through a playback interface.
+
+## Verification
+
+GitHub Actions run [50444399746](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50444399746) passed Node.js 20 syntax validation and 182/182 automated tests.
+
+This verification covers source behavior and automated tests only. It does not establish GPU/browser playback quality, physical-device behavior or measured frame-time impact.
+
+## Remaining replay work
+
+Stage 50 must implement the actual Replay Library and reconstruction viewer: pause/resume, restart, timeline seeking, playback speed, supported camera perspectives, match summary, save/delete controls and storage management. The current recorder is a capture foundation, not a finished replay system.
