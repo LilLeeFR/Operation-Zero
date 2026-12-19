@@ -1,3 +1,11 @@
+## Stage 21 — Performance
+- Source inspection confirmed AI obstacle intersection no longer allocates a temporary vector per collider test; per-agent scratch vectors are reused for sight and movement calculations.
+- Source inspection confirmed target candidates are assembled once per combat update and reused for each AI target query; squared-distance filtering avoids unnecessary square roots for rejected candidates.
+- Source inspection confirmed Zombies startup defers barricade navigation refreshes and rebuilds once after all barricade colliders are restored.
+- Source inspection confirmed Zombies HUD refresh is bounded by a 0.12-second timer while the AI/combat simulation remains frame-updated.
+- Static integration review confirmed the renderer exposes a bounded 180-sample diagnostic snapshot for frame/update/render-submission CPU durations and renderer draw-call/triangle/geometry/texture counts.
+- No browser runtime, automated browser test, FPS benchmark, GPU timer query, memory-byte measurement, physical controller, or live-host test was available. No performance improvement percentage is claimed. Stage 22 must capture real-device measurements and complete regression testing.
+
 ## Stage 20 — Saving and settings
 - V8 syntax parsing passed for `saves.js`, `settings-system.js`, `controller.js`, `menu.js`, `scene.js`, `main.js` and `checkpoint.js` after module syntax normalization.
 - Isolated save tests passed for fresh profile initialization, repeated persistent writes, last-known-good backup creation/restoration after malformed JSON, raw preservation of unsupported future schema, and v2-to-v3 migration preserving kills and initializing loadouts.
