@@ -926,7 +926,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const bossController = profile.id === 'boss' ? new ZombieBossController(profile.maxHealth) : null;
     const zombie = { agent, ...visual, formationId: event.formationId || null, formationRewardMultiplier: event.formationRewardMultiplier || 1, archetype: profile.id, archetypeName: profile.name, bonusPoints: profile.bonusPoints, baseSpeed: profile.speed, attackDamage: profile.damage, attackCooldown: profile.attackCooldown, bossController, runnerCooldown: 2.2, runnerBurstRemaining: 0, screamerCooldown: 3.5, buffRemaining: 0 };
     zombies.set(event.id, zombie);
-    if (event.index === 0) replayRecorder.event('wave-start', { wave: event.wave, count: event.count || 0 });
     replayRecorder.event('actor-spawn', { actorId: event.id, team: 'zombies', actorType: profile.id, wave: event.wave });
     if (profile.id === 'boss') {
       audioSystem.play('boss-spawn', { intensity: 1.2 });
@@ -1248,6 +1247,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       $('aim-status').textContent = 'CONTAINMENT VENT EXPOSURE · -' + surgeState.damage + ' HEALTH';
       combatFeed.push('VENT EXPOSURE', '-' + surgeState.damage + ' HEALTH · EXIT THE MARKED ZONE', 'warning');
       if (playerHealth <= 0) {
+        replayRecorder.event('player-down', { cause: 'annex-vent' });
         playerAlive = false; playerDeaths++;
         player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
         finishMatch();
@@ -1283,6 +1283,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         $('aim-status').textContent = 'TOXIC ARCHIVE GAS · LEAVE THE GREEN HAZARD ZONE';
         combatFeed.push('CONTAINMENT GAS EXPOSURE', '-' + damage + ' HEALTH · EXIT THE MARKED AREA', 'warning');
         if (playerHealth <= 0) {
+          replayRecorder.event('player-down', { cause: 'annex-gas' });
           playerAlive = false; playerDeaths++;
           player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
           finishMatch();
@@ -1370,6 +1371,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
               zombieAttackGrace = .65;
               $('aim-status').textContent = 'WARDEN SHOCKWAVE · EVADE THE NEXT WARNING';
               if (playerHealth <= 0) {
+                replayRecorder.event('player-down', { cause: 'warden-shockwave' });
                 playerAlive = false; playerDeaths++;
                 player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
                 finishMatch();
@@ -1400,6 +1402,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         playerHealth = Math.max(0, playerHealth - incomingDamage);
         $('aim-status').textContent = zombie.archetype === 'brute' ? 'BRUTE IMPACT · OPERATOR UNDER ATTACK' : 'CONTAINMENT BREACH · OPERATOR UNDER ATTACK';
         if (playerHealth <= 0) {
+          replayRecorder.event('player-down', { cause: 'zombie-attack' });
           playerAlive = false; playerDeaths++;
           player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
           finishMatch();
@@ -2088,6 +2091,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           playerHealth = Math.max(0, playerHealth - incomingDamage);
           $('aim-status').textContent = 'UNDER FIRE';
           if (playerHealth <= 0) {
+            replayRecorder.event('player-down', { cause: 'ai-opponent' });
             playerDeaths++;
             if (objectiveSystem?.mode === 'kill-confirmed') objectiveSystem.addEliminationTag('blue', player.position);
             if (botRecords.has(id)) botRecords.get(id).kills++;
