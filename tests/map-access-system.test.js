@@ -8,6 +8,9 @@ test('Floodgate and Blacksite have distinct authored access mechanisms', () => {
   assert.equal(MAP_ACCESS_MECHANISMS[0].id, 'floodgate-canal-gate');
   assert.equal(MAP_ACCESS_MECHANISMS[1].id, 'blacksite-security-door');
   assert.equal(MAP_ACCESS_MECHANISMS[1].position.z, 5.2);
+  assert.equal(MAP_ACCESS_MECHANISMS[0].openOffsetY, -3.85);
+  assert.equal(MAP_ACCESS_MECHANISMS[1].openOffsetY, 3.5);
+  assert.equal(MAP_ACCESS_MECHANISMS[1].width, 4.8);
   assert.equal(new MapAccessSystem('floodgate').snapshot().mechanismId, 'floodgate-canal-gate');
   assert.equal(new MapAccessSystem('blacksite').snapshot().mechanismId, 'blacksite-security-door');
   assert.equal(new MapAccessSystem('dustline').snapshot().mechanismId, null);
@@ -45,6 +48,8 @@ test('map access mechanisms are physically built, collision-aware and controlled
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /new MapAccessSystem\(activeMap\.id\)/);
   assert.match(range, /buildMapAccessMechanism\(\)/);
+  assert.match(range, /block\(\[-4\.2,2\.1,4\.8\],\[3\.6,3\.6,0\.4\],darkConcrete\)/);
+  assert.match(range, /block\(\[4\.2,2\.1,4\.8\],\[3\.6,3\.6,0\.4\],darkConcrete\)/);
   assert.match(range, /world\.addStaticMesh\(panel\)/);
   assert.match(range, /world\.addStaticMesh\(mapAccessVisual\.panel\)/);
   assert.match(range, /rebuildAINavigationForMapAccess\(\)/);
