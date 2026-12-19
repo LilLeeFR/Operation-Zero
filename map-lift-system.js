@@ -32,6 +32,20 @@ export const MAP_LIFTS = Object.freeze([
 const LIFT_BY_MAP = new Map(MAP_LIFTS.map(item => [item.mapId, item]));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
+export function isInsideLiftFootprint(lift, position, margin = 0) {
+  if (!lift || !position || !Number.isFinite(position.x) || !Number.isFinite(position.z) ||
+    !Number.isFinite(lift.width) || !Number.isFinite(lift.depth) ||
+    lift.width <= 0 || lift.depth <= 0 || !Number.isFinite(margin)) return false;
+  const padding = clamp(margin, -Math.min(lift.width, lift.depth) / 2, 1);
+  return Math.abs(position.x - lift.position.x) <= lift.width / 2 + padding &&
+    Math.abs(position.z - lift.position.z) <= lift.depth / 2 + padding;
+}
+
+export function isOnLiftPlatform(lift, position, edgeInset = 0.08) {
+  if (!Number.isFinite(edgeInset) || edgeInset < 0) return false;
+  return isInsideLiftFootprint(lift, position, -edgeInset);
+}
+
 export class MapLiftSystem {
   constructor(mapId) {
     this.mapId = typeof mapId === 'string' ? mapId : '';
