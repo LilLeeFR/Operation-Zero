@@ -48,6 +48,21 @@
         <aside id="combat-feed" aria-label="Recent combat events"></aside>
         <div id="combat-announcement" role="status" aria-live="polite"></div>
       </section>
+      <section id="replay-viewer" role="region" aria-label="Match replay viewer">
+        <div class="replay-viewer-panel">
+          <header><div><div class="tag">OPERATION ZERO // RECORDED MATCH</div><h2 id="replay-viewer-title">REPLAY REVIEW</h2><p id="replay-viewer-summary"></p></div><button type="button" class="remap-btn" id="replay-exit">EXIT REPLAY</button></header>
+          <div id="replay-event-feed" class="replay-event-feed" aria-live="polite">REPLAY READY</div>
+          <label for="replay-timeline">MATCH TIMELINE <span id="replay-time">00:00 / 00:00</span></label>
+          <input id="replay-timeline" type="range" min="0" max="1" value="0" step="1" aria-label="Replay timeline seek">
+          <div class="replay-viewer-controls">
+            <button type="button" class="btn" id="replay-toggle">PAUSE</button>
+            <button type="button" class="remap-btn" id="replay-restart">RESTART</button>
+            <label for="replay-speed">SPEED<select id="replay-speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+            <label for="replay-camera">CAMERA<select id="replay-camera"><option value="first-person">FIRST PERSON</option><option value="chase">CHASE</option><option value="tactical">TACTICAL OVERVIEW</option></select></label>
+          </div>
+          <p class="replay-viewer-hint">KEYBOARD: SPACE PLAY/PAUSE · ←/→ SEEK · ESC EXIT · XBOX: A PLAY/PAUSE · D-PAD SEEK · B EXIT</p>
+        </div>
+      </section>
       <section id="ffa-hud" aria-label="Free for All match status">
         <div class="ffa-stat"><span>ELIMINATIONS</span><strong id="ffa-kills">00</strong></div>
         <div class="ffa-stat"><span>RIVAL LEAD</span><strong id="ffa-leader">00</strong></div>
