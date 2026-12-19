@@ -155,3 +155,13 @@ test('replay finalization bounds terminal actor frames and ignores invalid final
   assert.equal(replay.samples[0][1][0][2], 2);
   assert.equal(replay.truncated, true);
 });
+
+
+test('replay finalization retains a frame for a match ending before the first sample interval', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  const replay = recorder.finish({ outcome: 'loss' }, [{ id: 'player', team: 'blue', position: { x: 4, y: 0, z: 2 }, state: 'downed' }]);
+  assert.equal(replay.samples.length, 1);
+  assert.equal(replay.samples[0][0], 0);
+  assert.equal(replay.samples[0][1][0][2], 4);
+});
