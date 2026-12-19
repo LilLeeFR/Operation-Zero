@@ -110,3 +110,19 @@ test('Replay Library exposes an explicitly labelled estimated storage value', ()
   assert.match(menu, /KiB ESTIMATED/);
   assert.match(menu, /Math\.round\(storageBytes \/ 1024\)/);
 });
+
+test('replay cleanup is a separate consequence-confirmed destructive action', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /id="replay-cleanup-confirmation" class="replay-delete-confirmation" role="alertdialog"/);
+  assert.match(menu, /This permanently deletes ' \+ preview\.removeCount \+ ' unpinned replay record/);
+  assert.match(menu, /data-replay-cleanup-confirm/);
+  assert.match(menu, /data-replay-cleanup-cancel/);
+  assert.match(menu, /const cleanupConfirm = event\.target\.closest\('\[data-replay-cleanup-confirm\]'\)/);
+  assert.match(menu, /\(apply \|\| preview \|\| \$\('replay-cleanup-preview'\)\)\?\.focus/);
+});
+
+test('replay storage estimates are explicitly labelled in KiB', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /aria-label="Replay storage usage estimate and saved record count"/);
+  assert.match(menu, /KiB ESTIMATED/);
+});
