@@ -27,7 +27,7 @@ test('operator filters update visibility, selected state and a concise live stat
   assert.match(source, /activeFilter = 'all'/);
   assert.match(source, /card\.hidden = !shown/);
   assert.match(source, /filter\.setAttribute\('aria-pressed', String\(active\)\)/);
-  assert.match(source, /visible \+ ' OPERATORS SHOWN · SELECTED: '/);
+    assert.match(source, /visible \+ ' OPERATORS SHOWN · SELECTED: '/);
   assert.match(source, /filter\.addEventListener\('click'/);
 });
 
