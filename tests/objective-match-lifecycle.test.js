@@ -52,7 +52,7 @@ test('Gun Game progression registers an opponent only when its respawn is accept
 
 
 test('new combat matches restore player health, counters, score and invulnerability state', () => {
-  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function resolvePlayerShot()'));
   assert.match(start, /playerHealth = 100/);
   assert.match(start, /playerKills = 0/);
   assert.match(start, /playerDeaths = 0/);
