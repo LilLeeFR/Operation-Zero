@@ -1,0 +1,44 @@
+import { normalizeMatchHistory } from './match-history.js';
+
+const safeCount = value => Math.max(0, Math.min(1_000_000, Math.floor(Number.isFinite(Number(value)) ? Number(value) : 0)));
+const ratio = (numerator, denominator) => denominator > 0 ? numerator / denominator : null;
+
+export function buildCareerAnalytics(history, replayHistory = []) {
+  const records = normalizeMatchHistory(history, replayHistory);
+  const modeMap = new Map();
+  for (const record of records) {
+    const item = modeMap.get(record.mode) || { mode: record.mode, matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, xp: 0 };
+    item.matches++;
+    if (record.outcome === 'win') item.wins++;
+    else if (record.outcome === 'loss' || record.outcome === 'containment-lost') item.losses++;
+    else if (record.outcome === 'draw') item.draws++;
+    item.kills += safeCount(record.kills);
+    item.deaths += safeCount(record.deaths);
+    item.xp += safeCount(record.xpEarned);
+    modeMap.set(record.mode, item);
+  }
+  const chronological = [...records].sort((a, b) => Date.parse(a.endedAt) - Date.parse(b.endedAt));
+  const recent = chronological.slice(-5);
+  const zombies = records.filter(record => record.mode === 'zombies');
+  const replayIds = new Set((Array.isArray(replayHistory) ? replayHistory : []).map(item => item?.id).filter(id => typeof id === 'string'));
+  const replayLinked = records.filter(record => record.replayId && replayIds.has(record.replayId));
+  const totals = [...modeMap.values()].reduce((sum, item) => ({
+    matches: sum.matches + item.matches, wins: sum.wins + item.wins,
+    losses: sum.losses + item.losses, draws: sum.draws + item.draws,
+    kills: sum.kills + item.kills, deaths: sum.deaths + item.deaths, xp: sum.xp + item.xp,
+  }), { matches: 0, wins: 0, losses: 0, draws: 0, kills: 0, deaths: 0, xp: 0 });
+  return {
+    totals,
+    modes: [...modeMap.values()].sort((a, b) => a.mode.localeCompare(b.mode)),
+    recent: recent.map(record => ({ id: record.id, mode: record.mode, outcome: record.outcome, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned, endedAt: record.endedAt, replayId: record.replayId })),
+    trends: recent.map(record => ({ id: record.id, endedAt: record.endedAt, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned })),
+    zombies: {
+      runs: zombies.length,
+      bestWave: zombies.reduce((best, record) => Math.max(best, safeCount(record.wave)), 0),
+      bestSurvivalSeconds: zombies.reduce((best, record) => Math.max(best, safeCount(record.survivalSeconds)), 0),
+      totalKills: zombies.reduce((sum, record) => sum + safeCount(record.kills), 0),
+    },
+    replayLinkedCount: replayLinked.length,
+    ratios: { winRate: ratio(totals.wins, totals.matches), killDeath: ratio(totals.kills, totals.deaths), xpPerMatch: ratio(totals.xp, totals.matches) },
+  };
+}
