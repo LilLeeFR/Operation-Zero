@@ -29,7 +29,7 @@ test('each game mode remains an immediate launch action with its own accessible 
   const expected = ['training', 'ffa', 'tdm', 'domination', 'hardpoint', 'kill-confirmed', 'king-of-hill', 'search-destroy', 'gun-game', 'zombies'];
   for (const id of expected) {
     assert.ok(modes.includes("id: '" + id + "'"));
-    assert.ok(menu.includes('id="mode-description-' + id + '"'));
+    assert.ok(menu.includes('id="mode-description-${mode.id}"'));
   }
   assert.match(menu, /aria-label="Launch \$\{mode\.label\.toLowerCase\(\)\}" aria-describedby="mode-description-\$\{mode\.id\}"/);
   assert.match(menu, /role="group" aria-label="Available game modes"/);
