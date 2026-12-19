@@ -316,3 +316,29 @@ test('coordinator startup rejects invalid actor positions and failed goal assign
   assert.equal(coordinator.previousAgentState, null);
   assert.equal(rejectedAgent.externalMovement, true);
 });
+
+test('AI lift retries a failed navigation goal assignment without throwing or losing coordinator state', () => {
+  const coordinator = new AILiftCoordinator();
+  const lift = new MapLiftSystem('blacksite');
+  const agent = makeAgent();
+  const navigation = { id: 'retry-navigation' };
+  const assign = agent.setExternalGoal.bind(agent);
+  let rejectGoal = false;
+  agent.setExternalGoal = (goal, grid) => {
+    if (rejectGoal) throw new Error('temporary navigation failure');
+    return assign(goal, grid);
+  };
+
+  moveTo(agent, { x: -8, y: 0.09, z: -1 });
+  assert.equal(coordinator.start(agent, lift, navigation), true);
+  rejectGoal = true;
+  moveTo(agent, coordinator.lowerCallPoint(lift));
+  assert.doesNotThrow(() => coordinator.update(agent, lift, 0.1));
+  assert.equal(coordinator.snapshot().state, AI_LIFT_STATES.APPROACH_PLATFORM);
+  assert.notDeepEqual(agent.externalGoal, coordinator.platformPoint(lift));
+
+  rejectGoal = false;
+  assert.doesNotThrow(() => coordinator.update(agent, lift, 0.1));
+  assert.deepEqual(agent.externalGoal, coordinator.platformPoint(lift));
+  assert.equal(coordinator.snapshot().state, AI_LIFT_STATES.APPROACH_PLATFORM);
+});
