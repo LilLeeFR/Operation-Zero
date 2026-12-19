@@ -1,14 +1,13 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–52 have committed game implementations recorded in `checkpoint.js`. Stage 52 adds skippable match-ending cinematics driven by actual recorded replay samples.
-- Standard modes and Zombies use the final recorded match segment, existing operator/Zombies models and animations, and an orbiting cinematic camera. Titles and camera treatments vary by mode; Zombies uses its own containment-loss presentation.
-- Match statistics, progression and replay-save outcomes are committed before cinematic playback. Skip controls support keyboard and Xbox; completion reveals the existing result screen. If no usable replay sample exists, the result screen appears immediately.
-- Audio scene transitions are connected to the existing audio system. Cinematic playback does not award progression or mutate career records a second time.
-- Latest Stage 52 verification: GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445981228), Node.js 20 syntax validation and 207/207 automated tests passed.
-- Stage 53 is next: complete the training facility with guided lessons, interactive stations, controller/interface/objective tutorials and saved lesson completion. Current training is a static range and does not yet meet those requirements.
+- Development stages 1–53 have committed game implementations recorded in `checkpoint.js`. Stage 53 completes the guided training facility with five physical 3D lesson stations.
+- Lessons cover movement to a marked beacon, camera rotation, controller/keyboard jump and crouch controls, pause/interface use, and holding an objective zone. Each lesson has live progress and can be replayed from its station.
+- Per-lesson completion and overall training certification are saved in the player profile. Completing all five lessons opens a training completion screen. The existing training map now contains station terminals, beacons and an objective zone.
+- Latest Stage 53 verification: GitHub Actions run [50446574857](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50446574857), Node.js 20 syntax validation and 216/216 automated tests passed. Physical-controller and GPU/browser rendering are not verified.
+- Stage 54 is next: dynamic weather and environmental atmosphere. The current project still needs a full weather transition system and related wet/fog/snow effects.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
 - Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader audit, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch and exact source-to-deployment correspondence.
-- Feature polish still open: bespoke weapon-specific first-person meshes/animations and extended balance review. Existing procedural first-person view models are implemented; the earlier blanket claim that weapon view models are unavailable is stale.
+- Additional feature work remains: dynamic weather, general environmental destruction, bespoke weapon-specific first-person meshes/animations, licensed/original audio integration and extended balance review. Existing procedural first-person view models and training lessons are implemented; do not describe these as missing.
 
 ## Historical Stage 22 verification records (retain as historical evidence)
 - **45 original fictional weapon profiles** are integrated: 43 primary and 2 secondary. Five starter platforms plus 40 level-gated rewards unlock the complete catalog by Player Level 50.
