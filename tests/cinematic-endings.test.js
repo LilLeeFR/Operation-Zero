@@ -61,6 +61,8 @@ test('cinematic audio transitions and menu exit clean up replay-only resources',
 test('standard modes and Zombies provide distinct cinematic titles and fallback without replay samples', () => {
   assert.match(range, /const cinematicTitle = draw \? 'MATCH DRAW' :/);
   assert.match(range, /'team-deathmatch': won \? 'TEAM VICTORY' : 'TEAM DEFEAT'/);
+  assert.match(range, /tdm: won \? 'TEAM VICTORY' : 'TEAM DEFEAT'/);
+  assert.doesNotMatch(range, /playerScore/);
   assert.match(range, /domination: won \? 'SECTOR SECURED' : 'SECTOR LOST'/);
   assert.match(range, /'search-destroy': won \? 'OPERATION COMPLETE' : 'OPERATION FAILED'/);
   assert.match(range, /startMatchEndCinematic\(replay, 'CONTAINMENT LOST'/);
