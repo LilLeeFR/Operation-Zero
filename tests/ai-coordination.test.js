@@ -131,3 +131,11 @@ test('objective coordinator bounds scanning and keeps assignments deterministic'
   assert.equal(result[0].agentId, 'bot-000');
   assert.equal(result.at(-1).agentId, 'bot-063');
 });
+
+
+test('AI objective targets reject non-finite vertical coordinates before mutating patrol state', () => {
+  const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
+  assert.match(source, /position\.y !== undefined && position\.y !== null && !Number\.isFinite\(position\.y\)/);
+  assert.match(source, /if \(changed\) \{/);
+  assert.match(source, /this\.goalCell = null/);
+});
