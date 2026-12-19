@@ -46,3 +46,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - GitHub Actions [50539026956](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539026956) passed syntax validation and 534/534 automated tests.
 - Foundry's complete AI round trip returns the agent to patrol and releases coordinator ownership, rider, navigation and prior-state references.
 - Browser-rendered lift traversal and replay playback remain unverified.
+
+## Stage 93 — sequencer lifecycle and map isolation
+
+- Completed connector routes release live agent, graph and adapter references; the completed route snapshot retains final level and route-step information without retaining runtime systems.
+- Blacksite and Foundry graph tests confirm that only the active map's connector adapter is selected. A connector-free graph cannot start traversal.
+- GitHub Actions [50539267393](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539267393) passed syntax validation and 535/535 tests.
