@@ -2998,7 +2998,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const modifierAdjustedXP = calculateZombieModifierXP(xpEarned + milestoneXP + chapterXP + zombieChallengeXP, zombieMatchModifier.id);
     const progression = awardProgressionXP(save, modifierAdjustedXP);
     addZombieModifierXP(save, zombieMatchModifier.id, progression.earned, zombieRecord);
-    const replay = replayRecorder.finish({ outcome: 'containment-lost', wave: state?.wave || 1, kills: zombieMatchKills, survivalSeconds: Math.floor(zombieElapsed), modifierId: zombieMatchModifier.id });
+    const replay = replayRecorder.finish({ outcome: 'containment-lost', wave: state?.wave || 1, kills: zombieMatchKills, survivalSeconds: Math.floor(zombieElapsed), modifierId: zombieMatchModifier.id }, collectReplayActors());
     const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
     if (replayStored.stored) save.profile.replaysSaved = (save.profile.replaysSaved || 0) + 1;
     const historyResult = recordMatchHistory(save, { mode: activeMode, mapId: 'quarantine-yard', startedAt: matchStartedAt || new Date().toISOString(), endedAt: new Date().toISOString(), outcome: 'containment-lost', scoreLabel: 'WAVE ' + (state?.wave || 1) + ' · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0'), kills: zombieMatchKills, deaths: playerDeaths, xpEarned: progression.earned, replayId: replayStored.stored ? replayStored.replayId : null, modifierId: zombieMatchModifier.id, wave: state?.wave || 1, survivalSeconds: Math.floor(zombieElapsed) });
@@ -3091,6 +3091,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function finishMatch() {
     if (matchOver) return;
     if (activeMode === 'zombies') { finishZombiesMatch(); return; }
+    const terminalReplayActors = collectReplayActors();
     matchOver = true;
     matchActive = false;
     // A terminal match must not leave delayed bot respawns or queued player shots
@@ -3149,7 +3150,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       xpEarned = playerKills * 75 + (draw ? 50 : 0);
     }
     const progression = awardProgressionXP(save, xpEarned);
-    const replay = replayRecorder.finish({ outcome: draw ? 'draw' : won ? 'win' : 'loss', kills: playerKills, deaths: playerDeaths, score: playerKills, blueScore: teamMode ? teamScores.blue : 0, redScore: teamMode ? teamScores.red : 0 });
+    const replay = replayRecorder.finish({ outcome: draw ? 'draw' : won ? 'win' : 'loss', kills: playerKills, deaths: playerDeaths, score: playerKills, blueScore: teamMode ? teamScores.blue : 0, redScore: teamMode ? teamScores.red : 0 }, terminalReplayActors);
     const modeLabel = activeMode.toUpperCase().replaceAll('-', ' ');
     const scoreLabel = searchDestroy ? 'BLUE ' + teamScores.blue + ' ROUNDS · RED ' + teamScores.red + ' ROUNDS'
       : gunGame ? 'YOUR TIER ' + (playerTier + 1) + '/' + gunGame.ladder.length + ' · LEAD TIER ' + (leader + 1) + '/' + gunGame.ladder.length
