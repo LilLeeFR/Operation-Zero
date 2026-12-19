@@ -88,3 +88,9 @@
 - Lift movement ignores malformed options and invalid delta values safely; only explicit boolean blocked=true pauses movement.
 - Blacksite and Foundry reset tests cover lower, mid-travel, upper, blocked and replay-restored states. All return to the lower landing with blocked state cleared and navigation obstruction restored.
 - GitHub Actions [50540334643](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540334643) passed syntax validation and 550/550 tests.
+
+## Stage 100 — map and actor lifecycle cleanup
+
+- Map rebuild and match reset now share a single connector cleanup path that resets the coordinator/sequencer before the physical lift and collider.
+- Missing AI actors release connector ownership without snapping the lift to the bottom while the shaft may still be occupied.
+- GitHub Actions [50540484685](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540484685) passed syntax validation and 550/550 tests.
