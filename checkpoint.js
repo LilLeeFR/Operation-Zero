@@ -101,3 +101,5 @@ export const PROJECT_FILES = [
   'art_direction.md', 'sound_direction.md', 'AUDIO_SYSTEM.md',
   '.github/workflows/verify.yml', 'tests/core-integrity.test.js', 'tests/device-settings.test.js', 'tests/release-audit.test.js', 'tests/graphics-settings.test.js', 'tests/ui-integrity.test.js',
 ];
+
+// Stage 22 handoff: STAGE22_HANDOFF.md added in commit a6da7ca34337d8bab409b184c68010e536aa607e. Automated baseline 35/35 passed; live Cloudflare, real browser, assistive technology, physical controller and real-device performance remain unverified. Stage 22/23 remain open.
