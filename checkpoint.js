@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '86 — functional vertical lift system',
-  lastCompletedStage: '85 — functional Relay communications terminal',
-  nextStage: '86 — functional vertical lift system',
-  lastCompletedTask: 'Stage 85 implemented a functional Relay communications terminal with a collidable pedestal, readable CanvasTexture status display, local status light, proximity interaction through keyboard E/controller X, a match-local transmission lifecycle with visible progress, accessible start/completion announcements and interface audio. Replay events reconstruct idle, transmitting and completed states. The operation resets between matches and does not write player-save data. GitHub Actions run 50535008809 passed Node.js 20 syntax validation and 493/493 automated tests.',
-  nextRequiredTask: 'Stage 86 — implement a functioning vertical lift/elevator in an appropriate multiplayer map. Include a moving platform, safe player boarding/riding, collision synchronization, AI navigation behavior, contextual E/X controls, match reset, replay capture/seek restoration and automated state/integration/regression tests. Do not mark it complete based on animation alone; the platform must be physically traversable.',
+  currentStage: '87 — AI lift-aware navigation',
+  lastCompletedStage: '86 — Blacksite service lift',
+  nextStage: '87 — AI lift-aware navigation',
+  lastCompletedTask: 'Stage 86 implemented a physically collidable Blacksite service lift with lower and upper landings, a clear roof shaft and an elevated service walkway. Grounded player riders are carried; movement pauses if the player is in the shaft but not riding or an AI occupies the footprint. The dynamic collider follows the platform, AI navigation refreshes when its clearance state changes, and the lift resets between matches. Replay records target changes and blocked/unblocked transitions so seeking reconstructs paused movement accurately. GitHub Actions run 50535723054 passed Node.js 20 syntax validation and 502/502 automated tests.',
+  nextRequiredTask: 'Stage 87 — implement lift-aware AI navigation for the Blacksite upper service landing. AI must route to the lift, board only when safe, ride with the platform, exit at the correct landing, and avoid entering an occupied or moving shaft. Integrate with existing objectives, collision, navigation rebuilds, match reset and replay; add deterministic unit and live integration regression tests. Preserve the existing flat-navigation fallback on maps without lifts.',
   completed: [
+    'Stage 86: implemented a physically collidable Blacksite service lift with lower/upper landings, an open roof shaft and elevated service walkway. Grounded player riders are carried; movement pauses if the player is in the shaft but not riding or an AI agent occupies the footprint. The dynamic collider follows the platform, AI navigation refreshes when clearance changes, and match reset/replay preserve the lift state including pauses. GitHub Actions run 50535723054 passed Node.js 20 syntax validation and 502/502 automated tests. Browser traversal and physical-device checks remain Stage 22 QA.',
     'Stage 85: implemented the Relay communications terminal with a collidable pedestal, readable CanvasTexture status display, local status light, contextual keyboard/controller interaction, match-local transmission progress, accessible announcements and audio. Replay events restore idle/transmitting/completed states; match reset clears progress and the operation does not write player-save data. GitHub Actions run 50535008809 passed Node.js 20 syntax validation and 493/493 automated tests. Browser-rendered display legibility and physical-device interaction remain Stage 22 QA.',
     'Stage 84: implemented two switch-operated machinery systems. Harbor crane smoothly swings its boom and lowers/raises suspended cargo; Foundry three-blade exhaust rotor visibly spins and stops. Both integrate with existing map switches, match reset and replay state. Harbor crane replay reconstructs boom/cargo interpolation across activation/deactivation events, and replay rendering reads snapshots to prevent double-advancing motion. GitHub Actions run 50534453571 passed Node.js 20 syntax validation and 485/485 automated tests. Rendered machinery appearance and physical-device interaction remain Stage 22 QA.',
     'Stage 83: extended the shared access system with a powered, vertically retracting Blacksite laboratory security shutter. Rebuilt the central lab with collidable side/rear walls and roof plus a real south doorway opening. The Blacksite switch now controls the shutter and local lab lighting; closing is refused while the player or AI occupies the threshold. Collision and AI navigation, match reset and replay seeking are integrated. GitHub Actions run 50533990432 passed Node.js 20 syntax validation and 472/472 automated tests. Rendered door motion and player/AI traversal remain Stage 22 QA.',
@@ -194,7 +195,7 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
   lastVerifiedBuild: 'GitHub Actions run 50535008809 — Node.js 20 syntax validation passed.',
-  lastTestResults: '493/493 automated tests passed; 0 failed in GitHub Actions run 50535008809.',
+  lastTestResults: '502/502 automated tests passed; 0 failed in GitHub Actions run 50535723054.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -202,6 +203,7 @@ export const CHECKPOINT = {
     'Browser-rendered Blacksite doorway/shutter motion, player/AI traversal, physical-device switch interaction and replay seeking for Stage 83.',
     'Browser-rendered Harbor crane boom/cargo motion and Foundry rotor rotation, physical-device switch interaction and replay seeking for Stage 84.',
     'Browser-rendered Relay terminal screen legibility, physical-device E/X interaction and replay progress restoration for Stage 85.',
+    'Browser-rendered Blacksite lift boarding/riding, upper landing clearance, AI shaft safety and replay pause reconstruction for Stage 86.',
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
