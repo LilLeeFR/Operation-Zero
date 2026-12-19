@@ -106,3 +106,9 @@ GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 sy
 - Local and live Worker browser QA [50544909175](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909175): 31/31 checks passed in each environment.
 - Cloudflare API reports Worker version 655 at 100% traffic, deployed at 2026-12-19T21:59:18Z. Version metadata does not expose a source Git SHA, so exact source-commit provenance remains unverified.
 - Physical GPU/browser, real Xbox controller/reconnect/vibration, real screen-reader and representative-device checks remain outstanding. Stage 23 packaging is implemented; final public release and release sign-off remain outstanding.
+
+
+## Stages 123–132 — local diagnostics
+- Game Information now exposes RUN LOCAL DIAGNOSTICS. It reports browser WebGL, viewport, local storage, Gamepad API/haptic exposure, reduced-motion/forced-colors, keyboard and Web Audio API capabilities.
+- Screen-reader review remains manual; the page does not infer assistive-technology use. Physical controller, vibration, GPU and cross-device persistence still require real-device verification.
+- The diagnostic probe does not modify player save data and does not transmit collected data.
