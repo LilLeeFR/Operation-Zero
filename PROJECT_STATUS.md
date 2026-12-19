@@ -25,3 +25,12 @@
 - Verification [50554318353](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318353): syntax passed; **658/658 automated tests passed**.
 - Browser QA [50554318336](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336): **32 local and 31 live Worker checks passed**; 213 tracked source files audited. Artifact [17336552223](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336/artifacts/17336552223).
 - Next stage: **213 — objective match lifecycle and respawn regression review**. Production deployment was not performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.
+
+
+## Latest verified development — Stages 213–222
+- Terminal match completion now clears delayed enemy respawns, queued player shots, held combat inputs, objective-tag visuals and objective-marker visibility.
+- Respawn scheduling is centralized and guarded against inactive/finished matches, Search & Destroy round state, invalid/overlong delays and duplicate timers. Gun Game progression is registered only when respawn scheduling succeeds.
+- Objective tag mesh disposal is shared across match startup, Zombies mode transitions, terminal match completion and menu return.
+- Verification [50554877258](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877258): syntax passed; **669/669 automated tests passed**.
+- Browser QA [50554877324](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324): **32 local and 31 live Worker checks passed**; 214 tracked source files audited. Artifact [17335609951](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324/artifacts/17335609951).
+- Next stage: **223 — objective mode restart and post-match cleanup review**. Production deployment was not performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.
