@@ -105,9 +105,23 @@ export const MAPS = Object.freeze({
 });
 
 export const MULTIPLAYER_MAP_IDS = Object.freeze(['dustline','floodgate','blacksite','foundry','overpass','quarry','harbor','relay','observatory','scrapyard']);
+const MAP_DESCRIPTIONS = Object.freeze({
+  training: 'A compact practice compound for learning movement, controls and the game interface.',
+  dustline: 'An arid border station with open sand lanes, low structures and exposed central space.',
+  floodgate: 'A canal control works built around industrial water channels, pump stations and narrow crossings.',
+  blacksite: 'An underground research facility with enclosed laboratories, security rooms and hard-edged cover.',
+  foundry: 'An industrial casting plant with furnace buildings, heavy machinery and a broad central floor.',
+  overpass: 'An elevated road interchange with long concrete spans, ramps and separated approach lanes.',
+  quarry: 'An open-pit extraction site with broad exposed ground, quarry structures and perimeter cover.',
+  harbor: 'A grey container terminal with stacked freight, loading areas and industrial dockside lanes.',
+  relay: 'A remote communications array with antenna structures, service buildings and exposed high ground.',
+  scrapyard: 'A decommissioned vehicle depot with salvage rows, scattered machinery and irregular cover.',
+  observatory: 'A high-altitude sensor station with research structures, perimeter equipment and exposed terrain.',
+});
+
 export const MAP_SELECT_OPTIONS = Object.freeze([
-  { id:'training', name:MAPS.training.name, type:'TRAINING ONLY' },
-  ...Object.values(MAPS).filter(map => map.id !== 'training').map(map => ({id:map.id,name:map.name,type:map.theme})),
+  { id:'training', name:MAPS.training.name, type:'TRAINING ONLY', description:MAP_DESCRIPTIONS.training },
+  ...Object.values(MAPS).filter(map => map.id !== 'training').map(map => ({ id:map.id, name:map.name, type:map.theme, description:MAP_DESCRIPTIONS[map.id] || map.theme })),
 ]);
 
 function findOpenPoint(map, point, clearance = 2.1) {
