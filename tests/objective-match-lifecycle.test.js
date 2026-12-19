@@ -85,7 +85,7 @@ test('Search and Destroy round transition clears prior respawns and restores a f
 
 test('terminal objective completion hides remaining objective markers', () => {
   const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
-  assert.match(finish, /objectiveMarkerGroup\.visible = false/);
+  assert.match(finish, /clearObjectiveMarkers\(\)/);
 });
 
 test('enemy respawn scheduler does not overwrite an existing pending timer', () => {
@@ -123,7 +123,7 @@ test('objective marker cleanup is shared by combat and Zombies startup', () => {
 test('combat runtime actor cleanup is shared by match start, finish and incomplete exit', () => {
   const helper = source.slice(source.indexOf('  function clearCombatRuntimeActors()'), source.indexOf('  function clearObjectiveTagMeshes()'));
   for (const pattern of [/respawnTimers\.clear\(\)/,/pendingPlayerShot = null/,/aiSystem\?\.dispose\(\)/,/aiSystem = null/,/disposeEnemyModel\(enemy\.group\)/,/enemies\.clear\(\)/]) assert.match(helper, pattern);
-  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderFfaHud()'));
   const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
   const exit = source.slice(source.indexOf('  function exitActiveMatch()'), source.indexOf('  function finishMatch()'));
   assert.match(start, /clearCombatRuntimeActors\(\)/);
