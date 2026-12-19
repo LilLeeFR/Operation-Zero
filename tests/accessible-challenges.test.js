@@ -43,5 +43,5 @@ test('challenge completion is announced as a meaningful event rather than contin
   const range = read('range.js');
   assert.match(range, /combatFeed\.announce\('CHALLENGE COMPLETE', challenge\.title \+ ' · '\+ challenge\.xp \+ ' XP'/);
   assert.match(range, /if \(completed\.length\) renderZombiesHud\(\)/);
-  assert.match(range, /id="zombies-warning" role="status" aria-live="polite"/);
+  assert.match(read('index.html'), /id="zombies-warning" role="status" aria-live="polite"/);
 });
