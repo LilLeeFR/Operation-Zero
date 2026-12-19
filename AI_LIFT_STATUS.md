@@ -105,3 +105,10 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - Coordinator startup rejects non-finite actor positions and requires external-goal assignment to succeed before storing agent ownership, navigation or traversal state.
 - Failed startup leaves the coordinator idle and does not clear the actor's prior movement flag.
 - GitHub Actions [50540762067](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540762067) passed 551/551 tests.
+
+
+## Stages 103–104 and 112 — integration hardening
+- Stage 103 hardened AILiftCoordinator.setGoal() so navigation adapter exceptions do not abort a match; failed goal assignment is retried on the next coordinator update. Added full Blacksite and Foundry AI round-trip tests covering lower approach, boarding, vertical carry, upper landing, return boarding, descent, exit, patrol restoration and final lift state.
+- Stage 104 rejects negative replay seek timestamps before changing lift state. Browser QA now runs the same full Chromium/SwiftShader suite against both the local repository and the live Cloudflare Worker.
+- Stage 112 clamps connector adapter update deltas to finite values in the 0–0.1 second range, preventing negative, nonnumeric, nonfinite or oversized frame times from destabilizing physical connector updates.
+- GitHub Actions run [50543906069](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906069) passed Node.js syntax validation and 563/563 automated tests. Browser QA [50543906011](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50543906011) passed both local and live Worker runs.
