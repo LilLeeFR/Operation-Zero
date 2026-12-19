@@ -28,7 +28,7 @@ test('Zombies run challenges use a semantic list with individual accessible prog
   assert.match(range, /card\.setAttribute\('role', 'listitem'\)/);
   assert.match(range, /progress\.setAttribute\('role', 'progressbar'\)/);
   assert.match(range, /progress\.setAttribute\('aria-label', item\.title \+ ' challenge progress'\)/);
-  assert.match(range, /progress\.setAttribute\('aria-valuenow', String\(progressValue\)\)/);
+  assert.ok(range.includes("progress.setAttribute('aria-valuenow', String(progressValue))"));
   assert.match(range, /progress\.setAttribute\('aria-valuetext', item\.progress \+ ' of ' \+ item\.target/);
 });
 
