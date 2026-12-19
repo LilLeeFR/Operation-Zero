@@ -82,3 +82,9 @@
 - A shared helper validates lift height, updates the platform transform and then refreshes the dynamic collider bounds in the correct order.
 - Live movement and replay seeking both use this helper; invalid height values cannot mutate platform/collider state.
 - Both maps' navigation obstruction threshold transitions are covered. GitHub Actions [50540196965](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540196965) passed 548/548 tests.
+
+## Stage 99 — invalid input and reset recovery
+
+- Lift movement ignores malformed options and invalid delta values safely; only explicit boolean blocked=true pauses movement.
+- Blacksite and Foundry reset tests cover lower, mid-travel, upper, blocked and replay-restored states. All return to the lower landing with blocked state cleared and navigation obstruction restored.
+- GitHub Actions [50540334643](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540334643) passed syntax validation and 550/550 tests.
