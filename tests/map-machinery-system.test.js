@@ -63,7 +63,7 @@ test('live Foundry rotor is built, animated, switch-controlled and replay-restor
   assert.ok(range.includes('rotor.rotation.z = Number.isFinite(angle) ? angle : 0'));
   assert.ok(range.includes('mapMachinerySystem?.setActive(result.active)'));
   assert.ok(range.includes('function updateMapMachinery(dt)'));
-  assert.ok(range.includes('mapMachinerySystem?.setReplayState(active, elapsedSeconds)'));
+  assert.ok(range.includes('mapMachinerySystem.setReplayState(active, elapsedSeconds)'));
   assert.ok(range.includes('replayPlayback ? mapMachinerySystem?.snapshot() : mapMachinerySystem?.update(dt)'));
   assert.ok(range.includes('mapMachinerySystem?.reset()'));
   assert.ok(range.includes('updateMapMachinery(dt)'));
