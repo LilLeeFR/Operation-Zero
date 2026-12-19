@@ -1,6 +1,20 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
+  CURRENT_STAGE: '183 — objective engine follow-through',
+  LAST_COMPLETED_STAGE: '182 — objective AI participant regression verification',
+  LAST_COMPLETED_TASK: 'Stages 173–182 implemented AI-only objective processing, immutable participant snapshots, bounded unique participant scanning, duplicate ID filtering and hostile-state containment.',
+  NEXT_UNFINISHED_TASK: 'Continue objective engine integration and close the remaining physical-device, assistive-technology and deployment-provenance release gates.',
+  NEXT_STAGE: '183 — objective engine follow-through',
+  COMPLETED_FEATURES: ['AI-only objective processing across four objective modes', 'Immutable player and AI coordinate snapshots', '64 unique participant cap with bounded scanning', 'Duplicate participant filtering', 'Hostile state and proxy containment'],
+  INCOMPLETE_FEATURES: ['Physical-device/GPU certification', 'Screen-reader and assistive-technology review', 'Cloudflare source-to-deployment provenance'],
+  KNOWN_BUGS: ['Automated Axe reports a moderate region landmark violation on the main menu and settings panel.'],
+  LAST_VERIFIED_BUILD: 'GitHub Actions run 50551732900 — syntax validation passed',
+  LAST_TEST_RESULTS: '633/633 automated tests passed; browser QA 32/32 local and 31/31 live Worker checks passed; 211-file source evidence audit passed.',
+  UNVERIFIED_FEATURES: ['Physical GPU performance', 'Xbox hardware and vibration', 'Screen-reader behavior', 'Representative-device performance', 'Exact source SHA of the active Worker deployment'],
+  DEPLOYMENT_STATUS: 'No production deployment performed; last observed Worker version 710 at 100% traffic with no Git source SHA provenance.',
+  FINAL_RELEASE_STATUS: 'Not released; external release gates remain open.',
+
   currentStage: '183 — objective engine follow-through',
   lastCompletedStage: '182 — objective AI participant regression verification',
   nextStage: '183 — objective engine follow-through',
