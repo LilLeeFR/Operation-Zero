@@ -1,6 +1,6 @@
 const CONTROLS = Object.freeze([
   Object.freeze({ id: 'dustline-floodlights', mapId: 'dustline', name: 'PERIMETER FLOODLIGHTS', title: 'OUTPOST LIGHTING CIRCUIT', effect: 'Toggle the outpost perimeter beacon circuit.', color: 0xd6a45a, position: Object.freeze({ x: 24, z: 8 }) }),
-  Object.freeze({ id: 'floodgate-lock-lamps', mapId: 'floodgate', name: 'LOCK SIGNAL LIGHTS', title: 'CANAL SIGNAL CIRCUIT', effect: 'Toggle the lock control signal lights.', color: 0x59b9c9, effectDirection: -1, position: Object.freeze({ x: -24, z: -8 }) }),
+  Object.freeze({ id: 'floodgate-lock-lamps', mapId: 'floodgate', name: 'LOCK SIGNAL LIGHTS', title: 'CANAL SIGNAL CIRCUIT', effect: 'Toggle the lock control signal lights.', color: 0x59b9c9, effectDirection: 0, position: Object.freeze({ x: -24, z: -8 }) }),
   Object.freeze({ id: 'blacksite-lab-power', mapId: 'blacksite', name: 'LAB STATUS LIGHTS', title: 'LAB AUXILIARY POWER', effect: 'Toggle the auxiliary laboratory status lights.', color: 0x73c9a5, position: Object.freeze({ x: 24, z: 8 }) }),
   Object.freeze({ id: 'foundry-furnace-lamps', mapId: 'foundry', name: 'FURNACE INDICATORS', title: 'FOUNDRY INDICATOR CIRCUIT', effect: 'Toggle the furnace indicator lights.', color: 0xe07a42, position: Object.freeze({ x: -24, z: 8 }) }),
   Object.freeze({ id: 'overpass-ramp-signals', mapId: 'overpass', name: 'RAMP SIGNALS', title: 'OVERPASS SIGNAL CIRCUIT', effect: 'Toggle the elevated ramp signal lights.', color: 0xa4c5db, position: Object.freeze({ x: 24, z: 8 }) }),
