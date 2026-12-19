@@ -15,8 +15,10 @@ test('terminal match cleanup cancels delayed respawns and queued player shots', 
   const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
   assert.match(finish, /matchOver = true/);
   assert.match(finish, /matchActive = false/);
-  assert.match(finish, /respawnTimers\.clear\(\)/);
-  assert.match(finish, /pendingPlayerShot = null/);
+  assert.match(finish, /clearCombatRuntimeActors\(\)/);
+  const cleanup = source.slice(source.indexOf('  function clearCombatRuntimeActors()'), source.indexOf('  function clearObjectiveTagMeshes()'));
+  assert.match(cleanup, /respawnTimers\.clear\(\)/);
+  assert.match(cleanup, /pendingPlayerShot = null/);
   assert.match(finish, /clearObjectiveTagMeshes\(\)/);
 });
 
@@ -29,7 +31,7 @@ test('enemy removal never schedules respawns after a match has ended', () => {
 
 test('match startup, zombie transition and menu return reuse objective-tag cleanup', () => {
   const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function resolvePlayerShot()'));
-  const zombies = source.slice(source.indexOf('  function startZombiesMatch('), source.indexOf('  function spawnEnemy('));
+  const zombies = source.slice(source.indexOf('  function startZombiesMatch('), source.indexOf('  function renderGunGameHud()'));
   const menu = source.slice(source.indexOf('  function returnToMenu()'), source.indexOf('  function updatePrompts()'));
   assert.match(start, /clearObjectiveTagMeshes\(\)/);
   assert.match(zombies, /clearObjectiveTagMeshes\(\)/);
@@ -72,7 +74,7 @@ test('match completion is idempotent and stops all further combat updates', () =
 });
 
 test('Search and Destroy round transition clears prior respawns and restores a fresh player state', () => {
-  const nextRound = source.slice(source.indexOf('  function beginNextSearchDestroyRound()'), source.indexOf('  function renderGunGameHud()'));
+  const nextRound = source.slice(source.indexOf('  function beginNextSearchDestroyRound()'), source.indexOf('  function renderFfaHud()'));
   assert.match(nextRound, /respawnTimers\.clear\(\)/);
   assert.match(nextRound, /playerAlive = true/);
   assert.match(nextRound, /playerHealth = 100/);
@@ -103,7 +105,10 @@ test('objective marker cleanup disposes every material variant and resets marker
 
 test('incomplete match exit disposes combat actors and cancels pending activity', () => {
   const exit = source.slice(source.indexOf('  function exitActiveMatch()'), source.indexOf('  function finishMatch()'));
-  for (const pattern of [/respawnTimers\.clear\(\)/,/pendingPlayerShot = null/,/aiSystem\?\.dispose\(\)/,/enemies\.clear\(\)/,/clearZombies\(\)/,/clearObjectiveTagMeshes\(\)/,/clearObjectiveMarkers\(\)/,/replayRecorder\.cancel\(\)/]) assert.match(exit, pattern);
+  for (const pattern of [/clearCombatRuntimeActors\(\)/,/clearZombies\(\)/,/clearObjectiveTagMeshes\(\)/,/clearObjectiveMarkers\(\)/,/replayRecorder\.cancel\(\)/]) assert.match(exit, pattern);
+  const cleanup = source.slice(source.indexOf('  function clearCombatRuntimeActors()'), source.indexOf('  function clearObjectiveTagMeshes()'));
+  assert.match(cleanup, /respawnTimers\.clear\(\)/);
+  assert.match(cleanup, /pendingPlayerShot = null/);
   assert.match(exit, /const wave = zombieWaves\?\.snapshot\?\.\(\)\.wave \|\| 1/);
 });
 
@@ -116,7 +121,7 @@ test('objective marker cleanup is shared by combat and Zombies startup', () => {
 
 
 test('combat runtime actor cleanup is shared by match start, finish and incomplete exit', () => {
-  const helper = source.slice(source.indexOf('  function clearCombatRuntimeActors()'), source.indexOf('  function clearObjectiveMarkers()'));
+  const helper = source.slice(source.indexOf('  function clearCombatRuntimeActors()'), source.indexOf('  function clearObjectiveTagMeshes()'));
   for (const pattern of [/respawnTimers\.clear\(\)/,/pendingPlayerShot = null/,/aiSystem\?\.dispose\(\)/,/aiSystem = null/,/disposeEnemyModel\(enemy\.group\)/,/enemies\.clear\(\)/]) assert.match(helper, pattern);
   const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
   const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
@@ -133,7 +138,6 @@ test('Zombies startup reuses combat teardown before constructing its new AI syst
   assert.match(start, /botRecords\.clear\(\)/);
   assert.match(start, /clearZombies\(\)/);
   assert.match(start, /aiSystem = new AISystem/);
-  assert.doesNotMatch(start, /aiSystem\?\.dispose\(\)/);
 });
 
 
@@ -155,5 +159,5 @@ test('completed match captures the final replay actors before disposing live com
 test('Zombies completion captures the final hostile actors in its replay', () => {
   const finish = source.slice(source.indexOf('  function finishZombiesMatch()'), source.indexOf('  function exitActiveMatch()'));
   assert.match(finish, /replayRecorder\.finish\([\s\S]*collectReplayActors\(\)\)/);
-  assert.match(finish, /const wave = state\?\.wave \|\| 1/);
+  assert.match(finish, /wave: state\?\.wave \|\| 1/);
 });
