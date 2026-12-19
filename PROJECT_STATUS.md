@@ -1,4 +1,10 @@
 ## Stage 84 — interactive Harbor and Foundry machinery (complete)
+- Harbor now has an elevated cargo crane with a rotating boom and a suspended load that lowers while powered. Foundry has a three-blade exhaust rotor that visibly spins when activated.
+- Each machine is controlled by its existing map-specific E/X switch, resets between matches, records environment-control events and reconstructs motion during replay seeking. Replay updates use recorded snapshots to avoid advancing motion twice.
+- Crane/rotor visuals are map-owned and do not add world colliders or alter player/AI navigation. Automated coverage includes deterministic motion, invalid delta handling, reset, switch integration and replay reconstruction.
+- Verification: GitHub Actions [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) passed Node.js 20 syntax validation and 485/485 tests. Browser-rendered motion and physical-device interaction remain Stage 22 checks.
+
+## Stage 84 — interactive Harbor and Foundry machinery (complete)
 - Harbor now has a working crane: its boom swings and suspended cargo lowers/raises when the Harbor switch is activated. Foundry now has a three-blade exhaust rotor that spins and stops from its own switch.
 - Both systems use the existing map-control interaction, reset between matches and integrate with replay events. Replay seeking reconstructs machinery motion from recorded activation/deactivation timing; replay rendering reads state snapshots so it does not advance animations a second time.
 - Verification: GitHub Actions [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) passed Node.js 20 syntax validation and 485/485 automated tests. Browser-rendered machinery appearance and physical-device interaction remain Stage 22 checks.
