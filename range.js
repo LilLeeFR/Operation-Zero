@@ -530,6 +530,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function interactZombieProgression(item) {
     if (!zombieProgression || !item || !playerAlive || !matchActive) return false;
+    if (item.type === 'boss-recovery') {
+      const recovered = zombieSectorBossEncounter.claimRecovery();
+      if (!recovered) return false;
+      zombieProgression.award(recovered.reward, 'annex-boss-recovery');
+      if (zombieRecoveryObject) { zombieRecoveryObject.screen.material.color.setHex(0x72ffb2); zombieRecoveryObject.beacon.material.color.setHex(0x72ffb2); }
+      $('aim-status').textContent = 'ANNEX SYSTEMS RESTORED · RECOVERY SUPPLIES +' + recovered.reward + ' POINTS';
+      combatFeed.announce('ANNEX RECOVERY COMPLETE', 'Containment systems restored · +' + recovered.reward + ' points', 'success', 5);
+      audioSystem.play('purchase-confirm', { intensity: 1 });
+      renderZombiesHud();
+      return true;
+    }
     if (item.type === 'weapon') {
       const purchase = zombieProgression.purchaseWeapon(item.id);
       if (!purchase) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
