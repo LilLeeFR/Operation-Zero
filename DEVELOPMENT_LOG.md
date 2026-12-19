@@ -3,7 +3,7 @@
 - Attached head pivots to operator and Zombies animation rigs. Wired state-derived poses into live AI opponents and Zombies; replay actors restore the recorded actor state to choose the appropriate presentation pose.
 - Extracted animation math into dependency-free `character-animation.js` and re-exported it from `visual-system.js`, keeping existing consumers compatible while enabling Node-based regression tests without Three.js.
 - Added tests for gait blending, stop-to-idle, opposing limb phases, breathing, pose transitions, invalid input and live/replay integration. Added the module, test and `CHARACTER_DESIGN.md` to the project export manifest.
-- Verification: GitHub Actions [50531515020](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531515020) passed Node.js 20 syntax validation and 444/444 automated tests. Real browser/GPU animation inspection remains Stage 22.
+- Verification: GitHub Actions [50531530060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531530060) passed Node.js 20 syntax validation and 447/447 automated tests. Real browser/GPU animation inspection remains Stage 22.
 
 ## Stage 78 — weapon-specific first-person presentation
 - Added `weapon-visual-profiles.js`, a deterministic profile generator for the complete 45-weapon catalog. Seven family silhouettes have bounded dimensions, while stable per-ID seeds create individual dimensions, barrel scales, shell/accent colors and detail variations.
