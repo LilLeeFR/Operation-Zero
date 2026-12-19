@@ -6,6 +6,7 @@ import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 import { audioSystem } from './audio-system.js';
+import { getGraphicsSettings, setGraphicsSetting } from './settings-system.js';
 
 const $ = id => document.getElementById(id);
 let playHandler = null;
@@ -67,12 +68,15 @@ const BUTTON_NAMES = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu'
 function settingsHtml() {
   const settings = controllerInput.getSettings();
   const audio = audioSystem.getSettings();
+  const graphics = getGraphicsSettings();
   const mappings = Object.entries(REMAP_LABELS).map(([action, label]) => {
     const index = settings.mapping[action];
     return `<button class="remap-btn" type="button" data-remap="${action}">${label}: ${BUTTON_NAMES[index] || `BUTTON ${index}`} · REMAP</button>`;
   }).join('');
   return `<div class="controller-settings">
-    <p class="note">STAGE 19 · AUDIO AND CONTROLLER CONFIGURATION</p>
+    <p class="note">STAGE 20 · SAVING AND SETTINGS</p>
+    <h3>GRAPHICS</h3>
+    <div class="setting-row"><label for="graphics-quality">RENDER QUALITY</label><select id="graphics-quality"><option value="low" ${graphics.quality === "low" ? "selected" : ""}>LOW · PERFORMANCE</option><option value="balanced" ${graphics.quality === "balanced" ? "selected" : ""}>BALANCED</option><option value="high" ${graphics.quality === "high" ? "selected" : ""}>HIGH · VISUAL QUALITY</option></select></div>
     <h3>AUDIO MIXER</h3>
     <p>Procedural gameplay sounds and low-level environmental ambience. Audio begins after your first click or key press.</p>
     <div class="setting-row"><label for="audio-master">MASTER VOLUME</label><input id="audio-master" type="range" min="0" max="1" step="0.05" value="${audio.master}"><output id="audio-master-value" class="setting-value">${Math.round(audio.master * 100)}%</output></div>
@@ -390,6 +394,7 @@ function bindSettings() {
   const sensitivity = $('controller-sensitivity');
   const deadZone = $('controller-deadzone');
   const vibration = $('controller-vibration');
+  const graphicsQuality = $('graphics-quality');
   const audioControls = ['master', 'effects', 'ambience'].map(name => ({
     name,
     input: $('audio-' + name),
@@ -397,6 +402,11 @@ function bindSettings() {
   }));
   const muted = $('audio-muted');
   if (!sensitivity) return;
+  graphicsQuality?.addEventListener('change', () => {
+    const quality = setGraphicsSetting('quality', graphicsQuality.value).quality;
+    applyGraphicsQuality?.(quality);
+    toast('GRAPHICS QUALITY: ' + quality.toUpperCase());
+  });
   for (const control of audioControls) {
     control.input?.addEventListener('input', () => {
       const value = Number(control.input.value);
@@ -500,8 +510,10 @@ function back() {
   focusMenu();
 }
 
-export function initMenu(controller) {
+let applyGraphicsQuality = null;
+export function initMenu(controller, options = {}) {
   controllerInput = controller;
+  applyGraphicsQuality = typeof options.applyGraphicsQuality === 'function' ? options.applyGraphicsQuality : null;
   audioSystem.setScene('menu');
   menuButtons = ITEMS.map(([label], i) => {
     const button = document.createElement('button');
