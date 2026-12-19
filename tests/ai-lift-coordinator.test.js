@@ -202,8 +202,10 @@ test('live Blacksite AI lift integration carries the rider and refreshes its pri
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   const source = fs.readFileSync(new URL('../ai-lift-coordinator.js', import.meta.url), 'utf8');
   assert.ok(range.includes('new AILiftCoordinator()'));
-  assert.ok(range.includes('aiLiftCoordinator.start(enemy.agent, mapLiftSystem, navigation)'));
-  assert.ok(range.includes('aiLiftCoordinator.update(enemy.agent, mapLiftSystem, dt)'));
+  assert.ok(range.includes('aiConnectorSequencer.start(enemy.agent, multiLevelNavigation'));
+  assert.ok(range.includes('aiLiftCoordinator.start(agent, mapLiftSystem, navigation)'));
+  assert.ok(range.includes('aiConnectorSequencer.update(dt)'));
+  assert.ok(range.includes('aiLiftCoordinator.update(agent, mapLiftSystem, deltaSeconds)'));
   assert.ok(range.includes('aiLiftCoordinator.riderId'));
   assert.ok(range.includes('rider.agent.position.y += state.deltaY'));
   assert.ok(range.includes('aiLiftCoordinator.setNavigation(liftNavigation, liftAgent)'));
