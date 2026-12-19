@@ -1,3 +1,10 @@
+## Stage 65 verification — 2026-12-19
+- GitHub Actions: [50520434568](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50520434568) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 311 passed, 0 failed.
+- Coverage includes player XP progress text, locked upcoming rewards, achievement state/progress, Zombies challenge status/progress without noisy live announcements, lifetime milestone requirement progress, Annex chapter prerequisites and automatic reward states.
+- Physical screen-reader, keyboard/controller hardware and cross-device accessibility verification remain external.
+
 ## Stage 55 — environmental destruction and persistent damage states
 - GitHub Actions run [50447542711](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447542711) passed Node.js 20 syntax validation and all 231 automated tests (231 passed, 0 failed).
 - Coverage includes destructible prop types, progressive damage thresholds, one-time break behavior, invalid damage handling, reset, collision/navigation cleanup, debris caps, replay events and match reset integration.
