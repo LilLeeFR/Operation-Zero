@@ -503,6 +503,7 @@ export function recordZombieMatch(save, result = {}) {
     secretPointsEarned: number(result.secretPointsEarned),
     sectorsUnlocked: number(result.sectorsUnlocked),
     sectorObjectivesCompleted: number(result.sectorObjectivesCompleted), annexUpgradesPurchased: number(result.annexUpgradesPurchased), annexContractsCompleted: number(result.annexContractsCompleted), annexContractPoints: number(result.annexContractPoints), annexMissionsCompleted: number(result.annexMissionsCompleted),
+    annexOperationsStarted: number(result.annexOperationsStarted), annexOperationsCompleted: number(result.annexOperationsCompleted), annexOperationPoints: number(result.annexOperationPoints), annexOperationVariantId: getZombieAnnexOperationVariant(result.annexOperationVariantId).id,
     annexMissionVariants: result.annexMissionVariants && typeof result.annexMissionVariants === 'object' && !Array.isArray(result.annexMissionVariants) ? Object.fromEntries(Object.entries(result.annexMissionVariants).filter(([id]) => ZOMBIE_ANNEX_OPERATION_VARIANTS.some(variant => variant.id === id)).map(([id, count]) => [id, number(count)])) : {}, annexMissionPoints: number(result.annexMissionPoints), annexMasteryRewards: number(result.annexMasteryRewards), annexEliteCycles: number(result.annexEliteCycles), annexElitePoints: number(result.annexElitePoints), annexMasteryCosmetics: number(result.annexMasteryCosmetics), bossRecoveryClaims: number(result.bossRecoveryClaims), bossRecoveryPoints: number(result.bossRecoveryPoints), sectorDefenseWins: number(result.sectorDefenseWins),
     sectorsControlled: number(result.sectorsControlled), sectorControlPoints: number(result.sectorControlPoints),
     secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
@@ -532,6 +533,11 @@ export function recordZombieMatch(save, result = {}) {
   stats.annexContractsCompleted = number(stats.annexContractsCompleted) + record.annexContractsCompleted;
   stats.annexContractPoints = number(stats.annexContractPoints) + record.annexContractPoints;
   stats.annexMissionsCompleted = number(stats.annexMissionsCompleted) + record.annexMissionsCompleted;
+  stats.annexOperationsStarted = number(stats.annexOperationsStarted) + record.annexOperationsStarted;
+  stats.annexOperationsCompleted = number(stats.annexOperationsCompleted) + record.annexOperationsCompleted;
+  stats.annexOperationPoints = number(stats.annexOperationPoints) + record.annexOperationPoints;
+  stats.annexOperationVariants ||= {};
+  if (record.annexOperationsCompleted) stats.annexOperationVariants[record.annexOperationVariantId] = number(stats.annexOperationVariants[record.annexOperationVariantId]) + record.annexOperationsCompleted;
   stats.annexMissionVariants ||= {};
   for (const [id, count] of Object.entries(record.annexMissionVariants)) stats.annexMissionVariants[id] = number(stats.annexMissionVariants[id]) + count;
   stats.annexMissionPoints = number(stats.annexMissionPoints) + record.annexMissionPoints;
@@ -561,6 +567,11 @@ export function recordZombieMatch(save, result = {}) {
   totals.annexContractsCompleted = number(totals.annexContractsCompleted) + record.annexContractsCompleted;
   totals.annexContractPoints = number(totals.annexContractPoints) + record.annexContractPoints;
   totals.annexMissionsCompleted = number(totals.annexMissionsCompleted) + record.annexMissionsCompleted;
+  totals.annexOperationsStarted = number(totals.annexOperationsStarted) + record.annexOperationsStarted;
+  totals.annexOperationsCompleted = number(totals.annexOperationsCompleted) + record.annexOperationsCompleted;
+  totals.annexOperationPoints = number(totals.annexOperationPoints) + record.annexOperationPoints;
+  totals.annexOperationVariants ||= {};
+  if (record.annexOperationsCompleted) totals.annexOperationVariants[record.annexOperationVariantId] = number(totals.annexOperationVariants[record.annexOperationVariantId]) + record.annexOperationsCompleted;
   totals.annexMissionVariants ||= {};
   for (const [id, count] of Object.entries(record.annexMissionVariants)) totals.annexMissionVariants[id] = number(totals.annexMissionVariants[id]) + count;
   totals.annexMissionPoints = number(totals.annexMissionPoints) + record.annexMissionPoints;
