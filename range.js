@@ -264,6 +264,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapDiscoveryObjects.set(discovery.id, { platform, terminal, screen, beacon, light, screenMaterial, beaconMaterial });
   }
 
+  function updateMapDiscoveryPrompt() {
+    const prompt = $('map-intel-interaction');
+    if (!prompt) return;
+    const message = nearestMapDiscovery ? 'E / X  ·  RECOVER ' + nearestMapDiscovery.name : '';
+    if (message !== lastMapDiscoveryPrompt) {
+      lastMapDiscoveryPrompt = message;
+      prompt.textContent = message;
+      prompt.classList.toggle('visible', Boolean(message));
+    }
+  }
+
   function collectMapDiscovery(id) {
     const found = mapDiscoverySystem?.collect(id);
     if (!found) return false;
@@ -284,6 +295,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     combatFeed.announce('MAP INTEL RECOVERED', found.name + ' · ' + snapshot.found + '/1 FILE RECOVERED', 'success', 4);
     audioSystem.play('purchase-confirm', { intensity: .75 });
     nearestMapDiscovery = null;
+    updateMapDiscoveryPrompt();
     return true;
   }
 
@@ -3201,6 +3213,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const effectiveActions = { ...gameplayInput.actions, fire: Boolean(gameplayInput.actions.fire && playerAlive) };
     const nearSearchSite = Boolean(searchDestroy && playerAlive && searchSites.some(site => Math.hypot(player.position.x - site.x, player.position.z - site.z) <= 3.6));
     const nearestTrainingStation = activeMode === 'training' ? trainingSystem?.nearestStation(player.position, 4.5) : null;
+    nearestMapDiscovery = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? mapDiscoverySystem?.nearest(player.position, 4.2) || null : null;
+    updateMapDiscoveryPrompt();
     const nearestZombieBaseInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
     const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
     const recoveryReady = zombieSectorBossEncounter.status === 'secured' && recoveryDistance <= 5.8;
@@ -3216,7 +3230,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const campaignArchiveReady = Boolean(zombieProgression?.unlockedDoors.has('north-gate') && campaignArchiveDistance <= 4.8);
     const campaignArchiveAction = campaignArchiveReady ? { type: 'annex-campaign-archive', name: 'OPEN ANNEX CAMPAIGN ARCHIVE', distance: campaignArchiveDistance } : null;
     const nearestZombieInteraction = campaignArchiveAction || recoveryAction || nearestZombieBaseInteraction;
-    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload) || (activeMode === 'training' && Boolean(nearestTrainingStation) && gameplayInput.pressed.reload);
+    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload) || (activeMode === 'training' && Boolean(nearestTrainingStation) && gameplayInput.pressed.reload) || (activeMode !== 'zombies' && activeMode !== 'training' && Boolean(nearestMapDiscovery) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
     if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
@@ -3235,6 +3249,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (activeMode === 'training') updateTrainingFacility(dt, gameplayInput);
     updateWeatherVisuals(dt);
     updateEnvironmentalDebris(dt);
+    if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting) && nearestMapDiscovery) collectMapDiscovery(nearestMapDiscovery.id);
     if (playerAlive && activeMode === 'zombies' && (keyboardInteract || controllerInteracting)) interactZombieProgression(nearestZombieInteraction);
     if (playerAlive && activeMode === 'training' && (keyboardInteract || controllerInteracting) && nearestTrainingStation) startTrainingLesson(nearestTrainingStation.id);
     keyboardInteract = false;
