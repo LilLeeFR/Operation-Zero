@@ -76,3 +76,9 @@
 - Replay state reconstruction now processes valid events in chronological order regardless of source array ordering.
 - Events for another map's lift and malformed block/target payloads are ignored.
 - Added reverse-seek and event-isolation coverage. GitHub Actions [50539922650](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539922650) passed 545/545 tests.
+
+## Stage 98 — dynamic collider synchronization
+
+- A shared helper validates lift height, updates the platform transform and then refreshes the dynamic collider bounds in the correct order.
+- Live movement and replay seeking both use this helper; invalid height values cannot mutate platform/collider state.
+- Both maps' navigation obstruction threshold transitions are covered. GitHub Actions [50540196965](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540196965) passed 548/548 tests.
