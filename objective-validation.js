@@ -30,19 +30,58 @@ export function normalizeEliminationTag(team, position) {
   }
 }
 
-export function normalizeObjectiveAgents(agents) {
-  if (!Array.isArray(agents)) return [];
-  const normalized = [];
-  for (const agent of agents) {
-    try {
-      if (agent && (agent.team === 'blue' || agent.team === 'red') && isFiniteObjectiveVector(agent.position)) {
-        normalized.push(agent);
+export const MAX_OBJECTIVE_AGENTS = 64;
+
+export function normalizeObjectiveAgents(agents, options = {}) {
+  try {
+    if (!Array.isArray(agents)) return [];
+    let requestedLimit = 64;
+    try { requestedLimit = Number(options?.maxAgents ?? 64); } catch {}
+    const maxAgents = Number.isFinite(requestedLimit)
+      ? Math.max(1, Math.min(MAX_OBJECTIVE_AGENTS, Math.floor(requestedLimit)))
+      : MAX_OBJECTIVE_AGENTS;
+    const length = Math.min(agents.length, maxAgents);
+    const normalized = [];
+    const seenIds = new Set();
+    for (let index = 0; index < length; index++) {
+      try {
+        const agent = agents[index];
+        if (!agent || (agent.team !== 'blue' && agent.team !== 'red')) continue;
+        const sourcePosition = agent.position;
+        if (!isFiniteObjectiveVector(sourcePosition)) continue;
+        const x = safeNumber(sourcePosition.x);
+        const y = safeNumber(sourcePosition.y);
+        const z = safeNumber(sourcePosition.z);
+        if (![x, y, z].every(Number.isFinite)) continue;
+        const rawId = agent.id;
+        const id = typeof rawId === 'string'
+          ? rawId.trim().slice(0, 64) || `agent-${index}`
+          : typeof rawId === 'number' && Number.isFinite(rawId)
+            ? String(rawId) : `agent-${index}`;
+        if (seenIds.has(id)) continue;
+        seenIds.add(id);
+        const position = Object.freeze({
+          x, y, z,
+          distanceTo(other) {
+            try {
+              const ox = safeNumber(other?.x);
+              const oy = safeNumber(other?.y);
+              const oz = safeNumber(other?.z);
+              if (![ox, oy, oz].every(Number.isFinite)) return Infinity;
+              return Math.hypot(x - ox, y - oy, z - oz);
+            } catch { return Infinity; }
+          },
+        });
+        normalized.push(Object.freeze({ id, team: agent.team, position }));
+      } catch {
+        // A malformed record or throwing accessor cannot interrupt the match update.
       }
-    } catch {
-      // Ignore malformed agent records without interrupting the match update.
     }
+    return normalized;
+  } catch {
+    // Proxies and hostile collection accessors are treated as an empty collection.
+    return [];
   }
-  return normalized;
 }
 
 export function normalizeObjectiveScore(current, amount, limit) {
