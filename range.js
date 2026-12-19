@@ -726,13 +726,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (activeMode !== 'zombies' || !matchActive || !playerAlive || !zombieProgression?.unlockedDoors.has('north-gate')) return false;
     const save = loadSave();
     const chapters = getZombieAnnexCampaignChapters(save);
-    $('zombies-campaign-archive-tabs').innerHTML = chapters.map((chapter, index) => '<button type="button" class="campaign-archive-tab" data-campaign-chapter="' + chapter.id + '" aria-pressed="false"><span>CHAPTER ' + String(index + 1).padStart(2, '0') + '</span><strong>' + chapter.title.split('·').slice(1).join('·').trim() + '</strong><small>' + (chapter.completed ? 'COMPLETE' : 'LOCKED / IN PROGRESS') + '</small></button>').join('');
+    $('zombies-campaign-archive-tabs').innerHTML = chapters.map((chapter, index) => { const totals = save.profile?.zombieCareerTotals || {}; const ready = Object.entries(chapter.requirements).every(([key, target]) => Math.max(0, Number(totals[key]) || 0) >= target); const prior = !chapter.requiresChapter || (Array.isArray(save.profile?.zombieAnnexCampaignChapters) && save.profile.zombieAnnexCampaignChapters.includes(chapter.requiresChapter)); const state = chapter.completed ? 'COMPLETE' : ready && prior ? 'READY' : prior ? 'IN PROGRESS' : 'LOCKED'; return '<button type="button" class="campaign-archive-tab" data-campaign-chapter="' + chapter.id + '" aria-pressed="false"><span>CHAPTER ' + String(index + 1).padStart(2, '0') + ' · ' + state + '</span><strong>' + chapter.title.split('·').slice(1).join('·').trim() + '</strong><small>' + (chapter.intelRecovered ? 'INTEL RECOVERED' : 'INTEL SEALED') + '</small></button>'; }).join('');
     $('zombies-campaign-archive-tabs').onclick = event => { const button = event.target.closest('[data-campaign-chapter]'); if (button) renderAnnexCampaignArchiveChapter(button.dataset.campaignChapter); };
     const active = chapters.find(item => !item.completed) || chapters[chapters.length - 1];
     renderAnnexCampaignArchiveChapter(active?.id);
     $('zombies-campaign-archive').classList.add('visible');
     zombieCampaignArchiveOpen = true;
-    $('zombies-campaign-archive-close').focus({ preventScroll: true });
+    $('zombies-campaign-archive-tabs').querySelector('button')?.focus({ preventScroll: true }) || $('zombies-campaign-archive-close').focus({ preventScroll: true });
     $('aim-status').textContent = 'ANNEX CAMPAIGN ARCHIVE OPEN · ' + chapters.filter(item => item.completed).length + ' OF ' + chapters.length + ' CHAPTERS COMPLETE';
     combatFeed.announce('ANNEX CAMPAIGN ARCHIVE', 'Review campaign objectives and recovered story records.', 'info', 4);
     return true;
