@@ -298,8 +298,8 @@ test('objective agent normalization enforces the participant limit and unique st
   const makeAgent = (id, x = 0) => ({ id, team: 'red', position: { x, y: 0, z: 0, distanceTo() { return 0; } } });
   const agents = [makeAgent('same'), makeAgent('same'), ...Array.from({ length: 80 }, (_, i) => makeAgent('bot-' + i))];
   const normalized = normalizeObjectiveAgents(agents);
-  assert.equal(normalized.length, 63);
-  assert.equal(new Set(normalized.map(agent => agent.id)).size, 63);
+  assert.equal(normalized.length, 64);
+  assert.equal(new Set(normalized.map(agent => agent.id)).size, 64);
 });
 
 test('objective update safely contains throwing state accessors and hostile agent arrays', () => {
@@ -321,4 +321,31 @@ test('invalid player coordinates are copied once and never read again during obj
   };
   assert.doesNotThrow(() => mode.update(0.1, { playerPosition }));
   assert.equal(reads, 3);
+});
+
+
+test('objective participant scan remains bounded while filling unique slots after duplicates', () => {
+  const makeAgent = id => ({ id, team: 'blue', position: { x: 0, y: 0, z: 0 } });
+  const agents = [makeAgent('duplicate'), makeAgent('duplicate'), ...Array.from({ length: 70 }, (_, i) => makeAgent('unique-' + i))];
+  const normalized = normalizeObjectiveAgents(agents);
+  assert.equal(normalized.length, 64);
+  assert.equal(new Set(normalized.map(agent => agent.id)).size, 64);
+});
+
+test('objective participant normalization safely skips sparse and hostile records within scan budget', () => {
+  const agents = Array(300).fill(null);
+  agents[1] = { id: 'ok', team: 'red', position: { x: 1, y: 2, z: 3 } };
+  agents[2] = Object.defineProperty({}, 'position', { get() { throw new Error('unavailable'); } });
+  const normalized = normalizeObjectiveAgents(agents);
+  assert.equal(normalized.length, 1);
+  assert.equal(normalized[0].id, 'ok');
+});
+
+test('objective participant coordinates reject coercion that produces non-finite values', () => {
+  const normalized = normalizeObjectiveAgents([
+    { id: 'bad', team: 'red', position: { x: 'Infinity', y: 0, z: 0 } },
+    { id: 'good', team: 'blue', position: { x: '2', y: 0, z: 3 } },
+  ]);
+  assert.deepEqual(normalized.map(agent => agent.id), ['good']);
+  assert.equal(normalized[0].position.x, 2);
 });
