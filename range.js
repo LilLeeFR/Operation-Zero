@@ -997,6 +997,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       openZombieRoute(item.id);
       applyZombieChallengeEvent('route');
       $('aim-status').textContent = item.name + ' UNLOCKED · NEW SECTOR ACCESSIBLE';
+      combatFeed.announce('SECTOR UNLOCKED', item.name + ' · NEW AREA ACCESSIBLE', 'success', 3.5);
       audioSystem.play('purchase-confirm');
     } else if (item.type === 'barricade') {
       const repaired = zombieProgression.repairBarricade(item.id);
