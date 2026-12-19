@@ -1,5 +1,6 @@
 // Fictional game-only weapon state and action architecture.
 import { getWeaponBuild } from './gunsmith.js';
+import { loadSave } from './saves.js';
 import { getActiveLoadout } from './loadout-system.js';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -60,14 +61,15 @@ export class WeaponSystem {
     if (!Array.isArray(catalog) || !catalog.length) throw new Error('WeaponSystem requires at least one weapon definition.');
     this.catalog = catalog.map(item => ({ ...item }));
     const loadout = getActiveLoadout();
+    const saveSnapshot = loadSave();
     this.activePerks = [...(loadout.perks || [])];
     this.loadoutWeaponIds = [loadout.primary, loadout.secondary].filter((id,index,array) => this.catalog.some(item=>item.id===id) && array.indexOf(id)===index);
     this.states = new Map(this.catalog.map(item => {
-      const build = getWeaponBuild(item.id);
+      const build = getWeaponBuild(item.id, saveSnapshot);
       const stats = this.getConfiguredStats(item, build);
       return [item.id, { magazine: stats.magazineSize, reserve: stats.startingReserve }];
     }));
-    this.buildSignatures = new Map(this.catalog.map(item => [item.id, JSON.stringify(getWeaponBuild(item.id))]));
+    this.buildSignatures = new Map(this.catalog.map(item => [item.id, JSON.stringify(getWeaponBuild(item.id, saveSnapshot))]));
     const equippedIndex = this.catalog.findIndex(item => item.id === (loadout.primary || 'arc-carbine'));
     this.index = equippedIndex >= 0 ? equippedIndex : 0; this.cooldown = 0; this.reloadRemaining = 0; this.aiming = false;
     this.onEvent = onEvent; this.disposed = false;
