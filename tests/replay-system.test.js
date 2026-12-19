@@ -27,7 +27,7 @@ test('replay sampling is throttled, compact and records actor transform/state', 
   assert.equal(recorder.update(.05, actors), false);
   assert.equal(recorder.update(.05, actors), true);
   const replay = recorder.finish({ outcome: 'draw' });
-  assert.deepEqual(replay.samples[0][1][0], ['player', 'blue', 1.3, 2, -2.2, 1.24, 'active']);
+  assert.deepEqual(replay.samples[0][1][0], ['player', 'blue', 1.3, 2, -2.2, 1.24, 'active', 0]);
   assert.equal(replay.result.outcome, 'draw');
   assert.equal(replay.sampleIntervalMs, 100);
 });
