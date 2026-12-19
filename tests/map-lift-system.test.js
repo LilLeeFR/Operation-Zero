@@ -145,8 +145,8 @@ test('Blacksite roof shaft leaves the lift travel column and upper landing clear
   assert.ok(range.includes('block([2.35,4.1,-3.6],[5.9,0.4,2.8],darkConcrete)'));
   assert.equal(MAP_LIFTS[0].highY, 4.16);
   assert.equal(MAP_LIFTS[0].upperLanding.y, 4.16);
-  assert.equal(MAP_LIFTS[0].upperLanding.x - MAP_LIFTS[0].upperLanding.width / 2, -0.6);
-  assert.equal(MAP_LIFTS[0].upperLanding.x + MAP_LIFTS[0].upperLanding.width / 2, 2.9);
+  assert.ok(Math.abs(MAP_LIFTS[0].upperLanding.x - MAP_LIFTS[0].upperLanding.width / 2 + 0.6) < 1e-9);
+  assert.ok(Math.abs(MAP_LIFTS[0].upperLanding.x + MAP_LIFTS[0].upperLanding.width / 2 - 2.9) < 1e-9);
 });
 
 test('live Blacksite lift carries grounded player riders, pauses for AI and syncs collision/navigation', () => {
