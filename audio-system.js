@@ -1,5 +1,5 @@
 const STORAGE_KEY = 'operation-zero-audio-settings';
-const DEFAULT_SETTINGS = Object.freeze({ master: 0.8, effects: 0.85, ambience: 0.55, muted: false });
+const DEFAULT_SETTINGS = Object.freeze({ master: 0.8, effects: 0.85, ambience: 0.55, music: 0.7, dialogue: 1, muted: false });
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, Number(value) || 0));
 
 const SOUND_BANK = {
@@ -61,6 +61,8 @@ export class AudioSystem {
     this.masterGain = null;
     this.effectsGain = null;
     this.ambienceGain = null;
+    this.musicGain = null;
+    this.dialogueGain = null;
     this.ambientNodes = [];
     this.scene = 'off';
     this.unlocked = false;
@@ -74,6 +76,8 @@ export class AudioSystem {
         master: clamp(stored?.master ?? DEFAULT_SETTINGS.master),
         effects: clamp(stored?.effects ?? DEFAULT_SETTINGS.effects),
         ambience: clamp(stored?.ambience ?? DEFAULT_SETTINGS.ambience),
+        music: clamp(stored?.music ?? DEFAULT_SETTINGS.music),
+        dialogue: clamp(stored?.dialogue ?? DEFAULT_SETTINGS.dialogue),
         muted: Boolean(stored?.muted ?? DEFAULT_SETTINGS.muted),
       };
     } catch {
@@ -94,7 +98,7 @@ export class AudioSystem {
   }
 
   setSetting(name, value) {
-    if (name === 'master' || name === 'effects' || name === 'ambience') {
+    if (name === 'master' || name === 'effects' || name === 'ambience' || name === 'music' || name === 'dialogue') {
       this.settings[name] = clamp(value);
     } else if (name === 'muted') {
       this.settings.muted = Boolean(value);
@@ -114,8 +118,12 @@ export class AudioSystem {
         this.masterGain = this.context.createGain();
         this.effectsGain = this.context.createGain();
         this.ambienceGain = this.context.createGain();
+        this.musicGain = this.context.createGain();
+        this.dialogueGain = this.context.createGain();
         this.effectsGain.connect(this.masterGain);
         this.ambienceGain.connect(this.masterGain);
+        this.musicGain.connect(this.masterGain);
+        this.dialogueGain.connect(this.masterGain);
         this.masterGain.connect(this.context.destination);
         this.applyVolumes();
         this.createAmbience();
@@ -136,6 +144,8 @@ export class AudioSystem {
     const now = this.context.currentTime;
     this.masterGain.gain.setTargetAtTime(this.settings.muted ? 0 : this.settings.master, now, .035);
     this.effectsGain.gain.setTargetAtTime(this.settings.effects, now, .035);
+    this.musicGain?.gain.setTargetAtTime(this.settings.music, now, .035);
+    this.dialogueGain?.gain.setTargetAtTime(this.settings.dialogue, now, .035);
     this.applyScene();
   }
 
@@ -197,6 +207,8 @@ export class AudioSystem {
       const duration = preset.duration;
       const pan = Math.max(-1, Math.min(1, Number(options.pan) || 0));
       const output = context.createGain();
+      const channel = options.channel === 'music' ? this.musicGain : options.channel === 'dialogue' ? this.dialogueGain : this.effectsGain;
+      if (!channel) return false;
       const panner = context.createStereoPanner ? context.createStereoPanner() : null;
       const envelope = context.createGain();
       output.gain.value = 1;
@@ -206,8 +218,8 @@ export class AudioSystem {
       output.connect(envelope);
       if (panner) {
         panner.pan.value = pan;
-        envelope.connect(panner).connect(this.effectsGain);
-      } else envelope.connect(this.effectsGain);
+        envelope.connect(panner).connect(channel);
+      } else envelope.connect(channel);
 
       const oscillator = context.createOscillator();
       const toneFilter = context.createBiquadFilter();
