@@ -59,3 +59,13 @@ The progression module passed isolated tests for economy rewards, purchases, dup
 ## Persistent match records (Stage 24)
 
 Completed runs are recorded in `save.zombieMatchHistory` (latest 20), including the wave reached, kills, survival seconds, points earned and spent, weapon purchases, route unlocks, barricade repairs, special kills, boss defeats, and completion timestamp. Player bests are tracked as `profile.zombieBestKills`, `profile.zombieBestSurvivalSeconds`, and `profile.zombieBestPoints`; `profile.highestWave` remains the career wave record. The match results screen surfaces best kills and best survival time. This is local save progression, not cloud synchronization.
+
+
+## Records Annex tactical operation board — Stage 39
+The Records Annex now contains an operation board unlocked after the Archive Warden is defeated. It launches the existing sequential Annex mission system with one of four selectable variants:
+- Standard Containment: baseline target and reward multipliers.
+- Rapid Response: 0.8 target multiplier (including hold duration) and 0.9 reward multiplier.
+- High Pressure: 1.35 target multiplier and 1.5 reward multiplier.
+- Containment Hold: 1.5 hold-duration multiplier, 1.15 multiplier for other objectives and 1.25 reward multiplier.
+
+Elite-cycle scaling is applied before the selected variant multiplier. Completed variant counts are stored in each Zombies match record, per-match-modifier career stats and lifetime career totals. The board is keyboard and controller accessible and pauses match simulation while open. Verification: 128/128 automated tests passed in GitHub Actions run 50441220554.
