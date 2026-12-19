@@ -45,3 +45,28 @@ test('current weapon catalog retains its eight authored unique profiles', () => 
   assert.ok(ids.includes('arc-carbine'));
   assert.ok(ids.includes('closeout-blade'));
 });
+
+
+test('GAME CODE menu exports every checkpoint-manifest file and uses clipboard/download fallback', () => {
+  const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
+  const checkpoint = fs.readFileSync(path.join(root, 'checkpoint.js'), 'utf8');
+
+  assert.match(menu, /\['COPY ALL GAME CODE', null\]/);
+  assert.match(menu, /if \(!html\)\s*\{\s*copyAllCode\(\);\s*return;/);
+  assert.match(menu, /async function buildExport\(\)/);
+  assert.match(menu, /for \(const file of PROJECT_FILES\)/);
+  assert.match(menu, /fetch\(file, \{ cache: 'no-store' \}\)/);
+  assert.match(menu, /navigator\.clipboard\.writeText\(text\)/);
+  assert.match(menu, /operation-zero-export\.txt/);
+
+  const requiredExportFiles = [
+    '.github/workflows/verify.yml',
+    'tests/core-integrity.test.js',
+    'tests/device-settings.test.js',
+    'tests/release-audit.test.js',
+  ];
+  for (const file of requiredExportFiles) {
+    assert.ok(checkpoint.includes("'" + file + "'"), 'Export manifest missing ' + file);
+    assert.ok(fs.existsSync(path.join(root, file)), 'Export file does not exist: ' + file);
+  }
+});
