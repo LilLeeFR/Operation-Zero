@@ -1,3 +1,10 @@
+## Stage 72 verification — 2026-12-19
+- GitHub Actions: [50525195921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50525195921) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 412 passed, 0 failed.
+- Coverage includes saved lifetime profile metrics, per-mode W/L/D and ratios, recent form, elimination/XP trends, Zombies career bests, replay-linked drilldowns, mode filtering, accessible chart table alternatives, empty history, zero denominators, corrupted legacy counters and retention-limited records.
+- This is source and automated verification; real browser rendering, screen-reader and device behavior remain external Stage 22 QA.
+
 ## Stage 71 verification — 2026-12-19
 - GitHub Actions: [50524385750](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524385750) — success.
 - Node.js 20 syntax validation: passed.
