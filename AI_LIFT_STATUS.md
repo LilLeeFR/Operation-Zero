@@ -70,3 +70,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - AI/player shaft occupancy uses a safety margin around the platform footprint, so actors close to the lift edge still prevent unsafe motion.
 - Player carry now requires the player to be grounded and within the actual inset platform support surface; proximity to the shaft alone no longer counts as riding.
 - Blacksite and Foundry landing geometry checks confirm edge alignment and usable lateral overlap. GitHub Actions [50539776657](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539776657) passed 543/543 tests.
+
+## Stage 97 — replay event isolation
+
+- Lift replay reconstruction filters by the active lift's unique connector ID and validates event timestamps/payloads before applying state.
+- Out-of-order event arrays are processed chronologically, with stable ordering for events sharing a timestamp. Reverse seeking reconstructs from the event history deterministically.
+- GitHub Actions [50539922650](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539922650) passed syntax validation and 545/545 tests.
