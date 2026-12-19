@@ -76,3 +76,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - Lift replay reconstruction filters by the active lift's unique connector ID and validates event timestamps/payloads before applying state.
 - Out-of-order event arrays are processed chronologically, with stable ordering for events sharing a timestamp. Reverse seeking reconstructs from the event history deterministically.
 - GitHub Actions [50539922650](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539922650) passed syntax validation and 545/545 tests.
+
+## Stage 98 — collider and navigation synchronization
+
+- Live lift movement and replay reconstruction now use one validated helper to update the platform transform before refreshing its dynamic collision bounds.
+- Navigation-clearance transitions are verified in both directions for Blacksite and Foundry.
+- GitHub Actions [50540196965](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540196965) passed syntax validation and 548/548 tests.
