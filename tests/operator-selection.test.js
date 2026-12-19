@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 import { OPERATORS, getSelectedOperator, setSelectedOperator } from '../operator-system.js';
 
 test('operator roster has unique identities and persists a valid selection', () => {
@@ -23,4 +27,18 @@ test('operator roster has unique identities and persists a valid selection', () 
   } finally {
     delete globalThis.localStorage;
   }
+});
+test('operator selection is connected to menu, profile and combat identity', () => {
+  const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
+  const range = fs.readFileSync(path.join(root, 'range.js'), 'utf8');
+  const checkpoint = fs.readFileSync(path.join(root, 'checkpoint.js'), 'utf8');
+  assert.ok(menu.includes("['OPERATORS', operatorHtml]"));
+  assert.ok(menu.includes("if (label === 'OPERATORS') bindOperators();"));
+  assert.ok(menu.includes('data-operator-id'));
+  assert.ok(menu.includes('aria-pressed'));
+  assert.ok(menu.includes('operator-profile-summary'));
+  assert.ok(range.includes("import { getSelectedOperator } from './operator-system.js';"));
+  assert.ok(range.includes("selectedOperator.name"));
+  assert.ok(checkpoint.includes("'operator-system.js'"));
+  assert.ok(checkpoint.includes("'tests/operator-selection.test.js'"));
 });
