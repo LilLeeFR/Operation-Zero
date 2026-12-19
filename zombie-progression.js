@@ -124,3 +124,35 @@ export class ZombieProgressionSystem {
     };
   }
 }
+
+/**
+ * Persist a completed Zombies run without replacing earlier records.
+ * History is intentionally bounded so local saves remain small and reliable.
+ */
+export function recordZombieMatch(save, result = {}) {
+  if (!save || typeof save !== 'object' || !save.profile || typeof save.profile !== 'object') {
+    throw new TypeError('A valid player save is required to record a Zombies match.');
+  }
+  const number = value => Math.max(0, Math.floor(Number(value) || 0));
+  const record = {
+    playedAt: new Date().toISOString(),
+    wave: Math.max(1, number(result.wave)),
+    kills: number(result.kills),
+    survivalSeconds: number(result.survivalSeconds),
+    pointsEarned: number(result.pointsEarned),
+    pointsSpent: number(result.pointsSpent),
+    weaponsPurchased: number(result.weaponsPurchased),
+    routesUnlocked: number(result.routesUnlocked),
+    barricadesRepaired: number(result.barricadesRepaired),
+    specialKills: number(result.specialKills),
+    bossesDefeated: number(result.bossesDefeated),
+  };
+  save.zombieMatchHistory = Array.isArray(save.zombieMatchHistory) ? save.zombieMatchHistory : [];
+  save.zombieMatchHistory.push(record);
+  if (save.zombieMatchHistory.length > 20) save.zombieMatchHistory.splice(0, save.zombieMatchHistory.length - 20);
+  save.profile.highestWave = Math.max(number(save.profile.highestWave), record.wave);
+  save.profile.zombieBestKills = Math.max(number(save.profile.zombieBestKills), record.kills);
+  save.profile.zombieBestSurvivalSeconds = Math.max(number(save.profile.zombieBestSurvivalSeconds), record.survivalSeconds);
+  save.profile.zombieBestPoints = Math.max(number(save.profile.zombieBestPoints), record.pointsEarned);
+  return record;
+}
