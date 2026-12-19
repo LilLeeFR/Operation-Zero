@@ -4,9 +4,9 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Latest implemented development stage: Stage 132 — local release diagnostics and manual-gate transparency. GitHub Actions run 50546195601 passed Node.js 20 syntax validation and 578/578 automated tests. Browser QA run 50546195352 passed 32 local-source checks and 31 live Worker checks; physical GPU, Xbox hardware, screen-reader and representative-device checks remain external release gates.
+- Latest implemented development stage: Stage 142 — release evidence and CI integration. Stages 133–142 add strict Worker traffic/provenance checks, browser QA report validation, safe source manifests, checksum validation, manual gate aggregation and release-candidate audit integration. Current-batch CI verification is pending.
 - Stage 22 browser QA is being automated with Chromium/SwiftShader, Playwright and axe-core; this does not replace physical Xbox controller, real GPU/device performance or full assistive-technology testing.
-- Stage 23 release candidates are gated by browser QA and checksummed source packaging. The candidate workflow does not deploy or publish a public release. Cloudflare currently routes 100% traffic to Worker version 655, restored as the last browser-verified version after a later production QA startup error. The new Stage 123–132 source changes have not been deployed; exact source/deployment correspondence remains unverified.
+- Stage 23 release candidates are gated by browser QA and checksummed source packaging. The candidate workflow does not deploy or publish a public release. Cloudflare API inspection observed Worker version 670 receiving 100% traffic in the latest deployment record; deployment metadata did not expose a source Git SHA. Stages 133–142 did not change production routing. Source-to-deployment correspondence remains unverified.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
