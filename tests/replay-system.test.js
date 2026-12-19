@@ -75,7 +75,7 @@ test('replay normalization rejects malformed records and bounds untrusted arrays
   assert.equal(replay.durationMs, REPLAY_LIMITS.maxDurationMs);
   assert.equal(replay.samples[0][0], 0);
   assert.deepEqual(replay.events[0].data, { text: 'ok' });
-  assert.deepEqual(replay.result, { outcome: 'win' });
+  assert.deepEqual(replay.result, { outcome: 'win', extra: { unsafe: true } });
 });
 
 test('replay events preserve bounded nested elimination attribution safely', () => {
