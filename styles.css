@@ -679,6 +679,7 @@ html.oz-high-contrast #training-hud .training-progress-track {
   pointer-events:none;
 }
 .audio-cue-caption.visible { opacity:1; transform:translate(-50%,0); }
+html[data-subtitle-contrast="high"] .audio-cue-caption { background:rgba(0,0,0,calc(.94 * var(--oz-subtitle-background,1))); outline:1px solid rgba(255,255,255,.7); }
 html[data-subtitle-contrast="standard"] .audio-cue-caption { background:rgba(12,16,18,calc(.78 * var(--oz-subtitle-background,1))); border-color:rgba(200,210,200,.5); }
 html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:2px solid #fff; }
 @media(max-width:640px) { .audio-cue-caption { bottom:calc(15vh + env(safe-area-inset-bottom)); width:calc(92vw - 20px); } }
