@@ -1,3 +1,11 @@
+## Stage 60 — gameplay accessibility and input consistency
+
+- Gameplay control prompts are now a polite live status region and refresh when the active input source changes.
+- Controller disconnect/reconnect is announced during an active match. A disconnect clears held axes/buttons, resets controller state, cancels active remapping and returns input-source prompts to keyboard/mouse.
+- Training lesson title, instruction, progress and station prompt update through a change-only text helper; the station prompt is a polite status region to avoid repeated announcements on each HUD refresh.
+- Nearby Zombies interaction instructions have an accessible label but remain outside live announcements because their progress text can change frequently; significant warnings continue through the dedicated status region.
+- Added five regression tests. GitHub Actions run `50518257219` passed Node.js 20 syntax validation and 265/265 automated tests.
+
 ## Stage 59 — accessible menu and keyboard/controller navigation
 
 - Main menu and panel focus order filters disabled, hidden, inert, aria-hidden and non-rendered controls, and always keeps the Back action reachable.
