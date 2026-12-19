@@ -324,6 +324,19 @@ function zombiesCareerHtml() {
     ['LONGEST SURVIVAL', duration(profile.zombieBestSurvivalSeconds)],
     ['MOST POINTS EARNED', number(profile.zombieBestPoints).toLocaleString()],
   ];
+  const modifierStats = ZOMBIE_MATCH_MODIFIERS.map(modifier => {
+    const stats = profile.zombieModifierStats?.[modifier.id] || {};
+    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP) };
+  });
+  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP }) => `
+    <article class="zombie-modifier-stat">
+      <header><strong>${modifier.name}</strong><span>${matches} RUN${matches === 1 ? '' : 'S'}</span></header>
+      <div><span>BEST WAVE</span><b>${highestWave}</b></div>
+      <div><span>BEST KILLS</span><b>${bestKills}</b></div>
+      <div><span>LONGEST RUN</span><b>${duration(bestSurvivalSeconds)}</b></div>
+      <div><span>TOTAL KILLS</span><b>${totalKills.toLocaleString()}</b></div>
+      <div><span>CAREER XP</span><b>${totalXP.toLocaleString()}</b></div>
+    </article>`).join('');
   const runRows = history.map(({ record, timestamp }, index) => {
     const wave = Math.max(1, number(record.wave));
     const kills = number(record.kills);
@@ -341,6 +354,7 @@ function zombiesCareerHtml() {
           <div><dt>Warden bosses defeated</dt><dd>${number(record.bossesDefeated)}</dd></div>
           <div><dt>Challenges completed</dt><dd>${number(record.challengesCompleted)}</dd></div>
           <div><dt>Challenge XP earned</dt><dd>${number(record.challengeXP)}</dd></div>
+          <div><dt>Career XP awarded</dt><dd>${number(record.xpEarned).toLocaleString()}</dd></div>
           <div><dt>Match modifier</dt><dd>${String(record.modifierId || 'standard').replaceAll('-', ' ').toUpperCase()}</dd></div>
           ${Array.isArray(record.challenges) ? record.challenges.map(item => `<div><dt>${item.title || 'Challenge'}</dt><dd>${item.completed ? 'COMPLETE' : number(item.progress) + ' / ' + number(item.target)}</dd></div>`).join('') : ''}
         </dl>
@@ -350,6 +364,8 @@ function zombiesCareerHtml() {
   return `<section class="zombie-career">
     <header class="zombie-career-header"><span>QUARANTINE PROTOCOL</span><h3>ZOMBIES CAREER RECORD</h3><p>Review your personal bests and the latest completed survival runs saved on this device.</p></header>
     <div class="zombie-career-bests">${bests.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>
+    <div class="zombie-career-history-heading"><h3>MODIFIER CAREER RECORDS</h3><span>TRACKED SEPARATELY</span></div>
+    <div class="zombie-modifier-stats">${modifierRows}</div>
     <div class="zombie-career-history-heading"><h3>RECENT RUNS</h3><span>${history.length} / 20 SAVED</span></div>
     <div class="zombie-career-history-heading"><h3>CAREER MILESTONES</h3><span>${unlockedMilestones.length} / ${milestones.length} UNLOCKED</span></div>
     <div class="zombie-career-milestones">${milestones.map(item => `<article class="zombie-career-milestone ${item.unlocked ? 'unlocked' : 'locked'}"><span>${item.unlocked ? 'UNLOCKED' : 'LOCKED'} · +${item.xp} XP</span><strong>${item.name}</strong><small>${item.description}</small></article>`).join('')}</div>
