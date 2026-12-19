@@ -404,3 +404,9 @@
 - Added explicit blocked reasons for connector adapter failures, blocked results, invalid statuses and unavailable routes.
 - Added safe replan/recovery coverage for blocked physical connectors, preserving actor ownership and avoiding unsafe adapter detachment.
 - GitHub Actions passed syntax validation and 540/540 automated tests.
+
+## Unreleased — Stage 96 lift clearance and rider support
+
+- Added shared lift shaft occupancy and platform support checks. Occupancy includes a safety margin; rider carry requires actual support on the platform surface.
+- Added Blacksite/Foundry landing alignment, overlap and height regression tests.
+- GitHub Actions passed syntax validation and 543/543 automated tests.
