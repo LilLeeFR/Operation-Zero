@@ -121,7 +121,7 @@ export class MatchReplayRecorder {
     if (!this.active) return false;
     const delta = Math.max(0, Math.min(.5, finite(deltaSeconds)));
     this.elapsedMs = Math.min(this.maxDurationMs, this.elapsedMs + delta * 1000);
-    if (this.elapsedMs - this.lastSampleMs < this.sampleIntervalMs) return false;
+    if (this.elapsedMs - this.lastSampleMs + 1 < this.sampleIntervalMs) return false;
     const frame = [Math.floor(this.elapsedMs), (Array.isArray(actors) ? actors : []).slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean)];
     this.samples.push(frame);
     this.lastSampleMs = this.elapsedMs;
