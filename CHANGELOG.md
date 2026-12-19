@@ -456,3 +456,4 @@
 - Added a non-destructive browser capability report to Game Information, covering WebGL, viewport, storage, Gamepad API, haptic exposure, accessibility preferences, keyboard and Web Audio API.
 - Added explicit manual-review markers for physical controller/vibration and screen-reader validation; diagnostic output cannot claim release certification.
 - Added automated and browser QA coverage and included diagnostics source/tests/docs in GAME CODE export.
+\n\n## Unreleased — Stages 133–142\n- Added strict release evidence validation for Worker traffic, source commit provenance, local and production browser QA, artifact manifests, checksums and manual release gates.\n- Added a source manifest and archive checksum audit to the release-candidate workflow.\n- Recorded Cloudflare version 670 as the latest observed 100%-traffic Worker version; source Git SHA provenance remains unknown.\n
