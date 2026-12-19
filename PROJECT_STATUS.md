@@ -34,3 +34,13 @@
 - Verification [50554877258](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877258): syntax passed; **669/669 automated tests passed**.
 - Browser QA [50554877324](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324): **32 local and 31 live Worker checks passed**; 214 tracked source files audited. Artifact [17335609951](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324/artifacts/17335609951).
 - Next stage: **223 — objective mode restart and post-match cleanup review**. Production deployment was not performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.
+
+
+## Latest verified development — Stages 223–232
+- Incomplete match exits now cancel pending respawns and shots, stop held combat input, dispose AI and enemy actors, clear Zombies and objective-tag actors, and release objective marker resources while preserving the incomplete-exit result.
+- Objective marker cleanup is shared across combat and Zombies startup, completed match cleanup and incomplete exits; it safely disposes geometry and both single and array materials.
+- Combat runtime teardown is centralized and reused across match start, normal match finish, incomplete exit and Zombies startup.
+- Replay finalization now captures terminal actor state for standard combat and Zombies, handles matches ending before the first sampling interval, replaces same-timestamp final frames, filters malformed actors and respects configured frame/actor limits.
+- Verification [50555658500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658500): syntax passed; **684/684 automated tests passed**.
+- Browser QA [50555658513](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513): **32 local and 31 live Worker checks passed**; 214 tracked source files audited. Artifact [17337665060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513/artifacts/17337665060).
+- Next stage: **233 — review objective replay playback, result-to-rematch transitions and map/mode state isolation**. No production deployment was performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.
