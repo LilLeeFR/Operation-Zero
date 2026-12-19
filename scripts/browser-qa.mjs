@@ -340,7 +340,7 @@ try {
   await writeFile(reportPath, JSON.stringify(report, null, 2));
   if (page) {
     try {
-      await page.screenshot({ path: reportPath.replace(/\\.json$/i, '-failure.png'), fullPage: true });
+      await page.screenshot({ path: reportPath.replace(/\.json$/i, '-failure.png'), fullPage: true });
     } catch {}
   }
   throw error;
