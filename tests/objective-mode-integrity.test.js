@@ -87,7 +87,7 @@ test('Hardpoint rotation continues on schedule during temporary invalid player-p
   mode.rotationRemaining = 0.05;
   const snapshot = mode.update(0.1, { playerPosition: null });
   assert.equal(snapshot.activeZone.id, '02');
-  assert.equal(snapshot.rotationRemaining, 45);
+  assert.ok(Math.abs(snapshot.rotationRemaining - 44.95) < 1e-9);
 });
 
 test('objective match completion emits one authoritative result event', () => {
