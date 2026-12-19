@@ -65,3 +65,9 @@ GitHub Actions run [50445605962](https://github.com/LilLeeFR/Operation-Zero/acti
 - Keyboard and Xbox skip controls are connected. Audio scene transitions use the existing audio system.
 
 GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445981228) passed Node.js 20 syntax validation and 207/207 automated tests.
+
+
+## Stage 71 — match-history replay integrity
+- Completed match history stores a replay ID only when the replay was actually retained. Save normalization clears references to replay records that are later deleted or evicted by retention cleanup.
+- Match History rechecks the saved replay library before opening a referenced replay and displays an unavailable state instead of presenting a broken link.
+- Verification: [GitHub Actions run 50524385750](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524385750), 395/395 automated tests passed.
