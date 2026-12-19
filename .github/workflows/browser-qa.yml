@@ -41,6 +41,11 @@ jobs:
           exit 1
       - name: Run browser launch, menu, settings, WebGL and gameplay smoke tests
         run: node scripts/browser-qa.mjs
+      - name: Run the same browser suite against the live Cloudflare Worker
+        env:
+          OPERATION_ZERO_URL: https://operation-zero.copsshow209.workers.dev
+          OPERATION_ZERO_REPORT: browser-qa-production-report.json
+        run: node scripts/browser-qa.mjs
       - name: Upload browser QA report
         if: always()
         uses: actions/upload-artifact@v4
@@ -48,6 +53,7 @@ jobs:
           name: operation-zero-browser-qa-${{ github.sha }}
           path: |
             browser-qa-report.json
+            browser-qa-production-report.json
             /tmp/operation-zero-http.log
           if-no-files-found: warn
           retention-days: 14
