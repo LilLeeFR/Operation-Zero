@@ -1,9 +1,10 @@
 import * as THREE from 'three';
+import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame } from './renderer-runtime.js';
 
 // One reusable renderer serves the cinematic menu and playable range.
 export function createMenuScene(container) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setPixelRatio(normalizePixelRatio(globalThis.devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -72,12 +73,7 @@ export function createMenuScene(container) {
     };
   }
   function viewportSize() {
-    const width = Number(container?.clientWidth) || Number(innerWidth) || 1;
-    const height = Number(container?.clientHeight) || Number(innerHeight) || 1;
-    return {
-      width: Number.isFinite(width) && width > 0 ? width : 1,
-      height: Number.isFinite(height) && height > 0 ? height : 1,
-    };
+    return normalizeViewportSize(container?.clientWidth, container?.clientHeight, globalThis.innerWidth, globalThis.innerHeight);
   }
   function resize() {
     const { width, height } = viewportSize();
@@ -95,7 +91,7 @@ export function createMenuScene(container) {
   const timer = new THREE.Timer();
   renderer.setAnimationLoop(time => {
     timer.update(time);
-    const dt = Math.min(timer.getDelta(), 0.1);
+    const dt = normalizeFrameDelta(timer.getDelta(), 0.1);
     const frameStart = performance.now();
     let updateDuration = 0;
     if (activeUpdate) {
@@ -134,7 +130,7 @@ export function createMenuScene(container) {
     setGraphicsQuality(quality) {
       const presets = { low: { pixelRatio: 1, shadows: false }, balanced: { pixelRatio: 1.35, shadows: true }, high: { pixelRatio: 1.75, shadows: true } };
       const preset = presets[quality] || presets.high;
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, preset.pixelRatio));
+      renderer.setPixelRatio(normalizePixelRatio(globalThis.devicePixelRatio, preset.pixelRatio));
       renderer.shadowMap.enabled = preset.shadows;
       resize();
     },
