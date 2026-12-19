@@ -55,6 +55,8 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
   assert.match(menu, /\['GAME CODE', projectCodeHtml\]/);
   assert.match(menu, /id="project-file-select"/);
   assert.match(menu, /id="project-file-content"/);
+  assert.match(menu, /textarea:not\\(\\[disabled\\]\\)/);
+  assert.match(menu, /active\\?\\.tagName === 'SELECT'\\) active\\.click\\(\\)/);
   assert.match(menu, /id="project-copy-file"/);
   assert.match(menu, /id="project-download-file"/);
   assert.match(menu, /id="project-download-zip"/);
