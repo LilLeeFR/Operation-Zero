@@ -421,3 +421,12 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Release-candidate workflow run [50431767738](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431767738) completed successfully. The verification step and archive build/upload all passed.
 - Artifact: `operation-zero-source-f9f56dce9b24bc401daa9905c0a248a3996011cf` (222,997 bytes; artifact ID 17286855212). Downloaded and inspected: outer Actions artifact and inner source ZIP both passed `unzip -t`; inner archive contains 75 files.
 - This is a candidate source archive, not a public GitHub Release. Stage 22 external QA gates and source-to-production deployment correspondence remain open.
+
+
+## Stage 23 — Release candidate 2.1.0-rc.2 verified
+- Candidate branch `release-candidate/2.1.0-rc.2` is based on main commit `200768b301da637d222339712f37b8fd8e2d6c16`.
+- Release workflow run [50432115275](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50432115275) succeeded: Node.js 20 syntax validation, **63/63 tests**, archive build and artifact upload.
+- Artifact ID `17286691507`, 223,803 bytes, was downloaded. The outer ZIP passed `unzip -t`; its inner source ZIP also passed integrity testing and contains 75 files.
+- Main verification run [50431927936](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431927936) succeeded at 63/63 tests.
+- Cloudflare reports Worker version 218 at 100% traffic. It does not expose the matching source SHA. Repository has no Wrangler/Vite deployment config or build script; deployment was intentionally not attempted because entrypoint, assets and bindings cannot safely be reconstructed from the source-only release package.
+- No public release was published. External QA and source-to-production verification gates remain open.

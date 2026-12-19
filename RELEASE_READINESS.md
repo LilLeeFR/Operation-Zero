@@ -6,7 +6,7 @@
 - Latest Stage 23 source checkpoint: commit `d4bd628e42eb72299fe68708121f97969e40893d`, GitHub Actions run [50431563178](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431563178).
 - CI: Node.js 20 syntax validation and 63 automated tests passed.
 - No public GitHub Release has been created by this work.
-- Cloudflare currently reports Worker version 213 at 100% traffic, created 2026-12-19T02:25:58Z. Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
+- Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
 
 ## Release candidate packaging
 The `.github/workflows/release-candidate.yml` workflow is manually triggerable and runs when a `release-candidate/**` branch or `v*` tag is pushed. It first runs the same syntax and automated test suite as normal CI. Only after that succeeds does it create a ZIP of the repository source and upload it as a GitHub Actions artifact.
@@ -48,3 +48,11 @@ GitHub Actions run 50431563178 passed: 63/63 automated tests and Node.js 20 synt
 - Artifact `operation-zero-source-f9f56dce9b24bc401daa9905c0a248a3996011cf` was uploaded (222,997 bytes) and downloaded for inspection.
 - Both the GitHub Actions artifact ZIP and the nested source ZIP passed integrity checks; source archive contains 75 files.
 - The artifact is a release candidate only. All unchecked external gates above remain blockers to a final release.
+
+
+## Latest candidate 2.1.0-rc.2
+- Branch `release-candidate/2.1.0-rc.2`, commit `200768b301da637d222339712f37b8fd8e2d6c16`.
+- Workflow [50432115275](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50432115275) passed: 63/63 tests, Node.js 20 syntax check, packaging and upload.
+- Artifact `17286691507` downloaded and inspected; both ZIP layers passed integrity checks; source archive contains 75 files.
+- Main verification [50431927936](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431927936) also passed 63/63.
+- No public release or Cloudflare deployment was performed. The repository does not contain Wrangler/Vite configuration or a build script, and Cloudflare deployment metadata does not identify the deployed source SHA. Reconstructing or overwriting the live Worker without its entrypoint/assets/bindings would be unsafe.

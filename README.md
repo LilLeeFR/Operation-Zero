@@ -49,3 +49,6 @@ JavaScript syntax compilation and source integration checks passed for Stages 8â
 
 ## Static hosting
 No framework build command is configured. Serve the repository root with `index.html` as the entry page. Do not treat a source ZIP or passing Node tests as proof of browser gameplay or production deployment. No external music file is required; Stage 18 supplies original synthesized ambience and sound effects. Recorded dialogue and licensed audio assets are not included.
+
+
+Latest release candidate `2.1.0-rc.2` passed GitHub Actions run [50432115275](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50432115275) with 63/63 tests. Its downloaded 75-file source ZIP passed integrity checks. This is not yet a public release or a verified production deployment.

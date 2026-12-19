@@ -44,3 +44,6 @@ Latest source check run 50431199738 passed 62/62 tests and Node.js 20 syntax val
 Stage 23 checkpoint: commit `d4bd628e42eb72299fe68708121f97969e40893d` passed GitHub Actions run 50431563178 with 63/63 tests and Node.js 20 syntax validation. The 70-file manifest includes the release checklist and candidate workflow. Worker version 213 is observed at 100% traffic, but its source commit cannot be matched from Cloudflare metadata. Release blockers remain open.
 
 Candidate packaging checkpoint: release-candidate/2.1.0-rc.1 commit f9f56dce9b24bc401daa9905c0a248a3996011cf passed run 50431767738; artifact 17286855212 was downloaded and both ZIP layers validated with no errors. The inner archive contains 75 files. No public release or Worker deployment was made.
+
+
+Stage 23 candidate checkpoint: release-candidate/2.1.0-rc.2 (commit `200768b301da637d222339712f37b8fd8e2d6c16`) passed run 50432115275 with 63/63 tests. Artifact 17286691507 downloaded and both ZIP layers passed integrity checks; inner archive contains 75 files. Worker version 218 is live at 100%, but no Git source association is available. No deployment or public release was made. External QA remains open.
