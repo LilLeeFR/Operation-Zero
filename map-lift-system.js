@@ -134,16 +134,17 @@ export class MapLiftSystem {
       }
       cursor = nextTime;
     };
-    for (const event of events) {
-      if (!Number.isFinite(event?.timeMs) || event.timeMs > timeMs) break;
-      if (event.type !== 'map-lift' && event.type !== 'map-lift-block') continue;
-      if (event.type === 'map-lift' && (event.data?.id !== this.lift.id || !Number.isFinite(event.data.targetY))) continue;
-      if (event.type === 'map-lift-block' && event.data?.id !== this.lift.id) continue;
+    const relevantEvents = events.map((event, index) => ({ event, index }))
+      .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 && event.timeMs <= timeMs &&
+        ((event.type === 'map-lift' && event.data?.id === this.lift.id && Number.isFinite(event.data.targetY)) ||
+          (event.type === 'map-lift-block' && event.data?.id === this.lift.id && typeof event.data.blocked === 'boolean')))
+      .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index);
+    for (const { event } of relevantEvents) {
       advanceTo(Math.max(cursor, event.timeMs));
       if (event.type === 'map-lift') {
         targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
       } else {
-        blocked = Boolean(event.data.blocked);
+        blocked = event.data.blocked;
       }
     }
     advanceTo(Math.max(cursor, timeMs));
