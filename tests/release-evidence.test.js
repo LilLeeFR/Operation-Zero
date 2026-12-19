@@ -46,6 +46,7 @@ test('browser QA requires all checks passed and no runtime or request errors', (
   assert.equal(inspectBrowserQaReport({ ...report, pageErrors: ['ReferenceError'] }).status, 'attention');
   assert.equal(inspectBrowserQaReport({ ...report, failedSameOriginRequests: [{ url: '/missing' }] }).status, 'attention');
   assert.equal(inspectBrowserQaReport({ checks: [] }).status, 'attention');
+  assert.equal(inspectBrowserQaReport({ url: 'https://local.test', checks: [{ status: 'passed' }] }).status, 'attention', 'Runtime evidence arrays must be present, even when empty.');
 });
 
 test('artifact manifest validates safe unique paths and SHA-256 digests', () => {
