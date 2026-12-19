@@ -1,5 +1,5 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–67 have committed game implementations recorded in `checkpoint.js`. Stage 56 added persistent accessibility settings; Stage 57 added semantic, live-updating HUD progress; Stage 58 adds reusable modal focus management; Stage 59 improves keyboard/controller navigation; Stage 60 adds accessible gameplay/training status updates and safe controller disconnect handling; Stage 61 queues/deduplicates objective and event announcements; Stage 62 improves replay, result and settings feedback.
+- Development stages 1–69 have committed game implementations recorded in `checkpoint.js`. Stage 69 hardens save recovery and replay storage accessibility; Stage 70 is focused on accessible match results and cinematic flow. Stage 56 added persistent accessibility settings; Stage 57 added semantic, live-updating HUD progress; Stage 58 adds reusable modal focus management; Stage 59 improves keyboard/controller navigation; Stage 60 adds accessible gameplay/training status updates and safe controller disconnect handling; Stage 61 queues/deduplicates objective and event announcements; Stage 62 improves replay, result and settings feedback.
 - Added standard/protanopia/deuteranopia/tritanopia 3D-view filters, high-contrast interface/focus styling, scalable interface and subtitle text, subtitle background/contrast, reduced interface motion and reduced mouse/controller look sensitivity.
 - Added independent master, effects, environment ambience, music and dialogue channels. The music/dialogue routing controls are available, but this build has no authored music tracks or voiced dialogue content.
 - The current game has no camera-shake effect; the reduced-shake setting disables explicitly marked interface shake effects if present.
@@ -477,3 +477,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Pinning, retention, storage budget and cleanup preview actions provide status; cleanup, single deletion, clear-all and profile reset require explicit consequence-labelled confirmation.
 - Cancel/confirm and replay settings changes restore focus; storage failures do not claim persistence.
 - GitHub Actions run [50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267) passed Node.js 20 syntax validation and 365/365 automated tests.
+
+
+## Stage 69 verification — 2026-12-19
+- GitHub Actions run [50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267) passed Node.js 20 syntax validation and 365/365 automated tests.
+- Save status distinguishes successful writes, valid loaded saves, unavailable storage and failed writes. Recovery export reports request/failure without claiming download completion. Profile reset clears stale backup and recovery copies only after a successful new-profile write.
+- Replay storage uses UTF-8 byte estimates and consistent KiB limits. Cleanup requires confirmation and focus restoration; pinning/unpinning no longer silently deletes other recordings.
+- Browser storage quota, assistive-technology, controller hardware and device QA remain external Stage 22 verification gates.
