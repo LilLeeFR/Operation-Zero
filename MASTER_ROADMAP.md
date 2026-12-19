@@ -1,3 +1,5 @@
+Current development checkpoint: **Stage 80 complete** (459/459 automated tests passed in [run 50532080157](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532080157)); **Stage 81 — interactive map controls and environment props** is next. Ten multiplayer maps now have persistent, authored intel discoveries with contextual keyboard/controller prompts and an accessible Player Profile archive. Browser-rendered placement, physical-device behavior and save restart verification remain Stage 22; Stage 23 release sign-off remains open.
+
 # Operation Zero Roadmap
 
 Current development checkpoint: **Stage 79 complete** (447/447 automated tests passed in [run 50531530060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531530060)); **Stage 80 — interactive environment depth and discovery** is next. Stage 22 browser/GPU/controller/accessibility/device verification and Stage 23 release sign-off remain open. Automated source tests do not establish rendered gameplay or physical-device quality.
