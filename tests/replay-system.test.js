@@ -78,6 +78,30 @@ test('replay normalization rejects malformed records and bounds untrusted arrays
   assert.deepEqual(replay.result, { outcome: 'win' });
 });
 
+test('replay events preserve bounded nested elimination attribution safely', () => {
+  const recorder = new MatchReplayRecorder();
+  recorder.start({ mode: 'tdm', mapId: 'foundry' });
+  recorder.event('elimination', {
+    actorId: 'player', targetId: 'rival-1',
+    attribution: {
+      killerId: 'player',
+      totalDamage: 88,
+      assists: [{ actorId: 'rival-2', damage: 28, hits: 2, headshots: 1, weaponId: 'ion-sidearm' }],
+      contributions: [{ actorId: 'player', damage: 60, hits: 3, headshots: 1, weaponId: 'longwatch-dmr' }],
+      discarded: {},
+    },
+  });
+  recorder.update(.4, [{ id: 'player', team: 'blue', position: { x: 0, y: 0, z: 0 } }]);
+  const replay = recorder.finish({ outcome: 'win' });
+  const event = replay.events.find(item => item.type === 'elimination');
+  assert.equal(event.data.attribution.killerId, 'player');
+  assert.equal(event.data.attribution.totalDamage, 88);
+  assert.equal(event.data.attribution.assists[0].actorId, 'rival-2');
+  assert.equal(event.data.attribution.assists[0].headshots, 1);
+  assert.equal(event.data.attribution.contributions[0].weaponId, 'longwatch-dmr');
+  assert.equal('discarded' in event.data.attribution, false);
+});
+
 test('replay history stores bounded recent records and drops corrupted legacy entries', () => {
   const save = { profile: {}, replayHistory: [null, { version: 99 }] };
   for (let index = 0; index < 6; index++) {
