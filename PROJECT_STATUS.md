@@ -712,3 +712,13 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Verification: GitHub Actions [50540334643](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540334643) passed syntax validation and **550/550 automated tests**.
 - Physical browser behavior remains Stage 22 runtime verification.
 
+
+## Stage 100 — multi-map connector lifecycle integration (complete)
+
+- Centralized connector sequencer/coordinator cleanup in one shared lifecycle helper.
+- Map rebuild and match/map-control reset now release the active adapter and restore the prior AI state before resetting the physical lift; reset can also synchronize the platform collider back to its lower position.
+- If an AI actor disappears during traversal, connector ownership is released without forcibly teleporting/resetting the physical lift while another actor may still be riding or occupying the shaft.
+- Added regression checks for cleanup ordering and all three lifecycle entry points: map rebuild, match reset and actor removal.
+- Verification: GitHub Actions [50540484685](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540484685) passed syntax validation and **550/550 automated tests**.
+- Live browser transition testing remains Stage 22 runtime QA.
+
