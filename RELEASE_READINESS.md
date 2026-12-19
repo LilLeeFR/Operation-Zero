@@ -2,7 +2,7 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 51 is the latest completed gameplay stage; Stage 52 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Development checkpoint: Stage 52 is the latest completed gameplay stage; Stage 53 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
 - Latest Stage 50 replay verification: GitHub Actions run [50445085803](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445085803), Node.js 20 syntax validation and 188/188 automated tests passed. Actual browser/GPU playback and physical-controller verification remain external QA.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
