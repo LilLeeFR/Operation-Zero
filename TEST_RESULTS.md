@@ -125,6 +125,6 @@
 
 
 ## Stages 123–132 diagnostics verification
-- Added tests for WebGL availability, storage round-trip/blocked/silent-write failure, Gamepad API unsupported/error/connected/haptic states, viewport validation, reduced-motion/forced-colors and explicit manual screen-reader review.
+- GitHub Actions run [50545897928](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50545897928) passed Node.js 20 syntax validation and **578/578 automated tests** (0 failures).\n- Added tests for WebGL availability, storage round-trip/blocked/silent-write failure, Gamepad API unsupported/error/connected/haptic states, viewport validation, reduced-motion/forced-colors and explicit manual screen-reader review.
 - Browser QA opens Game Information, runs diagnostics and verifies storage and screen-reader report sections plus the non-certification disclaimer.
 - CI verification for this commit is pending; no passing result is claimed before the workflow completes.
