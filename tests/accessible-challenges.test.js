@@ -12,7 +12,7 @@ test('player profile exposes all progression achievements as a labelled locked/u
   assert.match(menu, /role="listitem" aria-label="\$\{item\.name\}, \$\{item\.unlocked \? 'unlocked' : 'locked'\} achievement"/);
   assert.match(menu, /ACHIEVEMENTS UNLOCKED/);
   assert.match(menu, /achievement-progress" role="progressbar"/);
-  assert.match(menu, /aria-valuetext="\\$\\{current\\} of \\${item\\.level} player levels"/);
+  assert.ok(menu.includes('aria-valuetext="${current} of ${item.level} player levels"'));
 });
 
 test('achievement list shows explicit empty state if the profile version defines no achievements', () => {
