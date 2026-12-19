@@ -129,7 +129,7 @@
 - Added tests for WebGL availability, storage round-trip/blocked/silent-write failure, Gamepad API unsupported/error/connected/haptic states, viewport validation, reduced-motion/forced-colors and explicit manual screen-reader review.
 - Browser QA opens Game Information, runs diagnostics and verifies storage and screen-reader report sections plus the non-certification disclaimer.
 - Browser QA run [50546195352](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546195352) passed **32/32 local-source checks** and **31/31 live Cloudflare Worker checks**. Local coverage includes the new Game Information diagnostics report; production coverage is intentionally limited to the deployed version because Stages 123–132 have not been deployed.
-\n\n## Stages 133–142 release evidence verification\n- Added strict deployment traffic and source-SHA provenance validation; missing source metadata is reported as unknown.\n- Added strict local/production browser report checks, source-manifest path/hash checks, archive checksum validation and manual release-gate aggregation.\n- Added a CI audit script and integrated it into release-candidate packaging after both browser QA runs.\n- Current-batch GitHub Actions verification and browser QA are pending; no passing test count is claimed yet.\n
+
 
 ## Stages 133–142 release evidence verification
 - GitHub Actions verification run [50546967066](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967066) passed **587/587 automated tests** (0 failures).
