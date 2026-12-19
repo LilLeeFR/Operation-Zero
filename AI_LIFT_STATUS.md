@@ -58,3 +58,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - Multi-level graph updates now advance revisions for routing cost and direction changes, in addition to connector availability, endpoints and landing coordinates. This ensures the sequencer can observe changed route topology/cost.
 - Malformed connector definitions and updates are rejected without changing graph state. Connector definitions and endpoint points remain immutable.
 - GitHub Actions [50539432437](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539432437) passed syntax validation and 538/538 tests.
+
+## Stage 95 — connector failure and recovery diagnostics
+
+- The sequencer exposes distinct blocked reasons for adapter availability, failed starts, blocked results, malformed results and missing routes.
+- Replanning remains gated by adapter safe-to-detach approval. A blocked route can retain its AI actor until graph changes make a valid route available again.
+- GitHub Actions [50539617990](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539617990) passed syntax validation and 540/540 tests.
