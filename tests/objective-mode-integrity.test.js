@@ -434,3 +434,29 @@ test('Kill Confirmed stops consuming tags and emitting collection events at the 
   assert.equal(events.filter(event => event.type === 'tag-confirmed').length, 1);
   assert.equal(events.filter(event => event.type === 'match-finished').length, 1);
 });
+
+
+test('objective match result is immutable and preserves the exact finish reason and elapsed time', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill', duration: 12 });
+  mode.update(0.1, { playerPosition: null });
+  mode.update(12, { playerPosition: null });
+  const result = mode.getResult();
+  assert.equal(result.reason, 'time-limit');
+  assert.equal(result.winner, 'draw');
+  assert.equal(result.duration, 12);
+  assert.ok(Math.abs(result.elapsed - 12) < 1e-9);
+  assert.equal(Object.isFrozen(result), true);
+  assert.equal(Object.isFrozen(result.scores), true);
+});
+
+test('objective score-limit completion emits exactly one terminal event and remains idempotent', () => {
+  const events = [];
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: event => events.push(event) });
+  mode.addScore('red', 30, 'test');
+  mode.update(0.1, { playerPosition: null, agents: [] });
+  mode.addScore('blue', 10, 'late');
+  assert.equal(events.filter(event => event.type === 'match-finished').length, 1);
+  assert.equal(mode.getResult().winner, 'red');
+  assert.equal(mode.getResult().reason, 'score-limit');
+  assert.equal(mode.snapshot().scores.blue, 0);
+});
