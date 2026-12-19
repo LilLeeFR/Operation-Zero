@@ -49,3 +49,33 @@ test('Gun Game progression registers an opponent only when its respawn is accept
   const remove = source.slice(source.indexOf('  function removeEnemy('), source.indexOf('  function startCombatMatch()'));
   assert.match(remove, /if \(scheduleEnemyRespawn\(id\)\) gunGame\?\.register\(id\)/);
 });
+
+
+test('new combat matches restore player health, counters, score and invulnerability state', () => {
+  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  assert.match(start, /playerHealth = 100/);
+  assert.match(start, /playerKills = 0/);
+  assert.match(start, /playerDeaths = 0/);
+  assert.match(start, /blueTeamScore = 0/);
+  assert.match(start, /redTeamScore = 0/);
+  assert.match(start, /playerInvulnerable = 0/);
+  assert.match(start, /matchActive = true/);
+  assert.match(start, /matchOver = false/);
+});
+
+test('match completion is idempotent and stops all further combat updates', () => {
+  const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
+  assert.match(finish, /if \(matchOver\) return/);
+  assert.match(finish, /matchOver = true/);
+  assert.match(finish, /matchActive = false/);
+  assert.match(finish, /player\.stop\(\)/);
+});
+
+test('Search and Destroy round transition clears prior respawns and restores a fresh player state', () => {
+  const nextRound = source.slice(source.indexOf('  function beginNextSearchDestroyRound()'), source.indexOf('  function renderGunGameHud()'));
+  assert.match(nextRound, /respawnTimers\.clear\(\)/);
+  assert.match(nextRound, /playerAlive = true/);
+  assert.match(nextRound, /playerHealth = 100/);
+  assert.match(nextRound, /player\.position\.copy\(playerSpawn\)/);
+  assert.match(nextRound, /player\.start\(\)/);
+});
