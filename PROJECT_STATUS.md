@@ -339,3 +339,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added storage normalization, malformed-storage recovery and persistence tests. Export manifest now contains 64 unique entries, including the AI settings module and its test.
 
 - AI difficulty integration is source-guarded: all three AISystem creation/reset paths receive the persisted value, and Zombie agents are explicitly excluded from the difficulty modifiers.
+
+
+## Stage 22 — AI difficulty and source integration verified
+- Added Easy / Normal / Hard difficulty in Settings with persistent storage. It scales computer-controlled match agents' movement speed, sight distance and decision interval on the next match; Zombies remain on their established wave/archetype settings.
+- Source integration regression checks cover the selector, all three AI system creation/reset paths, and the Zombie exclusion.
+- GitHub Actions run [50430110859](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50430110859) passed on commit `14df1a7adf33c7dc13fa09eee1731c7bb5a6433e`: Node.js 20 syntax validation and **51/51 automated tests**.
+- In-game Information text has been updated to reflect the new difficulty selector.

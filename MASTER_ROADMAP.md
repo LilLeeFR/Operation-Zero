@@ -15,3 +15,5 @@ Latest source audit commit `11607b206da769e4f440718005524b211e148bb1` passed Git
 AI difficulty selection is now implemented in Settings (Easy/Normal/Hard), persisted across sessions and applied to computer-controlled match agents on the next match. Zombie AI remains governed by wave/archetype settings. Keyboard rebinding remains a known incomplete customization item.
 
 A source-integration regression test now guards all three AISystem initialization/reset paths, the Settings selector binding, and the Zombie exclusion from match difficulty modifiers.
+
+Latest verified feature checkpoint: AI difficulty selection is implemented and source-integration guarded. GitHub Actions run 50430110859 passed 51/51 tests and Node.js 20 syntax validation. This does not constitute live match balance or real-device verification.

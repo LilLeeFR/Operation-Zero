@@ -274,3 +274,11 @@
 - Integration wiring is source-reviewed; full live match balance and behavior still require browser gameplay QA.
 
 - Added a static integration regression test verifying difficulty profiles, movement/sight/reaction scaling, all three match AI initialization/reset paths, Settings binding and Zombie exclusion.
+
+
+## AI difficulty integration run — 50430110859
+- Commit: `14df1a7adf33c7dc13fa09eee1731c7bb5a6433e`
+- Node.js 20 syntax validation: passed.
+- Automated tests: **51 passed, 0 failed**.
+- Includes AI settings persistence/normalization and source-level checks for Settings binding, all three match AI creation/reset paths, difficulty profiles and Zombie exclusion.
+- Live match balance, actual GPU rendering and physical controller remain outside this automated test environment.
