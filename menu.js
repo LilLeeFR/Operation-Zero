@@ -551,7 +551,11 @@ export function returnToMainMenu() {
 }
 
 function render() {
-  menuButtons.forEach((button, buttonIndex) => button.classList.toggle('sel', buttonIndex === index));
+  menuButtons.forEach((button, buttonIndex) => {
+    const selected = buttonIndex === index;
+    button.classList.toggle('sel', selected);
+    button.setAttribute('aria-current', selected ? 'page' : 'false');
+  });
 }
 
 function focusMenu() {
@@ -573,10 +577,11 @@ function panelFocusables() {
     !element.hidden &&
     !element.closest('[hidden], [inert], [aria-hidden="true"]') &&
     element.getAttribute('aria-disabled') !== 'true' &&
-    element.tabIndex >= 0
+    element.tabIndex >= 0 &&
+    element.getClientRects().length > 0
   );
   const backButton = $('back-btn');
-  if (backButton && !backButton.disabled && !backButton.hidden) elements.push(backButton);
+  if (backButton && !backButton.disabled && !backButton.hidden && backButton.getClientRects().length > 0) elements.push(backButton);
   return elements;
 }
 
@@ -586,7 +591,7 @@ function focusPanel() {
   items.forEach((element, i) => element.classList.toggle('controller-focus', i === panelFocus));
   const active = items[panelFocus];
   active?.focus({ preventScroll: true });
-  active?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  active?.scrollIntoView({ block: 'nearest', behavior: getAccessibilitySettings().reducedMotion ? 'auto' : 'smooth' });
 }
 
 function adjustPanelFocus(delta) {
