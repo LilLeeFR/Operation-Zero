@@ -39,6 +39,6 @@ These are procedural in-engine models. They are not artist-authored photorealist
 
 ## Verification and limitations
 
-Automated coverage exercises gait easing, return to idle, opposing limb motion, breathing, pose blending, invalid input handling, and live/replay integration. GitHub Actions run **50531530060** is the current integration verification target; its final result is recorded in the project checkpoint after completion.
+Automated coverage exercises gait easing, return to idle, opposing limb motion, breathing, pose blending, invalid input handling, and live/replay integration. GitHub Actions run **50531530060** passed Node.js 20 syntax validation and 447/447 automated tests.
 
 Outstanding release checks include browser-rendered pose quality, character-to-ground alignment, animation clipping, replay seek behavior, GPU cost, and physical-device performance. Additional bespoke operator meshes, facial expressions, detailed hand articulation, and recorded dialogue are not claimed as complete.
