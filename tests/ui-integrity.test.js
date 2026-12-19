@@ -77,10 +77,9 @@ test('feed durations expire entries and clear removes all generated elements', (
     const announcement = new FakeElement('aside');
     const feed = new CombatFeed({ feed: feedElement, announcement });
     feed.push('Temporary', '', 'success', 1.1);
-    feed.update(0.5);
+    feed.update(0.25);
     assert.equal(feed.entries.length, 1);
-    feed.update(0.5);
-    feed.update(0.2);
+    for (let i = 0; i < 4; i++) feed.update(0.25);
     assert.equal(feed.entries.length, 0);
     assert.equal(feedElement.children.length, 0);
 
@@ -104,7 +103,7 @@ test('announcement duration is bounded and invalid tones are normalized', () => 
     feed.announce('Notice', '', 'not-a-tone', 100);
     assert.equal(announcement.dataset.tone, 'neutral');
     assert.equal(feed.announcementRemaining, 8);
-    feed.update(8);
+    for (let i = 0; i < 32; i++) feed.update(0.25);
     assert.equal(announcement.classList.contains('visible'), false);
   });
 });
