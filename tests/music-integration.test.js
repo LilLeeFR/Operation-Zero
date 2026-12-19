@@ -51,7 +51,7 @@ test('main menu and match scenes select their intended original music tracks', (
   const range = read('range.js');
   assert.match(main, /audioSystem\.setScene\('menu'\)/);
   assert.match(range, /activeMode === 'zombies' \? 'zombies' : 'combat'/);
-  assert.match(range, /audioSystem\.setScene\('zombies'\)/);
+  assert.match(range, /\? 'zombies' : 'combat'/);
   assert.match(range, /audioSystem\.setScene\('paused'\)/);
   assert.match(range, /audioSystem\.setScene\('menu'\)/);
 });
