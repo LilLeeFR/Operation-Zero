@@ -562,13 +562,21 @@ function focusMenu() {
 function updateNavigationPrompts() {
   const gamepadActive = controllerInput?.connected && controllerInput.inputSource === 'controller';
   $('foot').textContent = gamepadActive
-    ? 'v2.1.0 · STAGE 49 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
-    : 'v2.1.0 · STAGE 49 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
+    ? 'v2.1.0 · STAGE 59 · D-PAD / LEFT STICK NAVIGATE · A SELECT · B BACK'
+    : 'v2.1.0 · STAGE 59 · ↑↓ / W S NAVIGATE · ENTER SELECT · ESC BACK';
 }
 
 function panelFocusables() {
-  const elements = [...$('panel-body').querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
-  elements.push($('back-btn'));
+  const candidates = [...$('panel-body').querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+  const elements = candidates.filter(element =>
+    !element.disabled &&
+    !element.hidden &&
+    !element.closest('[hidden], [inert], [aria-hidden="true"]') &&
+    element.getAttribute('aria-disabled') !== 'true' &&
+    element.tabIndex >= 0
+  );
+  const backButton = $('back-btn');
+  if (backButton && !backButton.disabled && !backButton.hidden) elements.push(backButton);
   return elements;
 }
 
@@ -594,8 +602,13 @@ function adjustPanelFocus(delta) {
   }
   if (active?.type === 'range') {
     const step = Number(active.step) || 1;
-    active.value = String(Number(active.value) + delta * step);
+    const min = Number.isFinite(Number(active.min)) ? Number(active.min) : 0;
+    const max = Number.isFinite(Number(active.max)) ? Number(active.max) : 100;
+    const precision = Math.min(6, (String(step).split('.')[1] || '').length);
+    const nextValue = Math.max(min, Math.min(max, Number(active.value) + delta * step));
+    active.value = nextValue.toFixed(precision);
     active.dispatchEvent(new Event('input', { bubbles: true }));
+    active.dispatchEvent(new Event('change', { bubbles: true }));
     return;
   }
   if (active?.type === 'checkbox') {
@@ -1086,12 +1099,23 @@ export function initMenu(controller, options = {}) {
       return;
     }
     if (inPanel) {
-      if (event.key === 'Escape' || event.key === 'Backspace') { event.preventDefault(); back(); }
-      if (event.key === 'ArrowDown' || event.key === 'Tab' && !event.shiftKey) { event.preventDefault(); panelFocus = (panelFocus + 1) % panelFocusables().length; focusPanel(); }
-      if (event.key === 'ArrowUp' || event.key === 'Tab' && event.shiftKey) { event.preventDefault(); panelFocus = (panelFocus + panelFocusables().length - 1) % panelFocusables().length; focusPanel(); }
-      if (event.key === 'ArrowLeft') adjustPanelFocus(-1);
-      if (event.key === 'ArrowRight') adjustPanelFocus(1);
-      if (event.key === 'Enter' && document.activeElement?.tagName === 'BUTTON') document.activeElement.click();
+      if (event.key === 'Escape' || event.key === 'Backspace') { event.preventDefault(); back(); return; }
+      const active = document.activeElement;
+      const editingText = active?.matches?.('textarea, input:not([type="range"]):not([type="checkbox"]):not([type="radio"])') || active?.isContentEditable;
+      if (event.key === 'ArrowDown' && !editingText || event.key === 'Tab' && !event.shiftKey) {
+        event.preventDefault();
+        const count = panelFocusables().length;
+        panelFocus = (panelFocus + 1) % count;
+        focusPanel();
+      } else if (event.key === 'ArrowUp' && !editingText || event.key === 'Tab' && event.shiftKey) {
+        event.preventDefault();
+        const count = panelFocusables().length;
+        panelFocus = (panelFocus + count - 1) % count;
+        focusPanel();
+      }
+      if (!editingText && event.key === 'ArrowLeft') { event.preventDefault(); adjustPanelFocus(-1); }
+      if (!editingText && event.key === 'ArrowRight') { event.preventDefault(); adjustPanelFocus(1); }
+      if (event.key === 'Enter' && active?.tagName === 'BUTTON') { event.preventDefault(); active.click(); }
       return;
     }
     if (!$('menu').classList.contains('active')) return;
@@ -1136,10 +1160,10 @@ export function initMenu(controller, options = {}) {
       if (action === 'jump') {
         const active = panelFocusables()[panelFocus];
         if (active?.tagName === 'BUTTON' || active?.tagName === 'SELECT') active.click();
-        else if (active?.type === 'checkbox') {
-          active.checked = !active.checked;
+        else if (active?.type === 'checkbox' || active?.type === 'radio') {
+          active.checked = active.type === 'radio' ? true : !active.checked;
           active.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        } else if (active?.type === 'range') adjustPanelFocus(1);
       }
       if (action === 'crouch' || action === 'pause') back();
     } else if ($('menu').classList.contains('active') && action === 'jump') {
