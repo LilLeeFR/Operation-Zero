@@ -410,9 +410,9 @@ async function getProjectFiles() {
 async function buildExport() {
   const c = CHECKPOINT;
   const files = await getProjectFiles();
-  let out = `========== OPERATION ZERO PROJECT EXPORT ==========\\n\\nPROJECT VERSION: ${c.version}\\nCURRENT_STAGE: ${c.currentStage}\\nLAST_COMPLETED_STAGE: ${c.lastCompletedStage}\\nLAST_COMPLETED_TASK: ${c.lastCompletedTask}\\nNEXT_UNFINISHED_TASK: ${c.nextRequiredTask}\\nNEXT_STAGE: ${c.nextStage}\\n\\nREBUILD: Serve from a static web server; no build step. Three.js is loaded from the import map.\\n\\nSTRUCTURE:\\n${PROJECT_FILES.join('\\n')}\\n\\n========== PROJECT FILES ==========\\n`;
-  for (const file of files) out += `\\nFILE: ${file.path}\\n${file.content}\\n`;
-  out += `\\n========== CHECKPOINT ==========\\n\\nCOMPLETED_FEATURES:\\n- ${c.completed.join('\\n- ')}\\n\\nINCOMPLETE_FEATURES:\\n- ${c.incomplete.join('\\n- ')}\\n\\nKNOWN_ISSUES:\\n- ${c.knownIssues.join('\\n- ')}\\n\\nLAST_VERIFIED_BUILD:\\n- ${c.tests}\\n\\n========== END EXPORT ==========\\n`;
+  let out = `========== OPERATION ZERO PROJECT EXPORT ==========\n\nPROJECT VERSION: ${c.version}\nCURRENT_STAGE: ${c.currentStage}\nLAST_COMPLETED_STAGE: ${c.lastCompletedStage}\nLAST_COMPLETED_TASK: ${c.lastCompletedTask}\nNEXT_UNFINISHED_TASK: ${c.nextRequiredTask}\nNEXT_STAGE: ${c.nextStage}\n\nREBUILD: Serve from a static web server; no build step. Three.js is loaded from the import map.\n\nSTRUCTURE:\n${PROJECT_FILES.join('\n')}\n\n========== PROJECT FILES ==========\n`;
+  for (const file of files) out += `\nFILE: ${file.path}\n${file.content}\n`;
+  out += `\n========== CHECKPOINT ==========\n\nCOMPLETED_FEATURES:\n- ${c.completed.join('\n- ')}\n\nINCOMPLETE_FEATURES:\n- ${c.incomplete.join('\n- ')}\n\nKNOWN_ISSUES:\n- ${c.knownIssues.join('\n- ')}\n\nLAST_VERIFIED_BUILD:\n- ${c.tests}\n\n========== END EXPORT ==========\n`;
   return out;
 }
 
