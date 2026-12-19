@@ -68,6 +68,7 @@ export function loadSave() {
   try { storage = globalThis.localStorage; } catch { storage = null; }
   if (!storage) {
     recoveryStatus = 'storage-unavailable';
+    savePersistenceStatus = 'storage-unavailable';
     return defaultSave();
   }
 
@@ -75,6 +76,7 @@ export function loadSave() {
   try { raw = storage.getItem(KEY); }
   catch {
     recoveryStatus = 'storage-unavailable';
+    savePersistenceStatus = 'storage-unavailable';
     return defaultSave();
   }
   if (raw === null) {
