@@ -122,5 +122,6 @@ test('adaptive mix updates only the music fade bus and preserves master, effects
   assert.match(range, /audioSystem\.setAdaptiveState\(\{ intensity:/);
   assert.match(range, /weather: weather\.type/);
   assert.match(range, /wave: waveState\?\.wave/);
-  assert.match(range, /boss: Boolean\(zombieSectorBossEncounter\?\.active\)/);
+  assert.match(range, /waveState\?\.active \|\| 0\) \+ \(waveState\?\.pending \|\| 0/);
+  assert.match(range, /boss: Boolean\(zombieSectorBossSpawned\)/);
 });
