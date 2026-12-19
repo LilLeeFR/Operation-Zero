@@ -388,3 +388,17 @@ body.playing #toast { display: none; }
 #zombies-tactical-operation-status{grid-column:1/-1;color:#ffe0a6;font-size:10px;font-weight:800;letter-spacing:.7px;line-height:1.35}
 #zombies-tactical-operations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
 @media(max-width:560px){#zombies-tactical-operations{grid-template-columns:1fr}}
+
+/* Stage 47 — persistent Annex campaign chapter timeline */
+.zombie-campaign-chapters { display:grid; gap:10px; margin:10px 0 18px; }
+.zombie-campaign-chapter { padding:13px 15px; border:1px solid #46514b; border-left:3px solid #69736b; background:rgba(12,18,20,.88); }
+.zombie-campaign-chapter.complete { border-left-color:#d98a50; background:rgba(48,31,22,.38); }
+.zombie-campaign-chapter header { display:flex; justify-content:space-between; gap:10px; color:#e6aa7b; font-size:10px; letter-spacing:1.2px; }
+.zombie-campaign-chapter h4 { margin:5px 0; color:#f1ead6; font:700 18px 'Rajdhani',sans-serif; letter-spacing:1px; }
+.zombie-campaign-chapter p { margin:4px 0 9px; color:#c4c8bd; font-size:12px; line-height:1.45; }
+.zombie-campaign-chapter dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 12px; margin:8px 0; }
+.zombie-campaign-chapter dl div { display:flex; justify-content:space-between; gap:6px; border-bottom:1px solid rgba(130,145,132,.2); padding-bottom:3px; }
+.zombie-campaign-chapter dt { color:#aeb8ae; font-size:10px; text-transform:uppercase; }
+.zombie-campaign-chapter dd { margin:0; color:#f1ead6; font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
+.zombie-campaign-chapter blockquote { margin:9px 0 0; padding:8px 10px; border-left:2px solid #b87950; background:rgba(4,8,9,.42); color:#d9c8b0; font-size:12px; line-height:1.5; }
+@media(max-width:640px) { .zombie-campaign-chapter dl { grid-template-columns:1fr; } }
