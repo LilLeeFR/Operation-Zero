@@ -418,3 +418,19 @@ test('objective elapsed time is capped after a long suspended-tab interval', () 
   const snapshot = mode.update(1000, { playerPosition: null });
   assert.equal(snapshot.remaining, 25);
 });
+
+
+test('Kill Confirmed stops consuming tags and emitting collection events at the score limit', () => {
+  const events = [];
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: event => events.push(event) });
+  assert.equal(mode.addScore('blue', 29, 'setup'), true);
+  mode.addEliminationTag('red', { x: 0, y: 0.08, z: 0 });
+  mode.addEliminationTag('red', { x: 0.5, y: 0.08, z: 0 });
+  const snapshot = mode.update(0.1, { playerPosition: { x: 0, y: 0.08, z: 0 }, agents: [] });
+  assert.equal(snapshot.finished, true);
+  assert.equal(snapshot.finishReason, 'score-limit');
+  assert.equal(snapshot.scores.blue, 30);
+  assert.equal(snapshot.tags.length, 1);
+  assert.equal(events.filter(event => event.type === 'tag-confirmed').length, 1);
+  assert.equal(events.filter(event => event.type === 'match-finished').length, 1);
+});
