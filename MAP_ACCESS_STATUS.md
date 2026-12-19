@@ -3,11 +3,12 @@
 ## Implemented
 
 - The Floodgate multiplayer map contains an authored retracting steel canal gate at the central water-channel threshold.
-- The existing Floodgate switch controls both its dedicated signal-light circuit and the access gate. The gate moves vertically through a smooth, eased transition; its warning stripes move with the panel.
+- The Blacksite multiplayer map now has a separate powered security shutter at the south entrance of the central laboratory. The former solid-box landmark has been rebuilt as collidable side/rear walls, roof and a front facade with a real doorway opening, so the shutter controls an actual passage rather than sitting in front of a solid block.
+- The existing Floodgate switch controls both its dedicated signal-light circuit and the canal gate. The Blacksite laboratory switch controls its local status-light circuit and security shutter. The gate moves vertically through a smooth, eased transition; its warning stripes move with the panel.
 - A closed gate contributes a real static world collider. Opening removes that collider so the player and AI can pass; closing restores collision at the closed threshold before the panel finishes moving. AI navigation is rebuilt when the collider set changes, and active AI path goals are invalidated.
-- Gate closure is rejected if the player or any AI agent occupies the canal threshold. The switch state is rolled back and an accessible warning is announced rather than trapping an actor.
+- Access closure is rejected if the player or any AI agent occupies the mechanism's own doorway/canal threshold. The switch state is rolled back and an accessible warning is announced rather than trapping an actor.
 - Gate state resets to closed between matches. Recorded environment-control events restore the gate state during replay seeking.
-- Other multiplayer maps, Training and Zombies do not receive this gate.
+- Other multiplayer maps, Training and Zombies do not receive these access mechanisms.
 
 ## Automated verification
 
