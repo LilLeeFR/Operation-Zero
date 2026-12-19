@@ -1498,9 +1498,22 @@ export function initMenu(controller, options = {}) {
       return;
     }
     if (!$('menu').classList.contains('active')) return;
-    if (['ArrowDown', 's', 'S'].includes(event.key)) { index = (index + 1) % ITEMS.length; blip(440); focusMenu(); }
-    if (['ArrowUp', 'w', 'W'].includes(event.key)) { index = (index + ITEMS.length - 1) % ITEMS.length; blip(440); focusMenu(); }
-    if (event.key === 'Enter') select(index);
+    if (['ArrowDown', 's', 'S'].includes(event.key)) {
+      event.preventDefault();
+      index = (index + 1) % ITEMS.length;
+      blip(440);
+      focusMenu();
+    }
+    if (['ArrowUp', 'w', 'W'].includes(event.key)) {
+      event.preventDefault();
+      index = (index + ITEMS.length - 1) % ITEMS.length;
+      blip(440);
+      focusMenu();
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      select(index);
+    }
   });
 
   controller.on('inputsource', updateNavigationPrompts);
