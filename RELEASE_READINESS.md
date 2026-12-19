@@ -95,3 +95,12 @@ GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 sy
 - The release-candidate workflow now repeats browser QA against the live Worker and packages separate local/production reports, a source ZIP, SHA-256 checksum and source/workflow metadata.
 - Stage 22 is automated-browser verified, but not fully signed off: physical GPU/browser rendering, physical Xbox controller/reconnect/vibration, real screen-reader use, representative mobile/desktop performance and cross-browser persistence remain unverified.
 - Stage 23 candidate packaging is implemented, but final release sign-off remains blocked until the outstanding Stage 22 hardware/accessibility checks and source-commit-to-Worker provenance are confirmed. No final public release has been created.
+
+
+## December 19, 2026 — Stages 113–122 verification update
+- Implemented responsive renderer sizing, safe viewport/pixel/frame normalization, WebGL context restoration, hidden-tab render suspension, reduced-motion menu behavior, controller malformed-input protection and stale disconnect isolation.
+- Browser QA now sweeps desktop/tablet/phone orientations, checks reduced-motion state and forces WebGL context loss/restoration when supported. Failure screenshots are saved and uploaded with local and production reports.
+- Automated verification [50544909126](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909126): 570/570 tests passed.
+- Local and live Worker browser QA [50544909175](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909175): 31/31 checks passed in each environment.
+- Cloudflare API reports Worker version 655 at 100% traffic, deployed at 2026-12-19T21:59:18Z. Version metadata does not expose a source Git SHA, so exact source-commit provenance remains unverified.
+- Physical GPU/browser, real Xbox controller/reconnect/vibration, real screen-reader and representative-device checks remain outstanding. Stage 23 packaging is implemented; final public release and release sign-off remain outstanding.
