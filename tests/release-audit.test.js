@@ -79,6 +79,8 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
   assert.match(exporter, /export async function loadProjectFiles/);
 
   const requiredExportFiles = [
+    'renderer-runtime.js',
+    'tests/renderer-runtime.test.js',
     'ai-settings.js',
     'keyboard-settings.js',
     'tests/keyboard-settings.test.js',
