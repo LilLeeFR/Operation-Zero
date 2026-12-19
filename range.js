@@ -667,7 +667,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const nearby = mapLiftSystem?.nearest(player.position);
     if (!nearby || nearby.id !== id) return false;
     if (!nearby.canCall) {
-      combatFeed.announce('LIFT IN MOTION', 'Wait for the service platform to reach a landing.', 'warning', 3);
+      combatFeed.announce(nearby.blocked ? 'LIFT PAUSED' : 'LIFT IN MOTION',
+        nearby.blocked ? 'Clear the lift platform and shaft to resume movement.' : 'Wait for the service platform to reach a landing.',
+        'warning', 3);
       return false;
     }
     const result = mapLiftSystem.call();
@@ -828,7 +830,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function updateMapDiscoveryPrompt() {
     const prompt = $('map-intel-interaction');
     if (!prompt) return;
-    const message = nearestMapLift ? (nearestMapLift.canCall ? 'E / X  ·  ' + (nearestMapLift.targetY > mapLiftSystem.currentY ? 'CALL LIFT UP' : 'CALL LIFT DOWN') : 'LIFT IN MOTION') : nearestRelayTerminal ? (nearestRelayTerminal.state === 'idle' ? 'E / X  ·  START RELAY TRANSMISSION' : nearestRelayTerminal.state === 'complete' ? 'RELAY TRANSMISSION COMPLETE' : 'RELAY TRANSMITTING · ' + Math.round(nearestRelayTerminal.progress * 100) + '%') : nearestMapControl ? 'E / X  ·  ' + (nearestMapControl.active ? 'DEACTIVATE ' : 'ACTIVATE ') + nearestMapControl.name : nearestMapDiscovery ? 'E / X  ·  RECOVER ' + nearestMapDiscovery.name : '';
+    const message = nearestMapLift ? (nearestMapLift.blocked ? 'LIFT PAUSED · CLEAR PLATFORM' : nearestMapLift.canCall ? 'E / X  ·  ' + (nearestMapLift.targetY > mapLiftSystem.currentY ? 'CALL LIFT UP' : 'CALL LIFT DOWN') : 'LIFT IN MOTION') : nearestRelayTerminal ? (nearestRelayTerminal.state === 'idle' ? 'E / X  ·  START RELAY TRANSMISSION' : nearestRelayTerminal.state === 'complete' ? 'RELAY TRANSMISSION COMPLETE' : 'RELAY TRANSMITTING · ' + Math.round(nearestRelayTerminal.progress * 100) + '%') : nearestMapControl ? 'E / X  ·  ' + (nearestMapControl.active ? 'DEACTIVATE ' : 'ACTIVATE ') + nearestMapControl.name : nearestMapDiscovery ? 'E / X  ·  RECOVER ' + nearestMapDiscovery.name : '';
     if (message !== lastMapDiscoveryPrompt) {
       lastMapDiscoveryPrompt = message;
       prompt.textContent = message;
