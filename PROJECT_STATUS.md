@@ -399,3 +399,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - GitHub Actions run [50431199738](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431199738) passed on commit `149aa4487c45bb7f1070f66b777bf58a960245ba`: Node.js 20 syntax validation and **62/62 automated tests**.
 - Keyboard and controller remapping are mutually exclusive; starting one cancels the other, and leaving Settings cancels either pending remap.
 - The 68-file export manifest, procedural first-person weapon model source integration, and current Information-panel status are covered by regression checks.
+
+
+## Stage 23 — Release preparation started
+- Current source version remains 2.1.0; no final tag, public release or Worker deployment was created.
+- Added RELEASE_READINESS.md with explicit release gates for GPU gameplay, physical controller, accessibility, real-device performance, production asset/source correspondence, persistence and release notes.
+- Added a manually triggerable / version-tag-triggered GitHub Actions release-candidate workflow. It runs npm run verify before producing a source ZIP artifact; it does not publish a GitHub Release or deploy Cloudflare.
+- Stage 22 external QA gaps remain open and are release blockers, not silently marked complete.

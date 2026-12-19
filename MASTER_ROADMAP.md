@@ -33,3 +33,10 @@ Latest source-integrity run 50431030607 passed 62/62 tests and Node.js 20 syntax
 Keyboard and controller remap capture are mutually exclusive, preventing one pending assignment from consuming input intended for the other.
 
 Latest source check run 50431199738 passed 62/62 tests and Node.js 20 syntax validation on 149aa4487c45bb7f1070f66b777bf58a960245ba. Keyboard/controller remapping capture is mutually exclusive and cancels safely. Stage 22 still awaits external WebGL/hardware/accessibility/device checks; Stage 23 release sign-off remains unstarted.
+
+
+## Stage 23 — Release and deployment preparation (in progress)
+- Established a release-readiness checklist and CI-gated source archive workflow.
+- The workflow runs Node.js syntax checks and the complete test suite before uploading a 30-day source ZIP artifact.
+- It is intentionally non-deploying and does not create a public GitHub Release.
+- Release gates carried from Stage 22: GPU-enabled gameplay, physical controller hardware, full accessibility behavior, real-device performance, deployed asset verification and exact source/deployment correspondence.

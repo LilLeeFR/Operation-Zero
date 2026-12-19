@@ -85,6 +85,8 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
     'tests/ai-settings.test.js',
     'project-export.js',
     '.github/workflows/verify.yml',
+    'RELEASE_READINESS.md',
+    '.github/workflows/release-candidate.yml',
     'tests/core-integrity.test.js',
     'tests/device-settings.test.js',
     'tests/release-audit.test.js',
@@ -112,7 +114,7 @@ test('complete GAME CODE manifest contains unique existing repository files', ()
   const manifest = checkpoint.match(/export const PROJECT_FILES = \[([\s\S]*?)\n\];/);
   assert.ok(manifest, 'Project export manifest is declared');
   const paths = [...manifest[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
-  assert.equal(paths.length, 68);
+  assert.equal(paths.length, 70);
   assert.equal(new Set(paths).size, paths.length, 'Manifest paths are unique');
   for (const file of paths) {
     assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
@@ -170,4 +172,22 @@ test('first-person weapon view model is integrated with weapon events and match 
   assert.match(range, /weaponViewModel\.trigger\(event\.type\)/);
   assert.match(range, /weaponViewModel\.update\(dt, weaponState/);
   assert.match(range, /weaponViewModel\.setVisible\(false\)/);
+});
+
+
+test('Stage 23 release packaging is verification-gated and does not deploy or publish', () => {
+  const workflow = fs.readFileSync(path.join(root, '.github/workflows/release-candidate.yml'), 'utf8');
+  const readiness = fs.readFileSync(path.join(root, 'RELEASE_READINESS.md'), 'utf8');
+  const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
+  assert.ok(workflow.includes('workflow_dispatch'));
+  assert.ok(workflow.includes('tags:'));
+  assert.ok(workflow.includes('npm run verify'));
+  assert.ok(workflow.includes('actions/upload-artifact@v4'));
+  assert.ok(workflow.includes('retention-days: 30'));
+  assert.ok(!/cloudflare|wrangler|gh release create/i.test(workflow));
+  assert.ok(readiness.includes('GPU-enabled browser launch'));
+  assert.ok(readiness.includes('Physical Xbox controller'));
+  assert.ok(readiness.includes('Screen-reader'));
+  assert.ok(readiness.includes('Real-device performance'));
+  assert.ok(readme.includes('Stage 23 release preparation'));
 });

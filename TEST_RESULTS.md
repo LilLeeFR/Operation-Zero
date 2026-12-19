@@ -328,3 +328,10 @@
 - Node.js 20 syntax validation: passed.
 - Automated tests: **62 passed, 0 failed**.
 - Includes remapping mutual-exclusion checks, keyboard binding integration, weapon view-model source/scene integration, and 68-file manifest integrity.
+
+
+## Stage 23 release-preparation baseline
+- Baseline commit: `b48220f5b19f2a07f866e08cd4179a04ea3760db`.
+- Baseline GitHub Actions run: [50431280093](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431280093).
+- Node.js 20 syntax validation passed; 62 automated tests passed.
+- New release workflow is designed to rerun npm run verify before packaging. Its first run is pending after this commit; no release artifact is claimed yet.

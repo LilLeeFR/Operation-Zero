@@ -1,0 +1,38 @@
+name: Operation Zero release candidate
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Verify source before packaging
+        run: npm run verify
+      - name: Build source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
+            VERSION="candidate-${GITHUB_SHA:0:12}"
+          fi
+          ARCHIVE="Operation-Zero-${VERSION}.zip"
+          zip -r "$ARCHIVE" . -x '.git/*' 'node_modules/*' '*.zip'
+          echo "ARCHIVE=$ARCHIVE" >> "$GITHUB_ENV"
+      - name: Upload release-candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: operation-zero-source-${{ github.sha }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+          retention-days: 30

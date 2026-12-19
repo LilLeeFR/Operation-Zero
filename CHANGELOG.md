@@ -152,3 +152,8 @@
 ## 0.6.0 — Stage 6 AI architecture
 - Added modular AI state, perception, A* navigation and agent management.
 - Added LOS occlusion, patrol/investigate/engage/disabled states, bounded investigation, target resolver, lifecycle events and snapshots.
+
+
+## 2.1.0 — Stage 23 release preparation
+- Added release-readiness documentation and a CI-gated source archive workflow.
+- No public release, version bump or production deployment is included in this preparation checkpoint.
