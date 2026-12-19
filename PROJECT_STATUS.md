@@ -484,3 +484,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Save status distinguishes successful writes, valid loaded saves, unavailable storage and failed writes. Recovery export reports request/failure without claiming download completion. Profile reset clears stale backup and recovery copies only after a successful new-profile write.
 - Replay storage uses UTF-8 byte estimates and consistent KiB limits. Cleanup requires confirmation and focus restoration; pinning/unpinning no longer silently deletes other recordings.
 - Browser storage quota, assistive-technology, controller hardware and device QA remain external Stage 22 verification gates.
+
+
+## Stage 70 verification — 2026-12-19
+- GitHub Actions run [50523666450](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523666450) passed Node.js 20 syntax validation and 379/379 automated tests.
+- Standard and Zombies results expose a concise live summary and a separate semantic details group. Result details include outcome, final score, combat/survival statistics, progression, save state and replay state.
+- Incomplete exits have their own career counter and do not create a completed match, win/loss, XP reward or replay. Cinematic skip is announced separately and keyboard/Xbox paths return focus to the results actions.
+- Stage 71 is planned for persistent, searchable match history; no standard-mode history archive is currently claimed complete.
