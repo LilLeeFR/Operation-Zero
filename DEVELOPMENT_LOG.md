@@ -1,3 +1,8 @@
+## Stage 22 — Xbox controller simulation
+- Used Playwright to inject a standard-layout simulated Xbox Wireless Controller through `navigator.getGamepads()`.
+- Verified controller detection/status, A menu activation, D-pad navigation to WEAPONS, A panel activation and B back navigation.
+- No page-level JavaScript errors. Physical USB/Bluetooth hardware and vibration are still untested.
+
 ## Stage 22 — Live GAME CODE browser test
 - Cloudflare Playwright against the published Worker confirmed the app reaches READY, the main menu opens on Enter, and GAME CODE opens.
 - All 59 paths in `PROJECT_FILES` returned HTTP 200. The panel loaded `index.html` into the preview and exposed all six expected controls in focus order.
