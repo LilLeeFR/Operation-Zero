@@ -99,3 +99,8 @@
 
 - Occupancy waits during approach-upper, upper dwell, upper wait and upper-platform approach now keep the AI at the upper landing.
 - Added regression coverage to prevent cross-level staging errors. GitHub Actions [50540617440](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540617440) passed 550/550 tests.
+
+## Stage 102 — coordinator startup validation
+
+- AI lift assignment validates finite actor coordinates and successful external-goal assignment before acquiring coordinator state.
+- Failed assignment leaves the coordinator idle and preserves the actor's existing movement state. GitHub Actions [50540762067](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540762067) passed syntax validation and 551/551 tests.
