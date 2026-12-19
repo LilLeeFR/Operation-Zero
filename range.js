@@ -309,7 +309,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function updateHarborCrane(dt) {
-    const state = harborCraneSystem?.update(dt);
+    const state = replayPlayback ? harborCraneSystem?.snapshot() : harborCraneSystem?.update(dt);
     if (!state?.available || !harborCraneVisual) return;
     harborCraneVisual.cranePivot.rotation.y = state.angle;
     harborCraneVisual.cable.scale.y = 1 + state.loadDrop / 1.6;
@@ -456,7 +456,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function updateMapMachinery(dt) {
-    const state = mapMachinerySystem?.update(dt);
+    const state = replayPlayback ? mapMachinerySystem?.snapshot() : mapMachinerySystem?.update(dt);
     if (!state?.mechanismId) return;
     applyMapMachineryVisualState(state.active, state.angle);
   }
