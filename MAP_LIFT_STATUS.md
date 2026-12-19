@@ -56,3 +56,10 @@
 - Connector definitions reject invalid IDs, costs, endpoint points and non-boolean state flags; invalid update patches are ignored without changing the graph revision.
 - Cost, direction and kind mutations now increment graph revision so traversal can re-evaluate routing choices.
 - GitHub Actions [50539432437](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539432437) passed syntax validation and 538/538 tests.
+
+## Stage 95 — safe obstruction recovery
+
+- Connector obstruction regression coverage confirms an active adapter is not detached while unsafe, then resets once at a safe staging point.
+- When a route becomes unavailable, actor ownership is retained; when the connector reopens, the adapter can start again without replacing the AI actor.
+- Invalid adapter statuses and failed adapter starts are surfaced as explicit blocked reasons.
+- GitHub Actions [50539617990](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539617990) passed syntax validation and 540/540 tests.
