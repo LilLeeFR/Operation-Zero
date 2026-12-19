@@ -9,7 +9,7 @@
 - Cloudflare currently reports Worker version 213 at 100% traffic, created 2026-12-19T02:25:58Z. Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
 
 ## Release candidate packaging
-The `.github/workflows/release-candidate.yml` workflow is manually triggerable and can also run for a `v*` tag. It first runs the same syntax and automated test suite as normal CI. Only after that succeeds does it create a ZIP of the repository source and upload it as a GitHub Actions artifact.
+The `.github/workflows/release-candidate.yml` workflow is manually triggerable and runs when a `release-candidate/**` branch or `v*` tag is pushed. It first runs the same syntax and automated test suite as normal CI. Only after that succeeds does it create a ZIP of the repository source and upload it as a GitHub Actions artifact.
 
 The workflow deliberately does not publish a GitHub Release, change DNS, or deploy the Cloudflare Worker. Those actions require an explicit final release decision after the release gates below are closed.
 

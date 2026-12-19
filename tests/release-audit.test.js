@@ -180,6 +180,8 @@ test('Stage 23 release packaging is verification-gated and does not deploy or pu
   const readiness = fs.readFileSync(path.join(root, 'RELEASE_READINESS.md'), 'utf8');
   const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf8');
   assert.ok(workflow.includes('workflow_dispatch'));
+  assert.ok(workflow.includes('branches:'));
+  assert.ok(workflow.includes('release-candidate/**'));
   assert.ok(workflow.includes('tags:'));
   assert.ok(workflow.includes('npm run verify'));
   assert.ok(workflow.includes('actions/upload-artifact@v4'));

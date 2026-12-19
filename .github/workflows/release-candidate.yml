@@ -2,6 +2,8 @@ name: Operation Zero release candidate
 on:
   workflow_dispatch:
   push:
+    branches:
+      - 'release-candidate/**'
     tags:
       - 'v*'
 permissions:
