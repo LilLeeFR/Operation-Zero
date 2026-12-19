@@ -32,6 +32,7 @@ import { MapMachinerySystem } from './map-machinery-system.js';
 import { RelayTerminalSystem } from './relay-terminal-system.js';
 import { MapLiftSystem } from './map-lift-system.js';
 import { AILiftCoordinator } from './ai-lift-coordinator.js';
+import { MultiLevelNavigationGraph } from './multi-level-navigation.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -174,6 +175,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapMachineryVisual = null;
   let mapLiftSystem = null;
   let mapLiftVisual = null;
+  let multiLevelNavigation = new MultiLevelNavigationGraph();
   const aiLiftCoordinator = new AILiftCoordinator();
   let nearestMapLift = null;
   let relayTerminalSystem = null;
@@ -658,6 +660,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const riderId = aiLiftCoordinator.riderId;
     const aiBlocking = [...enemies.values()].some(enemy => enemy.agent.id !== riderId && isInsideMapLiftFootprint(enemy.agent.position));
     const state = mapLiftSystem.update(dt, { blocked: playerBlocking || aiBlocking });
+    multiLevelNavigation.update(lift.id, { blocked: state.blocked });
     if (state.blockedChanged && matchActive) replayRecorder.event('map-lift-block', { id: lift.id, blocked: state.blocked });
     if (playerRiding && Math.abs(state.deltaY) > 1e-6) {
       player.position.y += state.deltaY;
@@ -692,6 +695,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         .sort((a, b) => b.agent.position.distanceToSquared(player.position) - a.agent.position.distanceToSquared(player.position));
       enemy = candidates[0];
       if (!enemy) return;
+      const navigationRoute = multiLevelNavigation.findRoute('lower', 'upper');
+      const staging = multiLevelNavigation.nearestStaging(enemy.agent.position, 'lower', { radius: 80 });
+      if (!navigationRoute || !staging || staging.connectorId !== mapLiftSystem.lift.id) return;
       const navigation = new AINavigationGrid(world.colliders.filter(collider => collider !== mapLiftVisual.collider));
       if (!aiLiftCoordinator.start(enemy.agent, mapLiftSystem, navigation)) return;
     }
@@ -1072,6 +1078,16 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     harborCraneVisual = null;
     mapMachinerySystem = includeMapIntel ? new MapMachinerySystem(activeMap.id) : null;
     mapLiftSystem = includeMapIntel ? new MapLiftSystem(activeMap.id) : null;
+    const activeLift = mapLiftSystem?.lift;
+    multiLevelNavigation = new MultiLevelNavigationGraph(activeLift ? [{
+      id: activeLift.id,
+      from: 'lower',
+      to: 'upper',
+      kind: 'lift',
+      travelSeconds: activeLift.travelSeconds,
+      entry: { x: activeLift.position.x - activeLift.width / 2 - 0.48, y: activeLift.lowY, z: activeLift.position.z },
+      exit: { x: activeLift.upperLanding.x + activeLift.upperLanding.width / 2 - 0.3, y: activeLift.upperLanding.y, z: activeLift.upperLanding.z },
+    }] : []);
     relayTerminalSystem = includeMapIntel ? new RelayTerminalSystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
