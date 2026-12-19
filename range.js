@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -113,6 +113,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieAnnexRecovery = new ZombieAnnexRecoverySystem();
   let zombieAnnexMissions = new ZombieAnnexMissionSystem();
   let zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem();
+  let zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem();
+  let zombieSurgeVisual = null;
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -342,6 +344,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const operationBoardBeacon = new THREE.Mesh(new THREE.TorusGeometry(.82, .055, 6, 24), operationBoardBeaconMaterial);
     operationBoardBeacon.rotation.x = Math.PI / 2; operationBoardBeacon.position.set(7.2, .08, -25.2); addMapObject(operationBoardBeacon);
     zombieOperationBoardObject = { base: operationBoardBase, screen: operationBoardScreen, beacon: operationBoardBeacon };
+    const surgeBase = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, .38, 16), steel);
+    surgeBase.position.set(ZOMBIE_ANNEX_SURGE.hazardCenter.x, .22, ZOMBIE_ANNEX_SURGE.hazardCenter.z); addMapObject(surgeBase);
+    const surgeRingMaterial = new THREE.MeshBasicMaterial({ color: 0x8c9b86, transparent: true, opacity: .78 });
+    const surgeBeaconMaterial = new THREE.MeshBasicMaterial({ color: 0x8c9b86, transparent: true, opacity: .72 });
+    mapOwnedMaterials.push(surgeRingMaterial, surgeBeaconMaterial);
+    const surgeRing = new THREE.Mesh(new THREE.TorusGeometry(ZOMBIE_ANNEX_SURGE.hazardRadius, .12, 8, 48), surgeRingMaterial);
+    surgeRing.rotation.x = Math.PI / 2; surgeRing.position.set(ZOMBIE_ANNEX_SURGE.hazardCenter.x, .09, ZOMBIE_ANNEX_SURGE.hazardCenter.z); addMapObject(surgeRing);
+    const surgeBeacon = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, 3.2, 8), surgeBeaconMaterial);
+    surgeBeacon.position.set(ZOMBIE_ANNEX_SURGE.hazardCenter.x, 1.8, ZOMBIE_ANNEX_SURGE.hazardCenter.z); addMapObject(surgeBeacon);
+    const surgeLight = new THREE.PointLight(0x8c9b86, .2, 11, 2);
+    surgeLight.position.set(ZOMBIE_ANNEX_SURGE.hazardCenter.x, 2.2, ZOMBIE_ANNEX_SURGE.hazardCenter.z); addMapObject(surgeLight);
+    zombieSurgeVisual = { ring: surgeRing, beacon: surgeBeacon, light: surgeLight };
     for (const objective of ZOMBIE_SECTOR_OBJECTIVES) {
         const terminalMaterial = new THREE.MeshStandardMaterial({ color: 0x334d50, roughness: .42, metalness: .72, emissive: 0x102a2b });
         const screenMaterial = new THREE.MeshBasicMaterial({ color: 0x64d8c2, emissive: 0x237e70 });
@@ -900,6 +914,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ? nearby.type === 'annex-upgrade' ? 'E / X  ·  INSTALL ' + nearby.name + '  ·  ' + nearby.cost + ' PTS' : nearby.type === 'annex-contract' ? 'E / X  ·  ' + nearby.name : nearby.type === 'annex-mission' || nearby.type === 'annex-operation-board' ? 'E / X  ·  ' + nearby.name : nearby.type === 'boss-recovery' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
     if (zombieAnnexRecovery.contract.accepted) $('zombies-interaction').textContent = 'ANNEX RECOVERY CONTRACT · ' + zombieAnnexRecovery.contract.progress + '/8 HOSTILES';
+    const surgeSnapshot = zombieAnnexContainmentEvents.snapshot();
+    const surgeStatus = $('zombies-surge-status');
+    if (surgeStatus) surgeStatus.textContent = surgeSnapshot.status === 'warning'
+      ? 'CONTAINMENT SURGE WARNING · ' + Math.ceil(surgeSnapshot.remaining) + 's'
+      : surgeSnapshot.status === 'active' ? 'CONTAINMENT SURGE ACTIVE · ' + Math.ceil(surgeSnapshot.remaining) + 's'
+      : surgeSnapshot.status === 'cooldown' ? 'VENT STABILIZING · ' + Math.ceil(surgeSnapshot.remaining) + 's'
+      : surgeSnapshot.surgesCompleted ? 'SURGES CONTAINED · ' + surgeSnapshot.surgesCompleted : 'ANNEX VENT SYSTEMS STABLE';
     const chainSnapshot = zombieAnnexOperationChain.snapshot();
     const chainStatus = $('zombies-operation-chain-status');
     if (chainStatus) chainStatus.textContent = chainSnapshot.status === 'active'
@@ -977,6 +998,50 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         $('aim-status').textContent = 'ANNEX LOCKDOWN · ' + Math.ceil(lockdown.remaining) + 's · ' + (inSector ? 'ELIMINATE THE ARCHIVE WARDEN' : 'RETURN TO THE ANNEX');
       }
     }
+    const surgeDistance = Math.hypot(player.position.x - ZOMBIE_ANNEX_SURGE.hazardCenter.x, player.position.z - ZOMBIE_ANNEX_SURGE.hazardCenter.z);
+    const surgeState = zombieAnnexContainmentEvents.update(dt, {
+      wave: currentWave,
+      sectorSecured: zombieSectorBossEncounter.status === 'secured',
+      playerInHazardZone: surgeDistance <= ZOMBIE_ANNEX_SURGE.hazardRadius,
+    });
+    if (zombieSurgeVisual) {
+      const warning = surgeState.status === 'warning';
+      const active = surgeState.status === 'active';
+      const visible = warning || active;
+      zombieSurgeVisual.ring.visible = visible;
+      zombieSurgeVisual.beacon.visible = visible;
+      zombieSurgeVisual.light.visible = visible;
+      const color = active ? 0xff553f : warning ? 0xffbd65 : 0x8c9b86;
+      zombieSurgeVisual.ring.material.color.setHex(color);
+      zombieSurgeVisual.beacon.material.color.setHex(color);
+      zombieSurgeVisual.light.color.setHex(color);
+      zombieSurgeVisual.light.intensity = active ? 2.4 : warning ? 1.2 : .2;
+    }
+    if (surgeState.event === 'warning') {
+      $('aim-status').textContent = 'ANNEX CONTAINMENT SURGE IMMINENT · CLEAR THE MARKED VENT ZONE';
+      combatFeed.announce('CONTAINMENT SURGE WARNING', 'Archive vent pressure rising · leave the marked hazard zone', 'warning', 5);
+    } else if (surgeState.event === 'active') {
+      $('aim-status').textContent = 'CONTAINMENT SURGE ACTIVE · AVOID THE RED VENT ZONE';
+      combatFeed.announce('CONTAINMENT SURGE ACTIVE', 'Vent hazard live · hostile movement pressure increased', 'danger', 5);
+    } else if (surgeState.event === 'complete') {
+      zombieProgression?.award(surgeState.reward, 'annex-containment-surge');
+      $('aim-status').textContent = 'CONTAINMENT SURGE SURVIVED · +' + surgeState.reward + ' POINTS';
+      combatFeed.announce('CONTAINMENT SURGE CONTAINED', 'Annex systems stabilized · +' + surgeState.reward + ' points', 'success', 5);
+    } else if (surgeState.event === 'cooled') {
+      combatFeed.announce('ANNEX VENT STABLE', 'Containment pressure returned to baseline', 'info', 3);
+    }
+    if (surgeState.damage && playerAlive) {
+      playerHealth = Math.max(0, playerHealth - surgeState.damage);
+      audioSystem.play('player-damage', { intensity: .72 });
+      $('aim-status').textContent = 'CONTAINMENT VENT EXPOSURE · -' + surgeState.damage + ' HEALTH';
+      combatFeed.push('VENT EXPOSURE', '-' + surgeState.damage + ' HEALTH · EXIT THE MARKED ZONE', 'warning');
+      if (playerHealth <= 0) {
+        playerAlive = false; playerDeaths++;
+        player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0);
+        finishMatch();
+        return;
+      }
+    }
     const annexEncounter = getZombieSectorEncounter('records-annex', zombieWaves.snapshot().wave, zombieProgression ? [...zombieProgression.unlockedDoors] : []);
     const annexInsideForMission = Math.hypot(player.position.x, player.position.z + 29) <= 14;
     const annexMissionTick = zombieAnnexMissions.update(dt, { insideAnnex: annexInsideForMission });
@@ -1018,7 +1083,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       zombie.stunnedRemaining = Math.max(0, zombie.stunnedRemaining - dt);
       zombie.barricadeAttackCooldown = Math.max(0, (zombie.barricadeAttackCooldown || 0) - dt);
       zombie.buffRemaining = Math.max(0, zombie.buffRemaining - dt);
-      zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * (zombie.buffRemaining > 0 ? 1.2 : 1) * (zombieMatchModifier.id === 'nightmare' ? 1.12 : 1);
+      zombie.agent.speed = zombie.stunnedRemaining > 0 ? 0 : zombie.baseSpeed * (zombie.buffRemaining > 0 ? 1.2 : 1) * (zombieMatchModifier.id === 'nightmare' ? 1.12 : 1) * zombieAnnexContainmentEvents.hostileSpeedMultiplier;
       if (zombie.archetype === 'runner') {
         zombie.runnerCooldown = Math.max(0, zombie.runnerCooldown - dt);
         zombie.runnerBurstRemaining = Math.max(0, zombie.runnerBurstRemaining - dt);
@@ -1162,7 +1227,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
-    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieSectorBossSpawned = false;
+    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem(); zombieSectorBossSpawned = false;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
@@ -1534,6 +1599,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       annexOperationPoints: zombieAnnexOperationChain.totalReward,
       annexOperationVariantId: zombieAnnexOperationChain.variantId,
       annexOperationVariants: { ...zombieAnnexOperationChain.variantRuns },
+      annexSurgesCompleted: zombieAnnexContainmentEvents.surgesCompleted,
+      annexSurgeExposureDamage: zombieAnnexContainmentEvents.exposureDamage,
+      annexSurgePoints: zombieAnnexContainmentEvents.pointsEarned,
       annexMissionPoints: zombieAnnexMissions.totalReward,
       annexMasteryRewards: zombieAnnexMissions.masteryClaimed ? 2500 : 0,
       annexEliteCycles: zombieAnnexMissions.cyclesCompleted,
