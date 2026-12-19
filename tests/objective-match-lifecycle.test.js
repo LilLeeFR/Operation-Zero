@@ -161,3 +161,10 @@ test('Zombies completion captures the final hostile actors in its replay', () =>
   assert.match(finish, /replayRecorder\.finish\([\s\S]*collectReplayActors\(\)\)/);
   assert.match(finish, /wave: state\?\.wave \|\| 1/);
 });
+
+
+test('completed objective matches dispose marker resources instead of only hiding them', () => {
+  const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
+  assert.match(finish, /clearObjectiveMarkers\(\)/);
+  assert.doesNotMatch(finish, /objectiveMarkerGroup\.visible = false/);
+});
