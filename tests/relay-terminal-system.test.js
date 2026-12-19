@@ -2,11 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { RelayTerminalSystem } from '../relay-terminal-system.js';
+import { getMapDefinition } from '../map-system.js';
 
 test('only Relay exposes the communications terminal', () => {
   assert.equal(new RelayTerminalSystem('relay').snapshot().available, true);
   assert.equal(new RelayTerminalSystem('harbor').snapshot().available, false);
   assert.equal(new RelayTerminalSystem('training').start(), false);
+});
+
+test('Relay terminal pedestal is placed clear of authored map cover', () => {
+  const terminal = new RelayTerminalSystem('relay');
+  const map = getMapDefinition('relay');
+  const { x, z } = terminal.position;
+  const overlapsCover = map.cover.some(([coverX, coverZ, width, depth]) =>
+    Math.abs(x - coverX) < width / 2 + 0.6 &&
+    Math.abs(z - coverZ) < depth / 2 + 0.45);
+  assert.equal(overlapsCover, false);
 });
 
 test('terminal interaction is proximity-limited and rejects invalid positions', () => {
@@ -75,10 +86,16 @@ test('live Relay terminal builds a readable display and uses accessible E/X inte
   assert.match(range, /function buildRelayTerminal\(\)/);
   assert.match(range, /function drawRelayTerminalScreen\(snapshot\)/);
   assert.match(range, /CanvasTexture/);
+  assert.match(range, /mapOwnedTextures\.push\(texture\)/);
+  assert.match(range, /world\.addStaticMesh\(base\)/);
+  assert.match(range, /for \(const texture of mapOwnedTextures\) texture\.dispose\?\.\(\)/);
   assert.match(range, /relayTerminalSystem\.nearest\(player\.position/);
   assert.match(range, /interactRelayTerminal\(\)/);
   assert.match(range, /replayRecorder\.event\('relay-terminal'/);
   assert.match(range, /setReplayState\(replayPlayback\.record\.events, timeMs\)/);
   assert.match(range, /RELAY TRANSMISSION COMPLETE/);
+  assert.match(range, /RELAY TRANSMISSION STARTED/);
+  const interaction = range.slice(range.indexOf('function interactRelayTerminal'), range.indexOf('function updateRelayTerminal(dt)'));
+  assert.doesNotMatch(interaction, /writeSave|loadSave/);
   assert.match(range, /id="map-intel-interaction"/);
 });
