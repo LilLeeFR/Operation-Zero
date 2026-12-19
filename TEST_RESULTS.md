@@ -1,8 +1,8 @@
 ## Stage 81 verification — 2026-12-19
-- GitHub Actions: [50532935143](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532935143) — success.
+- GitHub Actions: [50533120249](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533120249) — success.
 - Node.js 20 syntax validation: passed.
 - Automated tests: 466 passed, 0 failed.
-- Coverage includes map-specific control uniqueness and identity, control-panel and auxiliary-lamp clearance from authored cover, proximity and invalid-position handling, activation/deactivation, rejection of cross-map controls, replay event wiring, match reset, contextual keyboard/controller interaction, and isolation from shared environment lamp materials.
+- Coverage includes map-specific control uniqueness and identity, control-panel and auxiliary-lamp clearance from authored cover, proximity and invalid-position handling, activation/deactivation, rejection of cross-map controls, replay event wiring and seek restoration, match reset, contextual keyboard/controller interaction, and isolation from shared environment lamp materials.
 - Verification is source and automated-test level; browser-rendered lighting, physical-device input and actual replay playback remain Stage 22 checks.
 
 ## Stage 80 verification — 2026-12-19
