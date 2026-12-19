@@ -2,10 +2,10 @@
 
 ## Implemented
 
-- Blacksite has a moving service platform inside the central laboratory, with lower and upper landings connected by a short elevated service walkway.
-- The platform is physically collidable. Its world collider follows the platform every update. A grounded player riding the platform is carried with it; movement pauses if the player is in the shaft but not riding or if any AI agent occupies the lift footprint, preventing actors from being trapped.
+- Blacksite has a moving service platform inside the central laboratory, from the laboratory floor through a clear roof shaft to a rooftop landing.
+- The platform travels from a flush lower landing to the rooftop level, with the upper landing aligned to the roof opening. The platform is physically collidable. Its world collider follows the platform every update. A grounded player riding the platform is carried with it; movement pauses if the player is in the shaft but not riding or if any AI agent occupies the lift footprint, preventing actors from being trapped.
 - The platform uses contextual E/X call interaction from either landing. It moves at a bounded speed, rejects additional calls while travelling, and provides a visible status light.
-- AI navigation is refreshed when the platform crosses the ground-level clearance threshold. The upper landing is aligned with the lift platform and the laboratory roof has a matching open shaft for player clearance. The platform remains a match-local system and resets to the lower landing.
+- AI navigation is refreshed when the platform crosses the ground-level clearance threshold. The rooftop landing is aligned with the lift platform and the laboratory roof has a matching open shaft for player clearance. The platform remains a match-local system and resets to the lower landing.
 - Replay events record lift target changes and blocked/unblocked transitions. Replay seeking reconstructs platform position while preserving pauses, then restores its dynamic collider and AI navigation state.
 
 ## Automated verification
@@ -16,12 +16,12 @@
 ## Remaining runtime checks
 
 - Verify that a player can board, ride and leave the platform at both landings in a rendered Blacksite match.
-- Verify AI does not become trapped by the moving platform and that upper landing navigation remains stable.
+- Verify AI does not become trapped by the moving platform and that rooftop landing navigation remains stable.
 - Scrub replays during both ascending and descending movement.
 - Measure lower-end device performance and physical Xbox/keyboard interaction in browser.
 
 
 ## Automated verification
-- GitHub Actions [50535723054](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535723054) passed Node.js 20 syntax validation and 502/502 automated tests.
+- GitHub Actions [50535938971](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535938971) passed Node.js 20 syntax validation and 504/504 automated tests.
 - Coverage includes state travel, player/AI occupancy pauses, navigation threshold changes, replay reconstruction including blocked intervals and dynamic collider integration.
 - Rendered player boarding/riding, AI traversal and physical-device checks remain Stage 22 QA.
