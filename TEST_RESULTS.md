@@ -1,3 +1,8 @@
+## Stage 22 — Graphics settings regression coverage (CI pending)
+- Added `tests/graphics-settings.test.js` with five isolated tests covering invalid quality normalization, independent default snapshots, malformed/inaccessible storage fallback, listener notification and unsubscribe behavior, unknown-setting rejection, device-pixel-ratio caps, shadow toggling and a missing-renderer fallback.
+- Added the new test file to `PROJECT_FILES` so COPY ALL GAME CODE includes the expanded verification suite.
+- GitHub Actions run 50423615308 was queued for commit `dd087c73ddcb0dd58ed1ab6ab7bee59b4da508e1`; its result has not yet been reported. Do not count these tests as passed until that run completes.
+
 ## Stage 22 — Automated source verification (passed; runtime QA outstanding)
 - Added `tests/release-audit.test.js`: all literal menu/combat DOM lookups resolve against authored HTML or generated templates; all eight current weapon profiles have unique IDs and names.
 - Added `tests/device-settings.test.js` for controller preference bounds and persistence, action remapping, dead-zone behavior, event subscription cleanup, audio setting bounds/persistence, and graceful fallback when browser audio APIs are unavailable.
