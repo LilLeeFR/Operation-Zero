@@ -17,6 +17,12 @@
   - `83ce7dd3b8132c6816e1aaa2de4f68da7d8ee710`
 - The latest checkpoint records the Stage 22 verification state.
 
+## Published Worker smoke check
+- Cloudflare Browser Rendering returned HTTP 200 for the deployed URL and the title `Operation Zero`.
+- The rendered menu DOM included the generated GAME CODE button.
+- Cloudflare account metadata reports workers.dev enabled and a 100% deployment record for Worker version 174.
+- The accessibility tree returned only the root web-area node; full screen-reader behavior is not verified. A screenshot payload was generated but not visually inspected.
+
 ## Not verified from this environment
 - Live Cloudflare Worker response and deployment revision. The Worker URL could not be opened by the available web inspection.
 - Browser startup and menu behavior on a real browser/device.
