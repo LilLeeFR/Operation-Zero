@@ -263,3 +263,41 @@ test('live lift occupancy uses full shaft clearance and carries only supported p
   assert.ok(range.includes("isOnLiftPlatform(mapLiftSystem?.lift, position, 0.08)"));
   assert.ok(range.includes('playerInside && isOnMapLiftPlatform(player.position) && player.grounded'));
 });
+
+test('lift replay seeking sorts out-of-order events and remains deterministic across reverse seeks', () => {
+  const lift = new MapLiftSystem('foundry');
+  const id = lift.lift.id;
+  const events = [
+    { timeMs: 1800, type: 'map-lift-block', data: { id, blocked: false } },
+    { timeMs: 4000, type: 'map-lift', data: { id, targetY: lift.lift.lowY } },
+    { timeMs: 0, type: 'map-lift', data: { id, targetY: lift.lift.highY } },
+    { timeMs: 1000, type: 'map-lift-block', data: { id, blocked: true } },
+    { timeMs: 1200, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: lift.lift.lowY } },
+    { timeMs: 1500, type: 'map-lift-block', data: { id, blocked: 'false' } },
+    { timeMs: 1700, type: 'map-lift', data: { id, targetY: Infinity } },
+  ];
+  const later = lift.setReplayState(events, 6000);
+  const expectedLater = new MapLiftSystem('foundry').setReplayState([
+    events[2], events[3], events[0], events[1],
+  ], 6000);
+  assert.equal(later.currentY, expectedLater.currentY);
+  assert.equal(later.targetY, expectedLater.targetY);
+  assert.equal(later.blocked, expectedLater.blocked);
+  const earlier = lift.setReplayState(events, 1200);
+  assert.equal(earlier.blocked, true);
+  const returned = lift.setReplayState(events, 6000);
+  assert.equal(returned.currentY, later.currentY);
+  assert.equal(returned.targetY, later.targetY);
+  assert.equal(returned.blocked, later.blocked);
+});
+
+test('lift replay ignores malformed block flags and unrelated connector IDs', () => {
+  const lift = new MapLiftSystem('blacksite');
+  const state = lift.setReplayState([
+    { timeMs: 0, type: 'map-lift', data: { id: lift.lift.id, targetY: lift.lift.highY } },
+    { timeMs: 500, type: 'map-lift-block', data: { id: lift.lift.id, blocked: 'true' } },
+    { timeMs: 700, type: 'map-lift-block', data: { id: 'foundry-maintenance-lift', blocked: true } },
+  ], 1500);
+  assert.equal(state.blocked, false);
+  assert.ok(state.currentY > lift.lift.lowY);
+});
