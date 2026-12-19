@@ -457,3 +457,11 @@
 - Added explicit manual-review markers for physical controller/vibration and screen-reader validation; diagnostic output cannot claim release certification.
 - Added automated and browser QA coverage and included diagnostics source/tests/docs in GAME CODE export.
 \n\n## Unreleased — Stages 133–142\n- Added strict release evidence validation for Worker traffic, source commit provenance, local and production browser QA, artifact manifests, checksums and manual release gates.\n- Added a source manifest and archive checksum audit to the release-candidate workflow.\n- Recorded Cloudflare version 670 as the latest observed 100%-traffic Worker version; source Git SHA provenance remains unknown.\n
+
+## Unreleased — Stages 173–182 ✔
+- Objective modes continue processing valid AI participants during temporary missing player-position frames, including Domination capture, Hardpoint/King of the Hill scoring and Kill Confirmed tag collection.
+- Player and AI coordinates are isolated in per-update snapshots; malformed participant/state accessors and hostile collections are contained.
+- Participant processing accepts up to 64 unique AI records per update with a bounded scan; duplicate IDs do not consume unique participant capacity.
+- GitHub Actions [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900): syntax passed; 633/633 tests passed.
+- Browser QA [50551733001](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551733001): 32 local checks and 31 live Worker checks passed; 211-file source evidence audit passed.
+- No Cloudflare production deployment was performed.
