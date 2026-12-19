@@ -701,3 +701,30 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
 .result-details dt { color:#b8a18a; font-size:10px; font-weight:700; letter-spacing:1px; }
 .result-details dd { margin:3px 0 0; color:#f2eee7; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
 @media(max-width:560px) { .result-details { grid-template-columns:1fr; max-height:36vh; } }
+
+
+/* Stage 71 — searchable completed match history */
+.match-history { width:min(860px,100%); margin:0 auto; }
+.match-history > h2 { margin:0 0 8px; color:#e8f1e8; font:700 25px 'Rajdhani',sans-serif; letter-spacing:2px; }
+.match-history-summary,.match-history-note { color:#aebdb4; font-size:11px; line-height:1.5; }
+.match-history-note { margin:6px 0 12px; }
+.match-history-filters { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(140px,.8fr); gap:10px; margin:12px 0; padding:10px; border:1px solid rgba(125,148,139,.25); background:rgba(8,14,16,.55); }
+.match-history-filters label { display:grid; gap:5px; color:#aebdb4; font-size:9px; letter-spacing:1px; }
+.match-history-filters input,.match-history-filters select { min-width:0; width:100%; padding:9px; border:1px solid #52635c; background:#101a1b; color:#edf0e7; }
+.match-history-card { margin:10px 0; padding:13px; border:1px solid rgba(125,148,139,.28); border-left:3px solid #64d8c2; background:linear-gradient(120deg,rgba(15,25,27,.92),rgba(7,13,15,.86)); }
+.match-history-card[hidden] { display:none; }
+.match-history-card > header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.match-history-card > header > div { min-width:0; }
+.match-history-card h3 { margin:3px 0 0; color:#f0eadb; font:700 17px 'Rajdhani',sans-serif; letter-spacing:1px; }
+.match-history-card time { color:#aebdb4; font-size:10px; text-align:right; }
+.match-history-outcome { color:#78d8bd; font-size:10px; font-weight:800; letter-spacing:1.2px; }
+.match-history-score { margin:10px 0; color:#e9dfcf; font-size:12px; font-weight:700; line-height:1.5; }
+.match-history-card dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:0; }
+.match-history-card dl > div { padding:7px 8px; background:rgba(3,8,9,.5); }
+.match-history-card dt { color:#9eafa7; font-size:9px; letter-spacing:.8px; }
+.match-history-card dd { margin:3px 0 0; color:#f1eadb; font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; }
+.match-history-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:10px; color:#aebdb4; font-size:10px; }
+.match-history-no-replay { color:#89958e; font-size:9px; letter-spacing:.7px; }
+.match-history-empty { padding:18px 12px; border:1px dashed rgba(125,148,139,.3); color:#aebdb4; font-size:11px; line-height:1.5; text-align:center; }
+.match-history-card button:focus-visible,.match-history-filters input:focus-visible,.match-history-filters select:focus-visible { outline:3px solid #9ae6d3; outline-offset:3px; }
+@media(max-width:640px) { .match-history-filters { grid-template-columns:1fr; } .match-history-card dl { grid-template-columns:repeat(2,minmax(0,1fr)); } .match-history-card > header { flex-direction:column; gap:5px; } .match-history-card time { text-align:left; } }
