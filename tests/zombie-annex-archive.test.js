@@ -37,3 +37,11 @@ test('campaign archive is connected to the existing keyboard/controller interact
   assert.match(range, /campaignArchiveAction \|\| recoveryAction \|\| nearestZombieBaseInteraction/);
   assert.match(range, /zombies-campaign-archive-close/);
 });
+
+test('archive dialog keeps keyboard focus inside its modal while open', () => {
+  const range = fs.readFileSync(new URL('range.js', root), 'utf8');
+  assert.match(range, /event\.key !== 'Tab'/);
+  assert.match(range, /event\.shiftKey && document\.activeElement === first/);
+  assert.match(range, /document\.activeElement === last/);
+  assert.match(range, /last\.focus\(\).*first\.focus\(\)/);
+});
