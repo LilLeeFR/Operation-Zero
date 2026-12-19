@@ -1,3 +1,8 @@
+## Stage 84 — interactive Harbor and Foundry machinery (complete)
+- Harbor now has a working crane: its boom swings and suspended cargo lowers/raises when the Harbor switch is activated. Foundry now has a three-blade exhaust rotor that spins and stops from its own switch.
+- Both systems use the existing map-control interaction, reset between matches and integrate with replay events. Replay seeking reconstructs machinery motion from recorded activation/deactivation timing; replay rendering reads state snapshots so it does not advance animations a second time.
+- Verification: GitHub Actions [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) passed Node.js 20 syntax validation and 485/485 automated tests. Browser-rendered machinery appearance and physical-device interaction remain Stage 22 checks.
+
 ## Stage 83 — Blacksite powered security shutter (complete)
 - Extended the shared map access system with a powered, vertically retracting shutter at the south entrance of Blacksite's central laboratory. The Blacksite switch controls the shutter and the local lab-light circuit.
 - Rebuilt the former solid-box lab landmark as collidable side/rear walls and roof plus a real south doorway opening. The closed shutter blocks the doorway; the raised shutter clears it.
