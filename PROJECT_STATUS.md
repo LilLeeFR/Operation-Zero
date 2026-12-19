@@ -1,3 +1,12 @@
+## Stage 22 — Live browser smoke test of GAME CODE passed
+- Used Cloudflare Browser Rendering with Playwright against the published Worker URL.
+- HTTP status: 200. The loading sequence reached READY; pressing Enter opened the main menu; GAME CODE opened successfully.
+- The browser imported the deployed checkpoint manifest and fetched all **59 of 59** listed files successfully (HTTP 200 for every path, including `.github/workflows` and `tests`).
+- GAME CODE populated the source preview for `index.html` (7,295 characters) and rendered the six expected controls: file selector, preview, copy selected, download selected, ZIP download, and copy all.
+- No page-level JavaScript errors were reported during this flow.
+- Browser Rendering has WebGL disabled. Three.js logged WebGL context creation errors and the 3D range could not initialize in this sandbox; this does not establish a failure on a normal GPU-enabled browser. Real gameplay/WebGL remains unverified.
+- Accessibility tree returned only the root web-area node; no complete screen-reader audit is claimed. Physical controller testing remains outstanding.
+
 ## Stage 22 — Published Worker browser smoke check
 - Cloudflare Browser Rendering fetched the published Worker URL with HTTP 200 and page title `Operation Zero`.
 - The rendered DOM included the dynamically generated main-menu buttons, including GAME CODE, indicating the module-driven menu rendered in the browser session.
