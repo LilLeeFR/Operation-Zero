@@ -530,3 +530,10 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Added explicit Blue/Red textual team score identity and tested existing named status regions/live announcements.
 - Added `tests/accessible-hud.test.js` and included it in the complete project export manifest.
 - GitHub Actions run 50517239259 passed Node.js 20 syntax validation and 244/244 tests (0 failed). Screen-reader/device verification remains external.
+
+
+## Stage 58 — Accessible modal navigation and focus management
+- Added reusable `AccessibleDialogFocus` with MutationObserver-based modal visibility tracking, initial focus, Tab/Shift+Tab containment, Escape action dispatch, focus restoration and duplicate-install protection.
+- Applied modal semantics and explicit Escape actions to training completion, Zombies operation board and campaign archive, match results, pause, confirmation, match-ending cinematic and replay viewer.
+- Added keyboard focus manager tests and release manifest coverage.
+- GitHub Actions run 50517534908 passed Node.js 20 syntax validation and 249/249 tests (0 failed). Screen-reader/device QA remains external.
