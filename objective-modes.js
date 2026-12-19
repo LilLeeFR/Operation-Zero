@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { isFiniteObjectiveVector, normalizeEliminationTag, normalizeObjectiveAgents, normalizeObjectiveScore, normalizeObjectiveZones } from './objective-validation.js';
+import { isFiniteObjectiveVector, normalizeEliminationTag, normalizeObjectiveAgents, normalizeObjectiveScore, normalizeObjectiveZones, normalizeObjectiveDeltaSeconds } from './objective-validation.js';
 
 export const OBJECTIVE_MODES = Object.freeze({
   DOMINATION: 'domination',
@@ -182,7 +182,7 @@ export class ObjectiveModeSystem {
     if (this.finished) return this.snapshot();
     if (!isFiniteObjectiveVector(playerPosition)) return this.snapshot();
     agents = normalizeObjectiveAgents(agents);
-    const dt = clamp(Number(deltaSeconds) || 0, 0, 0.1);
+    const dt = normalizeObjectiveDeltaSeconds(deltaSeconds, 0.1);
     this.remaining = Math.max(0, this.remaining - dt);
     if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
     else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeObjectiveZones } from '../objective-validation.js';
+import { normalizeObjectiveZones, normalizeObjectiveDeltaSeconds } from '../objective-validation.js';
 import { ObjectiveModeSystem, MAX_OBJECTIVE_TAGS } from '../objective-modes.js';
 
 test('objective zone overrides require unique IDs and finite coordinates', () => {
@@ -52,4 +52,13 @@ test('objective score limit ends the match immediately and rejects later scoring
   assert.equal(mode.addEliminationTag('red', { x: 0, z: 0 }), null);
   assert.equal(events.filter(event => event.type === 'score').length, 1);
   assert.equal(mode.snapshot().scores.blue, 30);
+});
+
+test('objective frame delta normalization rejects non-finite and hostile values', () => {
+  assert.equal(normalizeObjectiveDeltaSeconds(0.05), 0.05);
+  assert.equal(normalizeObjectiveDeltaSeconds(2), 0.1);
+  assert.equal(normalizeObjectiveDeltaSeconds(-1), 0);
+  assert.equal(normalizeObjectiveDeltaSeconds(NaN), 0);
+  assert.equal(normalizeObjectiveDeltaSeconds(Infinity), 0);
+  assert.equal(normalizeObjectiveDeltaSeconds(Symbol('bad')), 0);
 });

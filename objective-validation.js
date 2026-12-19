@@ -42,3 +42,13 @@ export function normalizeObjectiveZones(zones, { maxZones = 16 } = {}) {
   }
   return normalized;
 }
+
+export function normalizeObjectiveDeltaSeconds(value, maxStep = 0.1) {
+  let seconds;
+  try { seconds = Number(value); } catch { return 0; }
+  let maximum;
+  try { maximum = Number(maxStep); } catch { maximum = 0.1; }
+  if (!Number.isFinite(seconds) || seconds <= 0) return 0;
+  if (!Number.isFinite(maximum) || maximum <= 0) maximum = 0.1;
+  return Math.min(seconds, maximum);
+}
