@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildReleaseEvidence, compareDeploymentProvenance, evaluateReleaseGates,
-  inspectArtifactManifest, inspectBrowserQaReport, inspectChecksumRecord,
+  inspectArchiveEntries, inspectArtifactManifest, inspectBrowserQaReport, inspectChecksumRecord, inspectSourceManifest,
   inspectWorkerTraffic, normalizeSourceSha, readDeploymentSourceSha,
 } from '../release-evidence.js';
 
@@ -89,4 +89,25 @@ test('combined evidence keeps missing provenance and manual gates open', () => {
   assert.equal(result.localQa.status, 'passed');
   assert.equal(result.productionQa.status, 'passed');
   assert.equal(result.overall.status, 'blocked');
+});
+
+
+test('source manifest must bind a valid file inventory to the exact checked-out commit', () => {
+  const manifest = { schemaVersion: 1, sourceCommit: SHA, files: [{ path: 'index.html', sha256: HASH, size: 10 }] };
+  assert.equal(inspectSourceManifest(manifest, SHA, ['index.html']).status, 'passed');
+  assert.equal(inspectSourceManifest({ ...manifest, sourceCommit: 'bad' }, SHA).status, 'attention');
+  assert.equal(inspectSourceManifest({ ...manifest, sourceCommit: 'c'.repeat(40) }, SHA).status, 'attention');
+  assert.equal(inspectSourceManifest(manifest, 'bad').status, 'attention');
+  assert.equal(inspectSourceManifest({ ...manifest, schemaVersion: 2 }, SHA).status, 'attention');
+});
+
+test('archive entry audit rejects traversal, duplicates, missing files and symlinks', () => {
+  const entries = [{ path: 'index.html', type: 'file' }, { path: 'assets/game.js', type: 'file' }];
+  assert.equal(inspectArchiveEntries(entries, ['index.html', 'assets/game.js']).status, 'passed');
+  assert.equal(inspectArchiveEntries([...entries, { path: '../outside.txt', type: 'file' }]).status, 'attention');
+  assert.equal(inspectArchiveEntries([...entries, entries[0]]).status, 'attention');
+  assert.equal(inspectArchiveEntries(entries, ['missing.js']).status, 'attention');
+  assert.equal(inspectArchiveEntries([...entries, { path: 'assets/link', type: 'symlink' }]).status, 'attention');
+  assert.equal(inspectArchiveEntries([{ path: 'C:/outside', type: 'file' }]).status, 'attention');
+  assert.equal(inspectArchiveEntries([]).status, 'attention');
 });

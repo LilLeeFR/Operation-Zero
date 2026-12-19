@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { basename, resolve } from 'node:path';
-import { inspectBrowserQaReport, inspectArtifactManifest, inspectChecksumRecord } from '../release-evidence.js';
+import { inspectArchiveEntries, inspectBrowserQaReport, inspectSourceManifest, inspectChecksumRecord } from '../release-evidence.js';
 
 const localPath = process.env.OPERATION_ZERO_LOCAL_REPORT || 'browser-qa-report.json';
 const productionPath = process.env.OPERATION_ZERO_PRODUCTION_REPORT || 'browser-qa-production-report.json';
@@ -46,7 +46,18 @@ if (archivePath) {
   const checksum = inspectChecksumRecord(checksumRecord, basename(archivePath));
   assert.equal(checksum.status, 'passed', 'Archive checksum record is invalid.');
   assert.equal(checksum.digest, digest, 'Archive SHA-256 does not match the checksum file.');
-  archive = { path: basename(archivePath), size: bytes.byteLength, sha256: digest, checksum: 'verified' };
+  const entryNames = execFileSync('unzip', ['-Z', '-1', archivePath], { encoding: 'utf8' }).split(/\\r?\\n/).filter(Boolean);
+  const listing = execFileSync('zipinfo', ['-l', archivePath], { encoding: 'utf8' });
+  const symlinkNames = new Set(listing.split(/\\r?\\n/).filter(line => /^\\s*l[rwxst-]{9}\\s/.test(line)).map(line => line.trim().split(/\\s+/).at(-1)));
+  const archiveEntries = entryNames.map(path => ({ path, type: symlinkNames.has(path) ? 'symlink' : 'file' }));
+  const archiveCheck = inspectArchiveEntries(archiveEntries, files.map(file => file.path));
+  assert.equal(archiveCheck.status, 'passed', 'Archive entry validation failed: ' + archiveCheck.detail);
+  for (const file of files) {
+    const archived = execFileSync('unzip', ['-p', archivePath, file.path], { encoding: 'buffer', maxBuffer: Math.max(1024 * 1024, file.size + 1024) });
+    assert.equal(archived.byteLength, file.size, 'Archive file size mismatch: ' + file.path);
+    assert.equal(createHash('sha256').update(archived).digest('hex'), file.sha256, 'Archive file content mismatch: ' + file.path);
+  }
+  archive = { path: basename(archivePath), size: bytes.byteLength, sha256: digest, checksum: 'verified', entries: archiveEntries.length, sourceFilesVerified: files.length };
 }
 
 const evidence = {

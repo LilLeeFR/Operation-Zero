@@ -114,6 +114,51 @@ export function inspectArtifactManifest(manifest, requiredPaths = []) {
   return { status: valid ? 'passed' : 'attention', files: manifest.files.length, missing, unsafe, duplicates, detail: valid ? 'Manifest paths, SHA-256 digests and required files are valid.' : 'Manifest validation found unsafe entries, duplicates or missing required files.' };
 }
 
+
+export function inspectSourceManifest(manifest, expectedCommit, requiredPaths = []) {
+  const expected = normalizeSourceSha(expectedCommit);
+  const actual = normalizeSourceSha(manifest?.sourceCommit);
+  const files = inspectArtifactManifest(manifest, requiredPaths);
+  const match = Boolean(expected && actual && expected === actual);
+  const valid = Boolean(expected && actual && match && files.status === 'passed' && manifest.schemaVersion === 1);
+  return {
+    status: valid ? 'passed' : 'attention',
+    expectedCommit: expected,
+    sourceCommit: actual,
+    files,
+    detail: !expected ? 'Expected source commit is not a full Git SHA.' :
+      !actual ? 'Source manifest does not contain a valid full Git SHA.' :
+      !match ? 'Source manifest commit does not match the checked-out source.' :
+      files.status !== 'passed' ? files.detail : 'Source manifest commit and file inventory are valid.',
+  };
+}
+
+export function inspectArchiveEntries(entries, requiredPaths = []) {
+  if (!Array.isArray(entries) || entries.length === 0) {
+    return { status: 'attention', entries: 0, missing: [...requiredPaths], unsafe: [], duplicates: [], symlinks: [], detail: 'Archive entry listing is missing or empty.' };
+  }
+  const names = new Set();
+  const unsafe = [];
+  const duplicates = [];
+  const symlinks = [];
+  for (const entry of entries) {
+    const raw = typeof entry === 'string' ? entry : entry?.path;
+    const type = typeof entry === 'object' ? entry?.type : 'file';
+    const path = typeof raw === 'string' ? raw.replace(/\\/$/, '') : '';
+    if (!path || !safeArtifactPath(path)) unsafe.push(path || '(missing path)');
+    if (path && names.has(path)) duplicates.push(path);
+    if (path) names.add(path);
+    if (type === 'symlink') symlinks.push(path || '(missing path)');
+  }
+  const missing = requiredPaths.filter(path => !names.has(path));
+  const valid = unsafe.length === 0 && duplicates.length === 0 && symlinks.length === 0 && missing.length === 0;
+  return {
+    status: valid ? 'passed' : 'attention',
+    entries: entries.length, missing, unsafe, duplicates, symlinks,
+    detail: valid ? 'Archive entries are safe, unique and contain every required source file.' : 'Archive contains unsafe, duplicate, missing or symbolic-link entries.',
+  };
+}
+
 export function inspectChecksumRecord(record, expectedFilename) {
   if (typeof record !== 'string') return { status: 'attention', digest: null, filename: null, detail: 'Checksum record is not text.' };
   const match = record.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
