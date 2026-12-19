@@ -53,7 +53,7 @@ test('profile and Zombies career show explicit empty states rather than blank se
   const career = menu.slice(careerStart, menu.indexOf('function escapeReplayText', careerStart));
   assert.match(profile, /All progression rewards have been earned/);
   assert.match(profile, /No weapons unlocked/);
-  assert.match(profile, /No milestone achievements yet/);
+  assert.match(profile, /NO ACHIEVEMENTS ARE DEFINED IN THIS PROFILE VERSION/);
   assert.match(career, /NO COMPLETED ZOMBIES RUNS YET/);
   assert.match(career, /NO ANNEX CAMPAIGN COSMETICS UNLOCKED YET/);
 });
