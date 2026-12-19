@@ -2,9 +2,9 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 132 is the latest implemented source stage; Stage 133 is next. Its automated verification passed 578/578 tests in run 50545806849; browser QA for the latest source revision is still running. Stage 23 release preparation exists, but final release sign-off remains blocked by external gates.
-- Latest automated verification: GitHub Actions run [50544909126](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909126) passed Node.js 20 syntax validation and 570/570 automated tests.
-- Latest browser QA: run [50544909175](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909175) passed 31 checks against local source and 31 checks against the live Cloudflare Worker.
+- Development checkpoint: Stage 132 is the latest implemented source stage; Stage 133 is next. Its automated verification passed 578/578 tests in run 50545897928; browser QA run 50545979325 passed 32 local-source checks and 31 live Worker checks. Stage 23 release preparation exists, but final release sign-off remains blocked by external gates.
+- Latest automated verification: GitHub Actions run [50545897928](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50545897928) passed Node.js 20 syntax validation and 578/578 automated tests.
+- Latest browser QA: run [50545979325](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50545979325) passed 32 checks against local source and 31 checks against the live Cloudflare Worker.
 - Cloudflare currently routes 100% traffic to Worker version 655, restored as the last browser-verified version after a later production QA startup error. Stages 123–132 have not been deployed. Deployment metadata does not expose the source Git SHA, so exact source-to-production provenance remains unverified.
 - No public GitHub Release has been created by this work.
 
