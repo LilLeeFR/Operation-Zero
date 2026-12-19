@@ -1,10 +1,11 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–56 have committed game implementations recorded in `checkpoint.js`. Stage 56 adds persistent accessibility settings and live application across the menu, cinematic subtitle area, first-person look controls and audio routing.
+- Development stages 1–57 have committed game implementations recorded in `checkpoint.js`. Stage 56 added persistent accessibility settings; Stage 57 adds semantic, live-updating HUD progress and explicit textual team/score identity.
 - Added standard/protanopia/deuteranopia/tritanopia 3D-view filters, high-contrast interface/focus styling, scalable interface and subtitle text, subtitle background/contrast, reduced interface motion and reduced mouse/controller look sensitivity.
 - Added independent master, effects, environment ambience, music and dialogue channels. The music/dialogue routing controls are available, but this build has no authored music tracks or voiced dialogue content.
 - The current game has no camera-shake effect; the reduced-shake setting disables explicitly marked interface shake effects if present.
 - Stage 56 verification: GitHub Actions run [50516908714](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50516908714), Node.js 20 syntax validation and 239/239 automated tests passed.
-- Stage 57 is next: color-independent HUD and accessible interaction coverage across modes, training, results, replay and Zombies.
+- Stage 57 verification: GitHub Actions run [50517239259](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517239259), Node.js 20 syntax validation and 244/244 automated tests passed.
+- Stage 58 is next: accessible modal navigation and focus management across pause, confirmation, results, campaign archive, operation board, replay and settings.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Color-vision filters are approximations and have not been validated with users. Full WCAG/screen-reader, keyboard-only, physical controller, mobile/tablet and representative-device QA remain outstanding.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
