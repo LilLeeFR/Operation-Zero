@@ -1020,6 +1020,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           formationsCleared: zombieAnnexFormations.formationsCleared,
         });
         zombieWaves.config.spawnInterval = ZOMBIE_WAVE_CONFIG.spawnInterval * adaptive.spawnIntervalMultiplier;
+        zombieWaves.config.baseAliveLimit = ZOMBIE_WAVE_CONFIG.baseAliveLimit + adaptive.aliveLimitBonus;
         zombieWaves.config.maxAlive = ZOMBIE_WAVE_CONFIG.maxAlive + adaptive.aliveLimitBonus;
         zombieWaves.pending += adaptive.extraHostiles;
         if (adaptive.challenge) combatFeed.announce('ADAPTIVE ANNEX CHALLENGE', adaptive.challenge.title + ' · ELIMINATE ' + adaptive.challenge.target + ' ANNEX HOSTILES · +' + adaptive.challenge.reward + ' POINTS', 'warning', 4);
