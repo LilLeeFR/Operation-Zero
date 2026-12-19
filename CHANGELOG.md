@@ -1,7 +1,7 @@
 ## 2.1.0 — Stage 22 verification infrastructure
 - Added Node.js 20 syntax and core-integrity test commands.
 - Added automated checks for save recovery/migration, graphics settings, XP progression, map catalog structure, source manifest, HTML IDs and relative imports.
-- Added GitHub Actions verification workflow. No run result is claimed until GitHub records an execution.
+- Added GitHub Actions verification workflow; Node.js 20 syntax and all 14 core-integrity tests passed in run 50420210238.
 - Updated in-game version/stage prompts and corrected the unavailable operator customization notice.
 
 ## 2.1.0 — Stage 21 Performance
