@@ -87,8 +87,8 @@ test('live range builds the control panel, applies its visual state and records 
   assert.match(range, /visual\.effectMaterial\.emissiveIntensity = result\.active \? 1\.6 : 0\.08/);
   assert.match(range, /for \(const effect of visual\.effectLights\)/);
   assert.match(range, /effect\.light\.color\.setHex\(result\.active \? result\.color : 0x657276\)/);
-  const resetBlock = range.match(/function resetMapControl\(\)[\\s\\S]*?\n  }/)?.[0] || '';
-  const interactionBlock = range.match(/function interactMapControl\(id\)[\\s\\S]*?\n  }/)?.[0] || '';
+  const resetBlock = range.match(/function resetMapControl\(\)[\s\S]*?\n  }/)?.[0] || '';
+  const interactionBlock = range.match(/function interactMapControl\(id\)[\s\S]*?\n  }/)?.[0] || '';
   assert.doesNotMatch(resetBlock, /environmentLamp/);
   assert.doesNotMatch(interactionBlock, /environmentLamp/);
   assert.match(range, /function resetMapControl\(\)/);
