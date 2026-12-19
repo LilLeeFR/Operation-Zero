@@ -21,6 +21,7 @@ import { createWeaponViewModel } from './weapon-viewmodel.js';
 import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './replay-system.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
+import { EnvironmentalDamageSystem } from './environment-destruction.js';
 import { getGraphicsSettings } from './settings-system.js';
 
 const $ = id => document.getElementById(id);
@@ -118,6 +119,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const mapOwnedMaterials = [];
   const trainingStations = new Map();
   let trainingSystem = null;
+  let environmentDamageSystem = new EnvironmentalDamageSystem();
+  const destructibleProps = new Map();
+  const environmentalDebris = [];
   let trainingHudClock = 0;
   let trainingCompletionShown = false;
   const zombieDoorMeshes = new Map();
@@ -180,6 +184,73 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const movementBeacon = new THREE.Mesh(new THREE.TorusGeometry(2.1, .09, 10, 48), targetMaterial); movementBeacon.rotation.x = -Math.PI / 2; movementBeacon.position.set(-4, .12, -10); addMapObject(movementBeacon);
     const objectiveZone = new THREE.Mesh(new THREE.TorusGeometry(3.2, .12, 10, 48), objectiveMaterial); objectiveZone.rotation.x = -Math.PI / 2; objectiveZone.position.set(10, .12, 10); addMapObject(objectiveZone);
     const objectiveLight = new THREE.PointLight(0xe4bd65, 1.4, 10, 2); objectiveLight.position.set(10, 1.4, 10); addMapObject(objectiveLight);
+  }
+
+  function clearEnvironmentalDestruction() {
+    for (const prop of destructibleProps.values()) { scene.remove(prop.mesh); prop.mesh.geometry.dispose(); prop.material.dispose(); const index = world.colliders.indexOf(prop.collider); if (index >= 0) world.colliders.splice(index, 1); }
+    destructibleProps.clear(); environmentDamageSystem = new EnvironmentalDamageSystem();
+    for (const debris of environmentalDebris) { scene.remove(debris.mesh); debris.mesh.geometry.dispose(); debris.mesh.material.dispose(); }
+    environmentalDebris.length = 0;
+  }
+
+  function createDestructibleProps() {
+    clearEnvironmentalDestruction();
+    if (activeMode === 'training') return;
+    const offset = (activeMap.id.length % 3) - 1;
+    const definitions = [
+      { id: 'supply-crate', type: 'crate', position: [-6 + offset, .72, -8], size: [1.35, 1.35, 1.35], color: 0x66704b },
+      { id: 'glass-screen', type: 'glass', position: [7 - offset, 1.45, -10], size: [2.6, 2.45, .14], color: 0x6db8c6 },
+      { id: 'ceiling-fixture', type: 'light', position: [12 + offset, 2.8, 5], size: [.8, .32, .8], color: 0x9aab9f },
+      { id: 'field-barrier', type: 'barrier', position: [-14 - offset, .78, 8], size: [3.4, 1.55, .72], color: 0x777d73 },
+    ];
+    for (const definition of definitions) {
+      const material = new THREE.MeshStandardMaterial({ color: definition.color, roughness: definition.type === 'glass' ? .18 : .76, metalness: definition.type === 'light' ? .62 : .18, transparent: definition.type === 'glass', opacity: definition.type === 'glass' ? .62 : 1 });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...definition.size), material); mesh.position.set(...definition.position); mesh.castShadow = true; mesh.receiveShadow = true; mesh.userData.destructibleId = definition.id; scene.add(mesh);
+      world.addStaticMesh(mesh);
+      const collider = world.colliders[world.colliders.length - 1];
+      environmentDamageSystem.register(definition.id, definition.type);
+      destructibleProps.set(definition.id, { ...definition, mesh, material, collider, originalColor: material.color.clone() });
+    }
+  }
+
+  function spawnEnvironmentalDebris(prop, count) {
+    for (let i = 0; i < count; i++) {
+      if (environmentalDebris.length >= 40) { const old = environmentalDebris.shift(); scene.remove(old.mesh); old.mesh.geometry.dispose(); old.mesh.material.dispose(); }
+      const size = .09 + (i % 4) * .035;
+      const material = new THREE.MeshStandardMaterial({ color: prop.material.color, roughness: .8, metalness: .15 });
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), material); mesh.position.copy(prop.mesh.position); scene.add(mesh);
+      const velocity = new THREE.Vector3(Math.sin(i * 7.1) * (1.2 + i % 3), 1.5 + (i % 5) * .35, Math.cos(i * 4.7) * (1.1 + i % 4));
+      environmentalDebris.push({ mesh, velocity, life: 1.8 + (i % 4) * .2 });
+    }
+  }
+
+  function damageEnvironmentalProp(id, shot, distance) {
+    const prop = destructibleProps.get(id); if (!prop) return false;
+    if (shot.id === 'closeout-blade' && distance > 3.5) return true;
+    const damage = ({ 'ion-sidearm': 34, 'vanguard-burst': 31, 'vector-pulse': 24, 'breaker-shot': 48, 'longwatch-dmr': 56, 'sentinel-rail': 70, 'closeout-blade': 55 })[shot.id] || 28;
+    const result = environmentDamageSystem.applyDamage(id, damage); if (!result.applied) return true;
+    const state = result.state;
+    if (result.destroyed) {
+      prop.mesh.visible = false; const index = world.colliders.indexOf(prop.collider); if (index >= 0) world.colliders.splice(index, 1);
+      if (aiSystem) aiSystem.navigation = new AINavigationGrid(world.colliders);
+      const debrisCount = ({ crate: 9, glass: 14, light: 7, barrier: 12 })[prop.type] || 8; spawnEnvironmentalDebris(prop, debrisCount);
+      audioSystem.play(prop.type === 'glass' ? 'glass-break' : prop.type === 'light' ? 'metal-break' : 'prop-break', { intensity: .9 });
+      replayRecorder.event('environment-destroyed', { id, type: prop.type });
+      combatFeed.announce('ENVIRONMENTAL PROP DESTROYED', prop.type.toUpperCase().replaceAll('-', ' '), 'info', 2.5);
+    } else {
+      const tint = state.damageStage === 2 ? 0x4c3530 : state.damageStage === 1 ? 0x77624a : 0x9a9a8a;
+      prop.material.color.copy(prop.originalColor).lerp(new THREE.Color(tint), state.damageStage * .22);
+      if (prop.type === 'glass') prop.material.opacity = Math.max(.12, .62 - state.damageStage * .16);
+      audioSystem.play('prop-damaged', { intensity: .45 });
+    }
+    return true;
+  }
+
+  function updateEnvironmentalDebris(dt) {
+    for (let i = environmentalDebris.length - 1; i >= 0; i--) {
+      const debris = environmentalDebris[i]; debris.life -= dt; debris.velocity.y -= 7.5 * dt; debris.mesh.position.addScaledVector(debris.velocity, dt); debris.mesh.rotation.x += dt * 3; debris.mesh.rotation.z += dt * 2.4;
+      if (debris.life <= 0) { scene.remove(debris.mesh); debris.mesh.geometry.dispose(); debris.mesh.material.dispose(); environmentalDebris.splice(i, 1); }
+    }
   }
 
   function clearWeatherVisuals() {
@@ -2078,7 +2149,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     scene.updateMatrixWorld(true);
     const intersections = raycaster.intersectObjects(scene.children, true);
     const hit = intersections[0];
-    replayRecorder.event('shot', { weaponId: shot.id, targetId: hit?.object?.userData?.enemyId || '', hit: Boolean(hit?.object?.userData?.enemyId) });
+    const destructibleId = hit?.object?.userData?.destructibleId || '';
+    replayRecorder.event('shot', { weaponId: shot.id, targetId: hit?.object?.userData?.enemyId || destructibleId, hit: Boolean(hit?.object?.userData?.enemyId || destructibleId), targetType: destructibleId ? 'environment' : 'actor' });
+    if (destructibleId) { damageEnvironmentalProp(destructibleId, shot, hit.distance); return; }
     if (!hit?.object.userData.enemyId) return;
     if (activeMode === 'zombies') {
       const zombie = zombies.get(hit.object.userData.enemyId);
@@ -2816,6 +2889,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (playerAlive && (effectivePressed.lethal || keyboardLethal)) useLethalEquipment();
     if (activeMode === 'training') updateTrainingFacility(dt, gameplayInput);
     updateWeatherVisuals(dt);
+    updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode === 'zombies' && (keyboardInteract || controllerInteracting)) interactZombieProgression(nearestZombieInteraction);
     if (playerAlive && activeMode === 'training' && (keyboardInteract || controllerInteracting) && nearestTrainingStation) startTrainingLesson(nearestTrainingStation.id);
     keyboardInteract = false;
@@ -2873,6 +2947,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
     buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
+    createDestructibleProps();
     trainingCompletionShown = false;
     if (activeMode === 'training') {
       trainingSystem = new TrainingFacilitySystem(loadSave());
@@ -2929,7 +3004,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-hud').classList.remove('visible');
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.remove('visible');
-    $('training-hud').classList.remove('visible'); $('training-complete').classList.remove('visible'); trainingCompletionShown = false; trainingSystem = null; clearWeatherVisuals();
+    $('training-hud').classList.remove('visible'); $('training-complete').classList.remove('visible'); trainingCompletionShown = false; trainingSystem = null; clearWeatherVisuals(); clearEnvironmentalDestruction();
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
     player.stop();
