@@ -1,3 +1,11 @@
+## Stage 72 — career archive analytics and performance trends
+
+- Added a validated analytics layer derived exclusively from retained completed match history; malformed records are discarded and duplicate IDs follow the history normalization rules.
+- Added per-mode wins/losses/draws, match totals, eliminations, deaths and XP; overall win rate, K/D and average XP safely display unavailable values when denominators are zero.
+- Added the five most recent completed-match performance rows, Zombies best wave/survival/eliminations, and a count of replay links that still resolve to retained replay records.
+- Integrated the dashboard into Match History with semantic summary groups, a captioned per-mode table, recent-form list, explicit incomplete-exit exclusion and responsive horizontal table scrolling.
+- Added unit and menu/style integration tests for empty, mixed-mode, malformed, duplicate, replay-retention and trend-limited histories.
+
 ## Stage 71 — persistent match history and career archive
 
 - Added bounded, validated completed-match records for all nine modes, including map, timestamps, outcome, final score, kills, deaths, XP and optional saved replay reference.
