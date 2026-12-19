@@ -115,9 +115,6 @@ export function loadSave() {
   recoveryStatus = 'none';
   // Migrate older profile shapes without discarding existing statistics or equipment.
   data.profile ||= {};
-  const normalizedMapIntel = normalizeMapDiscoveries(data.profile.mapIntelFound);
-  if (JSON.stringify(data.profile.mapIntelFound || []) !== JSON.stringify(normalizedMapIntel)) profileFieldsChanged = true;
-  data.profile.mapIntelFound = normalizedMapIntel;
   data.unlockedWeapons = Array.isArray(data.unlockedWeapons) ? data.unlockedWeapons : [];
   data.unlockedAttachments = Array.isArray(data.unlockedAttachments) ? data.unlockedAttachments : [];
   data.achievements = Array.isArray(data.achievements) ? data.achievements : [];
@@ -132,6 +129,9 @@ export function loadSave() {
   const replaySettingsChanged = JSON.stringify(data.replaySettings || null) !== JSON.stringify(normalizedReplaySettings);
   data.replaySettings = normalizedReplaySettings;
   let profileFieldsChanged = false;
+  const normalizedMapIntel = normalizeMapDiscoveries(data.profile.mapIntelFound);
+  if (JSON.stringify(data.profile.mapIntelFound || []) !== JSON.stringify(normalizedMapIntel)) profileFieldsChanged = true;
+  data.profile.mapIntelFound = normalizedMapIntel;
   if (!data.profile.trainingLessons || typeof data.profile.trainingLessons !== 'object' || Array.isArray(data.profile.trainingLessons)) { data.profile.trainingLessons = {}; profileFieldsChanged = true; }
   if (typeof data.profile.trainingCompleted !== 'boolean') { data.profile.trainingCompleted = false; profileFieldsChanged = true; }
   data.profile.zombieModifierStats = data.profile.zombieModifierStats && typeof data.profile.zombieModifierStats === 'object' && !Array.isArray(data.profile.zombieModifierStats) ? data.profile.zombieModifierStats : {};
