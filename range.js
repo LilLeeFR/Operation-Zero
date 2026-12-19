@@ -219,8 +219,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (weather.fog > 0) { if (!weatherFog) weatherFog = new THREE.FogExp2(0x8999a1, weather.fog); weatherFog.density = weather.fog; scene.fog = weatherFog; } else scene.fog = weatherBaseFog;
     for (const baseline of weatherMaterialBaselines.values()) { baseline.material.roughness = Math.max(.08, baseline.roughness - weather.wetness * .55); baseline.material.metalness = Math.min(1, baseline.metalness + weather.wetness * .18); }
     weatherAudioClock += dt;
-    if (rain && weatherAudioClock >= 4.5) { audioSystem.play('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); weatherAudioClock = 0; }
-    else if (weather.type === 'clouds' || weather.type === 'fog' || snow) { if (weatherAudioClock >= 8) { audioSystem.play('wind-ambience', { intensity: .12 + weather.intensity * .08 }); weatherAudioClock = 0; } }
+    if (weather.enabled && weather.intensity > 0 && rain && weatherAudioClock >= 4.5) { audioSystem.play('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); weatherAudioClock = 0; }
+    else if (weather.enabled && weather.intensity > 0 && (weather.type === 'clouds' || weather.type === 'fog' || snow)) { if (weatherAudioClock >= 8) { audioSystem.play('wind-ambience', { intensity: .12 + weather.intensity * .08 }); weatherAudioClock = 0; } }
     if (weather.lightning) { sun.intensity = 4.2; audioSystem.play('thunder-roll', { intensity: .9 }); }
   }
 
