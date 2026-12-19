@@ -48,3 +48,12 @@ test('Zombies Career displays Annex campaign milestone rewards and the cosmetic 
   assert.match(menu, /COSMETIC ONLY/);
   assert.match(menu, /zombieAnnexCampaignCosmetics/);
 });
+
+test('save migration initializes and validates persistent Annex campaign collections', async () => {
+  const fs = await import('node:fs');
+  const saves = fs.readFileSync(new URL('../saves.js', import.meta.url), 'utf8');
+  assert.match(saves, /zombieAnnexCampaignCosmetics: \[\]/);
+  assert.match(saves, /zombieCareerTotals: \{\}/);
+  assert.match(saves, /data\.profile\.zombieAnnexCampaignCosmetics/);
+  assert.match(saves, /data\.zombieCareerMilestones/);
+});
