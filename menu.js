@@ -1090,14 +1090,6 @@ function select(i) {
   if (label === 'OPERATORS') bindOperators();
   if (label === 'WEAPONS') { bindLoadoutEditor(); bindGunsmith(); }
   const mapSelect = $('map-select');
-  const mapDescription = $('map-selection-description');
-  const updateMapDescription = () => {
-    const selected = MAP_SELECT_OPTIONS.find(item => item.id === mapSelect?.value);
-    if (mapDescription) mapDescription.textContent = selected ? selected.name + ' · ' + selected.type + ' · AVAILABLE FOR THE SELECTED COMBAT MODE' : 'MAP INFORMATION UNAVAILABLE';
-  };
-  mapSelect?.addEventListener('change', updateMapDescription);
-  updateMapDescription();
-  const mapSelect = $('map-select');
   if (mapSelect) {
     const updateMapDescription = () => {
       const selected = MAP_SELECT_OPTIONS.find(item => item.id === mapSelect.value) || MAP_SELECT_OPTIONS[0];
