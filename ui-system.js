@@ -11,7 +11,7 @@ export class CombatFeed {
     this.maxAnnouncementQueue = 4;
   }
 
-  push(title, detail = '', tone = 'neutral', duration = 4.2)
+  push(title, detail = '', tone = 'neutral', duration = 4.2) {
     if (!this.feed || !title) return;
     const item = document.createElement('div');
     item.className = 'combat-feed-entry';
