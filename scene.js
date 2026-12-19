@@ -38,6 +38,39 @@ export function createMenuScene(container) {
   let activeScene = menuScene;
   let activeCamera = menuCamera;
   let activeUpdate = null;
+  const metricCapacity = 180;
+  const frameSamples = [];
+  const updateSamples = [];
+  const renderSamples = [];
+  let metricCursor = 0;
+  let metricCount = 0;
+  const metrics = { calls: 0, triangles: 0, geometries: 0, textures: 0 };
+  function recordSample(target, value) {
+    target[metricCursor] = Number.isFinite(value) ? value : 0;
+  }
+  function getPerformanceSnapshot() {
+    const summarize = values => {
+      const samples = values.slice(0, metricCount).sort((a, b) => a - b);
+      if (!samples.length) return { average: 0, p95: 0, maximum: 0 };
+      const total = samples.reduce((sum, value) => sum + value, 0);
+      return {
+        average: total / samples.length,
+        p95: samples[Math.min(samples.length - 1, Math.ceil(samples.length * 0.95) - 1)],
+        maximum: samples[samples.length - 1],
+      };
+    };
+    return {
+      sampleCount: metricCount,
+      frameMs: summarize(frameSamples),
+      updateMs: summarize(updateSamples),
+      renderSubmissionMs: summarize(renderSamples),
+      drawCalls: metrics.calls,
+      triangles: metrics.triangles,
+      geometries: metrics.geometries,
+      textures: metrics.textures,
+      gpuTimerQueries: false,
+    };
+  }
   function resize() {
     renderer.setSize(innerWidth, innerHeight);
     menuCamera.aspect = innerWidth / innerHeight;
@@ -54,8 +87,12 @@ export function createMenuScene(container) {
   renderer.setAnimationLoop(time => {
     timer.update(time);
     const dt = Math.min(timer.getDelta(), 0.1);
+    const frameStart = performance.now();
+    let updateDuration = 0;
     if (activeUpdate) {
+      const updateStart = performance.now();
       activeUpdate(dt);
+      updateDuration = performance.now() - updateStart;
     } else {
       const elapsed = timer.getElapsed();
       const array = emberGeometry.attributes.position.array;
@@ -68,11 +105,23 @@ export function createMenuScene(container) {
       menuCamera.lookAt(0, 2, 0);
       grid.position.z = (elapsed * 2) % 2;
     }
+    const renderStart = performance.now();
     renderer.render(activeScene, activeCamera);
+    const renderDuration = performance.now() - renderStart;
+    recordSample(frameSamples, performance.now() - frameStart);
+    recordSample(updateSamples, updateDuration);
+    recordSample(renderSamples, renderDuration);
+    metrics.calls = renderer.info.render.calls;
+    metrics.triangles = renderer.info.render.triangles;
+    metrics.geometries = renderer.info.memory.geometries;
+    metrics.textures = renderer.info.memory.textures;
+    metricCursor = (metricCursor + 1) % metricCapacity;
+    metricCount = Math.min(metricCapacity, metricCount + 1);
   });
 
   return {
     renderer,
+    getPerformanceSnapshot,
     setGraphicsQuality(quality) {
       const presets = { low: { pixelRatio: 1, shadows: false }, balanced: { pixelRatio: 1.35, shadows: true }, high: { pixelRatio: 1.75, shadows: true } };
       const preset = presets[quality] || presets.high;
