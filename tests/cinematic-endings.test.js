@@ -21,6 +21,8 @@ test('cinematic uses the final eight seconds of actual saved replay samples', ()
 
 test('cinematic camera performs a smooth recorded-actor orbit and preserves character animation', () => {
   assert.match(range, /cameraMode === 'cinematic'/);
+  assert.match(range, /cinematicCameraDistance: cinematicCamera\.distance/);
+  assert.match(range, /record\.mode === 'zombies' \? \{ distance: 8\.2/);
   assert.match(range, /const progress = Math\.max\(0, Math\.min\(1,/);
   assert.match(range, /const orbit = target\.yaw \+ \(progress - \.5\) \* 1\.8/);
   assert.match(range, /camera\.lookAt\(target\.x, target\.y \+ 1\.15, target\.z\)/);
@@ -57,7 +59,10 @@ test('cinematic audio transitions and menu exit clean up replay-only resources',
 });
 
 test('standard modes and Zombies provide distinct cinematic titles and fallback without replay samples', () => {
-  assert.match(range, /draw \? 'MATCH DRAW' : won \? 'VICTORY' : 'MATCH COMPLETE'/);
+  assert.match(range, /const cinematicTitle = draw \? 'MATCH DRAW' :/);
+  assert.match(range, /'team-deathmatch': won \? 'TEAM VICTORY' : 'TEAM DEFEAT'/);
+  assert.match(range, /domination: won \? 'SECTOR SECURED' : 'SECTOR LOST'/);
+  assert.match(range, /'search-destroy': won \? 'OPERATION COMPLETE' : 'OPERATION FAILED'/);
   assert.match(range, /startMatchEndCinematic\(replay, 'CONTAINMENT LOST'/);
   assert.match(range, /if \(!record \|\| !record\.samples\.length\) return false/);
 });
