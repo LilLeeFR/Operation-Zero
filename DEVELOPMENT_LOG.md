@@ -1,5 +1,13 @@
 ## Stage 69 — accessible save recovery and replay storage
 
+- Save status distinguishes successful writes, valid existing saves, unavailable browser storage and failed writes; recovery status remains visible through a polite live status region.
+- Preserved original save export reports a download request or failure, without claiming the browser completed a download. Reset describes the full destructive scope and clears stale backup/recovery copies only after the new profile is successfully saved.
+- Replay storage uses UTF-8 byte accounting and consistent KiB budgets across normalization, storage reporting, cleanup preview and match storage. The library labels storage usage as estimated.
+- Replay cleanup requires a consequence-labelled confirmation and restores focus on cancel/complete. Pin/unpin previews possible cleanup instead of silently deleting other recordings. Single replay deletion and clear-all retain explicit confirmation.
+- GitHub Actions run `50523042267` passed Node.js 20 syntax validation and 365/365 tests.
+
+## Stage 69 — accessible save recovery and replay storage
+
 - Added truthful save persistence status for successful writes, unavailable storage, failed writes and invalid data; loading with unavailable storage now resets stale success status.
 - Save recovery status exposes the current recovery/persistence state. Export reports a request or failure and does not claim the browser completed the download.
 - Replay storage estimates and pinned counts are explicitly labelled. Pinning, retention, storage budget and cleanup preview actions announce their effects.
