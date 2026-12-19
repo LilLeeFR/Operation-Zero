@@ -322,10 +322,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapControlSystem.reset();
     for (const visual of mapControlObjects.values()) {
       visual.lever.rotation.z = 0;
-      visual.statusMaterial.color.setHex(0xd18b42);
-      visual.statusMaterial.emissive.setHex(0x6a3c12);
+      visual.statusMaterial.color.setHex(mapControlSystem.control.color);
+      visual.statusMaterial.emissive.setHex(mapControlSystem.control.color).multiplyScalar(0.25);
       visual.statusMaterial.emissiveIntensity = 0.55;
-      visual.light.color.setHex(0xd18b42);
+      visual.light.color.setHex(mapControlSystem.control.color);
       visual.light.intensity = 0.25;
     }
     environmentLamp.color.setHex(0xffbd78);
@@ -354,8 +354,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         effect.light.color.setHex(result.active ? result.color : 0x657276);
         effect.light.intensity = result.active ? 1.25 : 0.12;
       }
-      environmentLamp.color.setHex(result.active ? 0xffd19a : 0x657276);
-      environmentLamp.emissive.setHex(result.active ? 0xff8736 : 0x162326);
+      environmentLamp.color.setHex(result.active ? result.color : 0x657276);
+      environmentLamp.emissive.setHex(result.active ? result.color : 0x162326);
       environmentLamp.emissiveIntensity = result.active ? 2.1 : 0.18;
     }
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
