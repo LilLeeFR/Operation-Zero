@@ -88,3 +88,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - Invalid delta and occupancy option values no longer cause movement or unintended blocking; only explicit boolean blocked=true pauses a moving lift.
 - Both authored map lifts reset correctly from mid-travel, upper, blocked and replay-restored states, returning to the lower landing and restoring navigation clearance.
 - GitHub Actions [50540334643](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540334643) passed 550/550 tests.
+
+## Stage 100 — connector lifecycle integration
+
+- A shared cleanup path now resets the sequencer and coordinator for map rebuild, match reset and AI actor removal.
+- Map/match reset returns the physical lift to its lower landing and synchronizes the collider. Actor removal releases the missing AI's traversal state without forcibly moving a potentially occupied lift.
+- GitHub Actions [50540484685](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540484685) passed 550/550 tests.
