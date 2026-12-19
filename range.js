@@ -256,7 +256,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ring.rotation.x = Math.PI / 2; ring.position.set(station.position.x, .48, station.position.z); addMapObject(ring);
       zombieStationObjects.push({ id: station.id, base, ring });
     }
-    for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2);
+    for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     activeMap.name = 'QUARANTINE YARD';
     scene.background.setHex(0x111a1a);
     scene.fog = new THREE.FogExp2(0x111a1a, 0.018);
