@@ -119,3 +119,7 @@ The objective engine now validates custom map zones, bounds timers and tag stora
 
 
 Latest Stage 153–162 automated verification: **607/607 tests passed** (GitHub Actions run 50550019444). Browser QA remains queued; no production deployment has been made for this batch.
+
+
+### Objective runtime integrity — Stages 163–172
+Objective input validation now safely handles hostile numeric values and malformed agents; built-in and custom zone definitions are immutable; event payloads are immutable; listener failures are isolated and counted; reason strings are bounded; and post-finish objective updates are blocked. Kill Confirmed tag events now have deterministic confirmation-before-score ordering. Final verification of the latest expanded test suite is pending.

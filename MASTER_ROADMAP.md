@@ -363,3 +363,17 @@ Stage 143 hardens Kill Confirmed tag validation, objective score awards and part
 - Stage 161: announce the final objective result and score in the live HUD.
 - Stage 162: expose immutable completed-result records and add focused regression coverage.
 - Cloudflare production deployment was intentionally not changed.
+
+
+## Stages 163–172 — objective runtime integrity and event safety
+- Stage 163: reject throwing/non-finite numeric coercions for elimination-tag coordinates and score awards.
+- Stage 164: safely filter malformed agent records and throwing accessors without interrupting the simulation.
+- Stage 165: make objective updates tolerate null state and malformed agent collections.
+- Stage 166: deeply freeze built-in objective definitions and their zone geometry.
+- Stage 167: deeply freeze custom zone overrides and return defensive copies from active-zone access.
+- Stage 168: freeze event payloads and nested score records before exposing them to listeners.
+- Stage 169: isolate event-listener exceptions, count failures and preserve the last bounded diagnostic message.
+- Stage 170: bound score-reason strings and avoid coercing arbitrary objects.
+- Stage 171: stop additional domination mutations and Hardpoint rotation once a score-limit finish occurs.
+- Stage 172: emit Kill Confirmed confirmation before score/final-match events and add edge-case regression coverage.
+- No Cloudflare production deployment was performed.

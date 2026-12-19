@@ -1,12 +1,12 @@
 # Operation Zero — Current project checkpoint
 
-- Latest implemented development stage: **Stage 162 — immutable objective match result records**.
-- Stages 153–162 hardened existing objective-mode gameplay: validated map zone overrides; bounded match and Hardpoint timers; capped uncollected Kill Confirmed tags; ended matches immediately at the score limit; rejected post-match scoring/tag drops; kept match time and Hardpoint rotation progressing through invalid player-position frames; emitted one authoritative completion event; presented the final score/result in the live HUD; and exposed immutable result records.
-- Regression coverage: `tests/objective-mode-integrity.test.js`.
-- GitHub Actions verification [50550019444](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550019444) passed syntax validation and **607/607 automated tests**. Browser QA run [50550019415](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550019415) is queued behind an older in-progress browser job; its result is not yet claimed. The objective simulation uses renderer-independent vectors so its tests run in the project's Node environment.
-- Cloudflare production was not deployed or modified by Stages 153–162.
+- Latest implemented development stage: **Stage 172 — objective event and state integrity**.
+- Stages 163–172 hardened the existing objective engine: safe numeric coercion for score/tag/zone inputs; guarded agent records and property accessors; safe null update states; deeply immutable built-in and custom zone definitions; defensive active-zone copies; immutable event payloads; callback-error isolation and diagnostics; bounded event reason text; no additional zone mutations or Hardpoint rotation after match completion; and correct Kill Confirmed tag-confirmation event ordering.
+- Focused regression coverage is in `tests/objective-mode-integrity.test.js`.
+- Verification of the final Stage 172 commit is running in GitHub Actions. An earlier commit in this batch passed 618/618 tests; one subsequent boundary test was corrected because its expected zone count contradicted the intended 16-zone fallback. Do not claim final batch verification until the latest workflow completes.
+- Cloudflare production was not deployed or modified by Stages 163–172.
 - Open release gates remain: physical GPU testing, Xbox/controller vibration testing, screen-reader review, representative-device performance and Cloudflare source-to-deployment provenance.
-- Next development checkpoint: **Stage 163 — objective-mode regression follow-through**.
+- Next development checkpoint: **Stage 173 — objective-mode regression follow-through**.
 - Final/public release remains incomplete.
 
 ---

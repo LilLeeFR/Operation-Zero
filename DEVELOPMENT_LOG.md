@@ -984,3 +984,15 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - GitHub Actions run 50550019444 passed syntax validation and 607/607 automated tests (zero failures).
 - Browser QA run 50550019415 remains queued behind an older in-progress browser job; no browser pass is claimed.
 - The test-only Three.js import failure was resolved by removing the renderer dependency from the objective-mode simulation vectors. The final timer/result boundary test was corrected and included in the passing 607-test run.
+
+
+## 2026-12-19 — Stages 163–172 objective runtime integrity
+- Added guarded numeric normalization for elimination tags, scores, durations and zone limits, including Symbols and throwing property accessors.
+- Hardened agent filtering against malformed records and getter exceptions.
+- Made objective update accept null state without throwing.
+- Deep-froze built-in and custom objective definitions; active-zone access now returns a defensive copy.
+- Routed objective events through immutable payload dispatch; callback failures no longer escape into the gameplay loop and are counted in snapshots.
+- Bounded event reason strings; prevented post-finish zone updates and Hardpoint rotations.
+- Corrected Kill Confirmed event order so tag confirmation precedes score and match-completion events.
+- Added focused tests in `tests/objective-mode-integrity.test.js`.
+- No Cloudflare production deployment was performed.

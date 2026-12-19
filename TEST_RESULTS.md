@@ -168,3 +168,9 @@
 ### Final Stages 153–162 automated verification
 - GitHub Actions [50550019444](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550019444) passed syntax validation and **607/607 automated tests (0 failures)**.
 - Browser QA run [50550019415](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50550019415) is queued; the preceding browser job has not yet completed. No browser QA pass is claimed for this batch.
+
+
+## Stages 163–172 — objective integrity regression coverage
+- Added coverage for Symbol/throwing numeric coercion, malformed agents, null state, immutable built-in/custom geometry, defensive active-zone copies, immutable event payloads, callback exception isolation, bounded event reason text, score-limit update stopping and Kill Confirmed event ordering.
+- An intermediate verification run passed 618/618 tests before three final edge-case tests were added. The first run of the expanded 621-test suite exposed one incorrect expectation in the test itself: a 17-zone array must be rejected by the default 16-zone limit. The test was corrected to assert a valid 16-zone fallback.
+- Final verification for the corrected latest commit is pending; do not report it as passed until the latest workflow completes.
