@@ -688,6 +688,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!mapLiftSystem?.lift || !mapLiftVisual || replayPlayback || !matchActive) return;
     let enemy = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId) : null;
     if (aiLiftCoordinator.agentId && !enemy) {
+      aiConnectorSequencer.reset();
       aiLiftCoordinator.reset();
       return;
     }
