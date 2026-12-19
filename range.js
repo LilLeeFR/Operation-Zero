@@ -760,7 +760,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function completeAnnexMission(result) {
     zombieProgression?.award(result.reward, 'annex-mission');
     if (result.mastery) zombieProgression?.award(result.masteryReward, 'annex-mission-mastery');
-    const suffix = result.mastery ? ' · ANNEX MASTERY +' + result.masteryReward + ' POINTS' : '';
+    const suffix = result.mastery ? ' · ANNEX MASTERY +' + result.masteryReward + ' POINTS · CONTAINMENT CREST UNLOCKED' : result.cycleComplete ? ' · ELITE ROTATION COMPLETE' : result.mission.elite ? ' · ELITE OPERATION CYCLE ' + result.cycle : '';
     $('aim-status').textContent = result.mission.name + ' COMPLETE · +' + result.reward + ' POINTS' + suffix;
     combatFeed.announce(result.mastery ? 'ANNEX MASTERY ACHIEVED' : 'ANNEX MISSION COMPLETE', result.mission.name + ' · +' + (result.reward + (result.masteryReward || 0)) + ' points', 'success', 5);
   }
@@ -1427,6 +1427,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       annexMissionsCompleted: zombieAnnexMissions.completed.size,
       annexMissionPoints: zombieAnnexMissions.totalReward,
       annexMasteryRewards: zombieAnnexMissions.masteryClaimed ? 2500 : 0,
+      annexEliteCycles: zombieAnnexMissions.cyclesCompleted,
+      annexElitePoints: zombieAnnexMissions.elitePoints,
+      annexMasteryCosmetics: zombieAnnexMissions.masteryClaimed ? 1 : 0,
       bossRecoveryClaims: zombieSectorBossEncounter.recoveryClaimed ? 1 : 0,
       bossRecoveryPoints: zombieSectorBossEncounter.recoveryClaimed ? 1800 : 0,
       sectorDefenseWins: runProgress?.sectorDefenseWins || 0,
