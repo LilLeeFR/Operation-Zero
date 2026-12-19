@@ -2,9 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ZombieProgressionSystem, ZOMBIE_MAP_SECRETS, recordZombieMatch } from '../zombie-progression.js';
 
-test('Quarantine Yard contains three distinct exploration caches with escalating rewards', () => {
+test('Quarantine Yard contains four distinct exploration caches with escalating rewards', () => {
   assert.equal(ZOMBIE_MAP_SECRETS.length, 4);
-  assert.equal(new Set(ZOMBIE_MAP_SECRETS.map(item => item.id)).size, 3);
+  assert.equal(new Set(ZOMBIE_MAP_SECRETS.map(item => item.id)).size, 4);
   assert.deepEqual(ZOMBIE_MAP_SECRETS.map(item => item.reward), [500, 750, 1000, 1500]);
   assert.ok(ZOMBIE_MAP_SECRETS.every(item => item.clue && Number.isFinite(item.position.x) && Number.isFinite(item.position.z)));
 });
