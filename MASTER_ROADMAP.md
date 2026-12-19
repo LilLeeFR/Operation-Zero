@@ -17,3 +17,5 @@ AI difficulty selection is now implemented in Settings (Easy/Normal/Hard), persi
 A source-integration regression test now guards all three AISystem initialization/reset paths, the Settings selector binding, and the Zombie exclusion from match difficulty modifiers.
 
 Latest verified feature checkpoint: AI difficulty selection is implemented and source-integration guarded. GitHub Actions run 50430110859 passed 51/51 tests and Node.js 20 syntax validation. This does not constitute live match balance or real-device verification.
+
+Latest CI run 50430194737 passed 51/51 tests and Node.js 20 syntax validation on ee6d0ee25fa9081be2c52dd490a3082f4ada40d2. Cloudflare reports Worker version 200 at 100% traffic, but deployment metadata has no source commit hash. Browser Rendering was rate-limited; physical GPU/controller/accessibility/device verification remains pending.

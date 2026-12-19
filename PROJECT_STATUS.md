@@ -346,3 +346,11 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Source integration regression checks cover the selector, all three AI system creation/reset paths, and the Zombie exclusion.
 - GitHub Actions run [50430110859](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50430110859) passed on commit `14df1a7adf33c7dc13fa09eee1731c7bb5a6433e`: Node.js 20 syntax validation and **51/51 automated tests**.
 - In-game Information text has been updated to reflect the new difficulty selector.
+
+
+## Latest Stage 22 checkpoint
+- GitHub Actions run [50430194737](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50430194737) passed on commit `ee6d0ee25fa9081be2c52dd490a3082f4ada40d2`: Node.js 20 syntax validation and **51/51 automated tests**.
+- The 64-file export manifest is covered by repository-existence and uniqueness regression checks.
+- AI difficulty (Easy/Normal/Hard) and HUD size (80–120%) are now persistent settings. AI difficulty applies to match AI on the next match; Zombies retain their wave-defined stats.
+- Cloudflare reports Worker version 200 at 100% traffic (created 2026-12-19 02:13:15 UTC). The API metadata does not expose the source commit hash, so exact source-to-deployment correspondence is not claimed.
+- Browser Rendering remains rate-limited until its stated retry wait elapses. Physical GPU, controller, accessibility and real-device checks remain open.

@@ -374,3 +374,5 @@ Stage 19 — UI polish.
 - Added source integration guards for the AI difficulty selector, all three AISystem creation/reset paths and Zombie exclusion. Clarified that the selector applies to all computer-controlled match agents.
 
 - AI difficulty integration test run 50430110859 passed all 51 automated tests with Node.js 20 syntax validation. Updated the in-game Information panel so it no longer claims difficulty selection is unfinished.
+
+- Latest docs/feature CI run 50430194737 passed 51 tests, zero failures, and Node.js 20 syntax validation. Cloudflare deployment metadata reports Worker version 200 at 100% traffic; the API does not expose its source commit hash.

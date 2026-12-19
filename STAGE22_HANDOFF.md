@@ -76,3 +76,7 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Source audit verifies the saved difficulty is supplied to initial match creation and both match reset paths, while Zombies are explicitly excluded from match difficulty scaling.
 
 - AI difficulty source-integration run 50430110859 passed: 51/51 tests and Node.js 20 syntax validation. The in-game Information panel now describes the selectable Easy/Normal/Hard setting.
+
+- Latest CI: run 50430194737 passed 51/51 automated tests and Node.js 20 syntax validation on ee6d0ee25fa9081be2c52dd490a3082f4ada40d2.
+- Cloudflare deployment metadata reports Worker version 200 at 100% traffic (2026-12-19 02:13:15 UTC). It does not expose the Git commit hash; exact source correspondence is not asserted.
+- Browser Rendering returned HTTP 429 with a 78,594-second retry wait. No retry was made.

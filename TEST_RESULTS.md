@@ -282,3 +282,9 @@
 - Automated tests: **51 passed, 0 failed**.
 - Includes AI settings persistence/normalization and source-level checks for Settings binding, all three match AI creation/reset paths, difficulty profiles and Zombie exclusion.
 - Live match balance, actual GPU rendering and physical controller remain outside this automated test environment.
+
+## Latest verification — run 50430194737
+- Commit: `ee6d0ee25fa9081be2c52dd490a3082f4ada40d2`
+- Node.js 20 syntax validation: passed.
+- Automated tests: **51 passed, 0 failed**.
+- Includes the new AI difficulty settings and source integration checks, complete 64-entry manifest integrity, and accurate in-game feature status.
