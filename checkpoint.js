@@ -2,7 +2,7 @@
 export const CHECKPOINT = {
   version: '2.1.0',
   currentStage: '22 — Full verification',
-  lastCompletedStage: '20 — Saving and settings (validated last-known-good save backups, corrupt/unknown save preservation and recovery export, schema-v3 compatibility, persistent graphics quality, audio mixer and controller preferences including inverted vertical look; isolated storage/renderer/controller tests passed; browser storage QA deferred to Stage 22)',
+  lastCompletedStage: '21 — Performance (reduced AI perception allocations and target-list rebuilding, consolidated Zombies startup navigation rebuilding, throttled Zombies HUD refresh, and added rolling frame/update/render-submission plus renderer workload diagnostics; real-device benchmarks deferred to Stage 22)',
   nextStage: '22 — Full browser/controller/gameplay verification',
   lastCompletedTask: 'Stage 21: optimized AI perception/target selection, Zombies startup/navigation/HUD workloads, and added read-only rolling performance diagnostics',
   nextRequiredTask: 'Stage 22: run complete browser, gameplay, controller, storage, accessibility, performance and cross-browser verification; use window.operationZeroDiagnostics.getPerformanceSnapshot() to capture frame/update/render-submission timings and renderer draw-call/triangle/memory counters on real devices.',
