@@ -1,3 +1,8 @@
+## Stage 55 — environmental destruction and persistent damage states
+- GitHub Actions run [50447542711](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447542711) passed Node.js 20 syntax validation and all 231 automated tests (231 passed, 0 failed).
+- Coverage includes destructible prop types, progressive damage thresholds, one-time break behavior, invalid damage handling, reset, collision/navigation cleanup, debris caps, replay events and match reset integration.
+- Actual in-browser collision feel, break visuals and debris frame-time impact remain external QA.
+
 ## Stage 54 — dynamic weather and environmental atmosphere
 - GitHub Actions run [50447221753](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447221753) passed Node.js 20 syntax validation and all 224 automated tests (224 passed, 0 failed).
 - Coverage includes outdoor map weather profiles, deterministic transitions, indoor exclusion, disable/intensity controls, lightning, graphics preferences and range/audio visual integration.
