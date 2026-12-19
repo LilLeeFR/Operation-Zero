@@ -139,3 +139,19 @@ test('AI objective targets reject non-finite vertical coordinates before mutatin
   assert.match(source, /if \(changed\) \{/);
   assert.match(source, /this\.goalCell = null/);
 });
+
+
+test('AI objective support agents receive stable flank approach points while leads hold center', () => {
+  const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
+  assert.match(source, /normalizedRole === 'objective-support' && !objectiveId\.startsWith\('tag-'\)/);
+  assert.match(source, /targetX \+= Math\.cos\(angle\) \* 2\.2/);
+  assert.match(source, /targetZ \+= Math\.sin\(angle\) \* 2\.2/);
+  assert.match(source, /this\.path = \[\]/);
+  assert.match(source, /this\.pathIndex = 0/);
+});
+
+test('AI collectible-tag objectives keep support agents on the exact tag position', () => {
+  const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
+  assert.match(source, /!objectiveId\.startsWith\('tag-'\)/);
+  assert.match(source, /const targetX = position\.x/);
+});
