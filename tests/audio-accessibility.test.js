@@ -92,14 +92,14 @@ test('subtitle scale, background and contrast apply to cinematic subtitles and a
   assert.match(settings, /subtitleContrast: \['standard', 'high'\]/);
   assert.match(css, /#match-cinematic-subtitle[\s\S]*?var\(--oz-subtitle-scale/);
   assert.match(css, /\.audio-cue-caption[\s\S]*?var\(--oz-subtitle-scale/);
-  assert.match(css, /data-subtitle-contrast="high" \.audio-cue-caption/);
+  assert.match(css, /html\[data-subtitle-contrast="high"\] \.audio-cue-caption/);
 });
 
 test('objective-critical event announcements remain visible independently of audio playback', () => {
   const ui = read('ui-system.js');
   const range = read('range.js');
-  assert.match(ui, /announce\(title, description, tone = 'neutral'/);
-  assert.match(ui, /this\.announcement\.textContent/);
+  assert.match(ui, /announce\(title, detail = '', tone = 'neutral'/);
+  assert.match(ui, /this\.announcement\.replaceChildren\(\)/);
   assert.match(range, /combatFeed\.announce\('OBJECTIVE PLANTED'/);
   assert.match(range, /combatFeed\.announce\('HIDDEN INTEL RECOVERED'/);
 });
