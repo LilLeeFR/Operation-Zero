@@ -305,7 +305,7 @@ export const CHECKPOINT = {
 };
 
 export const PROJECT_FILES = [
-  'release-evidence.js', 'tests/release-evidence.test.js', 'RELEASE_EVIDENCE_STATUS.md', 'scripts/release-evidence-audit.mjs', 'SOURCE-MANIFEST.json', 'release-evidence-report.json', 'release-evidence-archive-verification.json',
+  'release-evidence.js', 'tests/release-evidence.test.js', 'RELEASE_EVIDENCE_STATUS.md', 'scripts/release-evidence-audit.mjs',
   'release-diagnostics.js', 'tests/release-diagnostics.test.js', 'RELEASE_DIAGNOSTICS_STATUS.md',
   'renderer-runtime.js', 'tests/renderer-runtime.test.js', 'RENDERER_RUNTIME_STATUS.md',
   'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'ui-system.js', 'settings-system.js', 'visual-system.js', 'audio-system.js', 'ASSET_REGISTER.md', 'scripts/render_audio_assets.py', '.github/workflows/render-audio-assets.yml', 'assets/audio/music/LICENSE.txt', 'assets/audio/music/manifest.json', 'assets/audio/music/menu-theme.mp3', 'assets/audio/music/combat-theme.mp3', 'assets/audio/music/zombies-theme.mp3', 'assets/audio/source/README.md', 'assets/audio/source/menu-theme.mid', 'assets/audio/source/combat-theme.mid', 'assets/audio/source/zombies-theme.mid', 'tests/music-integration.test.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'map-discovery-system.js', 'map-control-system.js', 'map-access-system.js', 'harbor-crane-system.js', 'map-machinery-system.js', 'map-lift-system.js', 'relay-terminal-system.js', 'loadout-system.js', 'zombie-system.js', 'zombie-progression.js', 'zombie-specials.js', 'progression-system.js',
