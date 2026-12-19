@@ -1104,12 +1104,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     });
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
     const xpEarned = zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
-    const progression = awardProgressionXP(save, xpEarned);
+    const milestoneXP = zombieRecord.newMilestones.reduce((total, item) => total + item.xp, 0);
+    const progression = awardProgressionXP(save, xpEarned + milestoneXP);
     writeSave(save);
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + progressionText;
+    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
