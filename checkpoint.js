@@ -165,8 +165,10 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 83: GitHub Actions run 50533990432 passed Node.js 20 syntax validation and 472/472 automated tests.',
+  tests: 'Stage 85: GitHub Actions run 50535008809 passed Node.js 20 syntax validation and 493/493 automated tests.',
   completedFeatures: [
+    'Stage 85: Relay communications terminal with readable CanvasTexture display, accessible E/X interaction, match-local transmission progress, replay restoration and save-free reset; 493/493 CI tests passed.',
+    'Stage 84: Harbor cargo crane boom swing/load lowering and Foundry exhaust rotor spin, with switch control, match reset and replay restoration; 485/485 CI tests passed.',
     'Stage 83: second, powered Blacksite laboratory shutter with collidable doorway walls, threshold occupancy protection, AI navigation rebuilds, match reset and replay-seek restoration; 472/472 CI tests passed.',
     'Stage 82: Floodgate retracting canal gate controlled by its map switch, with collision and AI navigation synchronization, occupied-threshold closure protection, match reset and replay restoration; 472/472 CI tests passed.',
     'Stage 81: distinct per-map interactive switch consoles and local three-lamp circuits on all ten multiplayer maps, with replay event restoration; 466/466 CI tests passed.',
@@ -191,7 +193,7 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50533990432 — Node.js 20 syntax validation passed.',
+  lastVerifiedBuild: 'GitHub Actions run 50535008809 — Node.js 20 syntax validation passed.',
   lastTestResults: '493/493 automated tests passed; 0 failed in GitHub Actions run 50535008809.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
@@ -203,7 +205,7 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'No Stage 83 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
+  deploymentStatus: 'No Stage 85 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
   finalReleaseStatus: 'Not released. Stage 22 external runtime/device QA and Stage 23 release sign-off remain open.'
 };
 
