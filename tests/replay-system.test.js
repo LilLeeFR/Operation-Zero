@@ -131,3 +131,27 @@ test('save migration and live match lifecycle are connected to replay capture an
   assert.match(checkpoint, /'replay-system\.js'/);
   assert.match(checkpoint, /'tests\/replay-system\.test\.js'/);
 });
+
+
+test('replay finalization captures a terminal actor frame when the last sample is earlier', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 0, y: 0, z: 0 }, state: 'active' }]);
+  recorder.update(.04, [{ id: 'player', team: 'blue', position: { x: 1, y: 0, z: 0 }, state: 'active' }]);
+  const replay = recorder.finish({ outcome: 'win' }, [{ id: 'player', team: 'blue', position: { x: 2, y: 0, z: 0 }, state: 'active' }]);
+  assert.equal(replay.samples.length, 2);
+  assert.equal(replay.samples[1][0], 140);
+  assert.equal(replay.samples[1][1][0][2], 2);
+});
+
+test('replay finalization bounds terminal actor frames and ignores invalid final actor containers', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100, maxFrames: 1, maxActorsPerFrame: 1 });
+  recorder.start({ mode: 'tdm', mapId: 'arena' });
+  recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 0, y: 0, z: 0 } }]);
+  recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 1, y: 0, z: 0 } }]);
+  const replay = recorder.finish({ outcome: 'draw' }, [{ id: 'player', team: 'blue', position: { x: 2, y: 0, z: 0 } }, { id: 'extra', team: 'red', position: { x: 3, y: 0, z: 0 } }]);
+  assert.equal(replay.samples.length, 1);
+  assert.equal(replay.samples[0][1].length, 1);
+  assert.equal(replay.samples[0][1][0][2], 2);
+  assert.equal(replay.truncated, true);
+});
