@@ -1,3 +1,14 @@
+## Stage 22 — Verification infrastructure and source QA (in progress)
+- Reviewed the current repository root, project checkpoint, source manifest, HTML entry points, save/recovery module, graphics settings, progression module, map catalog, controller event loop and performance diagnostics.
+- Confirmed the root repository has no previous package manifest or test runner. Added a minimal Node.js 20 package configuration without changing the browser's native-module loading model.
+- Added a core-integrity suite for save recovery/migration, graphics settings, XP progression, map catalog shape, source manifest existence, HTML ID uniqueness and relative import resolution.
+- Added a GitHub Actions workflow for syntax and core-integrity checks. GitHub reports the workflow as active, but currently reports zero workflow runs; no test pass is claimed.
+- Updated visible stage labels to Stage 22 and removed the stale Stage 17 arrival notice from the operator customization panel; the panel now states the feature is not available in this build.
+- No browser automation, gamepad hardware, GPU profiler or accessible live Cloudflare response was available. Browser play, actual controller behavior, cross-browser storage, accessibility, deployment and real-device performance remain unverified.
+
+## Next verification work
+Obtain a recorded GitHub Actions run, then complete browser-based smoke tests and device verification before declaring Stage 22 complete. User playtesting remains deferred until the final handoff.
+
 ## Stage 21 — Performance (source integration complete; real-device benchmarks deferred)
 - Optimized AI perception by removing temporary vectors from segment/AABB obstacle tests and reusing per-agent scratch vectors for sight and movement calculations.
 - Changed AI target range filtering to squared-distance comparisons and build the candidate list once per combat update instead of once per agent.
