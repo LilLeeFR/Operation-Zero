@@ -1,6 +1,6 @@
 export const REPLAY_LIMITS = Object.freeze({
   sampleIntervalMs: 333,
-  maxDurationMs: 180000,
+  maxDurationMs: 14400000,
   maxFrames: 540,
   maxActorsPerFrame: 16,
   maxEvents: 1200,
@@ -119,7 +119,7 @@ export class MatchReplayRecorder {
   update(deltaSeconds, actors = []) {
     if (!this.active) return false;
     const delta = Math.max(0, Math.min(.5, finite(deltaSeconds)));
-    this.elapsedMs = Math.min(this.maxDurationMs, this.elapsedMs + delta * 1000);
+    this.elapsedMs = Math.min(14400000, this.elapsedMs + delta * 1000);
     if (this.elapsedMs - this.lastSampleMs < this.sampleIntervalMs) return false;
     const frame = [Math.floor(this.elapsedMs), (Array.isArray(actors) ? actors : []).slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean)];
     this.samples.push(frame);
