@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAP_LIFTS, MapLiftSystem } from '../map-lift-system.js';
 
-test('Blacksite exposes one authored service lift with aligned upper landing', () => {
+test('Blacksite and Foundry expose distinct authored lifts with aligned upper landings', () => {
   const lift = new MapLiftSystem('blacksite');
-  assert.equal(MAP_LIFTS.length, 1);
+  assert.equal(MAP_LIFTS.length, 2);
   assert.equal(lift.snapshot().liftId, 'blacksite-lab-lift');
   assert.equal(new MapLiftSystem('harbor').snapshot().liftId, null);
+  const foundry = new MapLiftSystem('foundry');
+  assert.equal(foundry.snapshot().liftId, 'foundry-maintenance-lift');
+  assert.equal(foundry.lift.name, 'FOUNDRY MAINTENANCE LIFT');
+  assert.notDeepEqual(foundry.lift.position, lift.lift.position);
   assert.equal(MAP_LIFTS[0].upperLanding.y, MAP_LIFTS[0].highY);
   assert.ok(Math.abs(MAP_LIFTS[0].lowY + MAP_LIFTS[0].platformThickness / 2 - 0.09) < 1e-6);
   assert.equal(lift.snapshot().navigationBlocked, true);
@@ -168,4 +172,23 @@ test('live Blacksite lift carries grounded player riders, pauses for AI and sync
   assert.ok(range.includes('applyReplayMapLiftState(timeMs)'));
   assert.ok(range.includes('nearestMapLift?.canCall'));
   assert.ok(range.includes('updateMapLift(dt)'));
+});
+
+test('Foundry maintenance lift has a complete independent travel and replay lifecycle', () => {
+  const lift = new MapLiftSystem('foundry');
+  assert.equal(lift.nearest({ x: -22, z: 16 }).canCall, true);
+  const call = lift.call();
+  assert.equal(call.liftId, 'foundry-maintenance-lift');
+  let state;
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) state = lift.update(0.1);
+  assert.equal(state.atTop, true);
+  assert.equal(state.navigationBlocked, false);
+  const events = [
+    { timeMs: 0, type: 'map-lift', data: { id: lift.lift.id, targetY: lift.lift.highY } },
+    { timeMs: lift.lift.travelSeconds * 1000, type: 'map-lift', data: { id: lift.lift.id, targetY: lift.lift.lowY } },
+  ];
+  const replay = lift.setReplayState(events, lift.lift.travelSeconds * 1500);
+  assert.equal(replay.targetY, lift.lift.lowY);
+  assert.ok(replay.currentY > lift.lift.lowY && replay.currentY < lift.lift.highY);
+  assert.equal(lift.reset().atBottom, true);
 });
