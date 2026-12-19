@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createWorld } from './rosie/roseblox.js';
 import { WeaponSystem } from './weapon-system.js';
-import { AISystem, AINavigationGrid, AI_STATES, selectEnemyTarget } from './ai-system.js';
+import { AISystem, AINavigationGrid, AI_STATES, AIObjectiveCoordinator, selectEnemyTarget } from './ai-system.js';
 import { loadSave, writeSave } from './saves.js';
 import { recordMatchHistory } from './match-history.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
@@ -626,6 +626,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   // Free-For-All runtime state. AI is instantiated only for an FFA deployment.
   let activeMode = 'training';
   let aiSystem = null;
+  const aiObjectiveCoordinator = new AIObjectiveCoordinator();
   let objectiveSystem = null;
   let searchDestroy = null;
   let gunGame = null;
@@ -2436,27 +2437,33 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         if (definition) spawnEnemy(definition);
       } else respawnTimers.set(id, next);
     }
-    if (objectiveSystem && (activeMode === 'hardpoint' || activeMode === 'king-of-hill')) {
-      const zone = objectiveSystem.activeZone;
-      if (zone && zone.id !== lastObjectiveTargetId) {
-        lastObjectiveTargetId = zone.id;
-        for (const enemy of enemies.values()) {
-          if (enemy.agent.patrolPoints.length) enemy.agent.patrolPoints[0].set(zone.x, 0.08, zone.z);
-          enemy.agent.patrolIndex = 0; enemy.agent.goalCell = null;
-        }
+    if (objectiveSystem && enemies.size) {
+      let objectiveTargets = [];
+      if (objectiveSystem.mode === 'kill-confirmed') {
+        objectiveTargets = objectiveSystem.tags.map(tag => ({
+          id: 'tag-' + tag.id,
+          team: tag.team,
+          position: tag.position,
+        }));
+      } else if (objectiveSystem.mode === 'hardpoint' || objectiveSystem.mode === 'king-of-hill') {
+        if (objectiveSystem.activeZone) objectiveTargets = [objectiveSystem.activeZone];
+      } else {
+        objectiveTargets = objectiveSystem.definition.zones;
       }
-    }
-    if (objectiveSystem?.mode === 'kill-confirmed' && objectiveSystem.tags.length) {
+      const assignments = aiObjectiveCoordinator.assign(
+        [...enemies.values()].map(enemy => enemy.agent),
+        objectiveTargets,
+      );
+      const assignmentByAgent = new Map(assignments.map(item => [item.agentId, item]));
+      const objectiveById = new Map(objectiveTargets.map(item => [item.id, item]));
       for (const enemy of enemies.values()) {
-        if (!enemy.agent.patrolPoints.length) continue;
-        let nearest = objectiveSystem.tags[0].position;
-        let distance = enemy.agent.position.distanceTo(nearest);
-        for (const tag of objectiveSystem.tags) {
-          const nextDistance = enemy.agent.position.distanceTo(tag.position);
-          if (nextDistance < distance) { nearest = tag.position; distance = nextDistance; }
+        const assignment = assignmentByAgent.get(enemy.agent.id);
+        const objective = assignment ? objectiveById.get(assignment.objectiveId) : null;
+        if (assignment && objective) {
+          enemy.agent.setObjective(assignment.objectiveId, objective.position || objective, assignment.role);
+        } else {
+          enemy.agent.clearObjective();
         }
-        enemy.agent.patrolPoints[0].copy(nearest);
-        enemy.agent.patrolIndex = 0; enemy.agent.goalCell = null;
       }
     }
     const targetCandidates = [];
