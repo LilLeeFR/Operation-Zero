@@ -42,3 +42,14 @@ test('Kill Confirmed bounds uncollected tags and does not consume IDs on rejecte
   assert.equal(mode.addEliminationTag('red', { x: 100, z: 0 }), null);
   assert.equal(mode.tags.length, MAX_OBJECTIVE_TAGS);
 });
+
+test('objective score limit ends the match immediately and rejects later scoring', () => {
+  const events = [];
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: event => events.push(event) });
+  assert.equal(mode.addScore('blue', 30, 'test'), true);
+  assert.equal(mode.finished, true);
+  assert.equal(mode.addScore('red', 1, 'late'), false);
+  assert.equal(mode.addEliminationTag('red', { x: 0, z: 0 }), null);
+  assert.equal(events.filter(event => event.type === 'score').length, 1);
+  assert.equal(mode.snapshot().scores.blue, 30);
+});

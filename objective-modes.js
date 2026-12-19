@@ -87,13 +87,14 @@ export class ObjectiveModeSystem {
   }
 
   addScore(team, amount = 1, reason = 'objective') {
-    if (team !== 'blue' && team !== 'red') return false;
+    if (this.finished || (team !== 'blue' && team !== 'red')) return false;
     const nextScore = normalizeObjectiveScore(this.scores[team], amount, this.definition.scoreLimit);
     if (nextScore === null) return false;
     const awarded = nextScore - this.scores[team];
     if (awarded <= 0) return false;
     this.scores[team] = nextScore;
     this.onEvent({ type: 'score', team, amount: awarded, reason, scores: { ...this.scores } });
+    if (this.scores[team] >= this.definition.scoreLimit) this.finished = true;
     return true;
   }
 
