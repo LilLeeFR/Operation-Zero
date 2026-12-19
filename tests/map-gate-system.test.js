@@ -33,9 +33,12 @@ test('gate closing restores collision before the moving panel reaches the closed
   let state = gate.update(0.1);
   assert.ok(state.progress < 1 && state.progress > gate.openThreshold);
   assert.equal(state.colliderActive, false);
-  for (let i = 0; i < 3; i++) state = gate.update(0.1);
+  for (let i = 0; i < 4; i++) state = gate.update(0.1);
+  assert.equal(state.colliderActive, false);
+  assert.ok(state.progress > gate.closeThreshold);
+  state = gate.update(0.1);
   assert.equal(state.colliderActive, true);
-  assert.ok(state.progress < gate.openThreshold);
+  assert.ok(state.progress <= gate.closeThreshold);
   for (let i = 0; i < 20; i++) state = gate.update(0.1);
   assert.equal(state.progress, 0);
   assert.equal(state.colliderActive, true);
