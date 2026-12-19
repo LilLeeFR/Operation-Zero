@@ -736,3 +736,10 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Integrated the shared contextual E/X proximity prompt, keyboard/controller interaction path, replay event recording, replay-seek restoration and match-reset behavior.
 - Corrected Floodgate and Quarry lamp placements to clear authored cover. Removed mutation of the shared environment-lamp material from switch activation/reset so unrelated map fixtures remain unchanged.
 - Automated verification: GitHub Actions [50533120249](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533120249) passed Node.js 20 syntax validation and 466/466 tests. Rendered lighting and hardware interaction remain unverified until Stage 22.
+
+
+## Stage 82 — Floodgate retracting access gate
+- Added a vertically retracting steel access gate across the Floodgate canal and connected it to the existing local switch console and signal-light circuit.
+- The panel moves with eased 0.85-second animation. The real world collider is removed when the gate opens and restored before the panel completes closing; AI navigation is rebuilt after collision changes.
+- Added a threshold-occupancy guard for the player and AI agents. An occupied threshold blocks closure, restores the switch to its active state and announces the reason. Match reset and replay seeking restore the gate state consistently.
+- Verification: GitHub Actions [50533516048](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533516048) passed Node.js 20 syntax validation and 472/472 automated tests. Rendered browser traversal and physical-device checks remain Stage 22 QA.
