@@ -40,7 +40,7 @@ export function buildCareerAnalytics(history, replayHistory = [], profile = {}) 
     headshots: safeCount(safeProfile.headshots),
   };
   lifetime.draws = Math.max(0, lifetime.matches - lifetime.wins - lifetime.losses);
-  lifetime.winRate = lifetime.wins <= lifetime.matches ? ratio(lifetime.wins, lifetime.matches) : null;
+  lifetime.winRate = lifetime.wins + lifetime.losses <= lifetime.matches ? ratio(lifetime.wins, lifetime.matches) : null;
   lifetime.killDeath = ratio(lifetime.kills, lifetime.deaths);
   lifetime.accuracy = lifetime.hits <= lifetime.shots ? ratio(lifetime.hits, lifetime.shots) : null;
   lifetime.headshotRate = lifetime.headshots <= lifetime.hits ? ratio(lifetime.headshots, lifetime.hits) : null;
