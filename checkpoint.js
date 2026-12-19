@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '82 — physical map access mechanisms',
-  lastCompletedStage: '81 — interactive map control circuits',
-  nextStage: '82 — physical map access mechanisms',
-  lastCompletedTask: 'Stage 81 implemented one authored, proximity-based switch console on each of the ten multiplayer maps. Each switch changes its own distinct-color local three-lamp circuit, lever, panel indicator and point-light output; E/X interaction uses the shared contextual prompt, events are recorded in replay, and replay seeking restores the recorded switch state. Switch state resets between matches. Lamp placements are clear of authored cover, and switch visuals no longer mutate shared environment lamp materials. GitHub Actions run 50533120249 passed Node.js 20 syntax validation and 466/466 automated tests.',
-  nextRequiredTask: 'Stage 82 — add a genuinely moving, map-specific access gate/door with a proximity switch interaction, synchronized open/closed visual state and collision/navigation behavior. Start with a map where a safe existing corridor can be gated; preserve AI/player traversal and reset state between matches. Add automated geometry/state/integration tests before completion.',
+  currentStage: '83 — expanded interactive map environments',
+  lastCompletedStage: '82 — Floodgate retracting access gate',
+  nextStage: '83 — expanded interactive map environments',
+  lastCompletedTask: 'Stage 82 implemented a vertically retracting steel canal gate on Floodgate, controlled by its existing map switch. The gate animates over 0.85 seconds; its real world collider is removed when open and restored before closing completes, and AI navigation is rebuilt when collision changes. Closure is refused while the player or an AI agent occupies the canal threshold, with the switch state rolled back and an accessible warning. Gate state resets between matches and is restored from recorded environment-control events during replay seeking. GitHub Actions run 50533516048 passed Node.js 20 syntax validation and 472/472 automated tests.',
+  nextRequiredTask: 'Stage 83 — add a second, distinct map-specific interactive environment mechanism beyond the Floodgate gate (for example a Blacksite security access door or powered terminal). It must cause a visible real state change, use contextual keyboard/controller interaction, preserve player/AI collision and navigation, record/reconstruct replay state, reset between matches, and have automated integration/regression tests.',
   completed: [
+    'Stage 82: added a vertically retracting steel canal gate to Floodgate, controlled by the existing map switch. The 0.85-second gate animation is tied to a real world collider: collision is removed when open and restored before closing finishes; AI navigation refreshes when the collider changes. Closure is refused while the player or an AI agent occupies the canal threshold, with switch-state rollback and accessible warning. Gate state resets between matches and is reconstructed during replay seeking. GitHub Actions run 50533516048 passed Node.js 20 syntax validation and 472/472 automated tests. Browser-rendered motion and traversal remain Stage 22 QA.',
     'Stage 81: Stage 81 implemented one authored, proximity-based switch console on each of the ten multiplayer maps. Each switch changes its own distinct-color local three-lamp circuit, lever, panel indicator and point-light output; E/X interaction uses the shared contextual prompt, events are recorded in replay, and replay seeking restores the recorded switch state. Switch state resets between matches. Lamp placements are clear of authored cover, and switch visuals no longer mutate shared environment lamp materials. GitHub Actions run 50533120249 passed Node.js 20 syntax validation and 466/466 automated tests. Browser-rendered lighting, physical-device interaction and actual replay playback remain Stage 22 QA.',
     'Stage 80: added one original proximity-based map intel console to each of the ten multiplayer arenas. Each record has a distinct title and narrative; E/X interaction requires a successful durable save before local collection state changes. Map intel IDs are validated and deduplicated in profile.mapIntelFound. Player Profile now contains an accessible archive with recovered story text and sealed records. Training and Zombies are excluded. GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests. Rendered console readability and physical-device interaction remain Stage 22 QA.',
     'Stage 79: added smoothed gait start/stop, idle breathing/head movement and blended idle/moving/alert/engage/stunned poses. Live AI, Zombies and replay actors pass state-derived poses into the dependency-free shared animation controller. GitHub Actions run 50531530060 passed Node.js 20 syntax validation and 447/447 automated tests; browser-rendered animation review remains Stage 22.',
@@ -185,10 +186,11 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
   lastVerifiedBuild: 'GitHub Actions run 50532080157 — Node.js 20 syntax validation passed.',
-  lastTestResults: '466/466 automated tests passed; 0 failed in GitHub Actions run 50533120249.',
+  lastTestResults: '472/472 automated tests passed; 0 failed in GitHub Actions run 50533516048.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
+    'Browser-rendered Floodgate gate motion, player/AI traversal, physical-device switch interaction and replay seeking for Stage 82.',
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
