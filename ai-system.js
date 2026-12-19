@@ -224,15 +224,31 @@ export class AIAgent {
     if (typeof objectiveId !== 'string' || !objectiveId || !position ||
       !Number.isFinite(position.x) || !Number.isFinite(position.z) ||
       (position.y !== undefined && position.y !== null && !Number.isFinite(position.y))) return false;
+    const normalizedRole = role === 'objective-lead' ? 'objective-lead' : 'objective-support';
+    let targetX = position.x;
+    let targetZ = position.z;
+    // Support operators spread around control points instead of stacking on the lead.
+    // Collectible tags stay exact so support agents can still confirm them.
+    if (normalizedRole === 'objective-support' && !objectiveId.startsWith('tag-')) {
+      let hash = 0;
+      const key = this.id + ':' + objectiveId;
+      for (let index = 0; index < key.length; index++) hash = (Math.imul(hash, 31) + key.charCodeAt(index)) | 0;
+      const angle = (Math.abs(hash) % 8) * (Math.PI / 4);
+      targetX += Math.cos(angle) * 2.2;
+      targetZ += Math.sin(angle) * 2.2;
+    }
     const changed = this.objectiveId !== objectiveId ||
+      this.objectiveRole !== normalizedRole ||
       !this.patrolPoints[0] ||
-      Math.hypot(this.patrolPoints[0].x - position.x, this.patrolPoints[0].z - position.z) > 0.25;
+      Math.hypot(this.patrolPoints[0].x - targetX, this.patrolPoints[0].z - targetZ) > 0.25;
     this.objectiveId = objectiveId;
-    this.objectiveRole = role === 'objective-lead' ? 'objective-lead' : 'objective-support';
+    this.objectiveRole = normalizedRole;
     if (changed) {
-      this.patrolPoints = [new THREE.Vector3(position.x, position.y ?? 0.08, position.z)];
+      this.patrolPoints = [new THREE.Vector3(targetX, position.y ?? 0.08, targetZ)];
       this.patrolIndex = 0;
       this.goalCell = null;
+      this.path = [];
+      this.pathIndex = 0;
       if (this.state === AI_STATES.IDLE) this.state = AI_STATES.PATROL;
     }
     return changed;
