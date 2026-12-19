@@ -6,7 +6,7 @@ const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'ut
 
 test('objective match HUD has a named region, readable state description and non-live score/time values', () => {
   const html = read('index.html');
-  assert.ok(html.includes('id="objective-hud" role="region" aria-labelledby="objective-title" aria-describedby="objective-state"'));
+  assert.ok(html.includes('id="objective-hud" role="region" aria-label="Objective match status" aria-labelledby="objective-title" aria-describedby="objective-score objective-state objective-time"'));
   assert.ok(html.includes('id="objective-score" aria-label="Blue team score and Red team score" aria-live="off"'));
   assert.ok(html.includes('id="objective-state" aria-label="Current objective state" aria-live="off"'));
   assert.ok(html.includes('id="objective-time" aria-label="Objective match time remaining" aria-live="off"'));
