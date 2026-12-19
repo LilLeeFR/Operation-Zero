@@ -581,7 +581,7 @@ function ensurePanelControlNames() {
 
 function panelFocusables() {
   ensurePanelControlNames();
-  const candidates = [...$('panel-body').querySelectorAll('button, input, select, textarea, [tabindex]:not([tabindex="-1"])')];
+  const candidates = [...$('panel-body').querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
   const elements = candidates.filter(element =>
     !element.disabled &&
     !element.hidden &&
