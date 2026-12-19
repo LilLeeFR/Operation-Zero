@@ -121,7 +121,8 @@ test('routing-cost and direction mutations advance graph revision and immediatel
   const directionRevision = graph.revision;
   assert.equal(graph.update('direct', { bidirectional: false, kind: 'powered-lift' }), true);
   assert.equal(graph.revision, directionRevision + 1);
-  assert.equal(graph.findRoute('upper', 'lower'), null);
+  assert.deepEqual(graph.findRoute('upper', 'lower').steps.map(step => step.connectorId), ['second', 'first']);
+  assert.equal(graph.edgesFrom('upper').some(edge => edge.connector.id === 'direct'), false);
   assert.equal(graph.get('direct').kind, 'powered-lift');
 });
 
