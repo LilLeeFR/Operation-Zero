@@ -1,3 +1,12 @@
+## Stage 59 — accessible menu and keyboard/controller navigation
+
+- Main menu and panel focus order filters disabled, hidden, inert, aria-hidden and non-rendered controls, and always keeps the Back action reachable.
+- Dynamically generated panel controls receive a fallback accessible name when they have no explicit ARIA name or associated label.
+- Keyboard arrow navigation no longer steals caret movement from text inputs and textareas. Tab/Shift+Tab and Escape/Backspace continue to provide predictable panel traversal and return behavior.
+- Xbox navigation can activate radio and checkbox controls and adjust focused range controls. Range values clamp to configured minimum/maximum and dispatch both input and change events.
+- Consistent visible focus indicators are applied to native panel controls. Focus scrolling honors the saved reduced-motion setting.
+- Automated regression tests cover focus filtering, accessible names, keyboard text editing, range adjustment, controller activation and navigation prompts. Physical controller and assistive-technology verification remains part of external device QA.
+
 # Accessibility Status
 
 ## Implemented in Stage 56
