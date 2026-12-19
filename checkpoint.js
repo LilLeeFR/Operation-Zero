@@ -160,7 +160,7 @@ export const CHECKPOINT = {
   ],
   tests: 'Stage 78: GitHub Actions run 50531224878 passed Node.js 20 syntax validation and 439/439 automated tests.',
   completedFeatures: [
-    'Stage 78: per-weapon viewmodel profiles, seven silhouettes, unique seeded materials/details, attachment geometry and animation scales; 439/439 CI tests passed.'
+    'Stage 78: per-weapon viewmodel profiles, seven silhouettes, unique seeded materials/details, attachment geometry and animation scales; 439/439 CI tests passed.',
     'Stage 76: multi-event combat damage attribution for player weapon, AI and area-equipment damage',
     'Stage 76: bounded killer/assist/contribution details in replay elimination events',
     'Stage 76: live assist announcements and regression coverage for expiry, caps and invalid input',
@@ -168,10 +168,10 @@ export const CHECKPOINT = {
     'Stage 77: stable lead/support roles and restoration of original AI patrol routes',
   ],
   incompleteFeatures: [
-    'Stage 22 browser/GPU rendering and physical-device inspection of all weapon viewmodels remains outstanding.'
-    'Bespoke first-person weapon models, per-platform animations and additional weapon-specific effects remain future polish.',
+    'Stage 22 browser/GPU rendering and physical-device inspection of all weapon viewmodels remains outstanding.',
+    'Artist-authored high-detail bespoke weapon meshes and per-platform animation sets remain future polish.',
     'Stage 22 browser/GPU/controller/accessibility/device verification remains outstanding.',
-    'Recorded character dialogue and bespoke per-weapon first-person models/animations are not included.',
+    'Recorded character dialogue is not included.',
   ],
   knownBugs: [
     'AI navigation remains flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
