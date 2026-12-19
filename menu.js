@@ -63,7 +63,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI:</b> Match agents are computer-controlled. Easy, Normal and Hard difficulty is selectable in Settings and applies to the next match; advanced tactics remain in development.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 37 Zombies Annex advanced containment missions and upgrade mastery rewards · <b>VERIFICATION:</b> 120 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 38 Zombies Annex elite operations, repeatable mission rotations and mastery cosmetics · <b>VERIFICATION:</b> 123 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',
@@ -326,9 +326,9 @@ function zombiesCareerHtml() {
   ];
   const modifierStats = ZOMBIE_MATCH_MODIFIERS.map(modifier => {
     const stats = profile.zombieModifierStats?.[modifier.id] || {};
-    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked), sectorObjectivesCompleted: number(stats.sectorObjectivesCompleted), annexUpgradesPurchased: number(stats.annexUpgradesPurchased), annexContractsCompleted: number(stats.annexContractsCompleted), annexContractPoints: number(stats.annexContractPoints), annexMissionsCompleted: number(stats.annexMissionsCompleted), annexMissionPoints: number(stats.annexMissionPoints), annexMasteryRewards: number(stats.annexMasteryRewards), sectorDefenseWins: number(stats.sectorDefenseWins), sectorsControlled: number(stats.sectorsControlled), sectorControlPoints: number(stats.sectorControlPoints) };
+    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked), sectorObjectivesCompleted: number(stats.sectorObjectivesCompleted), annexUpgradesPurchased: number(stats.annexUpgradesPurchased), annexContractsCompleted: number(stats.annexContractsCompleted), annexContractPoints: number(stats.annexContractPoints), annexMissionsCompleted: number(stats.annexMissionsCompleted), annexMissionPoints: number(stats.annexMissionPoints), annexMasteryRewards: number(stats.annexMasteryRewards), annexEliteCycles: number(stats.annexEliteCycles), annexElitePoints: number(stats.annexElitePoints), annexMasteryCosmetics: number(stats.annexMasteryCosmetics), sectorDefenseWins: number(stats.sectorDefenseWins), sectorsControlled: number(stats.sectorsControlled), sectorControlPoints: number(stats.sectorControlPoints) };
   });
-  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked, sectorObjectivesCompleted, annexUpgradesPurchased, annexContractsCompleted, annexContractPoints, annexMissionsCompleted, annexMissionPoints, annexMasteryRewards, sectorDefenseWins, sectorsControlled, sectorControlPoints }) => `
+  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked, sectorObjectivesCompleted, annexUpgradesPurchased, annexContractsCompleted, annexContractPoints, annexMissionsCompleted, annexMissionPoints, annexMasteryRewards, annexEliteCycles, annexElitePoints, annexMasteryCosmetics, sectorDefenseWins, sectorsControlled, sectorControlPoints }) => `
     <article class="zombie-modifier-stat">
       <header><strong>${modifier.name}</strong><span>${matches} RUN${matches === 1 ? '' : 'S'}</span></header>
       <div><span>BEST WAVE</span><b>${highestWave}</b></div>
@@ -348,6 +348,9 @@ function zombiesCareerHtml() {
       <div><span>ANNEX MISSIONS</span><b>${annexMissionsCompleted}</b></div>
       <div><span>MISSION POINTS</span><b>${annexMissionPoints.toLocaleString()}</b></div>
       <div><span>MASTERY REWARDS</span><b>${annexMasteryRewards.toLocaleString()}</b></div>
+      <div><span>ELITE ROTATIONS</span><b>${annexEliteCycles}</b></div>
+      <div><span>ELITE POINTS</span><b>${annexElitePoints.toLocaleString()}</b></div>
+      <div><span>CONTAINMENT CRESTS</span><b>${annexMasteryCosmetics}</b></div>
       <div><span>CONTRACT POINTS</span><b>${annexContractPoints.toLocaleString()}</b></div>
     </article>`).join('');
   const runRows = history.map(({ record, timestamp }, index) => {
@@ -381,6 +384,9 @@ function zombiesCareerHtml() {
           <div><dt>Annex missions completed</dt><dd>${number(record.annexMissionsCompleted)}</dd></div>
           <div><dt>Annex mission points</dt><dd>${number(record.annexMissionPoints).toLocaleString()}</dd></div>
           <div><dt>Annex mastery rewards</dt><dd>${number(record.annexMasteryRewards).toLocaleString()}</dd></div>
+          <div><dt>Elite rotations</dt><dd>${number(record.annexEliteCycles)}</dd></div>
+          <div><dt>Elite operation points</dt><dd>${number(record.annexElitePoints).toLocaleString()}</dd></div>
+          <div><dt>Containment crests unlocked</dt><dd>${number(record.annexMasteryCosmetics)}</dd></div>
           <div><dt>Match modifier</dt><dd>${String(record.modifierId || 'standard').replaceAll('-', ' ').toUpperCase()}</dd></div>
           ${Array.isArray(record.challenges) ? record.challenges.map(item => `<div><dt>${item.title || 'Challenge'}</dt><dd>${item.completed ? 'COMPLETE' : number(item.progress) + ' / ' + number(item.target)}</dd></div>`).join('') : ''}
         </dl>
