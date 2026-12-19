@@ -210,6 +210,7 @@ test('live Blacksite AI lift integration carries the rider and refreshes its pri
   assert.ok(range.includes('aiLiftCoordinator.waitForClearance(enemy.agent, mapLiftSystem)'));
   assert.ok(range.includes('const playerInShaft = playerAlive && isInsideMapLiftFootprint(player.position)'));
   assert.ok(range.includes('const otherAIInShaft = [...enemies.values()]'));
+  assert.ok(range.includes('const agentInShaft = isInsideMapLiftFootprint(enemy.agent.position)'));
   assert.ok(range.includes('playerInside && (!playerRiding || Boolean(aiLiftCoordinator.riderId))'));
   assert.ok(range.includes('world.colliders.filter(collider => collider !== mapLiftVisual.collider)'));
   assert.ok(range.includes("replayRecorder.event('map-lift', { id: mapLiftSystem.lift.id, targetY: result.targetY })"));
