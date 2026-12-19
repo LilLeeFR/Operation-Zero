@@ -22,7 +22,7 @@ test('each multiplayer map has one unique interactive control with an authored e
     assert.equal(overlapsCover, false, item.mapId + ' control panel overlaps authored cover');
     for (const offset of [-3.5, 0, 3.5]) {
       const lampX = item.position.x + offset;
-      const lampZ = item.position.z + 3.2;
+      const lampZ = item.position.z + (item.effectDirection ?? (item.position.z >= 0 ? 1 : -1)) * 5.5;
       const lampOverlapsCover = map.cover.some(([x, z, width, depth]) => Math.abs(lampX - x) < width / 2 + 0.75 && Math.abs(lampZ - z) < depth / 2 + 0.75);
       assert.equal(lampOverlapsCover, false, item.mapId + ' auxiliary lamp overlaps authored cover');
     }
@@ -39,7 +39,7 @@ test('each map control has a distinct authored environment-light identity', () =
 test('environment light posts are positioned clear of each map\'s authored cover', () => {
   for (const control of getMapControls()) {
     const map = MAPS[control.mapId];
-    const lightZ = control.position.z + (control.position.z >= 0 ? 5.5 : -5.5);
+    const lightZ = control.position.z + (control.effectDirection ?? (control.position.z >= 0 ? 1 : -1)) * 5.5;
     for (const offset of [-3.5, 0, 3.5]) {
       const x = control.position.x + offset;
       const overlapsCover = map.cover.some(([cx, cz, width, depth]) =>
