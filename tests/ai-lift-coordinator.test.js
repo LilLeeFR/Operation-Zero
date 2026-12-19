@@ -57,7 +57,7 @@ test('AI reaches the lower call point, boards, rides up and exits onto the upper
   assert.equal(result.callRequested, true);
   assert.equal(coordinator.riderId, agent.id);
   assert.equal(agent.externalMovement, true);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1); i++) {
     const step = lift.update(0.1);
     agent.position.y += step.deltaY;
     result = coordinator.update(agent, lift, 0.1);
@@ -84,7 +84,7 @@ test('AI boards the upper platform, rides down and restores its original patrol 
   coordinator.update(agent, lift, 0.1);
   agent.position.set(4, 0.09, -1);
   coordinator.update(agent, lift, 0.1);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1); i++) {
     const step = lift.update(0.1);
     agent.position.y += step.deltaY;
     coordinator.update(agent, lift, 0.1);
@@ -97,7 +97,7 @@ test('AI boards the upper platform, rides down and restores its original patrol 
   const result = coordinator.update(agent, lift, 0.1);
   assert.equal(result.state, AI_LIFT_STATES.RIDING_DOWN);
   assert.equal(result.callRequested, true);
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1); i++) {
     const step = lift.update(0.1);
     agent.position.y += step.deltaY;
     coordinator.update(agent, lift, 0.1);
