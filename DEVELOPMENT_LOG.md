@@ -1086,3 +1086,20 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Browser QA [50554877324](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324): **32/32 local checks** and **31/31 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests.
 - Release evidence audit passed for **214 tracked source files**. Browser QA artifact: [17335609951](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324/artifacts/17335609951).
 - No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
+
+
+## 2026-12-19 — Stages 223–232 objective restart, cleanup and replay finalization
+- Stage 223: reviewed objective-mode restart, incomplete-exit, result-screen and replay transitions; identified incomplete exits retaining live combat actors and objective markers.
+- Stage 224: introduced `clearObjectiveMarkers()`, which disposes marker geometry and both single and array materials, clears marker references and resets active-target/visibility state.
+- Stage 225: centralized combat actor teardown in `clearCombatRuntimeActors()`, including pending respawn timers, queued shots, held input flags, AI disposal and enemy model disposal.
+- Stage 226: reused shared actor teardown at combat match startup, normal match completion and incomplete exits.
+- Stage 227: reused the same teardown before Zombies startup creates its new AI system, avoiding duplicate cleanup paths.
+- Stage 228: completed-match cleanup now disposes objective marker resources rather than only hiding the marker group.
+- Stage 229: replay recorder finalization accepts a terminal actor snapshot and writes the last state before the match result is sealed.
+- Stage 230: connected normal combat match completion to pass its final player/opponent actor snapshot before live actors are disposed.
+- Stage 231: connected Zombies match completion to capture the final player/hostile snapshot; final frames remain bounded by replay frame and actor limits and very short matches still produce a usable final frame.
+- Stage 232: terminal actor snapshots replace same-timestamp samples instead of creating duplicate timeline times, and malformed leading actors are filtered before the terminal actor cap is applied.
+- GitHub Actions verification [50555658500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658500): syntax validation passed; **684/684 automated tests passed**, zero failures and zero skipped tests.
+- Browser QA [50555658513](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513): **32/32 local checks** and **31/31 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **214 tracked source files**. Browser QA artifact: [17337665060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513/artifacts/17337665060).
+- No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
