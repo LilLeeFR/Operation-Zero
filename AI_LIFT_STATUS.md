@@ -99,3 +99,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 
 - When shaft occupancy interrupts an AI after ascending, all upper-level approach/dwell/wait states retain the upper landing as their safe staging point. The AI is no longer redirected to the lower call point while on the upper level.
 - GitHub Actions [50540617440](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540617440) passed syntax validation and 550/550 tests.
+
+## Stage 102 — atomic coordinator startup
+
+- Coordinator startup rejects non-finite actor positions and requires external-goal assignment to succeed before storing agent ownership, navigation or traversal state.
+- Failed startup leaves the coordinator idle and does not clear the actor's prior movement flag.
+- GitHub Actions [50540762067](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540762067) passed 551/551 tests.
