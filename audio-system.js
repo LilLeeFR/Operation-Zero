@@ -34,6 +34,9 @@ const SOUND_BANK = {
   'barricade-hit': { frequency: 108, end: 62, duration: .11, gain: .05, wave: 'triangle', noise: .4 },
   'victory-sting': { frequency: 390, end: 920, duration: .42, gain: .06, wave: 'sine' },
   'defeat-sting': { frequency: 220, end: 72, duration: .48, gain: .065, wave: 'triangle' },
+  'rain-ambience': { frequency: 104, end: 62, duration: 2.8, gain: .025, wave: 'sawtooth', noise: .86 },
+  'wind-ambience': { frequency: 58, end: 92, duration: 3.2, gain: .018, wave: 'sine', noise: .72 },
+  'thunder-roll': { frequency: 62, end: 27, duration: 1.4, gain: .085, wave: 'triangle', noise: .92 },
 };
 
 const WEAPON_TONES = {
