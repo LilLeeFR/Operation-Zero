@@ -24,6 +24,7 @@ import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
+import { MapDiscoverySystem, normalizeMapDiscoveries } from './map-discovery-system.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -152,6 +153,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const mapObjects = [];
   const mapOwnedMaterials = [];
   const trainingStations = new Map();
+  const mapDiscoveryObjects = new Map();
+  let mapDiscoverySystem = null;
+  let nearestMapDiscovery = null;
+  let lastMapDiscoveryPrompt = '';
   let trainingSystem = null;
   let environmentDamageSystem = new EnvironmentalDamageSystem();
   const destructibleProps = new Map();
@@ -218,6 +223,68 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const movementBeacon = new THREE.Mesh(new THREE.TorusGeometry(2.1, .09, 10, 48), targetMaterial); movementBeacon.rotation.x = -Math.PI / 2; movementBeacon.position.set(-4, .12, -10); addMapObject(movementBeacon);
     const objectiveZone = new THREE.Mesh(new THREE.TorusGeometry(3.2, .12, 10, 48), objectiveMaterial); objectiveZone.rotation.x = -Math.PI / 2; objectiveZone.position.set(10, .12, 10); addMapObject(objectiveZone);
     const objectiveLight = new THREE.PointLight(0xe4bd65, 1.4, 10, 2); objectiveLight.position.set(10, 1.4, 10); addMapObject(objectiveLight);
+  }
+
+  function buildMapDiscoveryConsole() {
+    const discovery = mapDiscoverySystem?.discovery;
+    if (!discovery) return;
+    const baseMaterial = new THREE.MeshStandardMaterial({ color: 0x26363a, metalness: 0.72, roughness: 0.42 });
+    const terminalMaterial = new THREE.MeshStandardMaterial({ color: 0x3b4a4d, metalness: 0.58, roughness: 0.38 });
+    const screenMaterial = new THREE.MeshStandardMaterial({ color: 0x4bbed0, emissive: 0x1b7180, emissiveIntensity: 0.9, metalness: 0.2, roughness: 0.24 });
+    const beaconMaterial = new THREE.MeshStandardMaterial({ color: 0x4bbed0, emissive: 0x1b7180, emissiveIntensity: 0.65, metalness: 0.4, roughness: 0.3 });
+    mapOwnedMaterials.push(baseMaterial, terminalMaterial, screenMaterial, beaconMaterial);
+    const base = new THREE.CylinderGeometry(0.62, 0.72, 0.2, 16);
+    const platform = new THREE.Mesh(base, baseMaterial);
+    platform.position.set(discovery.position.x, 0.1, discovery.position.z);
+    addMapObject(platform);
+    const terminal = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.05, 0.36), terminalMaterial);
+    terminal.position.set(discovery.position.x, 0.68, discovery.position.z);
+    terminal.userData.mapDiscoveryId = discovery.id;
+    addMapObject(terminal);
+    const screen = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.32, 0.035), screenMaterial);
+    screen.position.set(discovery.position.x, 0.82, discovery.position.z + 0.2);
+    screen.userData.mapDiscoveryId = discovery.id;
+    addMapObject(screen);
+    const beacon = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.045, 7, 28), beaconMaterial);
+    beacon.rotation.x = -Math.PI / 2;
+    beacon.position.set(discovery.position.x, 0.12, discovery.position.z);
+    addMapObject(beacon);
+    const light = new THREE.PointLight(0x4bbed0, 0.9, 6, 2);
+    light.position.set(discovery.position.x, 1.45, discovery.position.z);
+    addMapObject(light);
+    const alreadyFound = mapDiscoverySystem.snapshot().found > 0;
+    if (alreadyFound) {
+      screenMaterial.color.setHex(0x4c9b73);
+      screenMaterial.emissive.setHex(0x173d2a);
+      beaconMaterial.color.setHex(0x4c9b73);
+      beaconMaterial.emissive.setHex(0x173d2a);
+      light.color.setHex(0x4c9b73);
+      light.intensity = 0.3;
+    }
+    mapDiscoveryObjects.set(discovery.id, { platform, terminal, screen, beacon, light, screenMaterial, beaconMaterial });
+  }
+
+  function collectMapDiscovery(id) {
+    const found = mapDiscoverySystem?.collect(id);
+    if (!found) return false;
+    const save = loadSave();
+    save.profile.mapIntelFound = normalizeMapDiscoveries([...(save.profile.mapIntelFound || []), found.id]);
+    writeSave(save);
+    const visual = mapDiscoveryObjects.get(found.id);
+    if (visual) {
+      visual.screenMaterial.color.setHex(0x4c9b73);
+      visual.screenMaterial.emissive.setHex(0x173d2a);
+      visual.beaconMaterial.color.setHex(0x4c9b73);
+      visual.beaconMaterial.emissive.setHex(0x173d2a);
+      visual.light.color.setHex(0x4c9b73);
+      visual.light.intensity = 0.3;
+    }
+    const snapshot = mapDiscoverySystem.snapshot();
+    $('aim-status').textContent = 'MAP INTEL RECOVERED · ' + found.title;
+    combatFeed.announce('MAP INTEL RECOVERED', found.name + ' · ' + snapshot.found + '/1 FILE RECOVERED', 'success', 4);
+    audioSystem.play('purchase-confirm', { intensity: .75 });
+    nearestMapDiscovery = null;
+    return true;
   }
 
   function clearEnvironmentalDestruction() {
@@ -352,16 +419,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (weather.lightning) { sun.intensity = 4.2; audioSystem.play('thunder-roll', { intensity: .9 }); }
   }
 
-  function buildMapGeometry(mapId = 'training') {
+  function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
     clearWeatherVisuals();
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
     for (const material of mapOwnedMaterials) material.dispose?.();
     zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear(); zombieCampaignArchiveObject = null;
+    mapDiscoveryObjects.clear(); nearestMapDiscovery = null; lastMapDiscoveryPrompt = '';
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
     activeFloorMaterial?.dispose();
     activeMap = getMapDefinition(mapId);
+    mapDiscoverySystem = includeMapIntel ? new MapDiscoverySystem(activeMap.id, loadSave().profile.mapIntelFound) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
     block([0,-0.5,0],[64,1,64],activeFloorMaterial);
@@ -451,11 +520,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
     if (activeMap.id === 'training') buildTrainingStations();
+    else if (includeMapIntel) buildMapDiscoveryConsole();
   }
   buildMapGeometry('training');
 
   function buildZombieArena() {
-    buildMapGeometry('blacksite');
+    buildMapGeometry('blacksite', { includeMapIntel: false });
     const quarantine = new THREE.MeshStandardMaterial({ color: 0x34423f, roughness: 0.86, metalness: 0.18 });
     const hazard = new THREE.MeshStandardMaterial({ color: 0x8e4b27, roughness: 0.7, emissive: 0x351307 });
     mapOwnedMaterials.push(quarantine, hazard);
