@@ -4,7 +4,7 @@ export const CHECKPOINT = {
   currentStage: '87 — AI lift-aware navigation',
   lastCompletedStage: '86 — Blacksite service lift',
   nextStage: '87 — AI lift-aware navigation',
-  lastCompletedTask: 'Stage 86 implemented a physically collidable Blacksite service lift with lower and upper landings, a clear roof shaft and an elevated service walkway. Grounded player riders are carried; movement pauses if the player is in the shaft but not riding or an AI occupies the footprint. The dynamic collider follows the platform, AI navigation refreshes when its clearance state changes, and the lift resets between matches. Replay records target changes and blocked/unblocked transitions so seeking reconstructs paused movement accurately. GitHub Actions run 50535723054 passed Node.js 20 syntax validation and 502/502 automated tests.',
+  lastCompletedTask: 'Stage 86 implemented a physically collidable Blacksite service lift from the laboratory floor through a clear roof shaft to a rooftop landing. Grounded player riders are carried; movement pauses if the player is in the shaft but not riding or an AI occupies the footprint. The platform collider follows its motion, AI navigation refreshes when the platform enters/leaves actor height, and the lift resets between matches. Replay records target and blocked/unblocked transitions so seeking reconstructs paused travel. GitHub Actions run 50535938971 passed Node.js 20 syntax validation and 504/504 automated tests.',
   nextRequiredTask: 'Stage 87 — implement lift-aware AI navigation for the Blacksite upper service landing. AI must route to the lift, board only when safe, ride with the platform, exit at the correct landing, and avoid entering an occupied or moving shaft. Integrate with existing objectives, collision, navigation rebuilds, match reset and replay; add deterministic unit and live integration regression tests. Preserve the existing flat-navigation fallback on maps without lifts.',
   completed: [
     'Stage 86: implemented a physically collidable Blacksite service lift with lower/upper landings, an open roof shaft and elevated service walkway. Grounded player riders are carried; movement pauses if the player is in the shaft but not riding or an AI agent occupies the footprint. The dynamic collider follows the platform, AI navigation refreshes when clearance changes, and match reset/replay preserve the lift state including pauses. GitHub Actions run 50535723054 passed Node.js 20 syntax validation and 502/502 automated tests. Browser traversal and physical-device checks remain Stage 22 QA.',
@@ -166,8 +166,9 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 85: GitHub Actions run 50535008809 passed Node.js 20 syntax validation and 493/493 automated tests.',
+  tests: 'Stage 86: GitHub Actions run 50535938971 passed Node.js 20 syntax validation and 504/504 automated tests.',
   completedFeatures: [
+    'Stage 86: Blacksite rooftop service lift with grounded player riding, dynamic collider synchronization, occupancy pause, AI navigation threshold refresh, match reset and replay pause/seek reconstruction; 504/504 CI tests passed.',
     'Stage 85: Relay communications terminal with readable CanvasTexture display, accessible E/X interaction, match-local transmission progress, replay restoration and save-free reset; 493/493 CI tests passed.',
     'Stage 84: Harbor cargo crane boom swing/load lowering and Foundry exhaust rotor spin, with switch control, match reset and replay restoration; 485/485 CI tests passed.',
     'Stage 83: second, powered Blacksite laboratory shutter with collidable doorway walls, threshold occupancy protection, AI navigation rebuilds, match reset and replay-seek restoration; 472/472 CI tests passed.',
@@ -194,8 +195,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50535008809 — Node.js 20 syntax validation passed.',
-  lastTestResults: '502/502 automated tests passed; 0 failed in GitHub Actions run 50535723054.',
+  lastVerifiedBuild: 'GitHub Actions run 50535938971 — Node.js 20 syntax validation passed.',
+  lastTestResults: '504/504 automated tests passed; 0 failed in GitHub Actions run 50535938971.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -207,7 +208,7 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'No Stage 85 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
+  deploymentStatus: 'No Stage 86 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
   finalReleaseStatus: 'Not released. Stage 22 external runtime/device QA and Stage 23 release sign-off remain open.'
 };
 
