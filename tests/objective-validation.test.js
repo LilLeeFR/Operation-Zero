@@ -30,7 +30,13 @@ test('objective participant filtering excludes malformed teams and positions', (
   const valid = { team: 'blue', position: vector(1, 2, 3) };
   const invalidTeam = { team: 'green', position: vector(1, 2, 3) };
   const invalidPosition = { team: 'red', position: { x: 1, y: NaN, z: 3, distanceTo: () => 1 } };
-  assert.deepEqual(normalizeObjectiveAgents([valid, invalidTeam, invalidPosition, null]), [valid]);
+  const normalized = normalizeObjectiveAgents([valid, invalidTeam, invalidPosition, null]);
+  assert.equal(normalized.length, 1);
+  assert.equal(normalized[0].id, 'agent-0');
+  assert.equal(normalized[0].team, 'blue');
+  assert.deepEqual({ x: normalized[0].position.x, y: normalized[0].position.y, z: normalized[0].position.z }, { x: 1, y: 2, z: 3 });
+  assert.notEqual(normalized[0], valid);
+  assert.equal(Object.isFrozen(normalized[0]), true);
   assert.deepEqual(normalizeObjectiveAgents(null), []);
 });
 
