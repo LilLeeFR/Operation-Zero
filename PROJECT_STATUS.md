@@ -491,3 +491,12 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Standard and Zombies results expose a concise live summary and a separate semantic details group. Result details include outcome, final score, combat/survival statistics, progression, save state and replay state.
 - Incomplete exits have their own career counter and do not create a completed match, win/loss, XP reward or replay. Cinematic skip is announced separately and keyboard/Xbox paths return focus to the results actions.
 - Stage 71 is planned for persistent, searchable match history; no standard-mode history archive is currently claimed complete.
+
+
+## Stage 71 — persistent match history and career archive
+- Completed matches across all nine modes are stored with mode, map, start/end timestamps, outcome, score label, eliminations, deaths, XP and optional replay reference.
+- Match history is validated, deduplicated and bounded to 20 records. Replay IDs are kept only while the referenced replay remains in the saved replay library.
+- Zombies records use the Quarantine Yard map ID and include wave, survival time and modifier; completion guards prevent duplicate records.
+- Incomplete exits update a separate counter and are excluded from completed match history.
+- Match History is a main-menu destination with search, mode filtering, accessible per-record details, empty/filter states and replay links only for retained recordings.
+- GitHub Actions run [50524311642](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524311642) passed Node.js 20 syntax validation and 395/395 tests.
