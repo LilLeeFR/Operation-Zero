@@ -318,6 +318,8 @@ function zombiesCareerHtml() {
   };
   const milestones = getZombieCareerMilestones(save);
   const unlockedMilestones = milestones.filter(item => item.unlocked);
+  const annexCosmeticNames = { 'annex-command-patch': 'ANNEX COMMAND PATCH', 'vent-warden-emblem': 'VENT WARDEN EMBLEM', 'annex-strategist-crest': 'ANNEX STRATEGIST CREST', 'quarantine-legend-banner': 'QUARANTINE LEGEND BANNER' };
+  const annexCosmetics = (Array.isArray(profile.zombieAnnexCampaignCosmetics) ? profile.zombieAnnexCampaignCosmetics : []).filter(id => Object.hasOwn(annexCosmeticNames, id));
   const bests = [
     ['HIGHEST WAVE', number(profile.highestWave)],
     ['MOST KILLS', number(profile.zombieBestKills)],
@@ -439,7 +441,9 @@ function zombiesCareerHtml() {
     <div class="zombie-modifier-stats">${modifierRows}</div>
     <div class="zombie-career-history-heading"><h3>RECENT RUNS</h3><span>${history.length} / 20 SAVED</span></div>
     <div class="zombie-career-history-heading"><h3>CAREER MILESTONES</h3><span>${unlockedMilestones.length} / ${milestones.length} UNLOCKED</span></div>
-    <div class="zombie-career-milestones">${milestones.map(item => `<article class="zombie-career-milestone ${item.unlocked ? 'unlocked' : 'locked'}"><span>${item.unlocked ? 'UNLOCKED' : 'LOCKED'} · +${item.xp} XP</span><strong>${item.name}</strong><small>${item.description}</small></article>`).join('')}</div>
+    <div class="zombie-career-milestones">${milestones.map(item => `<article class="zombie-career-milestone ${item.unlocked ? 'unlocked' : 'locked'}"><span>${item.unlocked ? 'UNLOCKED' : 'LOCKED'} · +${item.xp} XP</span><strong>${item.name}</strong><small>${item.description}${item.cosmeticId ? ' · COSMETIC REWARD: ' + annexCosmeticNames[item.cosmeticId] : ''}</small></article>`).join('')}</div>
+    <div class="zombie-career-history-heading"><h3>ANNEX CAMPAIGN COSMETICS</h3><span>${annexCosmetics.length} / ${Object.keys(annexCosmeticNames).length} UNLOCKED</span></div>
+    <div class="zombie-career-milestones">${annexCosmetics.map(id => `<article class="zombie-career-milestone unlocked"><span>UNLOCKED · COSMETIC ONLY</span><strong>${annexCosmeticNames[id]}</strong><small>Permanent Annex campaign collection reward.</small></article>`).join('') || '<p class="zombie-career-empty">NO ANNEX CAMPAIGN COSMETICS UNLOCKED YET.</p>'}</div>
     ${runRows || '<p class="zombie-career-empty">NO COMPLETED ZOMBIES RUNS YET. DEPLOY INTO QUARANTINE YARD TO START YOUR CAREER RECORD.</p>'}
   </section>`;
 }
