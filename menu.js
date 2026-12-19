@@ -295,7 +295,7 @@ function updateNavigationPrompts() {
 }
 
 function panelFocusables() {
-  const elements = [...$('panel-body').querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+  const elements = [...$('panel-body').querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
   elements.push($('back-btn'));
   return elements;
 }
@@ -727,7 +727,7 @@ export function initMenu(controller, options = {}) {
     if (inPanel && $('panel').classList.contains('active')) {
       if (action === 'jump') {
         const active = panelFocusables()[panelFocus];
-        if (active?.tagName === 'BUTTON') active.click();
+        if (active?.tagName === 'BUTTON' || active?.tagName === 'SELECT') active.click();
         else if (active?.type === 'checkbox') {
           active.checked = !active.checked;
           active.dispatchEvent(new Event('change', { bubbles: true }));
