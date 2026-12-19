@@ -163,7 +163,10 @@ export class ObjectiveModeSystem {
     const zone = this.activeZone;
     if (!zone) return;
     const center = new THREE.Vector3(zone.x, 0.08, zone.z);
-    const participants = [{ team: 'blue', position: playerPosition }, ...agents.map(agent => ({ team: agent.team, position: agent.position }))];
+    const participants = [
+      ...(isFiniteObjectiveVector(playerPosition) ? [{ team: 'blue', position: playerPosition }] : []),
+      ...agents.map(agent => ({ team: agent.team, position: agent.position })),
+    ];
     const present = participants.filter(item => item.position.distanceTo(center) <= 5.6);
     const blue = present.some(item => item.team === 'blue');
     const red = present.some(item => item.team === 'red');
@@ -191,6 +194,8 @@ export class ObjectiveModeSystem {
       if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
       else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
       else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
+    } else if (this.mode === 'hardpoint') {
+      this._updateSinglePoint(dt, null, []);
     }
     this.finished = this.scores.blue >= this.definition.scoreLimit ||
       this.scores.red >= this.definition.scoreLimit || this.remaining <= 0;

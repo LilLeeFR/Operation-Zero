@@ -77,3 +77,11 @@ test('objective snapshots report a winner only after completion', () => {
   mode.addScore('red', 30);
   assert.equal(mode.snapshot().winner, 'red');
 });
+
+test('Hardpoint rotation continues on schedule during temporary invalid player-position frames', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'hardpoint' });
+  mode.rotationRemaining = 0.05;
+  const snapshot = mode.update(0.1, { playerPosition: null });
+  assert.equal(snapshot.activeZone.id, '02');
+  assert.equal(snapshot.rotationRemaining, 45);
+});
