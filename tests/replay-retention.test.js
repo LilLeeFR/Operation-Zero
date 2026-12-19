@@ -99,7 +99,7 @@ test('storage-budget preview removes oldest unpinned replay and reports freed sp
   const save = { replaySettings: { retentionCount: 4, maxStorageKB: 256, autoCleanup: true }, replayHistory: [makeLargeReplay('large-old'), makeLargeReplay('large-new')] };
   const preview = previewReplayCleanup(save);
   assert.deepEqual(preview.removeIds, ['large-old']);
-  assert.ok(preview.afterBytes <= 256 * 1024);
+  assert.ok(preview.afterBytes <= 256000);
   assert.equal(preview.remainingCount, 1);
   assert.equal(save.replayHistory.length, 2);
 });
