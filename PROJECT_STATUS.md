@@ -253,3 +253,8 @@ LAST_COMPLETED_STAGE: 21 — Performance (AI perception allocations and target-l
 
 ## Next action
 Continue Stage 22 with safe source-level release-readiness checks. The latest CI run passed syntax validation and all 34 tests. Browser gameplay, actual screen-reader behavior, physical controller, live Cloudflare deployment and real-device performance remain outstanding.
+
+## Stage 22 — Final handoff prepared
+- Added `STAGE22_HANDOFF.md` with verified CI evidence, explicit unverified deployment/browser/device items, and a short owner-only checklist limited to launch reliability, menus, settings, persistence, accessibility and general performance observation.
+- Latest verified automated baseline remains 35/35 tests passing on `fa61ed32390c9dd59b71daa1708133bbcaf36ea7`. Handoff documentation commit is `a6da7ca34337d8bab409b184c68010e536aa607e`; its CI result is pending.
+- Stage 22 and Stage 23 remain open until live-site and device checks can be performed.
