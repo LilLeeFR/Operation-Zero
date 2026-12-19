@@ -1696,6 +1696,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!result) return;
     replayRecorder.event('round-result', { round: searchDestroy.round, team: result.team, reason: result.reason || 'round-complete' });
     $('aim-status').textContent = `${result.team.toUpperCase()} TEAM WON ROUND ${searchDestroy.round}`;
+    combatFeed.announce(result.team === 'blue' ? 'ROUND WON' : 'ROUND LOST', result.team.toUpperCase() + ' team won round ' + searchDestroy.round + ' · ' + (result.reason || 'round complete'), result.team === 'blue' ? 'success' : 'hostile', 3.2);
     if (searchDestroy.finished) finishMatch();
     else {
       roundIntermission = 3.5;
@@ -1825,6 +1826,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (attackerId === 'player') {
         weaponSystem.selectWeapon(progress.weaponId, { resetAmmo: true });
         $('aim-status').textContent = `GUN GAME · TIER ${progress.tier + 1}/${progress.total}`;
+        combatFeed.announce('GUN GAME TIER ADVANCED', 'Tier ' + (progress.tier + 1) + ' of ' + progress.total, 'success', 2.6);
         renderGunGameHud();
       } else if (botRecords.has(attackerId)) {
         botRecords.get(attackerId).tier = progress.tier;
@@ -1867,11 +1869,25 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     objectiveSystem = OBJECTIVE_DEFINITIONS[activeMode]
       ? new ObjectiveModeSystem({ mode: activeMode, zoneOverrides: activeMap.objectives[activeMode], onEvent: event => {
           replayRecorder.event('objective', event);
-          if (event.type === 'zone-captured') $('aim-status').textContent = `${event.team.toUpperCase()} CAPTURED ZONE ${event.zone}`;
-          if (event.type === 'zone-neutralized') $('aim-status').textContent = `${event.team.toUpperCase()} NEUTRALIZED ZONE ${event.zone}`;
-          if (event.type === 'tag-confirmed') $('aim-status').textContent = 'DOG TAG CONFIRMED';
-          if (event.type === 'tag-denied') $('aim-status').textContent = 'DOG TAG DENIED';
-          if (event.type === 'point-rotated') $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
+          const friendly = event.team === 'blue';
+          const teamName = friendly ? 'BLUE' : 'RED';
+          const tone = friendly ? 'friendly' : 'hostile';
+          if (event.type === 'zone-captured') {
+            $('aim-status').textContent = `${teamName} CAPTURED ZONE ${event.zone}`;
+            combatFeed.announce(friendly ? 'OBJECTIVE CAPTURED' : 'RIVAL OBJECTIVE CAPTURED', teamName + ' team secured zone ' + event.zone, tone, 3);
+          } else if (event.type === 'zone-neutralized') {
+            $('aim-status').textContent = `${teamName} NEUTRALIZED ZONE ${event.zone}`;
+            combatFeed.announce('OBJECTIVE NEUTRALIZED', teamName + ' team neutralized zone ' + event.zone, tone, 2.8);
+          } else if (event.type === 'tag-confirmed') {
+            $('aim-status').textContent = 'DOG TAG CONFIRMED';
+            combatFeed.announce('DOG TAG CONFIRMED', 'Your team secured an enemy tag.', 'success', 2.5);
+          } else if (event.type === 'tag-denied') {
+            $('aim-status').textContent = 'DOG TAG DENIED';
+            combatFeed.announce('DOG TAG DENIED', 'A friendly tag was recovered safely.', 'friendly', 2.5);
+          } else if (event.type === 'point-rotated') {
+            $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
+            combatFeed.announce('HARDPOINT ROTATED', 'New active zone: ' + event.zone, 'info', 2.8);
+          }
         } }) : null;
     objectiveMarkerGroup.visible = Boolean(objectiveSystem || searchDestroy);
     lastObjectiveTargetId = null;
