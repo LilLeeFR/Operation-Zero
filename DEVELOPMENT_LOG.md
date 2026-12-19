@@ -1,3 +1,14 @@
+## Stage 20 — Saving and settings (source integration and isolated tests complete; browser QA deferred)
+- `saves.js` now retains a last-known-good supported save before replacement, preserves malformed/unsupported source data separately, restores a valid backup automatically when the primary save is damaged, and exposes preserved raw data for download in Settings.
+- Kept save schema v3 and the v1/v2 migration behavior. Nested unlock, attachment, achievement and loadout collections are normalized to safe shapes. Failed storage writes return false; backup writes are best-effort.
+- Added `settings-system.js` and persistent Low/Balanced/High graphics presets. Renderer pixel ratio is capped by device pixel ratio; Low disables renderer shadows while Balanced/High enable them. Settings apply at startup and immediately when changed.
+- Added persistent invert-Y controller preference; existing mapping, sensitivity, dead zone, vibration and audio mixer settings continue to use their separate storage keys.
+- Added `SETTINGS_AND_SAVES.md` and updated checkpoint source manifest.
+- Isolated tests passed for fresh and existing profiles, repeated writes, malformed JSON recovery, unknown schema preservation, v2 migration, graphics preset normalization and renderer effects, and normal/inverted controller look. Real browser quota/private-mode, GPU and physical gamepad tests remain Stage 22 work.
+
+## Next task
+Stage 21 — Performance.
+
 ## Stage 19 — HUD and interface (source integration and isolated UI tests complete; browser QA deferred)
 - Added `ui-system.js` with a bounded four-entry combat feed and a high-priority announcement region. Runtime text is rendered with `textContent`; event tone values are allow-listed and each entry expires through the game update loop.
 - Added contextual mode identity for Training, Free-for-All, Team Deathmatch, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game and Zombies.
