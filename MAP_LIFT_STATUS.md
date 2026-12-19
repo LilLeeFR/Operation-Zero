@@ -44,3 +44,9 @@
 - Coordinator completion restores patrol and clears agent/rider ownership and navigation references.
 - GitHub Actions [50539026956](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539026956) passed syntax validation and 534/534 automated tests.
 - Browser-rendered player/AI riding and replay playback remain Stage 22 checks.
+
+## Stage 93 — map adapter isolation
+
+- Regression tests confirm Blacksite and Foundry routes select their own connector IDs and adapters, even when both adapter definitions are supplied.
+- Maps without a physical connector return no route and leave the traversal sequencer idle.
+- Completed routes release live graph/adapter/agent references. GitHub Actions [50539267393](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539267393) passed syntax validation and 535/535 tests.
