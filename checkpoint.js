@@ -71,7 +71,7 @@ export const CHECKPOINT = {
   incomplete: [
     'Stage 22: browser runtime, physical controller, gameplay, save persistence, AI pathfinding/perception, visual notification timing, accessibility, performance and release verification',
     'Stages 20–21 and 23: saving/settings, performance and release',
-    'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, kill feed and advanced bot tactics remain future polish/integration',
+    'Gun Game has eight functional weapon profiles, not the final 45+ weapon library; final weapon models/animations, detailed multi-event kill attribution and advanced bot tactics remain future polish/integration',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
