@@ -3147,7 +3147,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   $('replay-toggle').onclick = toggleReplayPlayback;
   $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay restarted from the beginning.'); };
   $('replay-exit').onclick = returnToMenu;
-  $('replay-timeline').addEventListener('focus', () => { if (replayPlayback && !replayPlayback.paused) { replayPlayback.paused = true; updateReplayViewerUi(); } });
+  $('replay-timeline').addEventListener('focus', () => { if (replayPlayback && !replayPlayback.paused) { replayPlayback.paused = true; updateReplayViewerUi(); announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + ' for timeline navigation.'); } });
   $('replay-timeline').addEventListener('input', event => seekReplay(Number(event.target.value), true, false));
   $('replay-timeline').addEventListener('change', () => { if (replayPlayback) announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + '.'); });
   $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); announceReplayStatus('Replay speed set to ' + replayPlayback.speed + ' times.'); } });
