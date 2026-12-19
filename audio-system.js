@@ -62,6 +62,8 @@ export const AUDIO_CUE_CAPTIONS = Object.freeze({
   'metal-break': Object.freeze({ label: 'METAL BREAK', detail: 'A nearby metal object has broken.' }),
 });
 
+export const MUSIC_TRACKS = Object.freeze({ menu: './assets/audio/music/menu-theme.mp3', combat: './assets/audio/music/combat-theme.mp3', zombies: './assets/audio/music/zombies-theme.mp3' });
+
 const WEAPON_TONES = {
   'arc-carbine': [118, 48],
   'ion-sidearm': [510, 190],
@@ -81,7 +83,13 @@ export class AudioSystem {
     this.effectsGain = null;
     this.ambienceGain = null;
     this.musicGain = null;
+    this.musicFadeGain = null;
     this.dialogueGain = null;
+    this.musicSource = null;
+    this.musicPlayers = new Set();
+    this.musicTrackScene = null;
+    this.musicStatus = 'idle';
+    this.lastMusicScene = 'menu';
     this.ambientNodes = [];
     this.scene = 'off';
     this.unlocked = false;
@@ -149,15 +157,19 @@ export class AudioSystem {
         this.effectsGain = this.context.createGain();
         this.ambienceGain = this.context.createGain();
         this.musicGain = this.context.createGain();
+        this.musicFadeGain = this.context.createGain();
         this.dialogueGain = this.context.createGain();
         this.effectsGain.connect(this.masterGain);
         this.ambienceGain.connect(this.masterGain);
-        this.musicGain.connect(this.masterGain);
+        this.musicGain.connect(this.musicFadeGain);
+        this.musicFadeGain.connect(this.masterGain);
         this.dialogueGain.connect(this.masterGain);
         this.masterGain.connect(this.context.destination);
         this.applyVolumes();
         this.createAmbience();
       }
+      const gestureScene = this.scene === 'paused' ? this.lastMusicScene : this.scene;
+      if (!this.settings.muted && this.settings.music > 0 && MUSIC_TRACKS[gestureScene] && !this.musicSource) this.startMusicTrack(gestureScene, true);
       const resumed = this.context.state === 'suspended' ? this.context.resume() : Promise.resolve();
       resumed.then(() => {
         this.unlocked = true;
@@ -206,6 +218,7 @@ export class AudioSystem {
 
   setScene(scene) {
     this.scene = ['menu', 'combat', 'zombies', 'paused'].includes(scene) ? scene : 'off';
+    if (this.scene !== 'paused' && this.scene !== 'off') this.lastMusicScene = this.scene;
     this.applyScene();
   }
 
@@ -221,6 +234,114 @@ export class AudioSystem {
       low.frequency.setTargetAtTime(base, this.context.currentTime, .8);
       high.frequency.setTargetAtTime(base * (this.scene === 'zombies' ? 1.31 : 1.33), this.context.currentTime, .8);
     }
+    this.applyMusicScene();
+  }
+
+  applyMusicScene() {
+    if (!this.context || !this.musicFadeGain) return;
+    const scene = this.scene === 'paused' ? this.lastMusicScene : this.scene;
+    const available = Boolean(MUSIC_TRACKS[scene]);
+    const audible = this.unlocked && available && !this.settings.muted && this.settings.music > 0;
+    const target = audible ? (this.scene === 'paused' ? .28 : 1) : 0;
+    this.musicFadeGain.gain.setTargetAtTime(target, this.context.currentTime, .38);
+    if (this.scene === 'off') {
+      this.stopMusicTrack();
+      return;
+    }
+    if (audible && (!this.musicSource || this.musicTrackScene !== scene || this.musicSource.audio.paused)) {
+      this.startMusicTrack(scene);
+    }
+  }
+
+  startMusicTrack(scene, allowLocked = false) {
+    if (!MUSIC_TRACKS[scene] || !this.context || !this.musicGain || (!this.unlocked && !allowLocked)) return false;
+    if (this.musicSource && this.musicTrackScene === scene && !this.musicSource.stopping) {
+      if (this.musicSource.audio.paused) {
+        try {
+          const retry = this.musicSource.audio.play();
+          retry?.then?.(() => { this.musicStatus = 'playing'; }).catch?.(() => { this.musicStatus = 'blocked'; });
+        } catch { this.musicStatus = 'blocked'; }
+      }
+      return true;
+    }
+    const AudioClass = globalThis.Audio;
+    if (typeof AudioClass !== 'function') {
+      this.musicStatus = 'unavailable';
+      return false;
+    }
+    const previous = this.musicSource;
+    try {
+      const url = new URL(MUSIC_TRACKS[scene], import.meta.url).href;
+      const audio = new AudioClass(url);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = 1;
+      audio.playsInline = true;
+      const sourceNode = this.context.createMediaElementSource(audio);
+      const gain = this.context.createGain();
+      const now = this.context.currentTime;
+      gain.gain.setValueAtTime(0, now);
+      sourceNode.connect(gain).connect(this.musicGain);
+      const player = { audio, sourceNode, gain, scene, cleanupTimer: null, stopping: false };
+      this.musicPlayers.add(player);
+      this.musicSource = player;
+      this.musicTrackScene = scene;
+      this.musicStatus = 'loading';
+      audio.addEventListener?.('error', () => {
+        if (this.musicSource === player) {
+          this.musicSource = null;
+          this.musicTrackScene = null;
+          this.musicStatus = 'failed';
+        }
+        this.fadeMusicPlayer(player, .05);
+      }, { once: true });
+      let playback;
+      try { playback = audio.play(); } catch { playback = Promise.reject(new Error('Playback blocked')); }
+      if (playback && typeof playback.then === 'function') {
+        playback.then(() => {
+          if (this.musicSource === player) this.musicStatus = 'playing';
+        }).catch(() => {
+          if (this.musicSource === player) this.musicStatus = 'blocked';
+        });
+      } else this.musicStatus = 'playing';
+      gain.gain.linearRampToValueAtTime(1, now + 1.6);
+      if (previous && previous !== player) this.fadeMusicPlayer(previous, 1.6);
+      return true;
+    } catch {
+      this.musicStatus = 'failed';
+      return false;
+    }
+  }
+
+  fadeMusicPlayer(player, seconds = 1.6) {
+    if (!player || player.stopping) return;
+    player.stopping = true;
+    const now = this.context?.currentTime || 0;
+    try {
+      player.gain.gain.cancelScheduledValues(now);
+      player.gain.gain.setValueAtTime(player.gain.gain.value, now);
+      player.gain.gain.linearRampToValueAtTime(0, now + seconds);
+    } catch {}
+    player.cleanupTimer = setTimeout(() => {
+      try { player.audio.pause(); } catch {}
+      try { player.audio.removeAttribute?.('src'); player.audio.load?.(); } catch {}
+      try { player.sourceNode.disconnect(); } catch {}
+      try { player.gain.disconnect(); } catch {}
+      this.musicPlayers.delete(player);
+    }, Math.ceil(seconds * 1000) + 80);
+  }
+
+  stopMusicTrack() {
+    if (!this.musicSource) return;
+    const player = this.musicSource;
+    this.musicSource = null;
+    this.musicTrackScene = null;
+    this.musicStatus = 'stopping';
+    this.fadeMusicPlayer(player, 1.6);
+  }
+
+  getMusicStatus() {
+    return { scene: this.musicTrackScene, status: this.musicStatus, activePlayers: this.musicPlayers.size };
   }
 
   onCue(listener) {
@@ -300,6 +421,16 @@ export class AudioSystem {
 
   dispose() {
     this.disposed = true;
+    for (const player of this.musicPlayers) {
+      if (player.cleanupTimer) clearTimeout(player.cleanupTimer);
+      try { player.audio.pause(); } catch {}
+      try { player.audio.removeAttribute?.('src'); player.audio.load?.(); } catch {}
+      try { player.sourceNode.disconnect(); } catch {}
+      try { player.gain.disconnect(); } catch {}
+    }
+    this.musicPlayers.clear();
+    this.musicSource = null;
+    this.musicTrackScene = null;
     for (const node of this.ambientNodes) {
       try { node.stop(); } catch {}
     }
