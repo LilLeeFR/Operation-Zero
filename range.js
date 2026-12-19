@@ -211,6 +211,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       environmentDamageSystem.register(definition.id, definition.type);
       destructibleProps.set(definition.id, { ...definition, mesh, material, collider, originalColor: material.color.clone() });
     }
+    if (aiSystem) aiSystem.navigation = new AINavigationGrid(world.colliders);
   }
 
   function spawnEnvironmentalDebris(prop, count) {
@@ -2947,7 +2948,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
     buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
-    createDestructibleProps();
     trainingCompletionShown = false;
     if (activeMode === 'training') {
       trainingSystem = new TrainingFacilitySystem(loadSave());
@@ -2971,6 +2971,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (activeMode === 'zombies') startZombiesMatch(modifierId);
     else if (activeMode === 'ffa' || activeMode === 'tdm' || activeMode === 'search-destroy' || activeMode === 'gun-game' || OBJECTIVE_DEFINITIONS[activeMode]) startCombatMatch();
     else { clearZombies(); matchActive = false; matchOver = false; objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false; playerAlive = true; playerHealth = 100; playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z); player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true; player.yaw = 0; player.pitch = 0; camera.rotation.set(0, 0, 0); $('ffa-hud').classList.remove('visible'); $('ffa-hud').classList.remove('team-mode'); $('objective-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('ffa-result').classList.remove('visible'); }
+    createDestructibleProps();
     renderWeaponHud();
     renderEquipmentHud();
     weaponViewModel.setVisible(true);
