@@ -1,3 +1,9 @@
+## Stage 87 — AI lift-aware navigation (complete)
+- Added a designated Blacksite patrol AI that routes to the service lift, waits at safe staging points, boards only at the correct stationary landing, rides with the platform, walks onto the rooftop landing, waits, returns, rides down and exits to the lower floor.
+- Horizontal boarding/disembarking no longer teleports the AI. The platform delta carries both the AI agent and its visual group. The coordinator uses a dedicated navigation grid that excludes only the lift platform collider; map-access and lift-clearance changes refresh both shared and private AI routes.
+- The AI waits outside the shaft while the player or another AI occupies it. The lift pauses if a non-rider enters during travel. Match/map reset clears the external goal and restores the AI's prior state. Replay uses recorded AI actor samples and lift target/occupancy events.
+- Verification: GitHub Actions [50536642929](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50536642929) passed Node.js 20 syntax validation and 513/513 automated tests. Browser-rendered AI traversal and replay playback remain Stage 22 checks.
+
 ## Stage 86 — Blacksite service lift (complete)
 - Added a physically collidable moving service platform inside the Blacksite laboratory, with a lower landing, rooftop landing and clear roof shaft for player clearance.
 - Grounded player riders move with the platform. Movement pauses if the player is in the shaft but not riding or an AI agent occupies the lift footprint, preventing entrapment. The platform collider follows its position and AI navigation refreshes when the platform crosses the navigation-clearance threshold.
