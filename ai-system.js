@@ -225,9 +225,8 @@ export class AIAgent {
       Math.hypot(this.patrolPoints[0].x - position.x, this.patrolPoints[0].z - position.z) > 0.25;
     this.objectiveId = objectiveId;
     this.objectiveRole = role === 'objective-lead' ? 'objective-lead' : 'objective-support';
-    if (!this.patrolPoints.length) this.patrolPoints.push(new THREE.Vector3(position.x, position.y ?? 0.08, position.z));
-    else this.patrolPoints[0].set(position.x, position.y ?? 0.08, position.z);
     if (changed) {
+      this.patrolPoints = [new THREE.Vector3(position.x, position.y ?? 0.08, position.z)];
       this.patrolIndex = 0;
       this.goalCell = null;
       if (this.state === AI_STATES.IDLE) this.state = AI_STATES.PATROL;
