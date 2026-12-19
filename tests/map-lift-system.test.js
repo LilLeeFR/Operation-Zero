@@ -137,6 +137,16 @@ test('lift reset returns to the lower landing and clears blocked state', () => {
   assert.equal(new MapLiftSystem('training').call(), null);
 });
 
+test('Blacksite roof shaft leaves the lift travel column and upper landing clear', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.ok(range.includes('block([-3.3,4.1,0],[5.4,0.4,10],darkConcrete)'));
+  assert.ok(range.includes('block([5.65,4.1,0],[0.7,0.4,10],darkConcrete)'));
+  assert.ok(range.includes('block([2.35,4.1,2.6],[5.9,0.4,4.8],darkConcrete)'));
+  assert.ok(range.includes('block([2.35,4.1,-3.6],[5.9,0.4,2.8],darkConcrete)'));
+  assert.equal(MAP_LIFTS[0].highY, 4.16);
+  assert.equal(MAP_LIFTS[0].upperLanding.y, 4.16);
+});
+
 test('live Blacksite lift carries grounded player riders, pauses for AI and syncs collision/navigation', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.ok(range.includes('new MapLiftSystem(activeMap.id)'));
