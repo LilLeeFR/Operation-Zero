@@ -1069,3 +1069,20 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Browser QA [50554318336](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336): **32/32 local checks** and **31/31 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests.
 - Release evidence audit passed for **213 tracked source files**. Browser QA artifact: [17336552223](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336/artifacts/17336552223).
 - No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
+
+
+## 2026-12-19 — Stages 213–222 objective match lifecycle and respawn hardening
+- Stage 213: audited player, AI, respawn and terminal match lifecycle transitions. Found that opponent elimination could schedule a respawn after Gun Game had already completed the match.
+- Stage 214: added `clearObjectiveTagMeshes()`, safely disposing geometry and either single or array materials before clearing the tag mesh registry.
+- Stage 215: reused the shared tag cleanup during combat startup, Zombies mode transitions and menu return, eliminating duplicated cleanup loops.
+- Stage 216: terminal match completion now clears delayed enemy respawn timers and pending player shots.
+- Stage 217: terminal cleanup also resets held fire/reload/switch/equipment input flags before stopping the player.
+- Stage 218: centralized opponent respawn scheduling in `scheduleEnemyRespawn`; inactive, completed and Search & Destroy round-based matches reject respawn requests.
+- Stage 219: respawn delay input is finite-validated, capped at 30 seconds and duplicate pending timers are rejected.
+- Stage 220: Gun Game progression only registers an eliminated opponent when its respawn request is accepted.
+- Stage 221: objective tag visuals are cleared and objective marker group visibility is disabled when a match ends.
+- Stage 222: added lifecycle regression tests covering cleanup reuse, terminal idempotency, new match health/score reset, Search & Destroy round reset and guarded respawn scheduling.
+- GitHub Actions verification [50554877258](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877258): syntax validation passed; **669/669 automated tests passed**, zero failures.
+- Browser QA [50554877324](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324): **32/32 local checks** and **31/31 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **214 tracked source files**. Browser QA artifact: [17335609951](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324/artifacts/17335609951).
+- No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
