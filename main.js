@@ -1,6 +1,6 @@
 import { createMenuScene } from './scene.js';
 import { createTestRange } from './range.js';
-import { initMenu, returnToMainMenu, setPlayHandler } from './menu.js';
+import { initMenu, returnToMainMenu, setPlayHandler, setReplayHandler } from './menu.js';
 import { loadSave } from './saves.js';
 import { GamepadController } from './controller.js';
 import { audioSystem } from './audio-system.js';
@@ -66,6 +66,7 @@ async function boot() {
     ['AUDIO ENGINE', () => audioSystem.setScene('menu')],
     ['INTERFACE', () => {
       setPlayHandler((mode, mapId, modifierId) => range?.enter(mode, mapId, modifierId));
+      setReplayHandler(replay => range?.playReplay(replay));
       initMenu(controller, { applyGraphicsQuality: quality => viewport?.setGraphicsQuality(quality) });
     }],
   ];
