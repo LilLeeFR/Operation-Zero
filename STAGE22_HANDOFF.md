@@ -26,6 +26,11 @@
 - Cloudflare account metadata reports workers.dev enabled and a 100% deployment record for Worker version 174.
 - The accessibility tree returned only the root web-area node; full screen-reader behavior is not verified. A screenshot payload was generated but not visually inspected.
 
+## Simulated Xbox controller check
+- A Playwright-injected standard Gamepad API test pad was detected as `Xbox Wireless Controller (simulated)`.
+- A opened the menu, D-pad Down selected WEAPONS, A opened WEAPONS, and B returned to the menu without page errors.
+- This verifies simulated input integration only; physical controller connection, reconnection and vibration still need hardware validation.
+
 ## Not verified from this environment
 - Live Cloudflare Worker response and deployment revision. The Worker URL could not be opened by the available web inspection.
 - Browser startup and menu behavior on a real browser/device.
