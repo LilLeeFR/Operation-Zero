@@ -1146,6 +1146,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.zombieBarricadesRepaired = (save.profile.zombieBarricadesRepaired || 0) + (runProgress?.barricadeRepairs || 0);
     save.profile.zombieSpecialKills = (save.profile.zombieSpecialKills || 0) + zombieSpecialKills;
     save.profile.zombieBossesDefeated = (save.profile.zombieBossesDefeated || 0) + zombieBossesDefeated;
+    save.profile.zombieSecretsFound = (save.profile.zombieSecretsFound || 0) + (runProgress?.secretsFound || 0);
+    save.profile.zombieSecretPointsEarned = (save.profile.zombieSecretPointsEarned || 0) + (runProgress?.secretPointsEarned || 0);
     save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
     const zombieRecord = recordZombieMatch(save, {
       wave: state?.wave || 1,
