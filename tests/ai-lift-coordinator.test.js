@@ -329,10 +329,10 @@ test('AI lift retries a failed navigation goal assignment without throwing or lo
     return assign(goal, grid);
   };
 
-  moveTo(agent, { x: -8, y: 0.09, z: -1 });
+  place(agent, { x: -8, y: 0.09, z: -1 });
   assert.equal(coordinator.start(agent, lift, navigation), true);
   rejectGoal = true;
-  moveTo(agent, coordinator.lowerCallPoint(lift));
+  place(agent, coordinator.lowerCallPoint(lift));
   assert.doesNotThrow(() => coordinator.update(agent, lift, 0.1));
   assert.equal(coordinator.snapshot().state, AI_LIFT_STATES.APPROACH_PLATFORM);
   assert.notDeepEqual(agent.externalGoal, coordinator.platformPoint(lift));
