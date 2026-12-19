@@ -22,6 +22,12 @@ test('each multiplayer map has one unique interactive control with an authored e
   assert.equal(getMapControl('training'), null);
 });
 
+test('each map control has a distinct authored environment-light identity', () => {
+  const controls = getMapControls();
+  assert.equal(new Set(controls.map(item => item.color)).size, controls.length);
+  assert.ok(controls.every(item => Number.isInteger(item.color) && item.color > 0 && item.color <= 0xffffff));
+});
+
 test('control interaction is proximity-limited and ignores invalid positions', () => {
   const control = getMapControl('dustline');
   const system = new MapControlSystem('dustline');
@@ -53,6 +59,9 @@ test('live range builds the control panel, applies its visual state and records 
   assert.match(range, /replayRecorder\.event\('environment-control'/);
   assert.match(range, /nearestMapControl = playerAlive/);
   assert.match(range, /mapControlObjects\.get\(result\.id\)/);
+  assert.match(range, /effectLights\.push\(\{ lamp, light: effectLight \}\)/);
+  assert.match(range, /visual\.effectMaterial\.emissiveIntensity = result\.active \? 1\.6 : 0\.08/);
+  assert.match(range, /effect\.light\.intensity = result\.active \? 1\.25 : 0\.12/);
   assert.match(range, /environmentLamp\.emissiveIntensity = result\.active \? 2\.1 : 0\.18/);
   assert.match(range, /function resetMapControl\(\)/);
   assert.match(range, /resetMapControl\(\);/);
