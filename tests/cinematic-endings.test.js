@@ -42,7 +42,7 @@ test('cinematic completion and skip reveal the existing results screen without r
   assert.match(cinematic, /clearReplayActors\(\)/);
   assert.match(cinematic, /classList\.add\('visible'\)/);
   assert.doesNotMatch(cinematic, /awardProgressionXP|recordZombieMatch|writeSave\(/);
-  assert.match(range, /match-cinematic-skip'\)\.onclick = finishMatchEndCinematic/);
+  assert.match(range, /match-cinematic-skip'\)\.onclick = \(\) => finishMatchEndCinematic\(true\)/);
 });
 
 test('cinematic auto-completes at replay end and supports keyboard and Xbox skip controls', () => {
