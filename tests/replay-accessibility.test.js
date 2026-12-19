@@ -67,3 +67,24 @@ test('controller, mute and accessibility toggles confirm committed setting value
   assert.match(menu, /HIGH CONTRAST/);
   assert.match(menu, /REDUCED CAMERA MOTION/);
 });
+
+test('replay play, pause, seek, restart, speed and camera changes announce only user actions', () => {
+  const range = read('range.js');
+  assert.match(range, /function announceReplayStatus\(message\)/);
+  assert.match(range, /Replay paused at/);
+  assert.match(range, /Replay playing at/);
+  assert.match(range, /Replay restarted from the beginning/);
+  assert.match(range, /Replay speed set to/);
+  assert.match(range, /Replay camera:/);
+  assert.match(range, /Replay complete\. End of recorded match/);
+  assert.match(range, /addEventListener\('input', event => seekReplay\(Number\(event\.target\.value\), true, false\)/);
+  assert.match(range, /addEventListener\('change', \(\) => \{ if \(replayPlayback\) announceReplayStatus/);
+});
+
+test('audio and accessibility setting changes provide concise status confirmations after adjustment', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /control\.input\?\.addEventListener\('change', \(\) => toast\(control\.name\.toUpperCase\(\) \+ ' VOLUME:'/);
+  assert.match(menu, /input\.addEventListener\('change', \(\) => toast\(name === 'textScale'/);
+  assert.match(menu, /const labels = \{ colorVision:/);
+  assert.match(menu, /toast\(\(labels\[name\] \|\| name\.toUpperCase\(\)\)/);
+});
