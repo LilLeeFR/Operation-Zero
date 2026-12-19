@@ -705,7 +705,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function updateMapDiscoveryPrompt() {
     const prompt = $('map-intel-interaction');
     if (!prompt) return;
-    const message = nearestMapControl ? 'E / X  ·  ' + (nearestMapControl.active ? 'DEACTIVATE ' : 'ACTIVATE ') + nearestMapControl.name : nearestMapDiscovery ? 'E / X  ·  RECOVER ' + nearestMapDiscovery.name : '';
+    const message = nearestRelayTerminal ? (nearestRelayTerminal.state === 'idle' ? 'E / X  ·  START RELAY TRANSMISSION' : nearestRelayTerminal.state === 'complete' ? 'RELAY TRANSMISSION COMPLETE' : 'RELAY TRANSMITTING · ' + Math.round(nearestRelayTerminal.progress * 100) + '%') : nearestMapControl ? 'E / X  ·  ' + (nearestMapControl.active ? 'DEACTIVATE ' : 'ACTIVATE ') + nearestMapControl.name : nearestMapDiscovery ? 'E / X  ·  RECOVER ' + nearestMapDiscovery.name : '';
     if (message !== lastMapDiscoveryPrompt) {
       lastMapDiscoveryPrompt = message;
       prompt.textContent = message;
@@ -3679,6 +3679,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const nearestTrainingStation = activeMode === 'training' ? trainingSystem?.nearestStation(player.position, 4.5) : null;
     nearestMapDiscovery = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? mapDiscoverySystem?.nearest(player.position, 4.2) || null : null;
     nearestMapControl = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? mapControlSystem?.nearest(player.position, 3.6) || null : null;
+    nearestRelayTerminal = playerAlive && activeMode !== 'zombies' && activeMode !== 'training' ? relayTerminalSystem?.nearest(player.position, 3.8) || null : null;
     updateMapDiscoveryPrompt();
     const nearestZombieBaseInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
     const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
@@ -3695,7 +3696,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const campaignArchiveReady = Boolean(zombieProgression?.unlockedDoors.has('north-gate') && campaignArchiveDistance <= 4.8);
     const campaignArchiveAction = campaignArchiveReady ? { type: 'annex-campaign-archive', name: 'OPEN ANNEX CAMPAIGN ARCHIVE', distance: campaignArchiveDistance } : null;
     const nearestZombieInteraction = campaignArchiveAction || recoveryAction || nearestZombieBaseInteraction;
-    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload) || (activeMode === 'training' && Boolean(nearestTrainingStation) && gameplayInput.pressed.reload) || (activeMode !== 'zombies' && activeMode !== 'training' && Boolean(nearestMapDiscovery || nearestMapControl) && gameplayInput.pressed.reload);
+    const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload) || (activeMode === 'training' && Boolean(nearestTrainingStation) && gameplayInput.pressed.reload) || (activeMode !== 'zombies' && activeMode !== 'training' && Boolean(nearestMapDiscovery || nearestMapControl || nearestRelayTerminal?.canStart) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
     if (activeMode === 'gun-game') effectivePressed.switchWeapon = false;
@@ -3719,7 +3720,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateRelayTerminal(dt);
     updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting)) {
-      if (nearestMapControl) interactMapControl(nearestMapControl.id);
+      if (nearestRelayTerminal?.canStart) interactRelayTerminal();
+      else if (nearestMapControl) interactMapControl(nearestMapControl.id);
       else if (nearestMapDiscovery) collectMapDiscovery(nearestMapDiscovery.id);
     }
     if (playerAlive && activeMode === 'zombies' && (keyboardInteract || controllerInteracting)) interactZombieProgression(nearestZombieInteraction);
