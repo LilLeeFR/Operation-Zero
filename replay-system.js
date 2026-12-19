@@ -268,7 +268,7 @@ export class MatchReplayRecorder {
 
   finish(result = {}, finalActors = null) {
     if (!this.active) return null;
-    if (Array.isArray(finalActors) && this.lastSampleMs < this.elapsedMs) {
+    if (Array.isArray(finalActors) && (!this.samples.length || this.lastSampleMs < this.elapsedMs)) {
       this.samples.push([
         Math.floor(this.elapsedMs),
         finalActors.slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean),
