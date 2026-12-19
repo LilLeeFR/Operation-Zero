@@ -2287,6 +2287,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const choice = event.target.closest('[data-annex-variant]');
     if (choice) launchAnnexOperationVariant(choice.dataset.annexVariant);
   });
+  $('zombies-operation-chain').addEventListener('click', event => {
+    if (event.target.closest('[data-annex-chain-start]')) startAnnexOperationChain();
+  });
   function closeAnnexOperationBoard() {
     zombieAnnexOperationBoardOpen = false;
     $('zombies-operation-board').classList.remove('visible');
