@@ -10,7 +10,7 @@ export const DEFAULT_ACCESSIBILITY_SETTINGS = Object.freeze({
   subtitleContrast: 'high',
   reducedMotion: false,
   reducedCameraMotion: false,
-  reducedScreenShake: false,
+  reducedScreenShake: true,
 });
 const QUALITY = Object.freeze({ low: { pixelRatio: 1, shadows: false }, balanced: { pixelRatio: 1.35, shadows: true }, high: { pixelRatio: 1.75, shadows: true } });
 const clamp = (value, min, max, fallback) => Number.isFinite(Number(value)) ? Math.max(min, Math.min(max, Number(value))) : fallback;
