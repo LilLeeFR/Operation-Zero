@@ -47,25 +47,32 @@ test('current weapon catalog retains its eight authored unique profiles', () => 
 });
 
 
-test('GAME CODE menu exports every checkpoint-manifest file and uses clipboard/download fallback', () => {
+test('GAME CODE provides source browsing, per-file actions, text export and ZIP packaging', () => {
   const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
   const checkpoint = fs.readFileSync(path.join(root, 'checkpoint.js'), 'utf8');
+  const exporter = fs.readFileSync(path.join(root, 'project-export.js'), 'utf8');
 
-  assert.match(menu, /\['COPY ALL GAME CODE', null\]/);
-  assert.match(menu, /if \(!html\)\s*\{\s*copyAllCode\(\);\s*return;/);
-  assert.match(menu, /async function buildExport\(\)/);
-  assert.match(menu, /for \(const file of PROJECT_FILES\)/);
-  assert.match(menu, /fetch\(file, \{ cache: 'no-store' \}\)/);
-  assert.match(menu, /navigator\.clipboard\.writeText\(text\)/);
+  assert.match(menu, /\['GAME CODE', projectCodeHtml\]/);
+  assert.match(menu, /id="project-file-select"/);
+  assert.match(menu, /id="project-file-content"/);
+  assert.match(menu, /id="project-copy-file"/);
+  assert.match(menu, /id="project-download-file"/);
+  assert.match(menu, /id="project-download-zip"/);
+  assert.match(menu, /createZipArchive\(files\)/);
+  assert.match(menu, /navigator\.clipboard\.writeText\(file\.content\)/);
   assert.match(menu, /operation-zero-export\.txt/);
+  assert.match(exporter, /export function createZipArchive/);
+  assert.match(exporter, /export async function loadProjectFiles/);
 
   const requiredExportFiles = [
+    'project-export.js',
     '.github/workflows/verify.yml',
     'tests/core-integrity.test.js',
     'tests/device-settings.test.js',
     'tests/release-audit.test.js',
     'tests/graphics-settings.test.js',
     'tests/ui-integrity.test.js',
+    'tests/project-export.test.js',
   ];
   for (const file of requiredExportFiles) {
     assert.ok(checkpoint.includes("'" + file + "'"), 'Export manifest missing ' + file);
