@@ -135,7 +135,7 @@ export const CHECKPOINT = {
     'Stage 22: added persistent HUD size scaling (80–120%) with live application and automated normalization/persistence tests',
   ],
   incomplete: [
-    'Accessibility external validation: full screen-reader/WCAG audit, color-vision user testing, keyboard-only end-to-end testing and representative mobile/tablet verification remain outstanding. Music/dialogue channel routing exists but authored tracks/voiced dialogue are not included; the current game has no camera-shake effect.',
+    'Accessibility external validation: full screen-reader/WCAG audit, color-vision user testing, keyboard-only end-to-end testing and representative mobile/tablet verification remain outstanding. Original menu, combat and Zombies music tracks are committed and scene-routed; recorded dialogue is not included. The current game has no camera-shake effect.',
 
 
 
@@ -148,11 +148,11 @@ export const CHECKPOINT = {
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
     'Ten multiplayer maps retain procedural geometry; Stage 17 adds materials, trim, lighting and model detail. Further LOD, occlusion and draw-call optimization may be evaluated after Stage 21 source optimizations; real frame-time and GPU measurements remain deferred to Stage 22. AI difficulty selection is implemented for match opponents. Equipment/perk balance and rendered effects still need extended live gameplay review.',
     'AI navigation is flat and four-directional; multi-floor, jumping and moving obstacles are unsupported.',
-    'The supplied menu backdrop and music files were not included; the menu uses its CSS/Three.js visual fallback and Stage 18 synthesized ambient audio. No recorded dialogue or licensed audio assets are included.',
+    'The supplied menu backdrop is still not included; the menu uses its CSS/Three.js visual fallback. Stage 73 adds three original MIT-licensed music tracks and MIDI sources; recorded dialogue is not included.',
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'GitHub Actions run 50520434568 passed Node.js 20 syntax validation and all 311 automated tests (311 passed, 0 failed), including Stage 65 progression, Zombies milestone, campaign chapter and challenge accessibility coverage.'
+  tests: 'Stage 72: GitHub Actions run 50525195921 passed Node.js 20 syntax validation and 412/412 automated tests. Stage 73 soundtrack integration regression tests have been added and are awaiting CI verification.'
 };
 
 export const PROJECT_FILES = [
