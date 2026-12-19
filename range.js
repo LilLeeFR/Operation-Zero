@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { createWorld } from './rosie/roseblox.js';
 import { WeaponSystem } from './weapon-system.js';
-import { AISystem, AINavigationGrid, AI_STATES, AIObjectiveCoordinator, selectEnemyTarget } from './ai-system.js';
+import { AISystem, AINavigationGrid, AI_STATES, selectEnemyTarget } from './ai-system.js';
+import { AIObjectiveCoordinator } from './ai-coordination.js';
 import { loadSave, writeSave } from './saves.js';
 import { recordMatchHistory } from './match-history.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
