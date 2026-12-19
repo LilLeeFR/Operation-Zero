@@ -227,3 +227,27 @@ body.playing #toast { display: none; }
   .progression-xp-label { font-size:9px; }
   .progression-reward { grid-template-columns:48px minmax(0,1fr); gap:3px 8px; }
 }
+
+
+/* Stage 19 — combat event feed, high-priority announcements and responsive HUD hierarchy */
+#match-context { display:block; max-width:min(42vw,520px); color:#f1ead6; font-size:clamp(14px,1.35vw,21px); line-height:1.15; letter-spacing:1.2px; }
+#combat-feed { position:absolute; top:132px; right:32px; z-index:6; display:flex; flex-direction:column; align-items:flex-end; gap:7px; width:min(340px,calc(100vw - 40px)); pointer-events:none; }
+.combat-feed-entry { display:flex; flex-direction:column; gap:2px; max-width:100%; padding:8px 12px; border-right:3px solid #ff9850; background:linear-gradient(270deg,rgba(4,8,10,.94),rgba(4,8,10,.72)); color:#f1ead6; text-align:right; text-shadow:0 1px 3px #000; animation:feed-in .18s ease-out; }
+.combat-feed-entry strong { font:700 13px 'Rajdhani',sans-serif; letter-spacing:1.3px; }
+.combat-feed-entry span { color:#c5cbbf; font-size:11px; line-height:1.3; overflow-wrap:anywhere; }
+.combat-feed-entry[data-tone="friendly"] { border-right-color:#65b8f0; }
+.combat-feed-entry[data-tone="hostile"] { border-right-color:#e76e5d; }
+.combat-feed-entry[data-tone="warning"] { border-right-color:#ffc45c; }
+.combat-feed-entry[data-tone="success"] { border-right-color:#a9c987; }
+#combat-announcement { position:absolute; top:25%; left:50%; z-index:7; display:flex; flex-direction:column; gap:4px; width:min(560px,calc(100vw - 36px)); padding:13px 18px; box-sizing:border-box; transform:translate(-50%,-8px); opacity:0; border-top:2px solid #ff9850; background:linear-gradient(90deg,transparent,rgba(4,8,10,.94) 12%,rgba(4,8,10,.94) 88%,transparent); color:#fff0d9; text-align:center; text-shadow:0 2px 5px #000; pointer-events:none; transition:opacity .16s ease,transform .16s ease; }
+#combat-announcement.visible { opacity:1; transform:translate(-50%,0); }
+#combat-announcement strong { font:700 clamp(17px,2vw,25px) 'Rajdhani',sans-serif; letter-spacing:2.2px; }
+#combat-announcement span { color:#d1d7cc; font-size:clamp(11px,1.1vw,14px); letter-spacing:1px; line-height:1.4; }
+#combat-announcement[data-tone="warning"] { border-top-color:#ffc45c; }
+#combat-announcement[data-tone="hostile"] { border-top-color:#e76e5d; }
+#combat-announcement[data-tone="success"] { border-top-color:#a9c987; }
+@keyframes feed-in { from { opacity:0; transform:translateX(12px); } to { opacity:1; transform:none; } }
+#panel-body :focus-visible, #menu-list .btn:focus-visible, .pause-card :focus-visible { outline:2px solid #ffc18a; outline-offset:3px; }
+#panel-body { scrollbar-color:#9b6b4d #101719; scrollbar-width:thin; }
+@media(max-width:760px) { #combat-feed { top:190px; right:12px; width:min(270px,calc(100vw - 24px)); gap:5px; } .combat-feed-entry { padding:6px 9px; } .combat-feed-entry strong { font-size:11px; } .combat-feed-entry span { font-size:10px; } #match-context { max-width:34vw; font-size:13px; } #combat-announcement { top:31%; padding:10px 12px; } }
+@media(prefers-reduced-motion:reduce) { .combat-feed-entry { animation:none; } #combat-announcement { transition:none; } }
