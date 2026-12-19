@@ -352,7 +352,8 @@ body.playing #toast { display: none; }
 .zombie-modifier-stat div span { max-width:72%; }
 .zombie-modifier-stat div b { text-align:right; }
 
-#zombies-operation-board{display:none;position:absolute;inset:0;z-index:30;align-items:center;justify-content:center;padding:clamp(12px,3vw,36px);background:rgba(3,9,11,.82);backdrop-filter:blur(8px);pointer-events:auto}
+#zombies-hud:has(#zombies-operation-board.visible){z-index:1000}
+#zombies-operation-board{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;padding:clamp(12px,3vw,36px);background:rgba(3,9,11,.82);backdrop-filter:blur(8px);pointer-events:auto}
 #zombies-operation-board.visible{display:flex}
 .operation-board-card{width:min(760px,96vw);max-height:90%;overflow:auto;padding:clamp(18px,3vw,30px);border:1px solid rgba(119,202,191,.55);background:linear-gradient(145deg,rgba(13,30,33,.98),rgba(5,13,17,.98));box-shadow:0 24px 80px rgba(0,0,0,.55);color:#e9f5f1}
 .operation-board-card h2{margin:8px 0;font-size:clamp(20px,3vw,30px);letter-spacing:.08em}
