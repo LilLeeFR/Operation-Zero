@@ -1,3 +1,10 @@
+## Stage 90 — Foundry lift adapter
+- Added a second map-specific physical lift definition, `foundry-maintenance-lift`, on the Foundry multiplayer map. The existing shared builder creates the lift platform, shaft rails, upper landing, call panels and status light, and tracks the moving platform collider.
+- The active map's lift is registered in the multi-level graph and passed through the AI connector sequencer. The existing lift coordinator owns approach, boarding, rider carry, occupancy pauses and disembarkation. Replay events are filtered by the lift's unique ID.
+- Blacksite's original lift remains first in the definition list and its existing tests remain intact. Maps without a lift retain the flat A* fallback.
+- Verification: GitHub Actions [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641) passed syntax validation and 530/530 automated tests.
+- Browser-rendered Foundry lift and replay playback remain unverified.
+
 ## Stage 89 — traversal sequencer integration
 - Blacksite's physical lift route now runs through `AIConnectorTraversalSequencer`. The sequencer owns route-step ordering and adapter lifecycle; `AILiftCoordinator` continues to own lift-specific staging, boarding, rider carry, landing transitions and occupied-shaft safety.
 - Replanning is restricted to safe lower staging states and does not detach a rider or reset an active upper-level traversal. Match reset and missing-agent cleanup reset both sequencer and lift coordinator.
