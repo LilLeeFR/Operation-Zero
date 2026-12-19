@@ -1,11 +1,11 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–47 have committed game implementations recorded in `checkpoint.js`. Stage 47 integrates the four Records Annex campaign chapters into the actual Zombies match-recording and progression flow.
-- Chapter progress accumulates across completed runs from recovered secrets, opened sectors, boss defeats, event contracts, operation chains, tactical operations, containment surges, adaptive challenges and cleared formations. Chapters unlock in sequence and award 600 / 1,000 / 1,500 / 2,200 XP once each.
-- Recovered story intel and chapter IDs persist in the player profile; malformed, duplicate and unknown chapter/intel identifiers are normalized. The Zombies Career screen now displays chapter states, lifetime objective progress and recovered story text; saved run details show chapters unlocked in that run.
-- Latest Stage 47 verification: GitHub Actions run [50443386772](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50443386772), Node.js 20 syntax validation and 169/169 automated tests passed.
-- Stage 48 is next. Stages 22 external runtime/device verification and 23 final release sign-off remain open; automated tests do not close those gates.
+- Development stages 1–48 have committed game implementations recorded in `checkpoint.js`. Stage 48 adds a physical campaign archive terminal inside the route-gated Records Annex.
+- The terminal opens a read-only archive dialog backed by the persistent four-chapter campaign state. Players can navigate chapter records, inspect lifetime objective totals, see chapter status and read recovered story intel; sealed intel remains hidden until earned.
+- The archive supports keyboard Tab/Enter/Escape and Xbox D-pad/A/B navigation, traps keyboard focus while open, pauses match simulation while displayed, and returns focus to the game when closed. The terminal beacon changes to reflect chapter state.
+- Latest Stage 48 verification: GitHub Actions run [50443757115](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50443757115), Node.js 20 syntax validation and 174/174 automated tests passed.
+- Stage 49 is next. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; automated tests do not close those gates.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
-- Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader and keyboard-only review, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch, and exact source-to-deployment correspondence. These cannot be honestly closed by Node tests or a simulated Gamepad API.
+- Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader and keyboard-only review, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch, and exact source-to-deployment correspondence.
 - Feature polish still open: bespoke weapon-specific first-person meshes/animations and extended balance review. Existing procedural first-person view models are implemented; the earlier blanket claim that weapon view models are unavailable is stale.
 
 ## Historical Stage 22 verification records (retain as historical evidence)
