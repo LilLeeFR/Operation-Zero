@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('replay event history is visual-only while a separate polite status announces meaningful events', () => {
+  const html = read('index.html');
+  const range = read('range.js');
+  assert.match(html, /id="replay-event-feed" class="replay-event-feed" aria-live="off"/);
+  assert.match(html, /id="replay-event-announcement"[^>]*role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(range, /replayPlayback\.lastAnnouncedEventKey !== eventKey/);
+  assert.match(range, /replay-event-announcement'\)\.textContent/);
+});
+
+test('replay event status changes only when a new recorded event becomes current', () => {
+  const range = read('range.js');
+  assert.match(range, /const latestEvent = recent\[recent\.length - 1\]/);
+  assert.match(range, /const eventKey = latestEvent \? String\(latestEvent\.timeMs\) \+ '\|' \+ latestEvent\.type : ''/);
+  assert.match(range, /if \(eventKey && replayPlayback\.lastAnnouncedEventKey !== eventKey\)/);
+  assert.match(range, /if \(\$\('replay-event-feed'\)\.textContent !== eventFeedText\)/);
+});
+
+test('replay timeline exposes readable value text and pauses when it receives keyboard focus', () => {
+  const html = read('index.html');
+  const range = read('range.js');
+  assert.match(html, /id="replay-timeline" type="range"[^>]*aria-label="Replay timeline seek"/);
+  assert.match(range, /timeline\.setAttribute\('aria-valuetext', 'Replay position '/);
+  assert.match(range, /replay-timeline'\)\.addEventListener\('focus', \(\) => \{ if \(replayPlayback && !replayPlayback\.paused\)/);
+  assert.match(range, /replay-timeline'\)\.addEventListener\('input', event => seekReplay\(Number\(event\.target\.value\), true\)/);
+});
+
+test('match result and settings toast summaries remain accessible status feedback', () => {
+  const html = read('index.html');
+  assert.match(html, /id="ffa-result-summary" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /id="toast" role="status" aria-live="polite"/);
+  assert.match(html, /id="replay-viewer" role="dialog" aria-modal="true"/);
+  assert.match(html, /id="replay-viewer-summary"/);
+});
+
+test('replay playback controls have associated labels and dialog focus semantics', () => {
+  const html = read('index.html');
+  assert.match(html, /<label for="replay-timeline">MATCH TIMELINE/);
+  assert.match(html, /<label for="replay-speed">SPEED<select id="replay-speed"/);
+  assert.match(html, /<label for="replay-camera">CAMERA<select id="replay-camera"/);
+  assert.match(html, /aria-labelledby="replay-viewer-title"/);
+  assert.match(html, /aria-describedby="replay-viewer-summary"/);
+});
