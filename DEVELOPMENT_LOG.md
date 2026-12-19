@@ -1,3 +1,7 @@
+## Stage 22 — In-game status label correction
+- The Information panel still displayed Stage 21 after the project had moved into Stage 22. Updated it to show Stage 22 verification and clearly state that automated checks do not replace browser, controller or gameplay QA.
+- Added a regression test to prevent the stale stage label from returning. CI result is pending.
+
 ## Stage 22 — Notification UI regression verification
 - Added a small fake-DOM test harness for notification feed lifecycle and safe text rendering.
 - The first CI attempt exposed an incorrect test assumption about bounded feed eviction; corrected the assertion to match the implementation, then verified the latest run.
