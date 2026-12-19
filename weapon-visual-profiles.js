@@ -50,8 +50,10 @@ export function getWeaponVisualProfile(definition = {}, build = definition.build
   const optic = build?.optic === 'flux' ? 'flux' : 'standard';
   const cell = build?.cell === 'expanded' ? 'expanded' : 'standard';
   const module = ['pulse', 'cycle'].includes(build?.module) ? build.module : 'standard';
-  const recoilScale = ({ melee: 0.55, pistol: 0.78, compact: 0.88, carbine: 1, scatter: 1.22, precision: 1.12, heavy: 1.34 })[kind];
-  const bobScale = ({ melee: 0.65, pistol: 0.72, compact: 0.88, carbine: 1, scatter: 1.12, precision: 0.76, heavy: 1.28 })[kind];
+  const recoilScale = ({ melee: 0.55, pistol: 0.78, compact: 0.88, carbine: 1, scatter: 1.22, precision: 1.12, heavy: 1.34 })[kind] * (0.94 + ((seed >>> 28) & 7) * 0.02);
+  const bobScale = ({ melee: 0.65, pistol: 0.72, compact: 0.88, carbine: 1, scatter: 1.12, precision: 0.76, heavy: 1.28 })[kind] * (0.95 + ((seed >>> 2) & 7) * 0.02);
+  const swayScale = 0.9 + ((seed >>> 10) & 7) * 0.025;
+  const reloadScale = 0.94 + ((seed >>> 18) & 7) * 0.02;
   return {
     id, kind, seed: seed.toString(16).padStart(8, '0'),
     width: base.width * widthScale,
@@ -61,7 +63,7 @@ export function getWeaponVisualProfile(definition = {}, build = definition.build
     widthScale, heightScale, lengthScale, barrelScale,
     accentColor, shellColor, energy,
     detailVariant: (seed >>> 24) & 3,
-    recoilScale, bobScale,
+    recoilScale, bobScale, swayScale, reloadScale,
     optic, cell, module,
     signature: [id, optic, cell, module].join(':'),
   };
