@@ -2991,6 +2991,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
     $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.add('visible');
     audioSystem.setScene(record.mode === 'zombies' ? 'zombies' : 'combat');
+    audioSystem.play('cinematic-transition', { intensity: .82 });
     renderReplayFrame(startMs);
     $('match-cinematic-skip').focus({ preventScroll: true });
     return true;
