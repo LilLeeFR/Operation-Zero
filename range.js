@@ -589,8 +589,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapOwnedMaterials.push(frameMaterial, platformMaterial, accentMaterial);
     block([lift.upperLanding.x, lift.upperLanding.y, lift.upperLanding.z], [lift.upperLanding.width, lift.upperLanding.thickness, lift.upperLanding.depth], frameMaterial);
     for (const side of [-1, 1]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 0.18), frameMaterial);
-      rail.position.set(lift.position.x + side * (lift.width / 2 + 0.08), (lift.lowY + lift.highY) / 2 + 0.7, lift.position.z);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, lift.highY - lift.lowY + 0.25, 0.18), frameMaterial);
+      rail.position.set(lift.position.x + side * (lift.width / 2 + 0.08), (lift.lowY + lift.highY) / 2, lift.position.z);
       addMapObject(rail);
     }
     const platform = new THREE.Mesh(new THREE.BoxGeometry(lift.width, lift.platformThickness, lift.depth), platformMaterial);
