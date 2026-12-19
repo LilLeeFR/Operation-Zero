@@ -64,6 +64,14 @@ export class AILiftCoordinator {
     agent.setExternalGoal(point, this.navigation);
   }
 
+  waitForClearance(agent, liftSystem) {
+    if (!agent || agent.id !== this.agentId || !liftSystem?.lift || this.riderId === agent.id) return false;
+    const point = this.state === AI_LIFT_STATES.APPROACH_UPPER_PLATFORM || this.state === AI_LIFT_STATES.WAIT_UPPER
+      ? this.upperLandingPoint(liftSystem) : this.lowerCallPoint(liftSystem);
+    this.setGoal(agent, point);
+    return true;
+  }
+
   setNavigation(navigation, agent = null) {
     if (!navigation) return false;
     this.navigation = navigation;
