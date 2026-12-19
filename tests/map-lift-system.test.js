@@ -28,13 +28,13 @@ test('lift reaches upper and lower landings with bounded updates', () => {
   const lift = new MapLiftSystem('blacksite');
   lift.call();
   let state;
-  for (let i = 0; i < 24; i++) state = lift.update(0.1);
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) state = lift.update(0.1);
   assert.equal(state.state, 'raised');
   assert.equal(state.currentY, MAP_LIFTS[0].highY);
   assert.equal(state.completed, true);
   assert.equal(state.navigationBlocked, false);
   lift.call();
-  for (let i = 0; i < 24; i++) state = lift.update(0.1);
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) state = lift.update(0.1);
   assert.equal(state.state, 'lowered');
   assert.equal(state.currentY, MAP_LIFTS[0].lowY);
   assert.equal(state.navigationBlocked, true);
@@ -60,7 +60,7 @@ test('AI navigation obstruction changes only when lift crosses actor-clearance h
   lift.call();
   let state;
   let changed = false;
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) {
     state = lift.update(0.1);
     changed ||= state.navigationChanged;
   }
@@ -68,7 +68,7 @@ test('AI navigation obstruction changes only when lift crosses actor-clearance h
   assert.equal(state.navigationBlocked, false);
   lift.call();
   changed = false;
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) {
     state = lift.update(0.1);
     changed ||= state.navigationChanged;
   }
@@ -80,15 +80,15 @@ test('lift replay seeking reconstructs travel and mid-trip direction changes', (
   const lift = new MapLiftSystem('blacksite');
   const events = [
     { timeMs: 0, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].highY } },
-    { timeMs: 2400, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].lowY } },
+    { timeMs: MAP_LIFTS[0].travelSeconds * 1000, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].lowY } },
   ];
-  const ascending = lift.setReplayState(events, 1200);
+  const ascending = lift.setReplayState(events, MAP_LIFTS[0].travelSeconds * 500);
   assert.ok(Math.abs(ascending.currentY - (MAP_LIFTS[0].lowY + MAP_LIFTS[0].highY) / 2) < 1e-9);
   assert.equal(ascending.targetY, MAP_LIFTS[0].highY);
-  const descending = lift.setReplayState(events, 3600);
+  const descending = lift.setReplayState(events, MAP_LIFTS[0].travelSeconds * 1500);
   assert.ok(Math.abs(descending.currentY - (MAP_LIFTS[0].lowY + MAP_LIFTS[0].highY) / 2) < 1e-9);
   assert.equal(descending.targetY, MAP_LIFTS[0].lowY);
-  assert.equal(lift.setReplayState(null, 3600), false);
+  assert.equal(lift.setReplayState(null, MAP_LIFTS[0].travelSeconds * 1500), false);
 });
 
 test('lift replay preserves blocked pauses instead of inventing uninterrupted travel', () => {
