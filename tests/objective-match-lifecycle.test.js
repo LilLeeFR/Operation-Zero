@@ -113,3 +113,15 @@ test('objective marker cleanup is shared by combat and Zombies startup', () => {
   assert.match(startCombat, /clearObjectiveMarkers\(\)/);
   assert.match(startZombies, /clearObjectiveMarkers\(\)/);
 });
+
+
+test('combat runtime actor cleanup is shared by match start, finish and incomplete exit', () => {
+  const helper = source.slice(source.indexOf('  function clearCombatRuntimeActors()'), source.indexOf('  function clearObjectiveMarkers()'));
+  for (const pattern of [/respawnTimers\.clear\(\)/,/pendingPlayerShot = null/,/aiSystem\?\.dispose\(\)/,/aiSystem = null/,/disposeEnemyModel\(enemy\.group\)/,/enemies\.clear\(\)/]) assert.match(helper, pattern);
+  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
+  const exit = source.slice(source.indexOf('  function exitActiveMatch()'), source.indexOf('  function finishMatch()'));
+  assert.match(start, /clearCombatRuntimeActors\(\)/);
+  assert.match(finish, /clearCombatRuntimeActors\(\)/);
+  assert.match(exit, /clearCombatRuntimeActors\(\)/);
+});
