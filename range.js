@@ -377,7 +377,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     { x: -27, z: 1 }, { x: 27, z: 1 }, { x: 1, z: -27 }, { x: -1, z: 27 },
   ];
 
-  function refreshZombieBarricadeVisual(id, boards) {
+  function refreshZombieBarricadeVisual(id, boards, rebuildNavigation = true) {
     const previous = zombieBarricadeObjects.get(id) || [];
     const previousColliders = zombieBarricadeColliders.get(id) || [];
     for (const collider of previousColliders) {
@@ -403,7 +403,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     zombieBarricadeObjects.set(id, meshes);
     zombieBarricadeColliders.set(id, colliders);
-    if (aiSystem) {
+    if (aiSystem && rebuildNavigation) {
       aiSystem.navigation = new AINavigationGrid(world.colliders);
       for (const agent of aiSystem.agents.values()) agent.goalCell = null;
     }
@@ -716,7 +716,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         }
       }
     }
-    renderZombiesHud();
+    zombieHudRefreshRemaining = 0.12;
   }
 
   function startZombiesMatch() {
@@ -741,7 +741,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
-    for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2);
+    for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
+    aiSystem.navigation = new AINavigationGrid(world.colliders);
     playerAlive = true; playerHealth = 100; playerDeaths = 0; playerKills = 0;
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
     playerSpawn.set(0, .08, 18);
@@ -1255,10 +1256,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         enemy.agent.patrolIndex = 0; enemy.agent.goalCell = null;
       }
     }
-    const targetForAgent = agent => {
-      const candidates = [...(playerAlive ? [{ id: 'player', team: playerTeam, position: player.position }] : []), ...[...enemies.entries()].map(([id, enemy]) => ({ id, team: enemy.team, position: enemy.agent.position }))];
-      return selectEnemyTarget(agent, candidates, candidate => agent.canSee(candidate.position, world.colliders), 26);
-    };
+    const targetCandidates = [];
+    if (playerAlive) targetCandidates.push({ id: 'player', team: playerTeam, position: player.position });
+    for (const [id, enemy] of enemies) targetCandidates.push({ id, team: enemy.team, position: enemy.agent.position });
+    const targetForAgent = agent => selectEnemyTarget(
+      agent,
+      targetCandidates,
+      candidate => agent.canSee(candidate.position, world.colliders),
+      26
+    );
     const visibleTargets = new Map();
     aiSystem.update(dt, agent => {
       const target = targetForAgent(agent);
