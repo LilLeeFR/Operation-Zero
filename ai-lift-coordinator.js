@@ -187,6 +187,10 @@ export class AILiftCoordinator {
       if (this.distanceTo(agent, point) <= this.arrivalRadius * 0.65) {
         agent.clearExternalGoal?.();
         if (this.previousAgentState) agent.state = this.previousAgentState;
+        this.agentId = null;
+        this.riderId = null;
+        this.navigation = null;
+        this.previousAgentState = null;
         this.state = AI_LIFT_STATES.COMPLETE;
       }
     }
