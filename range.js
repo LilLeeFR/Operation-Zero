@@ -29,6 +29,7 @@ import { MapControlSystem } from './map-control-system.js';
 import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.js';
 import { HarborCraneSystem } from './harbor-crane-system.js';
 import { MapMachinerySystem } from './map-machinery-system.js';
+import { RelayTerminalSystem } from './relay-terminal-system.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -156,6 +157,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   const mapObjects = [];
   const mapOwnedMaterials = [];
+  const mapOwnedTextures = [];
   const trainingStations = new Map();
   const mapDiscoveryObjects = new Map();
   const mapControlObjects = new Map();
@@ -168,6 +170,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapAccessAnimation = null;
   let mapMachinerySystem = null;
   let mapMachineryVisual = null;
+  let relayTerminalSystem = null;
+  let relayTerminalVisual = null;
+  let nearestRelayTerminal = null;
   let nearestMapDiscovery = null;
   let nearestMapControl = null;
   let lastMapDiscoveryPrompt = '';
@@ -459,6 +464,104 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const state = replayPlayback ? mapMachinerySystem?.snapshot() : mapMachinerySystem?.update(dt);
     if (!state?.mechanismId) return;
     applyMapMachineryVisualState(state.active, state.angle);
+  }
+
+  function drawRelayTerminalScreen(snapshot) {
+    const visual = relayTerminalVisual;
+    if (!visual || !snapshot) return;
+    const percent = Math.round(snapshot.progress * 100);
+    if (visual.lastState === snapshot.state && visual.lastPercent === percent) return;
+    visual.lastState = snapshot.state;
+    visual.lastPercent = percent;
+    const ctx = visual.context;
+    ctx.fillStyle = '#07151b';
+    ctx.fillRect(0, 0, 512, 256);
+    ctx.strokeStyle = '#397f87';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(8, 8, 496, 240);
+    ctx.fillStyle = '#8ce6d2';
+    ctx.font = 'bold 28px monospace';
+    ctx.fillText('OPERATION ZERO', 26, 48);
+    ctx.fillStyle = '#d5e4df';
+    ctx.font = 'bold 23px monospace';
+    ctx.fillText('RELAY COMMUNICATIONS', 26, 88);
+    const status = snapshot.state === 'idle' ? 'STANDBY · AWAITING INPUT'
+      : snapshot.state === 'complete' ? 'TRANSMISSION COMPLETE' : 'TRANSMITTING UPLINK';
+    ctx.fillStyle = snapshot.state === 'complete' ? '#8ce6d2' : snapshot.state === 'transmitting' ? '#f1c46c' : '#9db3b6';
+    ctx.font = 'bold 22px monospace';
+    ctx.fillText(status, 26, 142);
+    ctx.fillStyle = '#203b42';
+    ctx.fillRect(26, 178, 460, 22);
+    ctx.fillStyle = snapshot.state === 'complete' ? '#65d8ad' : '#e2b45e';
+    ctx.fillRect(26, 178, 460 * Math.max(0, Math.min(1, snapshot.progress)), 22);
+    ctx.fillStyle = '#d5e4df';
+    ctx.font = '18px monospace';
+    ctx.fillText(percent + '%', 26, 226);
+    visual.texture.needsUpdate = true;
+    visual.statusLight.color.setHex(snapshot.state === 'complete' ? 0x65d8ad : snapshot.state === 'transmitting' ? 0xe2b45e : 0x5a7880);
+    visual.statusLight.intensity = snapshot.state === 'complete' ? 1.2 : snapshot.state === 'transmitting' ? 0.9 : 0.22;
+  }
+
+  function buildRelayTerminal() {
+    if (!relayTerminalSystem?.available) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 256;
+    const context = canvas.getContext('2d');
+    if (!context) return;
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.needsUpdate = true;
+    mapOwnedTextures.push(texture);
+    const baseMaterial = new THREE.MeshStandardMaterial({ color: 0x26373d, metalness: 0.78, roughness: 0.38 });
+    const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x52676d, metalness: 0.74, roughness: 0.32 });
+    const screenMaterial = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+    mapOwnedMaterials.push(baseMaterial, frameMaterial, screenMaterial);
+    const position = relayTerminalSystem.position;
+    const base = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.4, 0.9), baseMaterial);
+    base.position.set(position.x, 0.7, position.z);
+    base.castShadow = true;
+    base.receiveShadow = true;
+    addMapObject(base);
+    world.addStaticMesh(base);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.82, 0.12), frameMaterial);
+    frame.position.set(position.x, 1.78, position.z + 0.48);
+    addMapObject(frame);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.02, 0.68), screenMaterial);
+    screen.position.set(position.x, 1.78, position.z + 0.55);
+    addMapObject(screen);
+    const statusLight = new THREE.PointLight(0x5a7880, 0.22, 4.5, 2);
+    statusLight.position.set(position.x, 2.18, position.z + 0.5);
+    addMapObject(statusLight);
+    relayTerminalVisual = { canvas, context, texture, statusLight, lastState: '', lastPercent: -1 };
+    drawRelayTerminalScreen(relayTerminalSystem.snapshot());
+  }
+
+  function updateRelayTerminalVisual() {
+    if (relayTerminalSystem) drawRelayTerminalScreen(relayTerminalSystem.snapshot());
+  }
+
+  function interactRelayTerminal() {
+    if (!relayTerminalSystem?.start()) return false;
+    combatFeed.announce('RELAY TRANSMISSION STARTED', 'Communications uplink is transmitting. Stay nearby to monitor the terminal.', 'success', 4);
+    audioSystem.play('ui-select', { intensity: .7 });
+    if (matchActive) replayRecorder.event('relay-terminal', { id: relayTerminalSystem.id, action: 'started' });
+    updateRelayTerminalVisual();
+    nearestRelayTerminal = null;
+    updateMapDiscoveryPrompt();
+    return true;
+  }
+
+  function updateRelayTerminal(dt) {
+    if (!relayTerminalSystem?.available) return;
+    if (replayPlayback) { updateRelayTerminalVisual(); return; }
+    const state = relayTerminalSystem.update(dt);
+    updateRelayTerminalVisual();
+    if (state.completedNow) {
+      combatFeed.announce('RELAY TRANSMISSION COMPLETE', 'The operations report has been transmitted to headquarters.', 'success', 5);
+      audioSystem.play('ui-select', { intensity: .9 });
+      if (matchActive) replayRecorder.event('relay-terminal', { id: relayTerminalSystem.id, action: 'completed' });
+    }
   }
 
   function buildMapControlConsole() {
