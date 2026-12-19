@@ -18,3 +18,18 @@ No deployment was changed by these stages. Existing deployment versions and rout
 
 ## Remaining release gates
 GPU-backed browser testing, physical Xbox/controller vibration testing, assistive-technology testing, representative-device performance testing, save persistence on supported physical browsers, and source-to-deployment provenance remain open until evidence is supplied by the relevant environment.
+
+## Stage 133–142 implementation record
+- Stage 133: queried Worker script, latest deployment and versions; observed version 670 at 100% traffic and no source SHA annotation. No deploy or rollback was performed.
+- Stage 134: validate full Git commit SHAs and deployment traffic allocation.
+- Stage 135: compare source SHA with deployment annotations; missing SHA returns unknown.
+- Stage 136: reject incomplete browser reports, skipped checks, page errors, failed same-origin requests and URL mismatches.
+- Stage 137: validate safe and unique source manifest paths, required files, SHA-256 and file sizes.
+- Stage 138: validate SHA-256 checksum records and archive filenames.
+- Stage 139: aggregate release gates without converting manual checks into automated passes.
+- Stage 140: combine the evidence into one structured release report.
+- Stage 141: generate a manifest from tracked source files and verify the final ZIP checksum in CI.
+- Stage 142: run the audit after local and production browser QA in the browser-QA and release-candidate workflows.
+
+## Verification state
+The first CI run exposed two export-manifest test failures because generated evidence outputs were mistakenly listed as committed project files. Those generated outputs were removed from the in-game source manifest. The corrected commit is awaiting a fresh CI run; no pass result is claimed until it completes.
