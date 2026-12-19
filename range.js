@@ -613,6 +613,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieSpecialKills = 0;
   let zombieBossesDefeated = 0;
   let zombieRunChallenges = [];
+  let zombieChallengeHudKey = '';
   let zombieChallengeXP = 0;
   let zombieChallengesCompleted = 0;
   let zombieBossWarning = '';
@@ -1239,6 +1240,38 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return completed;
   }
 
+  function renderZombieChallengeList() {
+    const container = $('zombies-challenges');
+    if (!container) return;
+    const key = zombieRunChallenges.map(item => item.id + ':' + item.progress + '/' + item.target + ':' + Number(item.completed)).join('|');
+    if (key === zombieChallengeHudKey) return;
+    zombieChallengeHudKey = key;
+    const fragment = document.createDocumentFragment();
+    for (const item of zombieRunChallenges) {
+      const card = document.createElement('div');
+      card.className = 'zombie-run-challenge' + (item.completed ? ' completed' : '');
+      card.setAttribute('role', 'listitem');
+      const title = document.createElement('span');
+      title.textContent = item.title;
+      const value = document.createElement('strong');
+      value.textContent = item.progress + ' / ' + item.target;
+      const progress = document.createElement('div');
+      progress.className = 'zombie-run-challenge-progress';
+      progress.setAttribute('role', 'progressbar');
+      progress.setAttribute('aria-label', item.title + ' challenge progress');
+      progress.setAttribute('aria-valuemin', '0');
+      progress.setAttribute('aria-valuemax', String(item.target));
+      progress.setAttribute('aria-valuenow', String(Math.min(item.target, item.progress)));
+      progress.setAttribute('aria-valuetext', item.progress + ' of ' + item.target + (item.completed ? ', completed' : ''));
+      const fill = document.createElement('i');
+      fill.style.width = Math.round(item.progress / item.target * 100) + '%';
+      progress.append(fill);
+      card.append(title, value, progress);
+      fragment.append(card);
+    }
+    container.replaceChildren(fragment);
+  }
+
   function renderZombiesHud() {
     if (!zombieWaves) return;
     const state = zombieWaves.snapshot();
@@ -1326,8 +1359,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ? 'AREA SECURE · NEXT WAVE IN ' + Math.ceil(state.intermissionRemaining)
       : state.phase === 'spawning' ? 'HOSTILE SIGNALS DETECTED' : 'CONTAINMENT ACTIVE';
     $('zombies-time').textContent = Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0');
-    const challengeLabel = $('zombies-challenges');
-    if (challengeLabel) challengeLabel.innerHTML = zombieRunChallenges.map(item => '<div class="zombie-run-challenge ' + (item.completed ? 'completed' : '') + '"><span>' + item.title + '</span><strong>' + item.progress + ' / ' + item.target + '</strong><i><b style="width:' + Math.round(item.progress / item.target * 100) + '%"></b></i></div>').join('');
+    renderZombieChallengeList();
   }
 
   function updateZombies(dt) {
@@ -1628,6 +1660,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieWaves.start();
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
+    zombieChallengeHudKey = '';
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
     zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieAnnexMissions = new ZombieAnnexMissionSystem(); zombieAnnexOperationChain = new ZombieAnnexOperationChainSystem(); zombieAnnexContainmentEvents = new ZombieAnnexContainmentEventSystem(); zombieAnnexFormations = new ZombieAnnexFormationDirector(); zombieAnnexWaveDirector = new ZombieAnnexWaveDirector(); zombieAnnexEventContracts = new ZombieAnnexEventContractSystem(); zombieAnnexTacticalOperations = new ZombieAnnexTacticalOperationSystem(); zombieSectorBossSpawned = false;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
