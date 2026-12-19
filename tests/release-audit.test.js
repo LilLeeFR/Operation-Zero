@@ -33,15 +33,27 @@ test('literal menu and combat element lookups resolve to declared or generated I
   assert.deepEqual(unresolved, []);
 });
 
-test('current weapon catalog retains its eight authored unique profiles', () => {
+test('weapon catalog contains 45 unique fictional profiles and all primary loadout IDs', () => {
   const source = fs.readFileSync(path.join(root, 'weapon-system.js'), 'utf8');
-  const catalogBlock = source.match(/export const WEAPON_CATALOG = Object\.freeze\(\[([\s\S]*?)\n\]\);/);
+  const loadouts = fs.readFileSync(path.join(root, 'loadout-system.js'), 'utf8');
+  const catalogBlock = source.match(/export const WEAPON_CATALOG = Object\\.freeze\\(\\[([\\s\\S]*?)\\n\\]\\);/);
+  const additionalBlock = source.match(/const ADDITIONAL_WEAPON_CATALOG = Object\\.freeze\\(\\[([\\s\\S]*?)\\]\\.map/);
   assert.ok(catalogBlock, 'Weapon catalog declaration is present');
-  const ids = [...catalogBlock[1].matchAll(/id:\s*'([^']+)'/g)].map(match => match[1]);
-  const names = [...catalogBlock[1].matchAll(/name:\s*'([^']+)'/g)].map(match => match[1]);
-  assert.equal(ids.length, 8);
-  assert.equal(new Set(ids).size, ids.length);
-  assert.equal(new Set(names).size, names.length);
+  assert.ok(additionalBlock, 'Additional catalog declaration is present');
+  const sourceEntries = catalogBlock[1] + additionalBlock[1];
+  const ids = [...sourceEntries.matchAll(/id:\\s*'([^']+)'/g)].map(match => match[1]);
+  const names = [...sourceEntries.matchAll(/name:\\s*'([^']+)'/g)].map(match => match[1]);
+  const primaryBlock = loadouts.match(/export const PRIMARY_WEAPON_IDS = Object\\.freeze\\(\\[([\\s\\S]*?)\\n\\]\\);/);
+  const secondaryBlock = loadouts.match(/export const SECONDARY_WEAPON_IDS = Object\\.freeze\\(\\[([\\s\\S]*?)\\]\\);/);
+  assert.ok(primaryBlock && secondaryBlock, 'Loadout weapon slots are declared');
+  const primaryIds = [...primaryBlock[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  const secondaryIds = [...secondaryBlock[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  assert.equal(ids.length, 45);
+  assert.equal(new Set(ids).size, 45);
+  assert.equal(new Set(names).size, 45);
+  assert.equal(primaryIds.length, 43);
+  assert.equal(secondaryIds.length, 2);
+  assert.deepEqual(new Set([...primaryIds, ...secondaryIds]), new Set(ids));
   assert.ok(ids.includes('arc-carbine'));
   assert.ok(ids.includes('closeout-blade'));
 });
