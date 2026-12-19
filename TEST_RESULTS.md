@@ -1,3 +1,8 @@
+## Stage 53 — guided training facility and lesson progression
+- GitHub Actions run [50446574857](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50446574857) passed Node.js 20 syntax validation and all 216 automated tests (216 passed, 0 failed).
+- Coverage includes five lesson definitions, movement beacon completion, camera yaw tracking, controller jump/crouch actions, pause/resume interface lesson, objective hold/reset, replaying completed lessons, persistent certification and range/HUD/save integration.
+- Physical Xbox controller behavior and GPU/browser rendering remain external QA.
+
 ## Stage 52 — cinematic match endings and result presentation
 - GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445981228) passed Node.js 20 syntax validation and all 207 automated tests (207 passed, 0 failed).
 - Coverage includes recorded replay timing, mode-specific titles/camera movement, save-before-cinematic ordering, skip controls, audio transitions and missing-replay fallback.
