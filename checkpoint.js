@@ -213,7 +213,7 @@ export const CHECKPOINT = {
     'Stage 116: reduced-motion renderer behavior and diagnostics implemented.',
     'Stage 115: background document render work is suspended.',
     'Stage 114: WebGL context loss/restoration and renderer disposal lifecycle implemented.',
-    'Stage 113: responsive viewport and safe pixel/frame normalization implemented.'
+    'Stage 113: responsive viewport and safe pixel/frame normalization implemented.',
     'Stage 112: finite connector adapter delta normalization; 563/563 CI tests passed.',
     'Stage 111: save persistence verification warning is visible in Settings; 563/563 CI tests passed.',
     'Stage 110: safe Gamepad API polling and reconnect handling; 563/563 CI tests passed.',
