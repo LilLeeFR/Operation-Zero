@@ -6,6 +6,7 @@ export class MapGateSystem {
       : null;
     this.speed = Number.isFinite(speed) ? Math.max(0.2, Math.min(5, speed)) : 1.8;
     this.openThreshold = Number.isFinite(openThreshold) ? Math.max(0.5, Math.min(0.98, openThreshold)) : 0.82;
+    this.closeThreshold = 0.12;
     this.openHeight = Number.isFinite(openHeight) ? Math.max(1, Math.min(6, openHeight)) : 3.1;
     this.progress = 0;
     this.targetOpen = false;
@@ -31,7 +32,7 @@ export class MapGateSystem {
     const target = this.targetOpen ? 1 : 0;
     const step = this.speed * delta;
     this.progress = this.progress < target ? Math.min(target, this.progress + step) : Math.max(target, this.progress - step);
-    this.colliderActive = this.progress < this.openThreshold;
+    this.colliderActive = this.targetOpen ? this.progress < this.openThreshold : this.progress <= this.closeThreshold;
     return {
       available: true,
       progress: this.progress,
@@ -39,6 +40,7 @@ export class MapGateSystem {
       colliderChanged: previousCollider !== this.colliderActive,
       open: this.progress >= 0.995,
       targetOpen: this.targetOpen,
+      closeThreshold: this.closeThreshold,
     };
   }
 
