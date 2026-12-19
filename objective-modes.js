@@ -94,7 +94,14 @@ export class ObjectiveModeSystem {
       return true;
     } catch (error) {
       this.eventErrors++;
-      this.lastEventError = String(error?.message || error || 'Unknown event handler error').slice(0, 160);
+      try {
+        const message = error && typeof error === 'object' && typeof error.message === 'string'
+          ? error.message
+          : typeof error === 'string' ? error : 'Objective event handler failed';
+        this.lastEventError = message.slice(0, 160);
+      } catch {
+        this.lastEventError = 'Objective event handler failed';
+      }
       return false;
     }
   }

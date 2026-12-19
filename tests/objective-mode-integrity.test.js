@@ -236,3 +236,17 @@ test('objective event reasons reject objects and use the safe default', () => {
   mode.addScore('red', 1, { toString() { throw new Error('do not stringify'); } });
   assert.equal(event.reason, 'objective');
 });
+
+test('objective event isolation also handles hostile thrown values', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent() { throw Symbol('event failure'); } });
+  assert.doesNotThrow(() => mode.addScore('blue', 1));
+  assert.equal(mode.snapshot().eventErrors, 1);
+  assert.equal(mode.snapshot().lastEventError, 'Objective event handler failed');
+});
+
+test('non-function objective event listeners safely fall back to a no-op', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: null });
+  assert.doesNotThrow(() => mode.addScore('blue', 1));
+  assert.equal(mode.snapshot().scores.blue, 1);
+  assert.equal(mode.snapshot().eventErrors, 0);
+});
