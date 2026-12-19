@@ -198,3 +198,13 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - Added an accessible Player Profile MAP INTEL ARCHIVE with recovered story text and sealed records. The new module and regression tests are included in the project export manifest.
 - GitHub Actions [50532080157](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532080157) passed Node.js 20 syntax validation and 459/459 automated tests. Rendered console placement, collision/readability and physical-device interaction remain Stage 22 QA.
 - Stage 81 — interactive map controls and environment props.
+
+## Stage 92 — map-specific AI connector traversal validation (complete)
+
+- Added a deterministic Foundry AI lift round-trip covering lower staging, boarding, ascending, upper landing, dwell/wait, return boarding, descending and lower-floor exit.
+- Corrected the Foundry upper landing so its edge meets the lift platform exit without overlapping the platform's arrival zone.
+- Fixed a coordinator lifecycle leak: after a safe lower exit, the AI's previous patrol state is restored and the coordinator releases agent/rider ownership, navigation and saved-state references.
+- Added regression assertions for complete ownership/reference cleanup.
+- Verification: GitHub Actions [50539026956](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539026956) passed JavaScript syntax validation and **534/534 automated tests**. Earlier failed runs exposed and helped fix the landing and ownership issues; they are superseded by this successful run.
+- Browser-rendered lift traversal, physical-device operation and replay playback remain Stage 22 runtime checks.
+
