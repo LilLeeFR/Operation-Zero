@@ -1,3 +1,8 @@
+## Stage 91 — map rebuild safety
+- Before map geometry is replaced, the active AI connector adapter is reset, the prior AI state/external goal is restored, and the outgoing lift is reset.
+- Cross-map tests verify Blacksite and Foundry lift state isolation and replay event filtering by unique connector ID.
+- GitHub Actions [50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866) passed syntax validation and 533/533 tests.
+
 ## Stage 90 — second map-specific lift
 - Added Foundry Maintenance Lift (`foundry-maintenance-lift`) as the second authored vertical connector. Its service-bay position, travel height, platform dimensions, travel speed and upper landing are distinct from the Blacksite Lab Service Lift.
 - Shared Three.js map construction creates the platform, rails, landing, call panels and status light, registers the moving platform collider and updates collision during travel.
