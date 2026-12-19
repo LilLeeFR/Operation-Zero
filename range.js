@@ -2466,8 +2466,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       child.traverse(object => { object.geometry?.dispose(); if (object.material && !Array.isArray(object.material)) object.material.dispose(); });
     }
     objectiveMarkers.clear();
-    for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
-    objectiveTagMeshes.clear();
+    clearObjectiveTagMeshes();
     pendingPlayerShot = null; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
     zombieWaves = new ZombieWaveSystem(zombieMatchModifier.waveConfig);
@@ -2498,6 +2497,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('aim-status').textContent = 'QUARANTINE YARD · ' + zombieMatchModifier.name + ' · WAVE 01';
     combatFeed.announce(zombieMatchModifier.name, zombieMatchModifier.description, 'warning', 4);
     renderZombiesHud();
+  }
+
+  function clearObjectiveTagMeshes() {
+    for (const mesh of objectiveTagMeshes.values()) {
+      scene.remove(mesh);
+      mesh.geometry?.dispose();
+      if (Array.isArray(mesh.material)) {
+        for (const material of mesh.material) material?.dispose();
+      } else {
+        mesh.material?.dispose();
+      }
+    }
+    objectiveTagMeshes.clear();
   }
 
   function spawnEnemy(definition) {
@@ -2700,12 +2712,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     aiSystem?.removeAgent(id);
     disposeEnemyModel(enemy.group);
     enemies.delete(id);
-    if (searchDestroy) {
+    if (searchDestroy && matchActive && !matchOver) {
       const roundResult = searchDestroy.eliminate(defeatedTeam);
       if (roundResult) resolveSearchDestroyRound(roundResult);
-    } else if (activeMode !== 'gun-game') {
+    } else if (matchActive && !matchOver && activeMode !== 'gun-game') {
       respawnTimers.set(id, 4.5);
-    } else {
+    } else if (matchActive && !matchOver) {
       gunGame?.register(id);
       respawnTimers.set(id, 4.5);
     }
@@ -2790,8 +2802,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     playerSpawn.set(activeMap.blueSpawn.x, activeMap.blueSpawn.y, activeMap.blueSpawn.z);
-    for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
-    objectiveTagMeshes.clear();
+    clearObjectiveTagMeshes();
     playerHealth = 100;
     playerAlive = true;
     player.position.copy(playerSpawn);
@@ -3049,6 +3060,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (activeMode === 'zombies') { finishZombiesMatch(); return; }
     matchOver = true;
     matchActive = false;
+    // A terminal match must not leave delayed bot respawns or queued player shots
+    // alive to leak into the results screen or a later rematch.
+    respawnTimers.clear();
+    pendingPlayerShot = null;
+    mouseFire = false;
+    keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
+    clearObjectiveTagMeshes();
     player.stop();
     audioSystem.setScene('paused');
     const teamScores = searchDestroy?.roundWins || objectiveSystem?.scores || { blue: blueTeamScore, red: redTeamScore };
@@ -4061,8 +4079,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.remove('visible');
     $('training-hud').classList.remove('visible'); $('training-complete').classList.remove('visible'); trainingCompletionShown = false; trainingSystem = null; clearWeatherVisuals(); clearEnvironmentalDestruction();
-    for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
-    objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
+    clearObjectiveTagMeshes(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
     player.stop();
     weaponViewModel.setVisible(false);
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false;
