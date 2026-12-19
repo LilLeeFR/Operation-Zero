@@ -13,6 +13,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Three.js menu scene and original 3D training compound
 - First-person keyboard/mouse movement, jump, sprint, gravity, collision and pause/resume
 - Browser Gamepad API detection, Xbox-compatible mappings, menu navigation, remapping and saved controller settings
+- Accessible progression, achievement, Zombies challenge, milestone and campaign requirement status with meaningful progress values and automatic reward-state announcements
 - Persistent accessibility preferences: color-vision filters, high-contrast mode, scalable interface/subtitle text, subtitle contrast/background, reduced UI motion and reduced camera-look sensitivity
 - Independent master, effects, environment, music and dialogue audio channels (music/dialogue content not currently authored)
 - Fictional weapon architecture with switching, firing state, magazine/reserve tracking, reload timing, aim state and HUD
