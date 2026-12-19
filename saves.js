@@ -212,6 +212,10 @@ export function writeSave(data) {
       } catch { preserveRecovery(current, storage); }
     }
     storage.setItem(KEY, serialized);
+    if (storage.getItem(KEY) !== serialized) {
+      savePersistenceStatus = 'verification-failed';
+      return false;
+    }
     data.version = SAVE_VERSION;
     savePersistenceStatus = 'saved';
     return true;
