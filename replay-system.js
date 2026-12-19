@@ -14,6 +14,7 @@ let replaySequence = 0;
 
 const textValue = (value, limit = 48) => typeof value === 'string' ? value.slice(0, limit) : '';
 const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+const serializedBytes = value => new TextEncoder().encode(JSON.stringify(value)).length;
 const quantize = value => Math.round(finite(value) * 10) / 10;
 const quantizeAngle = value => Math.round(finite(value) * 100) / 100;
 
@@ -108,12 +109,12 @@ export function normalizeReplayHistory(value) {
   const unpinned = unpinnedLimit ? records.filter(record => !record.pinned).slice(-unpinnedLimit) : [];
   const keep = new Set([...pinned, ...unpinned].map(record => record.id));
   const retained = records.filter(record => keep.has(record.id));
-  while (retained.length > 1 && JSON.stringify(retained).length > REPLAY_LIMITS.maxStoredBytes) {
+  while (retained.length > 1 && serializedBytes(retained) > REPLAY_LIMITS.maxStoredBytes) {
     const oldestUnpinned = retained.findIndex(record => !record.pinned);
     if (oldestUnpinned < 0) break;
     retained.splice(oldestUnpinned, 1);
   }
-  if (retained.length === 1 && JSON.stringify(retained).length > REPLAY_LIMITS.maxStoredBytes && !retained[0].pinned) return [];
+  if (retained.length === 1 && serializedBytes(retained) > REPLAY_LIMITS.maxStoredBytes && !retained[0].pinned) return [];
   return retained;
 }
 
@@ -143,14 +144,14 @@ export function previewReplayCleanup(save = {}) {
   for (const record of unpinned.slice(0, Math.max(0, unpinned.length - allowedUnpinned))) removeIds.add(record.id);
   let retained = records.filter(record => !removeIds.has(record.id));
   const budget = Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1024);
-  while (JSON.stringify(retained).length > budget) {
+  while (serializedBytes(retained) > budget) {
     const oldest = retained.find(record => !record.pinned);
     if (!oldest) break;
     removeIds.add(oldest.id);
     retained = retained.filter(record => record.id !== oldest.id);
   }
-  const beforeBytes = new TextEncoder().encode(JSON.stringify(records)).length;
-  const afterBytes = new TextEncoder().encode(JSON.stringify(retained)).length;
+  const beforeBytes = serializedBytes(records);
+  const afterBytes = serializedBytes(retained);
   return {
     settings,
     removeIds: [...removeIds],
