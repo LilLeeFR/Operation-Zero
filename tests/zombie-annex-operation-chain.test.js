@@ -51,12 +51,14 @@ test('operation chain progress, rewards and variant totals persist in match and 
     annexOperationsCompleted: chain.runsCompleted,
     annexOperationPoints: chain.totalReward,
     annexOperationVariantId: chain.variantId,
+    annexOperationVariants: chain.snapshot().variantRuns,
   });
   assert.equal(record.annexOperationsStarted, 1);
   assert.equal(record.annexOperationsCompleted, 1);
   assert.ok(record.annexOperationPoints > 0);
   assert.equal(save.profile.zombieCareerTotals.annexOperationsCompleted, 1);
   assert.equal(save.profile.zombieCareerTotals.annexOperationVariants.containment, 1);
+  assert.deepEqual(record.annexOperationVariants, { containment: 1 });
 });
 
 test('live Annex operation board connects chain launch, upgrades, contracts and hostile kills', async () => {
