@@ -162,7 +162,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const targetMaterial = new THREE.MeshStandardMaterial({ color: 0x5be8d2, emissive: 0x2b9e8e, emissiveIntensity: 1.2 });
     const objectiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd65, emissive: 0x8d6526, emissiveIntensity: .8 });
     mapOwnedMaterials.push(targetMaterial, objectiveMaterial);
-    const movementBeacon = new THREE.Mesh(new THREE.TorusGeometry(2.1, .09, 10, 48), targetMaterial); movementBeacon.rotation.x = -Math.PI / 2; movementBeacon.position.set(-10, .12, -10); addMapObject(movementBeacon);
+    const movementBeacon = new THREE.Mesh(new THREE.TorusGeometry(2.1, .09, 10, 48), targetMaterial); movementBeacon.rotation.x = -Math.PI / 2; movementBeacon.position.set(-4, .12, -10); addMapObject(movementBeacon);
     const objectiveZone = new THREE.Mesh(new THREE.TorusGeometry(3.2, .12, 10, 48), objectiveMaterial); objectiveZone.rotation.x = -Math.PI / 2; objectiveZone.position.set(10, .12, 10); addMapObject(objectiveZone);
     const objectiveLight = new THREE.PointLight(0xe4bd65, 1.4, 10, 2); objectiveLight.position.set(10, 1.4, 10); addMapObject(objectiveLight);
   }
