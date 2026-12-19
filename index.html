@@ -30,13 +30,13 @@
         <div class="tag">SOLO COMBAT EXPERIENCE</div>
         <div class="bar"><div id="load-fill"></div></div>
         <div id="load-text">INITIALIZING SYSTEMS… 0%</div>
-        <div id="loading-controller" class="controller-badge">CONTROLLER: SEARCHING</div>
+        <div id="loading-controller" class="controller-badge" role="status" aria-live="polite">CONTROLLER: SEARCHING</div>
       </section>
       <section id="menu" class="screen" aria-label="Main menu">
         <div class="logo small">OPERATION ZERO</div>
         <div class="tag">SOLO COMBAT EXPERIENCE</div>
         <nav id="menu-list" aria-label="Main menu options"></nav>
-        <div id="menu-controller" class="controller-badge">CONTROLLER: SEARCHING</div>
+        <div id="menu-controller" class="controller-badge" role="status" aria-live="polite">CONTROLLER: SEARCHING</div>
         <div id="foot">v2.1.0 · STAGE 56 · ↑↓ / LEFT STICK · A / ENTER SELECT · B / ESC BACK</div>
       </section>
       <section id="panel" class="screen" aria-label="Menu section">
@@ -47,7 +47,7 @@
       <section id="game-hud" aria-live="off">
         <div class="hud-top">
           <div><span class="hud-kicker">OP ZERO</span><strong id="match-context">FIELD TEST / TRAINING</strong></div>
-          <div class="hud-status"><i></i><span id="aim-status">SYSTEMS NOMINAL</span><small id="range-readout">X 0.0 / Z 0.0 · 0 M/S</small></div>
+          <div class="hud-status"><i aria-hidden="true"></i><span id="aim-status" role="status" aria-live="polite">SYSTEMS NOMINAL</span><small id="range-readout">X 0.0 / Z 0.0 · 0 M/S</small></div>
           <div class="weapon-hud"><strong id="weapon-readout">ARC CARBINE</strong><span id="ammo-readout">24 / 096</span><small id="reload-readout">ENERGY RIFLE</small><small id="equipment-readout">LB RECON PULSE · READY&nbsp;&nbsp; RB ARC CHARGE · READY</small></div>
         </div>
         <div class="reticle" aria-hidden="true"><i></i><b></b></div>
@@ -57,11 +57,11 @@
       </section>
       <section id="training-hud" aria-label="Training lesson guidance">
         <div class="training-hud-panel"><div class="tag">OPERATION ZERO // TRAINING FACILITY</div>
-          <div class="training-hud-top"><h2 id="training-lesson-title">SELECT A TRAINING STATION</h2><span id="training-progress-label">0 / 5 COMPLETE</span></div>
-          <p id="training-lesson-instruction">Approach a marked station and press E or X to begin a lesson. Completed lessons can be replayed.</p>
+          <div class="training-hud-top"><h2 id="training-lesson-title" aria-live="polite">SELECT A TRAINING STATION</h2><span id="training-progress-label">0 / 5 COMPLETE</span></div>
+          <p id="training-lesson-instruction" aria-live="polite">Approach a marked station and press E or X to begin a lesson. Completed lessons can be replayed.</p>
           <div class="training-progress-track" role="progressbar" aria-label="Training lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="training-progress-fill"></div></div>
           <p id="training-station-prompt" class="training-station-prompt" role="status" aria-live="polite" aria-atomic="true">E / X · INTERACT WITH A STATION</p>
-          <p id="training-control-guide">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
+          <p id="training-control-guide" aria-label="Training keyboard and controller controls">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
         </div>
       </section>
       <section id="training-complete" role="dialog" aria-modal="true" aria-labelledby="training-complete-title" tabindex="-1">
@@ -105,7 +105,7 @@
         <div class="zombies-stat"><span>POINTS</span><strong id="zombies-points">00750</strong></div>
         <div class="zombies-stat"><span>ELAPSED</span><strong id="zombies-time">0:00</strong></div>
         <div class="zombies-condition"><div><span>OPERATOR CONDITION</span><strong id="zombies-health">100%</strong></div><div class="zombies-health-track" role="progressbar" aria-label="Operator condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="zombies-health-fill"></i></div></div>
-        <small id="zombies-phase">HOSTILE SIGNALS DETECTED</small>
+        <small id="zombies-phase" role="status" aria-live="polite">HOSTILE SIGNALS DETECTED</small>
         <div id="zombies-challenges" aria-label="Current run challenges"></div>
         <small id="zombies-warning" role="status" aria-live="polite"></small>
         <div id="zombies-boss-panel">
