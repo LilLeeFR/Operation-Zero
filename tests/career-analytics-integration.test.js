@@ -10,19 +10,16 @@ test('career analytics is integrated into Match History using validated saved re
   assert.match(menu, /const analytics = buildCareerAnalytics\(history, save\.replayHistory, save\.profile\)/);
   assert.match(menu, /CAREER ANALYTICS/);
   assert.match(menu, /RECENT FORM · LAST FIVE COMPLETED MATCHES/);
-  assert.match(menu, /ZOMBIES · RETAINED HISTORY/);
-  assert.match(menu, /INCOMPLETE EXITS ARE EXCLUDED/);
-  assert.match(menu, /LIFETIME FIGURES USE SAVED CAREER COUNTERS/);
+  assert.match(menu, /ZOMBIES PERSONAL BESTS · SAVED CAREER RECORDS/);
+  assert.match(menu, /incomplete exits are excluded/i);
+  assert.match(menu, /lifetime figures use saved career counters/i);
   assert.match(menu, /data-career-mode-filter/);
   assert.match(menu, /career-chart-grid/);
   assert.match(menu, /career-trend-table/);
   assert.match(menu, /data-match-history-replay/);
   assert.match(menu, /RECENT FORM: ' \+ \(analytics\.recentForm \|\| 'N\/A'\)/);
-  assert.match(menu, /LIFETIME FIGURES USE SAVED CAREER COUNTERS/);
-  assert.match(menu, /data-career-mode-filter/);
-  assert.match(menu, /career-chart-grid/);
-  assert.match(menu, /career-trend-table/);
-  assert.match(menu, /data-match-history-replay/);
+  assert.match(menu, /RETAINED REPLAYS/);
+  assert.match(menu, /AVG XP \/ RETAINED MATCH/);
 });
 
 test('career analytics uses responsive table scrolling and a small-screen summary layout', () => {
