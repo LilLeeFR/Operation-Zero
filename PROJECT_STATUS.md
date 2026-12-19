@@ -552,3 +552,11 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added lifetime career metrics from saved profile counters and mode-specific breakdowns from the latest 20 validated completed matches. Includes win/loss/draw, K/D, accuracy, headshots, XP, recent form, per-mode win rate/K/D/average XP and Zombies career bests.
 - Added five-match eliminations and XP charts with exact accessible table alternatives, mode filtering and replay-linked drilldowns. Incomplete exits are excluded from completed statistics; invalid legacy ratios display N/A.
 - Stage 73 is planned for real licensed music and ambience integration. Voiced dialogue remains unimplemented until authorized recorded assets are available.
+
+
+## Stage 80 — persistent multiplayer map intel discovery (complete)
+- Added one original proximity-based intel console to each of the ten multiplayer arenas, with unique authored story records and clear-of-cover placement. Players recover a nearby record using E / Xbox X.
+- Recovered IDs are validated, deduplicated and persisted in `profile.mapIntelFound`. Collection is committed only after `writeSave` succeeds; storage failure leaves the console available to retry.
+- Added an accessible Player Profile MAP INTEL ARCHIVE showing recovered story text and sealed records for the remaining maps. Training and the separate Zombies arena are excluded.
+- Verification: GitHub Actions [50532080157](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532080157) passed Node.js 20 syntax validation and 459/459 automated tests. Rendered console placement, collision/readability and physical-device interaction remain Stage 22 QA.
+
