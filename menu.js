@@ -1140,7 +1140,11 @@ export function initMenu(controller, options = {}) {
       toast(clearAll ? 'All replays deleted.' : 'Replay deleted.');
     }
   });
-    $('panel-body').addEventListener('change', event => {
+    $('panel-body').addEventListener('input', event => {
+    if (event.target.matches('[data-replay-search]')) applyReplayLibraryFilter();
+  });
+  $('panel-body').addEventListener('change', event => {
+    if (event.target.matches('[data-replay-mode-filter]')) { applyReplayLibraryFilter(); return; }
     if (!event.target.matches('[data-replay-retention], [data-replay-budget], [data-replay-auto-cleanup]')) return;
     const save = loadSave(); save.replaySettings = normalizeReplaySettings(save.replaySettings);
     if (event.target.matches('[data-replay-retention]')) save.replaySettings.retentionCount = Number(event.target.value);
