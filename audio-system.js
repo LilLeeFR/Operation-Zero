@@ -94,6 +94,7 @@ export class AudioSystem {
     this.lastMusicScene = 'menu';
     this.adaptiveMix = Object.freeze({ intensity: 0, weather: 'clear', precipitation: 0, wave: 0, boss: false });
     this.adaptiveTarget = 1;
+    this.adaptiveAmbienceTarget = 1;
     this.ambientNodes = [];
     this.scene = 'off';
     this.unlocked = false;
@@ -229,7 +230,7 @@ export class AudioSystem {
   applyScene() {
     if (!this.context || !this.ambienceGain) return;
     const factors = { menu: .16, combat: .1, zombies: .18, paused: .035, off: 0 };
-    const target = this.unlocked && !this.settings.muted ? this.settings.ambience * factors[this.scene] : 0;
+    const target = this.unlocked && !this.settings.muted ? this.settings.ambience * factors[this.scene] * this.adaptiveAmbienceTarget : 0;
     this.ambienceGain.gain.setTargetAtTime(target, this.context.currentTime, .5);
     const low = this.ambientNodes[0];
     const high = this.ambientNodes[1];
@@ -249,11 +250,15 @@ export class AudioSystem {
     const intensityLift = this.adaptiveMix.intensity * .16;
     const bossLift = this.adaptiveMix.boss ? .12 : 0;
     this.adaptiveTarget = clamp(1 + weatherLift + waveLift + intensityLift + bossLift, 1, 1.45);
-    this.applyMusicScene();
+    const precipitationLift = this.adaptiveMix.precipitation * .18;
+    const ambienceWeatherLift = safeWeather === 'thunderstorm' ? .1 : safeWeather === 'heavy-rain' ? .07 : safeWeather === 'fog' ? .035 : 0;
+    const ambienceWaveLift = this.scene === 'zombies' ? Math.min(.12, this.adaptiveMix.wave * .008) : 0;
+    this.adaptiveAmbienceTarget = clamp(1 + precipitationLift + ambienceWeatherLift + this.adaptiveMix.intensity * .12 + ambienceWaveLift + (this.adaptiveMix.boss ? .08 : 0), .85, 1.35);
+    this.applyScene();
     return this.getAdaptiveState();
   }
 
-  getAdaptiveState() { return { ...this.adaptiveMix, target: this.adaptiveTarget }; }
+  getAdaptiveState() { return { ...this.adaptiveMix, target: this.adaptiveTarget, ambienceTarget: this.adaptiveAmbienceTarget }; }
 
   applyMusicScene() {
     if (!this.context || !this.musicFadeGain) return;
