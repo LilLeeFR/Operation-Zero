@@ -2,21 +2,19 @@
 
 ## Implemented
 
-- A single eligible patrol AI on Blacksite can take a complete service-lift route: approach the lower call point, board the platform, ride to the upper landing, cross the upper service walkway, return to the platform, ride down and exit at the lower landing.
-- The AI uses an external navigation goal only for the scripted lift journey. Its original AI state is restored and the external goal is cleared when the journey finishes or is reset.
-- The designated AI rider is excluded from the lift occupancy blocker and is carried with the platform. Other AI agents in the lift footprint safely pause travel.
-- The lift approach uses a navigation grid that excludes the platform collider so the AI can reach and board it without changing the normal navigation grid used by other agents.
-- Replay records the lift calls and pause/resume events. The platform movement is reconstructed from those events; AI position snapshots remain part of the existing replay stream.
+- On Blacksite matches, one eligible patrol AI is assigned a deterministic lift route using a dedicated navigation grid that excludes only the moving lift platform collider. The existing shared navigation grid remains authoritative for other AI.
+- The patrol approaches a safe lower staging point, waits for the correct landing, boards the platform without horizontal teleporting, and is carried by the same platform delta as its visual model.
+- At the rooftop level, the AI walks from the platform onto the upper landing edge, waits, returns to the platform only when it is at the upper landing, rides down, and walks off at the lower staging point. External movement goals are cleared and the AI's previous patrol state is restored at completion.
+- The coordinator waits at safe staging points when the player or another AI occupies the shaft. A paused/moving lift cannot be boarded; a rider is carried while non-riders block unsafe motion.
+- When the Blacksite access door or lift clearance changes, both the shared AI navigation grid and the coordinator's private route grid are rebuilt. The coordinator re-paths its active external goal after the door opens.
+- The lift patrol is reset on match/map changes. During replay, live coordination is disabled; recorded AI actor samples and lift target/occupancy events reconstruct the route and platform motion.
 
 ## Automated verification
 
-- Coordinator tests cover lower approach, boarding, ascent, upper landing, dwell, return boarding, descent, lower exit, state restoration and reset.
-- Integration checks cover external AIAgent goals, rider exclusion, AI vertical carry, navigation-grid isolation and replay event recording.
+GitHub Actions [50536642929](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50536642929) passed Node.js 20 syntax validation and 513/513 automated tests.
 
-## Remaining runtime checks
+Coverage includes coordinator startup, safe boarding, non-teleporting horizontal transitions, upper/lower landing waits, return trip, blocked shaft behavior, navigation refresh, external-goal reset and live range integration.
 
-- Confirm the AI visibly walks to both call points and boards/exits the platform in a rendered Blacksite match.
-- Confirm the AI remains on the upper walkway and does not fall through the roof opening.
-- Confirm other AI agents do not enter the lift footprint while it is moving.
-- Scrub replay during the AI ascent, upper dwell and descent.
-- Measure performance and test physical controller input in browser.
+## Runtime verification still required
+
+Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchronization, combat-mode interaction, replay playback, physical controller input and performance remain Stage 22 checks. The coordinator is currently enabled only for the Blacksite service lift; maps without vertical connectors retain the existing flat-navigation behavior.
