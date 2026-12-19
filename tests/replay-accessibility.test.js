@@ -54,7 +54,7 @@ test('settings provide polite confirmation after audio, graphics and accessibili
   assert.ok(menu.includes("control.name.toUpperCase() + ' VOLUME: '"));
   assert.match(menu, /hudScale\?\.addEventListener\('change', \(\) => toast\('HUD SCALE: '/);
   assert.match(menu, /weatherIntensity\?\.addEventListener\('change', \(\) => toast\('WEATHER INTENSITY: '/);
-  assert.match(menu, /input\.addEventListener\('change', \(\) => toast\(name === 'textScale'/);
+  assert.match(menu, /input\.addEventListener\('change', \(\) => \{ const value = Math\.round\(getAccessibilitySettings\(\)\[name\] \* 100\)/);
   assert.match(menu, /role="status" aria-live="polite"/);
 });
 
@@ -87,5 +87,7 @@ test('audio and accessibility setting changes provide concise status confirmatio
   assert.ok(menu.includes("control.name.toUpperCase() + ' VOLUME: '"));
   assert.match(menu, /input\.addEventListener\('change', \(\) => toast\(name === 'textScale'/);
   assert.match(menu, /const labels = \{ colorVision:/);
-  assert.match(menu, /toast\(\(labels\[name\] \|\| name\.toUpperCase\(\)\)/);
+  assert.match(menu, /const message = \(labels\[name\] \|\| name\.toUpperCase\(\)\)/);
+  assert.match(menu, /accessibilityStatus\.textContent = message/);
+  assert.match(menu, /getAccessibilitySaveStatus\(\)/);
 });
