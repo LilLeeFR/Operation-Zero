@@ -8,6 +8,7 @@ import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQ
 import { audioSystem } from './audio-system.js';
 import { getGraphicsSettings, setGraphicsSetting } from './settings-system.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
+import { OPERATORS, getSelectedOperator, setSelectedOperator } from './operator-system.js';
 
 const $ = id => document.getElementById(id);
 let playHandler = null;
@@ -35,6 +36,7 @@ function profileHtml() {
   const normalized = normalizeProgression(save);
   if (normalized.changed) writeSave(save);
   const profile = save.profile;
+  const selectedOperator = getSelectedOperator(save);
   const progression = getProgressionSnapshot(save);
   const accuracy = profile.shots ? Math.round((profile.hits / profile.shots) * 100) : 0;
   const upcoming = getUpcomingRewards(save, 5);
@@ -42,7 +44,8 @@ function profileHtml() {
   const weapons = save.unlockedWeapons.map(id => WEAPON_CATALOG.find(item => item.id === id)?.name || id.toUpperCase()).join(' · ');
   const attachments = save.unlockedAttachments.map(id => ({flux:'FLUX OPTIC',expanded:'EXPANDED CELL',pulse:'PULSE CAPACITOR',cycle:'QUICK-CYCLE MODULE'}[id] || id.toUpperCase())).join(' · ');
   const rows = [['Eliminations', profile.kills], ['Deaths', profile.deaths || 0], ['Matches', profile.matches], ['Wins', profile.wins], ['Losses', profile.losses], ['Team Matches', profile.teamMatches || 0], ['Team Wins', profile.teamWins || 0], ['Team Losses', profile.teamLosses || 0], ['Team Draws', profile.teamDraws || 0], ['Objective Matches', profile.objectiveMatches || 0], ['Objective Wins', profile.objectiveWins || 0], ['Objective Losses', profile.objectiveLosses || 0], ['Objective Draws', profile.objectiveDraws || 0], ['Search & Destroy Matches', profile.searchDestroyMatches || 0], ['Search & Destroy Wins', profile.searchDestroyWins || 0], ['Gun Game Matches', profile.gunGameMatches || 0], ['Gun Game Wins', profile.gunGameWins || 0], ['Accuracy', `${accuracy}%`], ['Headshots', profile.headshots], ['Zombies eliminated', profile.zombieKills], ['Highest zombie wave', profile.highestWave], ['Zombies matches', profile.zombieMatches || 0], ['Zombies deaths', profile.zombieDeaths || 0], ['Zombies points earned', profile.zombiePointsEarned || 0], ['Zombies weapons purchased', profile.zombieWeaponsPurchased || 0], ['Zombies routes unlocked', profile.zombieDoorsUnlocked || 0], ['Zombies barricade repairs', profile.zombieBarricadesRepaired || 0], ['Special Zombies eliminated', profile.zombieSpecialKills || 0], ['Warden bosses defeated', profile.zombieBossesDefeated || 0], ['Achievements', save.achievements.length]];
-  return `<section class="progression-card">
+  return `<section class="operator-profile-summary" style="--operator-accent:${selectedOperator.accent}"><span>SELECTED OPERATOR</span><strong>${selectedOperator.name}</strong><small>${selectedOperator.callsign} · ${selectedOperator.role}</small></section>
+  <section class="progression-card">
     <div class="progression-heading"><div><span>OPERATOR RANK</span><strong>${progression.rank}</strong></div><div class="progression-level"><span>LEVEL</span><strong>${progression.level}<small> / 50</small></strong></div></div>
     <div class="progression-xp-label"><span>${progression.maxLevel ? 'MAXIMUM RANK REACHED' : progression.levelXP.toLocaleString() + ' / ' + progression.nextLevelXP.toLocaleString() + ' XP'}</span><b>${progression.maxLevel ? 'MAX' : progression.remainingXP.toLocaleString() + ' XP TO NEXT LEVEL'}</b></div>
     <div class="progression-track" role="progressbar" aria-label="Player level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progression.progress*100)}"><i style="width:${Math.round(progression.progress*100)}%"></i></div>
@@ -201,6 +204,43 @@ function weaponsHtml() {
   </div>`;
 }
 
+function operatorHtml() {
+  const selected = getSelectedOperator();
+  const cards = OPERATORS.map(operator => {
+    const active = operator.id === selected.id;
+    return '<button class="operator-card ' + (active ? 'selected' : '') + '" type="button" data-operator-id="' + operator.id + '" aria-pressed="' + String(active) + '" style="--operator-accent:' + operator.accent + '">' +
+      '<span class="operator-sigil" aria-hidden="true">' + operator.name.slice(0, 1) + '</span>' +
+      '<span class="operator-card-copy"><strong>' + operator.name + '</strong><small>' + operator.callsign + '</small><em>' + operator.description + '</em></span>' +
+      '<span class="operator-selected-mark" aria-hidden="true">✓</span></button>';
+  }).join('');
+  return '<section class="operator-customization"><p class="note">SELECT YOUR OPERATOR</p>' +
+    '<p>Choose an original Operation Zero operator identity. Selection is cosmetic and is saved to this browser profile.</p>' +
+    '<div class="operator-grid">' + cards + '</div>' +
+    '<p id="operator-selection-status" class="range-note" role="status" aria-live="polite"></p></section>';
+}
+
+function bindOperators() {
+  const cards = [...$('panel-body').querySelectorAll('[data-operator-id]')];
+  const status = $('operator-selection-status');
+  const refresh = () => {
+    const selected = getSelectedOperator();
+    document.documentElement.style.setProperty('--operator-accent', selected.accent);
+    for (const card of cards) {
+      const active = card.dataset.operatorId === selected.id;
+      card.classList.toggle('selected', active);
+      card.setAttribute('aria-pressed', String(active));
+    }
+    if (status) status.textContent = 'SELECTED: ' + selected.name + ' · ' + selected.callsign;
+  };
+  for (const card of cards) {
+    card.addEventListener('click', () => {
+      if (!setSelectedOperator(card.dataset.operatorId)) return;
+      refresh();
+      toast(getSelectedOperator().name + ' selected');
+    });
+  }
+  refresh();
+}
 function bindGunsmith() {
   const weaponSelect = $('gunsmith-weapon');
   if (!weaponSelect) return;
@@ -249,7 +289,7 @@ const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-p
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
-  ['OPERATORS', () => '<p class="note">OPERATOR CUSTOMIZATION</p><p>Operator appearance selection is not available in this build yet.</p>'],
+  ['OPERATORS', operatorHtml],
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
   ['GAME INFORMATION', () => INFO],
@@ -602,6 +642,7 @@ function select(i) {
   $('panel-body').innerHTML = html();
   if (label === 'SETTINGS') bindSettings();
   if (label === 'GAME CODE') bindProjectCode();
+  if (label === 'OPERATORS') bindOperators();
   if (label === 'WEAPONS') { bindLoadoutEditor(); bindGunsmith(); }
   const deployButtons = [...$('panel-body').querySelectorAll('[data-deploy-mode]')];
   for (const deployButton of deployButtons) deployButton.onclick = () => {
