@@ -13,6 +13,7 @@ import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from 
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
 import { audioSystem } from './audio-system.js';
+import { CombatFeed } from './ui-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -45,6 +46,7 @@ function makeGroundTexture() {
 }
 
 export async function createTestRange({ canvas, viewport, controller, onReturn }) {
+  const combatFeed = new CombatFeed({ feed: $('combat-feed'), announcement: $('combat-announcement'), limit: 4 });
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x111719);
   scene.fog = new THREE.FogExp2(0x111719, 0.012);
@@ -521,9 +523,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       zombieBossWarning = 'WARDEN BREACH · BOSS UNIT DETECTED';
       zombieBossWarningRemaining = 3;
       $('aim-status').textContent = 'WARDEN BREACH · HEAVY CONTAINMENT UNIT';
+      combatFeed.announce('WARDEN BREACH', 'HEAVY CONTAINMENT UNIT DETECTED', 'warning', 4);
     } else if (profile.id !== 'regular') {
       audioSystem.play(profile.id === 'screamer' ? 'screamer-pulse' : profile.id === 'brute' ? 'brute-impact' : 'runner-surge', { intensity: .62 });
       $('aim-status').textContent = profile.name + ' DETECTED · PRIORITIZE TARGET';
+      combatFeed.push(profile.name.toUpperCase() + ' DETECTED', 'SPECIAL HOSTILE ENTERED THE QUARANTINE ZONE', 'warning');
     }
   }
 
@@ -540,12 +544,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (zombie.bonusPoints) zombieProgression?.award(zombie.bonusPoints, 'special-elimination');
     }
     audioSystem.play('elimination', { intensity: zombie.archetype === 'boss' ? 1.1 : .5 });
+    combatFeed.push(zombie.archetypeName.toUpperCase() + ' NEUTRALIZED', headshot ? 'PRECISION HIT' : 'HOSTILE CONTAINMENT UNIT', 'success');
     if (zombie.archetype === 'boss') {
       audioSystem.play('victory-sting');
       zombieBossesDefeated++;
       zombieBossWarning = '';
       zombieBossWarningRemaining = 0;
       $('aim-status').textContent = 'WARDEN DEFEATED · + ' + (zombie.bonusPoints || 0) + ' BONUS POINTS';
+      combatFeed.announce('WARDEN DEFEATED', 'CONTAINMENT PRESSURE REDUCED', 'success', 4);
     } else $('aim-status').textContent = zombie.archetype === 'regular' ? 'HOSTILE CONTAINMENT UNIT NEUTRALIZED' : zombie.archetypeName + ' NEUTRALIZED · BONUS AWARDED';
     zombieMatchKills++;
     playerKills++;
@@ -586,11 +592,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (zombieBossWarningRemaining <= 0 && zombieBossWarning && ![...zombies.values()].some(item => item.bossController?.snapshot().warningRemaining > 0)) zombieBossWarning = '';
     for (const event of zombieWaves.update(dt)) {
       if (event.type === 'spawn') spawnZombie({ ...event, count: zombieWaves.countForWave(event.wave) });
-      if (event.type === 'wave-start') { audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; }
+      if (event.type === 'wave-start') { audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; combatFeed.announce('WAVE ' + event.wave, 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2); }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
         audioSystem.play('wave-clear');
+        combatFeed.announce('WAVE ' + event.wave + ' SECURED', '+' + (bonus?.amount || 0) + ' POINTS · PREPARE FOR THE NEXT WAVE', 'success', 3.2);
       }
     }
     for (const zombie of zombies.values()) {
@@ -907,11 +914,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (objectiveSystem?.mode === 'kill-confirmed') objectiveSystem.addEliminationTag(defeatedTeam, enemy.agent.position);
     if (attackerId === 'player') {
       audioSystem.play('elimination');
+      combatFeed.push('TARGET NEUTRALIZED', id.toUpperCase() + (enemy.team ? ' · ' + enemy.team.toUpperCase() + ' TEAM' : ''), 'success');
       playerKills++;
       awardTeamPoint('blue');
       if (hasPerk('scavenger', equippedLoadout)) weaponSystem.addReserve(8);
     } else if (botRecords.has(attackerId)) {
       botRecords.get(attackerId).kills++;
+      combatFeed.push('RIVAL ELIMINATION', attackerId.toUpperCase() + ' NEUTRALIZED ' + id.toUpperCase(), 'hostile');
       const attacker = enemies.get(attackerId);
       if (attacker) awardTeamPoint(attacker.team);
     }
@@ -1154,6 +1163,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-result').classList.add('visible');
     $('ffa-hud').classList.remove('visible');
     $('objective-hud').classList.remove('visible');
+    combatFeed.clear();
     resultFocus = 0;
     $('ffa-rematch').focus({ preventScroll: true });
   }
@@ -1653,6 +1663,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       resolvePlayerShot();
       updateCombatMode(dt, gameplayInput);
     }
+    combatFeed.update(dt);
     hudClock += dt;
     if (hudClock > 0.12) {
       hudClock = 0;
@@ -1679,6 +1690,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
+    const modeLabels = { training:'TRAINING RANGE', ffa:'FREE-FOR-ALL', tdm:'TEAM DEATHMATCH', domination:'DOMINATION', hardpoint:'HARDPOINT', 'kill-confirmed':'KILL CONFIRMED', 'king-of-the-hill':'KING OF THE HILL', 'search-destroy':'SEARCH & DESTROY', 'gun-game':'GUN GAME', zombies:'ZOMBIES SURVIVAL' };
+    $('match-context').textContent = modeLabels[activeMode] || 'TRAINING RANGE';
+    combatFeed.clear();
+    combatFeed.announce(modeLabels[activeMode] || 'TRAINING RANGE', activeMode === 'zombies' ? 'SURVIVE THE QUARANTINE WAVES' : 'DEPLOYMENT READY', 'neutral', 2.5);
     audioSystem.setScene(activeMode === 'zombies' ? 'zombies' : 'combat');
     footstepTimer = 0;
     wasGrounded = Boolean(player.grounded);
