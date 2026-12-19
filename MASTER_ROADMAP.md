@@ -1,6 +1,15 @@
-Current development checkpoint: **Stage 90 complete** (530/530 automated tests passed in [run 50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641)); **Stage 91 — cross-map connector regression and lifecycle coverage** is next. Blacksite and Foundry now each have an authored physical lift using shared map geometry, collision, AI connector sequencing, occupancy pauses, navigation updates and replay reconstruction. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
+Current development checkpoint: **Stage 91 complete** (533/533 automated tests passed in [run 50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866)); **Stage 92 — map-specific connector traversal validation** is next. Map rebuilds now release the active AI connector adapter, restore the agent's prior state and external movement goal, and reset the outgoing lift before replacing map geometry. Blacksite and Foundry lift travel/replay state is isolated by map and unique connector ID. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
 
 # Operation Zero Roadmap
+
+## Stage 91 — cross-map connector regression and lifecycle coverage (complete)
+
+- Hardened `buildMapGeometry` so changing or rebuilding a map first resets the active AI connector sequencer and its physical adapter, restores the AI agent's previous state and clears its external movement goal, then resets the outgoing map's lift before old geometry/colliders are removed.
+- Added cross-map isolation tests: Blacksite and Foundry lift instances do not share travel, blocked or reset state; replay reconstruction ignores events for other connector IDs; maps without a lift do not reconstruct lift state.
+- Added live integration regression coverage for cleanup ordering, including sequencer reset, coordinator reset and outgoing lift reset before the map builder clears geometry.
+- GitHub Actions [50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866) passed JavaScript syntax validation and 533/533 automated tests.
+- Browser-driven map changes during active lift approach, waiting, riding and replay remain Stage 22 runtime verification.
+
 
 ## Stage 90 — second authored vertical AI connector (complete)
 
