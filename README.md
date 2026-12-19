@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current stage: Stage 21 performance source work complete; Stage 22 full browser/controller/gameplay verification is next.
+- Current stage: Stage 21 performance source work complete; Stage 22 verification is in progress. A Node.js 20 syntax/core-integrity suite and GitHub Actions workflow have been added; runtime browser/controller/device checks remain outstanding.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -33,6 +33,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Persistent Settings mixer for master/effects/ambience volume, mute and weapon-sound preview; safe browser audio fallback and gesture unlock
 - Persistent Low/Balanced/High renderer quality with live pixel-ratio/shadow application; controller invert-Y preference; last-known-good save backups and damaged/unsupported save recovery with original-source export
 - Stage 21 performance improvements to AI perception/target selection and Zombies startup/HUD work; read-only rolling diagnostics are available through `window.operationZeroDiagnostics.getPerformanceSnapshot()` after loading. Real-device performance benchmarks remain Stage 22 work.
+- Stage 22 automated Node.js 20 syntax and core-integrity checks are in tests/core-integrity.test.js, runnable with npm run verify; GitHub Actions workflow is in .github/workflows/verify.yml.
 - Solo Free-For-All against four computer-controlled rivals, including rival-vs-rival combat, hit detection, health, respawns, score, match clock, results and profile statistics
 - Solo Team Deathmatch: player plus two BLUE AI teammates versus three RED AI opponents, with team-aware targeting, friendly-fire prevention, team scoring, respawns, results and saved team statistics
 - Solo Domination, Hardpoint, Kill Confirmed and King of the Hill: 3v3 team matches with capture/hold scoring, hardpoint rotation, visible dog tags, AI objective routing, objective HUD, match results and saved statistics
