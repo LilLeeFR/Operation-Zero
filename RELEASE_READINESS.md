@@ -2,8 +2,8 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 56 is the latest completed gameplay stage; Stage 57 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 56 verification: GitHub Actions run [50516908714](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50516908714), Node.js 20 syntax validation and 239/239 automated tests passed. Accessibility filters and settings have source/test coverage; user validation, screen-reader and device QA remain external.
+- Development checkpoint: Stage 57 is the latest completed gameplay stage; Stage 58 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Latest Stage 57 verification: GitHub Actions run [50517239259](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517239259), Node.js 20 syntax validation and 244/244 automated tests passed. Accessibility preferences and accessible HUD semantics have source/test coverage; user validation, screen-reader and device QA remain external.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
 - Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
@@ -63,3 +63,9 @@ GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 sy
 - Independent audio channel controls and routing exist for music and dialogue, but authored content for those channels is not included.
 - Color-vision filters are approximations, not validated corrections. No current camera-shake effect exists.
 - Full WCAG/screen-reader, keyboard-only and representative device verification remain open; see `ACCESSIBILITY_STATUS.md`.
+
+
+## Stage 57 HUD accessibility
+- FFA, Zombies, Warden boss and training progress bars expose named progressbar semantics and live numeric values.
+- Blue/Red team identity is explicitly present in score text; existing combat and Zombies announcements remain polite live regions.
+- These source/automated checks do not establish full screen-reader usability or WCAG conformance.
