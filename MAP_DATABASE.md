@@ -38,3 +38,10 @@ Map geometry is procedural Three.js work built from reusable primitives and orig
 ## Verification boundary
 
 Source/data checks verify ten unique multiplayer maps, eleven total selectable environments including Training, map-specific objective and site data, spawn separation, no spawn positions intersecting authored cover, open objective centers, and grid-route reachability from the player spawn to every objective/site. Actual rendered collision, AI navigation, visual readability, match balance, controller-only selection and browser performance remain deferred to Stage 22.
+
+## Stage 80 — persistent map intel discovery
+- Each of the ten multiplayer arenas contains one original, proximity-based intel console with its own title and short narrative record. Console positions are authored clear of the map's collidable cover data.
+- Players recover a nearby record with the existing E / controller X interaction. A successful local save is required before the in-session discovery is marked recovered; failed writes leave the console available to retry.
+- Recovered IDs are normalized and persisted in `profile.mapIntelFound`. The Player Profile includes a MAP INTEL ARCHIVE showing recovered story text and sealed records for undiscovered maps.
+- Training and the separate Zombies arena do not receive multiplayer intel consoles. Discovery records do not alter match scoring or combat balance.
+- Automated data/integration tests cover map coverage, unique records, clear placement, proximity, one-time collection, save normalization, durable-write ordering, HUD prompt and profile archive. Rendered console placement, collision/readability and physical-device interaction remain Stage 22 runtime QA.
