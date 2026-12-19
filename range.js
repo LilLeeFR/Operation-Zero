@@ -700,7 +700,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const playerInShaft = playerAlive && isInsideMapLiftFootprint(player.position);
     const otherAIInShaft = [...enemies.values()].some(item =>
       item.agent.id !== enemy.agent.id && isInsideMapLiftFootprint(item.agent.position));
-    if (aiLiftCoordinator.riderId !== enemy.agent.id && (playerInShaft || otherAIInShaft)) {
+    const agentInShaft = isInsideMapLiftFootprint(enemy.agent.position);
+    if (aiLiftCoordinator.riderId !== enemy.agent.id &&
+      (playerInShaft || otherAIInShaft || (mapLiftSystem.blocked && agentInShaft))) {
       aiLiftCoordinator.waitForClearance(enemy.agent, mapLiftSystem);
       enemy.group.position.copy(enemy.agent.position);
       return;
