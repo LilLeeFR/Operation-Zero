@@ -46,7 +46,7 @@ test('all panel controls have visible focus and reduced-motion navigation behavi
 test('main menu and panel navigation prompts identify the current stage', () => {
   const menu = read('menu.js');
   assert.match(menu, /CHECKPOINT\.currentStage\.split\(' — '\)/);
-  assert.match(menu, /STAGE \\$\{CHECKPOINT\.currentStage\.split/);
+  assert.match(menu, /STAGE \$\{CHECKPOINT\.currentStage\.split/);
   assert.match(menu, /function focusMenu/);
   assert.match(menu, /function focusPanel/);
   assert.match(menu, /function ensurePanelControlNames/);
