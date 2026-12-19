@@ -820,3 +820,13 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Verification: GitHub Actions [50539267393](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539267393) passed JavaScript syntax validation and **535/535 automated tests**.
 - Browser-rendered traversal, replay playback and physical-device checks remain Stage 22 runtime verification.
 
+
+## Stage 94 — connector graph validation and mutation hardening (complete)
+
+- Connector definitions now reject overlong identifiers, non-numeric travel costs, malformed endpoint coordinates and non-boolean direction/enabled/blocked flags rather than silently coercing them.
+- Graph updates reject array patches and invalid field types without changing graph state or revision.
+- Route revision tracking now includes travel time, direction and connector kind as well as endpoints, points and availability, so route-cost/direction changes reliably invalidate traversal plans.
+- Added tests for malformed registration/update, immutable connector/endpoint records, route-cost changes, one-way conversion and revision behavior.
+- Verification: GitHub Actions [50539432437](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539432437) passed JavaScript syntax validation and **538/538 automated tests**.
+- Browser/device/replay runtime checks remain Stage 22 verification.
+
