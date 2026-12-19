@@ -125,10 +125,10 @@ export function getReplayStorageReport(save = {}) {
     count: records.length,
     pinnedCount: records.filter(record => record.pinned).length,
     bytes,
-    budgetBytes: settings.maxStorageKB * 1024,
+    budgetBytes: Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1000),
     retentionCount: settings.retentionCount,
     autoCleanup: settings.autoCleanup,
-    overBudget: bytes > settings.maxStorageKB * 1024,
+    overBudget: bytes > settings.maxStorageKB * 1000,
   };
 }
 
@@ -141,7 +141,7 @@ export function previewReplayCleanup(save = {}) {
   const allowedUnpinned = Math.max(0, settings.retentionCount - pinnedCount);
   for (const record of unpinned.slice(0, Math.max(0, unpinned.length - allowedUnpinned))) removeIds.add(record.id);
   let retained = records.filter(record => !removeIds.has(record.id));
-  const budget = Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1024);
+  const budget = Math.min(REPLAY_LIMITS.maxStoredBytes, settings.maxStorageKB * 1000);
   while (JSON.stringify(retained).length > budget) {
     const oldest = retained.find(record => !record.pinned);
     if (!oldest) break;
