@@ -51,7 +51,7 @@
           <div class="weapon-hud"><strong id="weapon-readout">ARC CARBINE</strong><span id="ammo-readout">24 / 096</span><small id="reload-readout">ENERGY RIFLE</small><small id="equipment-readout">LB RECON PULSE · READY&nbsp;&nbsp; RB ARC CHARGE · READY</small></div>
         </div>
         <div class="reticle" aria-hidden="true"><i></i><b></b></div>
-        <div class="hud-bottom" id="control-prompts"><span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>SHIFT <em>SPRINT</em></span><span>SPACE <em>JUMP</em></span><span>ESC <em>PAUSE</em></span></div>
+        <div class="hud-bottom" id="control-prompts" role="status" aria-live="polite" aria-atomic="true" aria-label="Current gameplay controls; updates when the active input device changes"><span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>SHIFT <em>SPRINT</em></span><span>SPACE <em>JUMP</em></span><span>ESC <em>PAUSE</em></span></div>
         <aside id="combat-feed" aria-label="Recent combat events"></aside>
         <div id="combat-announcement" role="status" aria-live="polite"></div>
       </section>
@@ -60,7 +60,7 @@
           <div class="training-hud-top"><h2 id="training-lesson-title">SELECT A TRAINING STATION</h2><span id="training-progress-label">0 / 5 COMPLETE</span></div>
           <p id="training-lesson-instruction">Approach a marked station and press E or X to begin a lesson. Completed lessons can be replayed.</p>
           <div class="training-progress-track" role="progressbar" aria-label="Training lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="training-progress-fill"></div></div>
-          <p id="training-station-prompt" class="training-station-prompt">E / X · INTERACT WITH A STATION</p>
+          <p id="training-station-prompt" class="training-station-prompt" role="status" aria-live="polite" aria-atomic="true">E / X · INTERACT WITH A STATION</p>
           <p id="training-control-guide">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
         </div>
       </section>
@@ -112,7 +112,7 @@
           <div><strong>THE WARDEN</strong><span id="zombies-boss-phase">PHASE I · PURSUIT</span></div>
           <div class="zombies-boss-track" role="progressbar" aria-label="Archive Warden condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="zombies-boss-health-fill"></i></div>
         </div>
-        <small id="zombies-interaction">E / X · INTERACT WITH STATIONS, GATES OR BARRICADES</small>
+        <small id="zombies-interaction" aria-label="Nearby interaction instructions" aria-live="off">E / X · INTERACT WITH STATIONS, GATES OR BARRICADES</small>
         <small id="zombies-operation-chain-status">ANNEX OPERATION BOARD · AVAILABLE AFTER ARCHIVE WARDEN DEFEAT</small>
         <small id="zombies-surge-status">ANNEX VENT SYSTEMS STABLE</small>
         <small id="zombies-adaptive-status">ADAPTIVE WAVE DIRECTOR · STANDBY</small>
