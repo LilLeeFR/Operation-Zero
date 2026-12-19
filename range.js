@@ -18,7 +18,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './replay-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -402,6 +402,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const basePlayerSpeed = player.walkSpeed;
   const basePlayerRunSpeed = player.runSpeed;
   const replayRecorder = new MatchReplayRecorder();
+  let replayPlayback = null;
 
 
   // Free-For-All runtime state. AI is instantiated only for an FFA deployment.
@@ -1872,6 +1873,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-hud').classList.remove('visible');
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('zombies-campaign-archive').classList.remove('visible'); zombieCampaignArchiveOpen = false;
+    $('replay-viewer').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
   }
@@ -2421,10 +2423,147 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return actors.slice(0, 12);
   }
 
+  function clearReplayActors() {
+    if (!replayPlayback) return;
+    for (const actor of replayPlayback.actors.values()) {
+      if (actor.kind === 'zombie') disposeZombieModel(actor); else disposeEnemyModel(actor);
+    }
+    replayPlayback = null;
+    $('replay-viewer').classList.remove('visible');
+  }
+
+  function createReplayActor(actorData, index) {
+    const [id, team, x, y, z, yaw, state] = actorData;
+    if (team === 'zombies') {
+      const allowed = ['regular', 'runner', 'brute', 'screamer', 'boss'];
+      const type = allowed.includes(state) ? state : 'regular';
+      const profile = getZombieSpawnProfile(1, index, 12);
+      profile.id = type; profile.name = type.toUpperCase(); profile.scale = type === 'boss' ? 1.3 : type === 'brute' ? 1.12 : 1;
+      profile.maxHealth = type === 'boss' ? 1800 : type === 'brute' ? 260 : 120;
+      return { ...makeZombieModel('replay-zombie-' + index, { x, y, z }, profile), kind: 'zombie', sourceId: id };
+    }
+    const replayId = 'replay-actor-' + String(index).padStart(2, '0');
+    return { ...makeEnemyModel(replayId, { x, y, z }, team === 'red' ? 'red' : 'blue'), kind: 'operator', sourceId: id };
+  }
+
+  function replayTimeLabel(milliseconds) {
+    const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+    return String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+  }
+
+  function updateReplayViewerUi() {
+    if (!replayPlayback) return;
+    const record = replayPlayback.record;
+    const timeline = $('replay-timeline');
+    timeline.min = String(record.timelineOffsetMs || 0);
+    timeline.max = String(Math.max((record.timelineOffsetMs || 0) + 1, record.durationMs));
+    timeline.value = String(Math.min(record.durationMs, replayPlayback.elapsedMs));
+    $('replay-time').textContent = replayTimeLabel(replayPlayback.elapsedMs) + ' / ' + replayTimeLabel(record.durationMs);
+    $('replay-toggle').textContent = replayPlayback.paused ? 'RESUME' : 'PAUSE';
+    $('replay-speed').value = String(replayPlayback.speed);
+    $('replay-camera').value = replayPlayback.cameraMode;
+    $('replay-viewer-title').textContent = (record.mode || 'MATCH').replaceAll('-', ' ').toUpperCase() + ' REPLAY';
+    $('replay-viewer-summary').textContent = (record.mapId || 'UNKNOWN MAP').toUpperCase() + ' · ' + String(record.result?.outcome || 'RECORDED').toUpperCase() + ' · ' + (record.events?.length || 0) + ' EVENTS' + (record.truncated ? ' · LATEST WINDOW ONLY' : '');
+    const recent = record.events.filter(item => item.timeMs <= replayPlayback.elapsedMs).slice(-4);
+    $('replay-event-feed').textContent = recent.length ? recent.map(item => replayTimeLabel(item.timeMs) + '  ' + item.type.replaceAll('-', ' ').toUpperCase()).join('   ·   ') : 'REPLAY READY · NO RECORDED EVENTS YET';
+  }
+
+  function renderReplayFrame(timeMs) {
+    if (!replayPlayback || !replayPlayback.record.samples.length) return;
+    const samples = replayPlayback.record.samples;
+    let rightIndex = samples.findIndex(frame => frame[0] >= timeMs);
+    if (rightIndex < 0) rightIndex = samples.length - 1;
+    const left = samples[Math.max(0, rightIndex - (samples[rightIndex][0] > timeMs ? 1 : 0))];
+    const right = samples[rightIndex];
+    const span = Math.max(1, right[0] - left[0]);
+    const blend = Math.max(0, Math.min(1, (timeMs - left[0]) / span));
+    const leftActors = new Map(left[1].map(actor => [actor[0], actor]));
+    const rightActors = new Map(right[1].map(actor => [actor[0], actor]));
+    const ids = new Set([...leftActors.keys(), ...rightActors.keys()]);
+    const visible = new Set();
+    let playerActor = null;
+    for (const id of ids) {
+      const from = leftActors.get(id) || rightActors.get(id);
+      const to = rightActors.get(id) || from;
+      let model = replayPlayback.actors.get(id);
+      if (!model) { model = createReplayActor(from, replayPlayback.actors.size); replayPlayback.actors.set(id, model); }
+      const x = from[2] + (to[2] - from[2]) * blend;
+      const y = from[3] + (to[3] - from[3]) * blend;
+      const z = from[4] + (to[4] - from[4]) * blend;
+      const yawDelta = Math.atan2(Math.sin(to[5] - from[5]), Math.cos(to[5] - from[5]));
+      const yaw = from[5] + yawDelta * blend;
+      model.group.visible = true;
+      model.group.position.set(x, y, z);
+      model.group.rotation.y = yaw;
+      model.group.updateMatrixWorld(true);
+      animateCharacter(model.animation, timeMs / 1000, 1.5);
+      visible.add(id);
+      if (id === 'player') playerActor = { x, y, z, yaw };
+    }
+    for (const [id, model] of replayPlayback.actors) if (!visible.has(id)) model.group.visible = false;
+    const target = playerActor || (() => { const actorId = [...ids][0]; const value = actorId ? (leftActors.get(actorId) || rightActors.get(actorId)) : null; return value ? { x: value[2], y: value[3], z: value[4], yaw: value[5] } : null; })();
+    if (target) {
+      player.position.set(target.x, target.y, target.z);
+      player.yaw = target.yaw;
+      if (replayPlayback.cameraMode === 'first-person') {
+        camera.position.set(target.x, target.y + 1.62, target.z); camera.rotation.order = 'YXZ'; camera.rotation.set(0, target.yaw, 0);
+      } else if (replayPlayback.cameraMode === 'chase') {
+        camera.position.set(target.x - Math.sin(target.yaw) * 5.5, target.y + 3.1, target.z - Math.cos(target.yaw) * 5.5); camera.lookAt(target.x, target.y + 1.1, target.z);
+      } else {
+        camera.position.set(target.x, target.y + 18, target.z + 0.1); camera.lookAt(target.x, target.y, target.z);
+      }
+    }
+    updateReplayViewerUi();
+  }
+
+  function seekReplay(timeMs, pause = false) {
+    if (!replayPlayback) return;
+    const record = replayPlayback.record;
+    replayPlayback.elapsedMs = Math.max(record.timelineOffsetMs || 0, Math.min(record.durationMs, Number(timeMs) || 0));
+    if (pause) replayPlayback.paused = true;
+    renderReplayFrame(replayPlayback.elapsedMs);
+  }
+
+  function toggleReplayPlayback() {
+    if (!replayPlayback) return;
+    replayPlayback.paused = !replayPlayback.paused;
+    updateReplayViewerUi();
+  }
+
+  function updateReplayPlayback(dt) {
+    if (!replayPlayback) return;
+    if (!replayPlayback.paused) {
+      replayPlayback.elapsedMs += Math.max(0, Math.min(.1, dt)) * 1000 * replayPlayback.speed;
+      if (replayPlayback.elapsedMs >= replayPlayback.record.durationMs) { replayPlayback.elapsedMs = replayPlayback.record.durationMs; replayPlayback.paused = true; }
+    }
+    renderReplayFrame(replayPlayback.elapsedMs);
+  }
+
+  function playReplay(value) {
+    const record = normalizeReplayRecord(value);
+    if (!record || !record.samples.length) return false;
+    returnToMenu();
+    activeMode = record.mode;
+    if (record.mode === 'zombies') buildZombieArena(); else buildMapGeometry(record.mapId);
+    player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
+    matchActive = false; matchOver = true; pauseShown = false; running = true;
+    replayPlayback = { record, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
+    $('menu').classList.remove('active'); $('panel').classList.remove('active');
+    $('game-hud').classList.remove('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
+    $('replay-viewer').classList.add('visible');
+    document.body.classList.add('playing');
+    audioSystem.setScene(record.mode === 'zombies' ? 'zombies' : 'combat');
+    viewport.setGameView(scene, camera, update);
+    renderReplayFrame(replayPlayback.elapsedMs);
+    $('replay-toggle').focus({ preventScroll: true });
+    return true;
+  }
+
   function update(dt) {
     if (!running) return;
     if (player.enabled && !player.active && !pauseShown) showPause(true);
     if (pauseShown || zombieAnnexOperationBoardOpen || zombieCampaignArchiveOpen) return;
+    if (replayPlayback) { updateReplayPlayback(dt); return; }
     visualClock += dt;
     const gameplayInput = controller.getGameplayInput();
     player.setControllerInput(gameplayInput);
@@ -2549,6 +2688,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function returnToMenu() {
     replayRecorder.cancel();
+    clearReplayActors();
     resetEquipmentCharges();
     clearZombies();
     running = false;
@@ -2638,7 +2778,23 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     canvas.focus();
   }
   $('zombies-operation-close').onclick = closeAnnexOperationBoard;
-  $('zombies-campaign-archive-close').onclick = closeAnnexCampaignArchive;
+  $('replay-toggle').onclick = toggleReplayPlayback;
+  $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); };
+  $('replay-exit').onclick = returnToMenu;
+  $('replay-timeline').addEventListener('input', event => seekReplay(Number(event.target.value), true));
+  $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); } });
+  $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = event.target.value; renderReplayFrame(replayPlayback.elapsedMs); } });
+  controller.on('navigate', delta => { if (replayPlayback) seekReplay(replayPlayback.elapsedMs + delta * 5000, true); });
+  controller.on('buttonpress', ({ action }) => { if (!replayPlayback) return; if (action === 'jump') toggleReplayPlayback(); if (action === 'crouch') returnToMenu(); });
+  addEventListener('keydown', event => {
+    if (!replayPlayback) return;
+    if (event.key === 'Escape') { event.preventDefault(); returnToMenu(); return; }
+    if (event.target?.closest?.('input,select,button')) return;
+    if (event.code === 'Space') { event.preventDefault(); toggleReplayPlayback(); }
+    else if (event.key === 'ArrowLeft') { event.preventDefault(); seekReplay(replayPlayback.elapsedMs - 5000, true); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); seekReplay(replayPlayback.elapsedMs + 5000, true); }
+  });
+    $('zombies-campaign-archive-close').onclick = closeAnnexCampaignArchive;
   addEventListener('keydown', event => {
     if (!zombieCampaignArchiveOpen) return;
     if (event.key === 'Escape') { event.preventDefault(); closeAnnexCampaignArchive(); return; }
@@ -2684,5 +2840,5 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (action === 'jump') [$('ffa-rematch'), $('ffa-menu')][resultFocus].click();
     if (action === 'crouch') $('ffa-menu').click();
   });
-  return { enter, returnToMenu, player, world, weaponSystem, aiSystem: () => aiSystem };
+  return { enter, returnToMenu, playReplay, player, world, weaponSystem, aiSystem: () => aiSystem };
 }
