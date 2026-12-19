@@ -16,8 +16,8 @@ test('training facility defines five distinct guided lessons and physical statio
 
 test('movement lesson tracks distance and persists completion', () => {
   const { save, system } = makeSystem();
-  system.startLesson('movement', { x: 0, z: 0 }, 0);
-  const result = system.update({ position: { x: 8, z: 0 }, yaw: 0, dt: .016 });
+  system.startLesson('movement', { x: -12, z: -10 }, 0);
+  const result = system.update({ position: { x: -4, z: -10 }, yaw: 0, dt: .016 });
   assert.equal(result.completed, true);
   assert.equal(result.newlyCompleted, true);
   assert.equal(save.profile.trainingLessons.movement, true);
@@ -62,10 +62,10 @@ test('objective lesson resets hold progress when the player leaves the zone', ()
 
 test('completed lessons can be replayed without erasing saved completion', () => {
   const { save, system } = makeSystem();
-  system.startLesson('movement');
-  system.update({ position: { x: 8, z: 0 }, dt: .016 });
-  system.startLesson('movement');
-  const result = system.update({ position: { x: 8, z: 0 }, dt: .016 });
+  system.startLesson('movement', { x: -12, z: -10 });
+  system.update({ position: { x: -4, z: -10 }, dt: .016 });
+  system.startLesson('movement', { x: -12, z: -10 });
+  const result = system.update({ position: { x: -4, z: -10 }, dt: .016 });
   assert.equal(result.completed, true);
   assert.equal(result.newlyCompleted, false);
   assert.equal(save.profile.trainingLessons.movement, true);
@@ -73,7 +73,7 @@ test('completed lessons can be replayed without erasing saved completion', () =>
 
 test('all five lesson completions set the persistent training certification flag', () => {
   const { save, system } = makeSystem();
-  system.startLesson('movement'); system.update({ position: { x: 8, z: 0 } });
+  system.startLesson('movement', { x: -12, z: -10 }); system.update({ position: { x: -4, z: -10 } });
   system.startLesson('camera'); system.update({ yaw: 2.2 });
   system.startLesson('controller'); system.recordAction('jump'); system.recordAction('crouch'); system.update();
   system.startLesson('interface'); system.recordAction('pause-open'); system.recordAction('pause-resume'); system.update();
