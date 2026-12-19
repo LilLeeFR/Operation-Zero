@@ -773,3 +773,22 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
 .career-analytics [hidden] { display:none !important; }
 .career-mode-filter select:focus-visible,.career-trend-table button:focus-visible { outline:3px solid #9ae6d3; outline-offset:3px; }
 @media(max-width:680px) { .career-chart-grid { grid-template-columns:1fr; } .career-analytics-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+/* Stage 80 — recovered map intelligence archive */
+.map-intel-collection { margin: 18px 0; padding: 14px; border: 1px solid rgba(91,205,190,.28); background: rgba(10,18,21,.72); }
+.map-intel-collection > header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.map-intel-collection > header h3 { margin:0; }
+.map-intel-collection > header strong { color:#8fd8c7; font-size:11px; letter-spacing:1px; }
+.map-intel-records { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:9px; }
+.map-intel-record { min-width:0; padding:11px; border:1px solid rgba(170,184,185,.18); background:rgba(5,11,14,.72); }
+.map-intel-record.recovered { border-color:rgba(91,205,190,.42); }
+.map-intel-record > header { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+.map-intel-record > header strong { color:#e5f2ee; font-size:12px; letter-spacing:.55px; }
+.map-intel-record > header span { flex:none; color:#9aaba9; font-size:9px; letter-spacing:.9px; }
+.map-intel-record.recovered > header span { color:#8fe0bc; }
+.map-intel-record > small { display:block; margin-top:7px; color:#8db5b2; font-size:10px; letter-spacing:.7px; }
+.map-intel-record > p { margin:8px 0 0; color:#c1cecb; font-size:12px; line-height:1.45; }
+@media (max-width:600px) {
+  .map-intel-collection > header { align-items:flex-start; flex-direction:column; gap:4px; }
+}
