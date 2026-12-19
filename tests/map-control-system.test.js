@@ -20,6 +20,12 @@ test('each multiplayer map has one unique interactive control with an authored e
       Math.abs(item.position.x - x) < width / 2 + 0.75 &&
       Math.abs(item.position.z - z) < depth / 2 + 0.75);
     assert.equal(overlapsCover, false, item.mapId + ' control panel overlaps authored cover');
+    for (const offset of [-3.5, 0, 3.5]) {
+      const lampX = item.position.x + offset;
+      const lampZ = item.position.z + 3.2;
+      const lampOverlapsCover = map.cover.some(([x, z, width, depth]) => Math.abs(lampX - x) < width / 2 + 0.75 && Math.abs(lampZ - z) < depth / 2 + 0.75);
+      assert.equal(lampOverlapsCover, false, item.mapId + ' auxiliary lamp overlaps authored cover');
+    }
   }
   assert.equal(getMapControl('training'), null);
 });
