@@ -1533,6 +1533,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       annexOperationsCompleted: zombieAnnexOperationChain.runsCompleted,
       annexOperationPoints: zombieAnnexOperationChain.totalReward,
       annexOperationVariantId: zombieAnnexOperationChain.variantId,
+      annexOperationVariants: { ...zombieAnnexOperationChain.variantRuns },
       annexMissionPoints: zombieAnnexMissions.totalReward,
       annexMasteryRewards: zombieAnnexMissions.masteryClaimed ? 2500 : 0,
       annexEliteCycles: zombieAnnexMissions.cyclesCompleted,
