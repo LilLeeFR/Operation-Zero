@@ -1,9 +1,9 @@
 export const TRAINING_LESSONS = Object.freeze([
-  { id: 'movement', name: 'MOVEMENT COURSE', station: { x: -19, z: -10 }, instruction: 'Move to the cyan beacon at the end of the marked course. Cover at least 7.5 metres.', type: 'distance', target: 7.5 },
+  { id: 'movement', name: 'MOVEMENT COURSE', station: { x: -12, z: -10 }, instruction: 'Move to the cyan beacon at the end of the marked course. Cover at least 7.5 metres.', type: 'distance', target: 7.5 },
   { id: 'camera', name: 'CAMERA & LOOK', station: { x: 0, z: -22 }, instruction: 'Rotate your view through at least 120 degrees to learn camera control.', type: 'turn', target: 2.1 },
-  { id: 'controller', name: 'CONTROLLER CONTROLS', station: { x: 19, z: -10 }, instruction: 'Demonstrate jump and crouch. Xbox: A jumps, B crouches. Keyboard: Space and C.', type: 'controller', target: 2 },
-  { id: 'interface', name: 'INTERFACE & HUD', station: { x: -19, z: 18 }, instruction: 'Open the pause interface with ESC / Menu, review the controls, then resume.', type: 'interface', target: 2 },
-  { id: 'objective', name: 'OBJECTIVE CONTROL', station: { x: 18, z: 18 }, instruction: 'Enter the marked objective zone and hold it for five seconds.', type: 'hold', target: 5 },
+  { id: 'controller', name: 'CONTROLLER CONTROLS', station: { x: 12, z: -10 }, instruction: 'Demonstrate jump and crouch. Xbox: A jumps, B crouches. Keyboard: Space and C.', type: 'controller', target: 2 },
+  { id: 'interface', name: 'INTERFACE & HUD', station: { x: -12, z: 18 }, instruction: 'Open the pause interface with ESC / Menu, review the controls, then resume.', type: 'interface', target: 2 },
+  { id: 'objective', name: 'OBJECTIVE CONTROL', station: { x: 12, z: 18 }, instruction: 'Enter the marked objective zone and hold it for five seconds.', type: 'hold', target: 5 },
 ]);
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
