@@ -586,7 +586,7 @@ function replayLibraryHtml() {
   const filters = replays.length ? '<div class="replay-library-filters"><label for="replay-search">SEARCH SAVED REPLAYS<input id="replay-search" data-replay-search type="search" autocomplete="off" placeholder="Search mode, map or result"></label><label for="replay-mode-filter">FILTER BY MODE<select id="replay-mode-filter" data-replay-mode-filter><option value="all">ALL MODES</option>' + modeOptions + '</select></label></div>' : '';
   const settingsHtml = '<div class="replay-library-settings"><label>KEEP RECORDS<select data-replay-retention aria-describedby="replay-retention-description"><option value="1"' + (settings.retentionCount === 1 ? ' selected' : '') + '>1</option><option value="2"' + (settings.retentionCount === 2 ? ' selected' : '') + '>2</option><option value="4"' + (settings.retentionCount === 4 ? ' selected' : '') + '>4</option></select></label><label>STORAGE BUDGET<select data-replay-budget aria-describedby="replay-budget-description"><option value="256"' + (settings.maxStorageKB === 256 ? ' selected' : '') + '>256 KB</option><option value="512"' + (settings.maxStorageKB === 512 ? ' selected' : '') + '>512 KB</option><option value="850"' + (settings.maxStorageKB === 850 ? ' selected' : '') + '>850 KB</option></select></label><label class="replay-auto-cleanup"><input type="checkbox" data-replay-auto-cleanup aria-describedby="replay-auto-cleanup-description"' + (settings.autoCleanup ? ' checked' : '') + '> AUTO CLEANUP</label><button type="button" class="remap-btn" data-replay-preview-cleanup aria-label="Preview which unpinned replay records cleanup would delete">PREVIEW CLEANUP</button></div><p id="replay-retention-description" class="sr-only">Changing the retention limit can remove older unpinned replays when automatic cleanup is enabled.</p><p id="replay-budget-description" class="sr-only">The storage budget limits replay data saved in browser storage. Pinned records are kept where possible.</p><p id="replay-auto-cleanup-description" class="sr-only">When enabled, automatic cleanup removes older unpinned replay records to respect the retention and storage limits.</p>';
   return '<section class="replay-library" aria-labelledby="replay-library-title"><h2 id="replay-library-title">REPLAY LIBRARY</h2><p class="range-note" id="replay-library-summary" role="status" aria-live="polite" aria-atomic="true">' + replays.length + ' / 4 SAVED REPLAYS · ' + Math.round(storageBytes / 1000) + ' / ' + settings.maxStorageKB + ' KB USED · ' + report.pinnedCount + ' PINNED · AUTO CLEANUP ' + (settings.autoCleanup ? 'ON' : 'OFF') + '</p>' +
-    settingsHtml + filters + '<div id="replay-cleanup-preview" role="status" aria-live="polite"></div><div id="replay-library-records" role="list" aria-label="Saved match replays">' +
+    settingsHtml + filters + '<div id="replay-cleanup-preview" role="status" aria-live="polite" aria-atomic="true" tabindex="-1"></div><div id="replay-library-records" role="list" aria-label="Saved match replays">' +
     (cards || '<p class="replay-library-empty" role="listitem" aria-label="No saved match replays">NO SAVED MATCH REPLAYS. COMPLETE A MATCH TO CREATE A REPLAY.</p>') +
     '<p id="replay-filter-empty" class="replay-library-empty" role="status" hidden>NO REPLAYS MATCH THE SELECTED FILTERS.</p></div>' +
     '<p id="replay-filter-status" role="status" aria-live="polite" aria-atomic="true">' + (replays.length ? 'Showing ' + replays.length + ' of ' + replays.length + ' saved replays.' : '') + '</p>' +
@@ -1275,11 +1275,21 @@ export function initMenu(controller, options = {}) {
   $('panel-body').addEventListener('change', event => {
     if (event.target.matches('[data-replay-mode-filter]')) { applyReplayLibraryFilter(); return; }
     if (!event.target.matches('[data-replay-retention], [data-replay-budget], [data-replay-auto-cleanup]')) return;
+    const changedControl = event.target.matches('[data-replay-retention]') ? 'retention' : event.target.matches('[data-replay-budget]') ? 'budget' : 'auto-cleanup';
     const save = loadSave(); save.replaySettings = normalizeReplaySettings(save.replaySettings);
-    if (event.target.matches('[data-replay-retention]')) save.replaySettings.retentionCount = Number(event.target.value);
-    if (event.target.matches('[data-replay-budget]')) save.replaySettings.maxStorageKB = Number(event.target.value);
-    if (event.target.matches('[data-replay-auto-cleanup]')) save.replaySettings.autoCleanup = event.target.checked;
-    writeSave(save); $('panel-body').innerHTML = replayLibraryHtml(); panelFocus = 0; focusPanel();
+    if (changedControl === 'retention') save.replaySettings.retentionCount = Number(event.target.value);
+    if (changedControl === 'budget') save.replaySettings.maxStorageKB = Number(event.target.value);
+    if (changedControl === 'auto-cleanup') save.replaySettings.autoCleanup = event.target.checked;
+    const cleanup = save.replaySettings.autoCleanup ? applyReplayCleanup(save) : null;
+    const persisted = writeSave(save);
+    const message = 'REPLAY STORAGE SETTINGS UPDATED' + (cleanup?.removeCount ? ' · CLEANUP REMOVED ' + cleanup.removeCount + ' RECORDS' : '') + (persisted ? ' · SAVED LOCALLY' : ' · SAVE FAILED · SETTINGS MAY NOT PERSIST');
+    $('panel-body').innerHTML = replayLibraryHtml();
+    const selector = changedControl === 'retention' ? '[data-replay-retention]' : changedControl === 'budget' ? '[data-replay-budget]' : '[data-replay-auto-cleanup]';
+    const target = $('panel-body').querySelector(selector);
+    const status = $('replay-filter-status');
+    if (status) { status.textContent = message; status.tabIndex = -1; }
+    (target || status)?.focus({ preventScroll: true });
+    toast(message);
   });
     $('panel-body').addEventListener('focusin', event => {
     const indexOfFocused = panelFocusables().indexOf(event.target);
