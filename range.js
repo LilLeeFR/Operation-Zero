@@ -276,11 +276,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function collectMapDiscovery(id) {
-    const found = mapDiscoverySystem?.collect(id);
-    if (!found) return false;
+    const discovery = mapDiscoverySystem?.discovery;
+    if (!discovery || discovery.id !== id || mapDiscoverySystem.snapshot().found) return false;
     const save = loadSave();
-    save.profile.mapIntelFound = normalizeMapDiscoveries([...(save.profile.mapIntelFound || []), found.id]);
-    writeSave(save);
+    save.profile.mapIntelFound = normalizeMapDiscoveries([...(save.profile.mapIntelFound || []), discovery.id]);
+    if (!writeSave(save)) {
+      $('aim-status').textContent = 'SAVE UNAVAILABLE · MAP INTEL NOT RECORDED';
+      combatFeed.announce('MAP INTEL NOT SAVED', 'Storage is unavailable. The discovery remains available to recover.', 'warning', 4);
+      return false;
+    }
+    const found = mapDiscoverySystem.collect(id);
+    if (!found) return false;
     const visual = mapDiscoveryObjects.get(found.id);
     if (visual) {
       visual.screenMaterial.color.setHex(0x4c9b73);
