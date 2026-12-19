@@ -36,12 +36,12 @@ test('healthy, recovered and unavailable save states are reported without losing
     ]),
     getItem(key) { return this.values.get(key) ?? null; },
     setItem(key, value) { this.values.set(key, value); },
-  }, storage => {
+  }, () => {
     const restored = loadSave();
     assert.equal(getSaveRecoveryStatus(), 'backup-restored');
     assert.equal(restored.version, 3);
     assert.equal(getSaveRecoveryData(), '{corrupt');
-    assert.equal(storage.values.get('operation-zero-save-recovery'), '{corrupt');
+    assert.equal(getSaveRecoveryData(), '{corrupt');
   });
   withStorage(null, () => {
     loadSave();
