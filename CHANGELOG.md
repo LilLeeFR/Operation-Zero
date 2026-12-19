@@ -1,3 +1,10 @@
+## Stage 66 — accessible training and map discovery interfaces
+
+- Deployment map selector describes the selected map name and authored description in a polite status region.
+- Training lesson completion count and station guidance are announced; the lesson progressbar exposes numeric and text progress.
+- Newly unlocked Zombies sectors and recovered hidden intel are announced as meaningful discovery events.
+- Added five regression tests. GitHub Actions run `50520906870` passed Node.js 20 syntax validation and 321/321 automated tests.
+
 ## Stage 65 — accessible challenges, achievements and unlock tracking
 
 - Player progression exposes a human-readable XP value; upcoming rewards are a named list with explicit level prerequisites and an all-earned empty state.
