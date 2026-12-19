@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 49 — match replay capture and saved replay records. GitHub Actions run [50444399746](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50444399746) passed Node.js 20 syntax validation and all 182 automated tests (182 passed, 0 failed). Replay playback and review controls are the next unfinished stage. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 50 — replay playback, review and management. GitHub Actions run [50445085803](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445085803) passed Node.js 20 syntax validation and all 188 automated tests (188 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -17,7 +17,8 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Gunsmith workbench with per-weapon saved builds and fictional module effects
 - Persistent four-chapter Records Annex campaign with sequential lifetime objectives, recovered narrative intel, one-time chapter XP rewards and a career timeline
 - Route-gated physical Records Annex campaign archive terminal with chapter navigation, lifetime objective progress, recovered intel, keyboard/Xbox support and accessible modal focus handling
-- Bounded replay capture and persistence for standard modes and Zombies, with compact actor snapshots, event timelines, validated saves and automatic storage limits (playback is not yet implemented)
+- Bounded replay capture and persistence for standard modes and Zombies, with compact actor snapshots, event timelines, validated saves and automatic storage limits
+- Replay Library and 3D reconstruction viewer with actor interpolation, first-person/chase/tactical cameras, timeline seek, pause/resume, restart, speed controls and replay deletion
 - Unlockable Records Annex tactical operation board with four playable objective variants, live objective scaling, keyboard/Xbox selection and persistent variant career statistics
 - Multi-phase Containment Recovery operation chain requiring live Annex upgrades, completed recovery contracts and hostile eliminations; repeat runs scale objectives/rewards and persist per-variant career totals
 - Dynamic Records Annex containment surges with warning/active/cooldown phases, marked vent hazard, player exposure damage, temporary hostile speed pressure and survival rewards; persistent surge career statistics
