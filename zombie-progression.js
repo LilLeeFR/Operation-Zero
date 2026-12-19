@@ -453,6 +453,7 @@ export function getZombieAnnexCampaignChapters(save = {}) {
 }
 
 export function awardZombieAnnexCampaignChapters(save = {}) {
+  const number = value => Math.max(0, Math.floor(Number(value) || 0));
   save.profile ||= {};
   save.profile.zombieCareerTotals ||= {};
   save.profile.zombieAnnexCampaignChapters = Array.isArray(save.profile.zombieAnnexCampaignChapters) ? [...new Set(save.profile.zombieAnnexCampaignChapters)] : [];
