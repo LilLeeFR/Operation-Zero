@@ -3,7 +3,7 @@ const UTF8_FLAG = 0x0800;
 
 function safePath(path) {
   return typeof path === 'string' && path.length > 0 &&
-    !path.startsWith('/') && !path.includes('\\\\') &&
+    !path.startsWith('/') && !path.includes('\\') &&
     !path.split('/').some(part => !part || part === '.' || part === '..');
 }
 
