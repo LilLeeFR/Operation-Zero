@@ -58,7 +58,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x111719);
   scene.fog = new THREE.FogExp2(0x111719, 0.012);
-  const weatherBaseFog = scene.fog;
+  let weatherBaseFog = scene.fog;
   let weatherFog = null;
   let weatherSystem = null;
   let weatherParticles = null;
@@ -319,7 +319,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const grid=new THREE.GridHelper(64,32,0x829080,0x5d695d);
     mapOwnedMaterials.push(grid.material); grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.14;addMapObject(grid);
     scene.background.setHex(activeMap.fogColor);
-    scene.fog=new THREE.FogExp2(activeMap.fogColor,activeMap.fogDensity);
+    scene.fog=new THREE.FogExp2(activeMap.fogColor,activeMap.fogDensity); weatherBaseFog = scene.fog;
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
     if (activeMap.id === 'training') buildTrainingStations();
