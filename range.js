@@ -2493,11 +2493,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const yawDelta = Math.atan2(Math.sin(to[5] - from[5]), Math.cos(to[5] - from[5]));
       const yaw = from[5] + yawDelta * blend;
       const pitch = (from[7] || 0) + ((to[7] || 0) - (from[7] || 0)) * blend;
-      model.group.visible = true;
+      model.group.visible = !(id === 'player' && replayPlayback.cameraMode === 'first-person');
       model.group.position.set(x, y, z);
       model.group.rotation.y = yaw;
       model.group.updateMatrixWorld(true);
-      animateCharacter(model.animation, timeMs / 1000, 1.5);
+      const movementSpeed = model.lastPosition ? Math.hypot(x - model.lastPosition.x, y - model.lastPosition.y, z - model.lastPosition.z) / Math.max(.1, replayPlayback.record.sampleIntervalMs / 1000) : 0;
+      model.lastPosition = { x, y, z };
+      animateCharacter(model.animation, timeMs / 1000, Math.min(4, movementSpeed));
       visible.add(id);
       if (id === 'player') playerActor = { x, y, z, yaw, pitch };
     }
@@ -2545,7 +2547,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!record || !record.samples.length) return false;
     returnToMenu();
     activeMode = record.mode;
-    if (record.mode === 'zombies') buildZombieArena(); else buildMapGeometry(record.mapId);
+    if (record.mode === 'zombies') {
+      buildZombieArena();
+      for (const sector of zombieSectorObjects.values()) { for (const object of sector.props) object.visible = true; if (sector.hazardVisual) Object.values(sector.hazardVisual).forEach(object => { object.visible = true; }); }
+      for (const secret of zombieSecretObjects.values()) { secret.cache.visible = true; secret.beacon.visible = true; secret.light.visible = true; }
+      for (const objective of zombieObjectiveObjects.values()) { objective.terminal.visible = true; objective.screen.visible = true; objective.ring.visible = true; }
+      for (const gate of zombieDoorMeshes.values()) gate.visible = false;
+    } else buildMapGeometry(record.mapId);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
     replayPlayback = { record, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
