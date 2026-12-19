@@ -934,3 +934,16 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - 120: failed browser QA saves a screenshot and both local/production workflows retain failure screenshots as artifacts.
 - 121: renderer runtime source, tests and status document are included in the source export manifest and release audit.
 - 122: documented renderer lifecycle and controller resilience contracts.
+
+
+## 2026-12-19 — Stages 123–132: local release diagnostics
+- Stage 123: structured browser release-diagnostic records.
+- Stage 124: WebGL capability detection and temporary canvas cleanup.
+- Stage 125: temporary storage round-trip with cleanup and error handling.
+- Stage 126: Gamepad API, live connection and haptic capability reporting without controller identifiers.
+- Stage 127: reduced-motion, forced-colors and keyboard reporting; screen-reader review remains manual.
+- Stage 128: viewport and device-pixel-ratio reporting.
+- Stage 129: Web Audio API availability reporting without claiming audible output verification.
+- Stage 130: overall status classification and report formatting.
+- Stage 131: Game Information RUN LOCAL DIAGNOSTICS integration.
+- Stage 132: unit/browser QA, source-export manifest and documentation.
