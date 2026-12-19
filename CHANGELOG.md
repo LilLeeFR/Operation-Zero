@@ -1,5 +1,13 @@
 ## Stage 65 — accessible challenges, achievements and unlock tracking
 
+- Player progression exposes a human-readable XP value; upcoming rewards are a named list with explicit level prerequisites and an all-earned empty state.
+- Standard achievements distinguish locked from automatically awarded rewards and expose level-based progress values.
+- Zombies run challenges now show descriptions, explicit in-progress/completed states and bounded progress bars. The challenge list is not a live region, avoiding repeated announcements; completion still uses the existing priority-aware event feed.
+- Zombies career milestones expose every lifetime requirement and a bottleneck progress percentage. Annex campaign chapters show previous-chapter locks, automatic XP award status and both overall and per-requirement progress.
+- Added progression, milestone, challenge and campaign-state regression coverage. GitHub Actions run `50520434568` passed Node.js 20 syntax validation and 311/311 tests.
+
+## Stage 65 — accessible challenges, achievements and unlock tracking
+
 - Player profile lists every progression achievement with explicit locked/unlocked status and a level-based progress bar.
 - Zombies run challenges are a semantic list; each challenge has a labelled progressbar with numeric and text values.
 - Challenge HUD updates only when challenge data changes, avoiding repeated DOM replacement each frame. Challenge completion is announced through the existing accessible event status.
