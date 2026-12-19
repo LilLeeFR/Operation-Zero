@@ -764,3 +764,10 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Added a three-blade Foundry exhaust rotor mounted on the furnace tower. Its switch starts/stops the rotor and changes its local status lighting.
 - Integrated both systems with the existing map switch, match reset and replay events. Replay seeking reconstructs Harbor boom/cargo interpolation across activation and deactivation events and reconstructs Foundry rotor angle from activation time. Replay-frame updates use snapshots to prevent double-advancing animations.
 - Verification: GitHub Actions [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) passed Node.js 20 syntax validation and 485/485 automated tests. Rendered browser behavior and physical-device checks remain Stage 22 QA.
+
+
+## Stage 85 — functional Relay communications terminal
+- Implemented a collidable 3D Relay terminal pedestal with a readable CanvasTexture display, status light and contextual keyboard/controller interaction.
+- Added a one-time match-local transmission lifecycle with visible progress and standby/transmitting/completed display states, accessible announcements and interface audio. The operation resets between matches and does not write save data.
+- Recorded terminal start/completion events and added replay-seek reconstruction for idle, in-progress and completed states. Map-owned screen textures are disposed during map cleanup.
+- Verification: GitHub Actions [50535008809](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535008809) passed Node.js 20 syntax validation and 493/493 automated tests. Rendered display legibility and physical-device checks remain Stage 22 QA.
