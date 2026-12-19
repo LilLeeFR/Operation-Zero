@@ -93,3 +93,9 @@ Stage 69 — Accessible save recovery and replay storage ✔. Save writes and re
 
 
 Stage 71 — Persistent match history and career archive ✔. Completed matches across all nine modes store validated mode/map/timestamps/outcome/score/kills/deaths/XP; replay IDs remain only while the saved replay exists. Zombies records use Quarantine Yard and include wave/survival/modifier. Incomplete exits remain separately counted. Save migration and write normalization enforce a 20-record cap and clear stale replay links. The accessible Match History panel is searchable, mode-filterable, shows per-record details and opens retained replays only. Verified with 395/395 tests and Node.js 20 syntax validation. Stage 72 — career archive analytics and performance trends.
+
+
+## Stage 71 — Persistent match history and career archive ✔
+- Completed standard-mode and Zombies matches now create validated records capped at 20. Records include mode, actual map ID, start/end time, outcome, final score, eliminations, deaths and XP; Zombies additionally records modifier, wave and survival time.
+- Replay references are retained only while the referenced replay exists. Match History includes searchable/filterable accessible cards, detailed statistics, empty states and a guarded open-replay action. Incomplete exits remain a separate counter and never enter completed history.
+- GitHub Actions run 50524385750 passed Node.js 20 syntax validation and 395/395 automated tests. Stage 72 — career archive analytics and performance trends.
