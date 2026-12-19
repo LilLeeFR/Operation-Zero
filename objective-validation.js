@@ -48,7 +48,10 @@ export function normalizeObjectiveAgents(agents, options = {}) {
     for (let index = 0; index < scanLimit && normalized.length < maxAgents; index++) {
       try {
         const agent = agents[index];
-        if (!agent || (agent.team !== 'blue' && agent.team !== 'red')) continue;
+        if (!agent) continue;
+        // Read mutable or accessor-backed fields once so the snapshot is internally consistent.
+        const team = agent.team;
+        if (team !== 'blue' && team !== 'red') continue;
         const sourcePosition = agent.position;
         if (!sourcePosition || typeof sourcePosition !== 'object') continue;
         const x = safeNumber(sourcePosition.x);
@@ -74,7 +77,7 @@ export function normalizeObjectiveAgents(agents, options = {}) {
             } catch { return Infinity; }
           },
         });
-        normalized.push(Object.freeze({ id, team: agent.team, position }));
+        normalized.push(Object.freeze({ id, team, position }));
       } catch {
         // A malformed record or throwing accessor cannot interrupt the match update.
       }
