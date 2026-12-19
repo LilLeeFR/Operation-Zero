@@ -90,3 +90,26 @@ test('enemy respawn scheduler does not overwrite an existing pending timer', () 
   const helper = source.slice(source.indexOf('  function scheduleEnemyRespawn('), source.indexOf('  function spawnEnemy('));
   assert.match(helper, /respawnTimers\.has\(id\)/);
 });
+
+
+test('objective marker cleanup disposes every material variant and resets marker state', () => {
+  const helper = source.slice(source.indexOf('  function clearObjectiveMarkers()'), source.indexOf('  function clearObjectiveTagMeshes()'));
+  assert.match(helper, /object\.geometry\?\.dispose\?\.\(\)/);
+  assert.match(helper, /Array\.isArray\(object\.material\)/);
+  assert.match(helper, /material\?\.dispose\?\.\(\)/);
+  assert.match(helper, /objectiveMarkers\.clear\(\)/);
+  assert.match(helper, /objectiveMarkerGroup\.visible = false/);
+});
+
+test('incomplete match exit disposes combat actors and cancels pending activity', () => {
+  const exit = source.slice(source.indexOf('  function exitActiveMatch()'), source.indexOf('  function finishMatch()'));
+  for (const pattern of [/respawnTimers\.clear\(\)/,/pendingPlayerShot = null/,/aiSystem\?\.dispose\(\)/,/enemies\.clear\(\)/,/clearZombies\(\)/,/clearObjectiveTagMeshes\(\)/,/clearObjectiveMarkers\(\)/,/replayRecorder\.cancel\(\)/]) assert.match(exit, pattern);
+  assert.match(exit, /const wave = zombieWaves\?\.snapshot\?\.\(\)\.wave \|\| 1/);
+});
+
+test('objective marker cleanup is shared by combat and Zombies startup', () => {
+  const startCombat = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  const startZombies = source.slice(source.indexOf('  function startZombiesMatch('), source.indexOf('  function spawnEnemy('));
+  assert.match(startCombat, /clearObjectiveMarkers\(\)/);
+  assert.match(startZombies, /clearObjectiveMarkers\(\)/);
+});
