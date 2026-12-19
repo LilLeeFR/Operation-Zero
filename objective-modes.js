@@ -167,6 +167,9 @@ export class ObjectiveModeSystem {
       if (collector.team !== tag.team) {
         this._emit({ type: 'tag-confirmed', collectorId: collector.id, team: collector.team });
         this.addScore(collector.team, 1, 'confirmed-tag');
+        // A score-limit finish ends collection immediately; remaining tags stay
+        // untouched in the final snapshot and cannot emit post-match events.
+        if (this.finished) break;
       } else {
         this._emit({ type: 'tag-denied', collectorId: collector.id, team: collector.team });
       }
