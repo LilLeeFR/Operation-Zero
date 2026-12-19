@@ -77,3 +77,7 @@ The operation board can launch the Containment Recovery Sequence. Its three phas
 
 ## Annex containment surges — Stage 41
 After the Archive Warden is defeated, containment surges can begin at Wave 8. Each cycle has a six-second warning, eighteen-second active vent phase and twelve-second cooldown, then becomes eligible again three waves later. The marked vent zone deals seven damage every 3.5 seconds to an exposed player, and active surges temporarily increase hostile movement speed by 15%. Surviving the active phase awards 1,000 points. Surge count, exposure damage and reward totals persist in match history, modifier career records and lifetime Zombies career totals. Verification: 137/137 automated tests passed in GitHub Actions run 50441746367.
+
+
+## Event-specific Annex formations — Stage 42
+The Surge Response formation is triggered when a containment surge becomes active; Operation Sweep is triggered when the multi-phase operation chain enters its hostile-sweep phase. Each formation has two additional hostiles and a 2.5-second warning telegraph before they spawn. Formation profiles apply bounded health, speed and damage multipliers and award a small per-elimination bonus. The director prevents overlapping formation spawns, tracks each formation's remaining members and records formations triggered/cleared, formation eliminations and bonus points in match history, modifier career stats and lifetime Zombies career totals. Verification: 142/142 automated tests passed in GitHub Actions run 50442029756.
