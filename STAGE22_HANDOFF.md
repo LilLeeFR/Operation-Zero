@@ -2,11 +2,12 @@
 
 ## Verified remotely
 - Repository: https://github.com/LilLeeFR/Operation-Zero (main)
-- Latest code change: `fa61ed32390c9dd59b71daa1708133bbcaf36ea7`
-- Latest automated verification: GitHub Actions run 50424121265 — successful.
+- Latest code change: `ca3d0f4f676b79a7714e5a7a40244bcfe36924ea`
+- Latest automated verification: GitHub Actions run `50427865918` — successful.
 - Node.js 20 syntax validation passed.
-- Automated tests: 35 passed, 0 failed.
-- The in-game Information panel now displays Stage 22 Verification and accurately distinguishes automated checks from outstanding manual checks.
+- Automated tests: 39 passed, 0 failed.
+- GAME CODE now includes source browsing, selected-file preview/copy/download, complete text export and project ZIP export.
+- The in-game Information panel displays Stage 22 Verification and distinguishes automated checks from outstanding manual checks.
 - Documentation/checkpoint follow-up commits also passed CI:
   - `007a65b3e7fea4a9bc8e7370ba8ac33405091fe4`
   - `ee97eac77892cb2de8c648a1953bcc139b845a18`
