@@ -79,3 +79,13 @@
 - Gun Game progression registers a defeated opponent only after an accepted respawn schedule.
 - Automated verification [50554877258](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877258): **669/669 tests passed**. Browser QA [50554877324](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554877324): 32 local and 31 live Worker checks passed.
 - No production deployment was performed. Physical-device, screen-reader and Worker source-provenance gates remain open.
+
+
+## Stages 223–232 — objective cleanup and replay integrity
+- `clearObjectiveMarkers()` safely disposes all objective marker geometry and single/array materials, clears marker maps and resets active marker state. It is reused by combat startup, Zombies startup, completed matches and incomplete exits.
+- `clearCombatRuntimeActors()` centralizes respawn timer cancellation, pending shot cancellation, held combat-input reset, AI disposal and enemy model disposal. Combat startup, normal match finish, incomplete exit and Zombies startup share the same teardown path.
+- Incomplete exits preserve the incomplete-match career record and result summary while removing live combat actors, objective tags, markers and Zombies.
+- Replay recorder `finish()` now accepts terminal actor snapshots. Standard combat and Zombies completion pass the final actors before the live state is disposed or sealed.
+- Final replay frames are bounded, sanitize malformed actors before applying the actor cap, retain a frame for matches ending before the first sample interval and replace same-timestamp samples to avoid duplicate timeline times.
+- Automated verification [50555658500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658500): **684/684 tests passed**. Browser QA [50555658513](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513): 32 local and 31 live Worker checks passed; 214 source files audited.
+- No production deployment was performed. Physical-device, screen-reader and Worker source-provenance gates remain open.
