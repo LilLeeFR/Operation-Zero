@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 56 — advanced accessibility settings and application. GitHub Actions run [50516908714](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50516908714) passed Node.js 20 syntax validation and all 239 automated tests (239 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 57 — color-independent HUD and accessible interaction coverage. GitHub Actions run [50517239259](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517239259) passed Node.js 20 syntax validation and all 244 automated tests (244 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -75,3 +75,6 @@ Latest release candidate `2.1.0-rc.2` passed GitHub Actions run [50432115275](ht
 
 ## Accessibility checkpoint
 See `ACCESSIBILITY_STATUS.md` for implemented preferences and explicit limitations. Color-vision matrices are visual approximations; no authored music tracks or voiced dialogue are included, and screen-reader/device QA remains open.
+
+
+Stage 57 adds accessible progress-bar semantics and live progress values to player/boss health and training progress, with explicit textual Blue/Red score identity. See `ACCESSIBILITY_STATUS.md` for current scope and limitations.
