@@ -1,14 +1,14 @@
 const CONTROLS = Object.freeze([
-  Object.freeze({ id: 'dustline-floodlights', mapId: 'dustline', name: 'PERIMETER FLOODLIGHTS', title: 'OUTPOST LIGHTING CIRCUIT', effect: 'Toggle the outpost perimeter beacon circuit.', position: Object.freeze({ x: 24, z: 8 }) }),
-  Object.freeze({ id: 'floodgate-lock-lamps', mapId: 'floodgate', name: 'LOCK SIGNAL LIGHTS', title: 'CANAL SIGNAL CIRCUIT', effect: 'Toggle the lock control signal lights.', position: Object.freeze({ x: -24, z: -8 }) }),
-  Object.freeze({ id: 'blacksite-lab-power', mapId: 'blacksite', name: 'LAB STATUS LIGHTS', title: 'LAB AUXILIARY POWER', effect: 'Toggle the auxiliary laboratory status lights.', position: Object.freeze({ x: 24, z: 8 }) }),
-  Object.freeze({ id: 'foundry-furnace-lamps', mapId: 'foundry', name: 'FURNACE INDICATORS', title: 'FOUNDRY INDICATOR CIRCUIT', effect: 'Toggle the furnace indicator lights.', position: Object.freeze({ x: -24, z: 8 }) }),
-  Object.freeze({ id: 'overpass-ramp-signals', mapId: 'overpass', name: 'RAMP SIGNALS', title: 'OVERPASS SIGNAL CIRCUIT', effect: 'Toggle the elevated ramp signal lights.', position: Object.freeze({ x: 24, z: 8 }) }),
-  Object.freeze({ id: 'quarry-warning-beacons', mapId: 'quarry', name: 'QUARRY WARNING BEACONS', title: 'EXTRACTION WARNING CIRCUIT', effect: 'Toggle the quarry warning beacons.', position: Object.freeze({ x: -24, z: -8 }) }),
-  Object.freeze({ id: 'harbor-crane-markers', mapId: 'harbor', name: 'CRANE MARKER LIGHTS', title: 'HARBOR MARKER CIRCUIT', effect: 'Toggle the crane marker lights.', position: Object.freeze({ x: 24, z: -8 }) }),
-  Object.freeze({ id: 'relay-array-markers', mapId: 'relay', name: 'ARRAY MARKER LIGHTS', title: 'RELAY ARRAY CIRCUIT', effect: 'Toggle the relay array marker lights.', position: Object.freeze({ x: -24, z: 8 }) }),
-  Object.freeze({ id: 'scrapyard-yard-lamps', mapId: 'scrapyard', name: 'YARD WORK LIGHTS', title: 'SALVAGE YARD CIRCUIT', effect: 'Toggle the scrapyard work lights.', position: Object.freeze({ x: 24, z: -8 }) }),
-  Object.freeze({ id: 'observatory-dome-lights', mapId: 'observatory', name: 'DOME GUIDE LIGHTS', title: 'OBSERVATORY GUIDE CIRCUIT', effect: 'Toggle the observatory guide lights.', position: Object.freeze({ x: -24, z: -8 }) }),
+  Object.freeze({ id: 'dustline-floodlights', mapId: 'dustline', name: 'PERIMETER FLOODLIGHTS', title: 'OUTPOST LIGHTING CIRCUIT', effect: 'Toggle the outpost perimeter beacon circuit.', color: 0xd6a45a, position: Object.freeze({ x: 24, z: 8 }) }),
+  Object.freeze({ id: 'floodgate-lock-lamps', mapId: 'floodgate', name: 'LOCK SIGNAL LIGHTS', title: 'CANAL SIGNAL CIRCUIT', effect: 'Toggle the lock control signal lights.', color: 0x59b9c9, position: Object.freeze({ x: -24, z: -8 }) }),
+  Object.freeze({ id: 'blacksite-lab-power', mapId: 'blacksite', name: 'LAB STATUS LIGHTS', title: 'LAB AUXILIARY POWER', effect: 'Toggle the auxiliary laboratory status lights.', color: 0x73c9a5, position: Object.freeze({ x: 24, z: 8 }) }),
+  Object.freeze({ id: 'foundry-furnace-lamps', mapId: 'foundry', name: 'FURNACE INDICATORS', title: 'FOUNDRY INDICATOR CIRCUIT', effect: 'Toggle the furnace indicator lights.', color: 0xe07a42, position: Object.freeze({ x: -24, z: 8 }) }),
+  Object.freeze({ id: 'overpass-ramp-signals', mapId: 'overpass', name: 'RAMP SIGNALS', title: 'OVERPASS SIGNAL CIRCUIT', effect: 'Toggle the elevated ramp signal lights.', color: 0xa4c5db, position: Object.freeze({ x: 24, z: 8 }) }),
+  Object.freeze({ id: 'quarry-warning-beacons', mapId: 'quarry', name: 'QUARRY WARNING BEACONS', title: 'EXTRACTION WARNING CIRCUIT', effect: 'Toggle the quarry warning beacons.', color: 0xe3c46b, position: Object.freeze({ x: -24, z: -8 }) }),
+  Object.freeze({ id: 'harbor-crane-markers', mapId: 'harbor', name: 'CRANE MARKER LIGHTS', title: 'HARBOR MARKER CIRCUIT', effect: 'Toggle the crane marker lights.', color: 0x5db8d5, position: Object.freeze({ x: 24, z: -8 }) }),
+  Object.freeze({ id: 'relay-array-markers', mapId: 'relay', name: 'ARRAY MARKER LIGHTS', title: 'RELAY ARRAY CIRCUIT', effect: 'Toggle the relay array marker lights.', color: 0x7bd2c8, position: Object.freeze({ x: -24, z: 8 }) }),
+  Object.freeze({ id: 'scrapyard-yard-lamps', mapId: 'scrapyard', name: 'YARD WORK LIGHTS', title: 'SALVAGE YARD CIRCUIT', effect: 'Toggle the scrapyard work lights.', color: 0xb6a071, position: Object.freeze({ x: 24, z: -8 }) }),
+  Object.freeze({ id: 'observatory-dome-lights', mapId: 'observatory', name: 'DOME GUIDE LIGHTS', title: 'OBSERVATORY GUIDE CIRCUIT', effect: 'Toggle the observatory guide lights.', color: 0x9f9bdc, position: Object.freeze({ x: -24, z: -8 }) }),
 ]);
 
 const CONTROL_BY_MAP = new Map(CONTROLS.map(item => [item.mapId, item]));
