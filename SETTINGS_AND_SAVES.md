@@ -53,3 +53,10 @@ Source-level and isolated storage/controller/renderer tests passed for Stage 20.
 - Available controls: standard/protanopia/deuteranopia/tritanopia 3D-view filters, high-contrast UI, text scale, subtitle scale/background/contrast, reduced interface motion, reduced camera-look sensitivity and reduced screen-shake preference.
 - Reduced camera motion updates the existing first-person mouse and controller look sensitivity while a match is active.
 - Full screen-reader/WCAG and device testing remains external; color-vision filters are visual approximations.
+
+
+## Stage 69 — recovery health and reset safety
+- Settings status distinguishes a successful save write, a valid save loaded from browser storage, unavailable storage and failed writes.
+- Corrupt/unsupported source data is preserved separately and its export action reports a request/failure without claiming a download completed.
+- Reset replaces the active profile only when the new profile can be written; after a successful write it removes the previous backup and preserved recovery copy so a later recovery cannot unexpectedly restore pre-reset progression. If cleanup fails, the UI reports an incomplete reset cleanup rather than claiming full success.
+- Verification: [GitHub Actions run 50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267), 365/365 automated tests passed. Browser quota and cross-browser storage persistence still require Stage 22 runtime QA.
