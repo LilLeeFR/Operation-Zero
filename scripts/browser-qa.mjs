@@ -158,7 +158,7 @@ try {
     Object.defineProperty(disconnected, 'gamepad', { value: pad });
     window.dispatchEvent(disconnected);
   });
-  await page.waitForFunction(() => document.getElementById('menu-controller')?.textContent.includes('NO CONTROLLER DETECTED'), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.getElementById('menu-controller')?.textContent.includes('SEARCHING'), null, { timeout: 10000 });
   record('Xbox-compatible Gamepad API connection, A-button menu selection and disconnect recovery');
 
   await page.addScriptTag({ content: axeSource });
