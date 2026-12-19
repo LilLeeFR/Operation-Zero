@@ -268,16 +268,20 @@ export class MatchReplayRecorder {
 
   finish(result = {}, finalActors = null) {
     if (!this.active) return null;
-    if (Array.isArray(finalActors) && (!this.samples.length || this.lastSampleMs < this.elapsedMs)) {
-      this.samples.push([
-        Math.floor(this.elapsedMs),
-        finalActors.slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean),
-      ]);
-      this.lastSampleMs = this.elapsedMs;
-      if (this.samples.length > this.maxFrames) {
-        this.samples.shift();
-        this.truncated = true;
+    if (Array.isArray(finalActors)) {
+      const terminalTime = Math.floor(this.elapsedMs);
+      const terminalActors = finalActors.slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean);
+      const lastFrame = this.samples[this.samples.length - 1];
+      if (lastFrame && lastFrame[0] === terminalTime) {
+        lastFrame[1] = terminalActors;
+      } else {
+        this.samples.push([terminalTime, terminalActors]);
+        if (this.samples.length > this.maxFrames) {
+          this.samples.shift();
+          this.truncated = true;
+        }
       }
+      this.lastSampleMs = this.elapsedMs;
     }
     this.event('match-end', result);
     this.active = false;
