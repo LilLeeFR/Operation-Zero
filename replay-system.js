@@ -13,6 +13,7 @@ let replaySequence = 0;
 const textValue = (value, limit = 48) => typeof value === 'string' ? value.slice(0, limit) : '';
 const finite = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 const quantize = value => Math.round(finite(value) * 10) / 10;
+const quantizeAngle = value => Math.round(finite(value) * 100) / 100;
 
 function cleanPayload(payload = {}) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {};
@@ -30,7 +31,7 @@ function cleanActor(actor) {
   if (Array.isArray(actor)) {
     if (actor.length < 7) return null;
     const id = textValue(actor[0], 24);
-    return id ? [id, textValue(actor[1], 12), quantize(actor[2]), quantize(actor[3]), quantize(actor[4]), quantize(actor[5]), textValue(actor[6], 16)] : null;
+    return id ? [id, textValue(actor[1], 12), quantize(actor[2]), quantize(actor[3]), quantize(actor[4]), quantizeAngle(actor[5]), textValue(actor[6], 16)] : null;
   }
   const id = textValue(actor.id, 24);
   if (!id) return null;
@@ -41,7 +42,7 @@ function cleanActor(actor) {
     quantize(position.x),
     quantize(position.y),
     quantize(position.z),
-    quantize(actor.yaw),
+    quantizeAngle(actor.yaw),
     textValue(actor.state, 16),
   ];
 }
