@@ -177,6 +177,7 @@ export function loadSave() {
   }
   const progression = normalizeProgression(data);
   if (progression.changed || profileFieldsChanged || replayHistoryChanged || replaySettingsChanged) writeSave(data);
+  if (savePersistenceStatus === 'unknown') savePersistenceStatus = 'loaded';
   return data;
 }
 
