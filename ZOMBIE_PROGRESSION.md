@@ -1,3 +1,10 @@
+## Stage 48 — in-world Annex campaign archive and objective tracking
+- Added a physical, route-gated Records Annex campaign archive terminal using the existing Annex terminal structure, with a dedicated beacon and chapter-state lighting.
+- Added a read-only archive dialog backed by saved campaign progression: chapter tabs, locked/ready/complete states, lifetime objective progress, reward XP and recovered story intel.
+- Connected keyboard interaction (E), Xbox interaction (X), D-pad chapter navigation, A selection and B/Escape/close-button exit. The modal traps keyboard focus and suspends match simulation while open.
+- Added export-manifest registration and regression tests for route gating, terminal visibility, archive content, controller/keyboard wiring, simulation pause and focus containment.
+- GitHub Actions run `50443757115` passed Node.js 20 syntax validation and all 174 tests (174 passed, 0 failed). Actual rendered GPU/browser interaction and physical controller use remain unverified external QA.
+
 ## Stage 47 — persistent Zombies Annex campaign chapters and narrative intel
 - Connected the four existing campaign chapter definitions to the actual Zombies match-recording path; lifetime totals now include recovered secrets and sectors opened as well as the existing Annex activity counters.
 - Added ordered, one-time chapter completion and story-intel unlocks across matches. Chapter rewards grant 600 / 1,000 / 1,500 / 2,200 progression XP through the existing match-finish progression path.
