@@ -76,3 +76,58 @@ test('live objective modes use the coordinator and agent snapshots expose role s
   assert.match(range, /enemy\.agent\.clearObjective\(\)/);
   assert.match(source, /objectiveRole: this\.objectiveRole/);
 });
+
+
+test('objective coordinator safely normalizes hostile constructor values', () => {
+  assert.doesNotThrow(() => new AIObjectiveCoordinator({ maxObjectives: Symbol('bad'), loadPenalty: Symbol('bad'), retentionBonus: Infinity }));
+  const coordinator = new AIObjectiveCoordinator({ maxObjectives: 0, loadPenalty: -5, retentionBonus: 500 });
+  assert.equal(coordinator.maxObjectives, 8);
+  assert.equal(coordinator.loadPenalty, 0);
+  assert.equal(coordinator.retentionBonus, 20);
+});
+
+test('objective coordinator isolates throwing objective and agent accessors', () => {
+  const badAgent = Object.defineProperty({}, 'id', { get() { throw new Error('bad agent'); } });
+  const badObjective = Object.defineProperty({ z: 0 }, 'id', { get() { throw new Error('bad objective'); } });
+  const result = new AIObjectiveCoordinator().assign([
+    badAgent,
+    { id: 'valid', team: 'red', position: { x: 1, z: 2 } },
+  ], [badObjective, { id: 'zone', x: 4, z: 5 }]);
+  assert.deepEqual(result.map(item => item.agentId), ['valid']);
+  assert.equal(result[0].objectiveId, 'zone');
+});
+
+test('objective coordinator deduplicates participant and objective IDs before balancing', () => {
+  const result = new AIObjectiveCoordinator({ loadPenalty: 20 }).assign([
+    { id: 'bot-a', team: 'red', position: { x: 0, z: 0 } },
+    { id: 'bot-a', team: 'red', position: { x: 10, z: 0 } },
+    { id: 'bot-b', team: 'red', position: { x: 0, z: 0 } },
+  ], [
+    { id: 'A', x: 0, z: 0 },
+    { id: 'A', x: 99, z: 99 },
+    { id: 'B', x: 10, z: 0 },
+  ]);
+  assert.equal(result.length, 2);
+  assert.deepEqual(result.map(item => item.agentId), ['bot-a', 'bot-b']);
+  assert.equal(result[0].objectiveId, 'A');
+});
+
+test('objective coordinator does not retain a now-ineligible friendly tag target', () => {
+  const result = new AIObjectiveCoordinator({ loadPenalty: 0, retentionBonus: 20 }).assign([
+    { id: 'red-bot', team: 'red', objectiveId: 'friendly', position: { x: 0, z: 0 } },
+  ], [
+    { id: 'friendly', team: 'red', x: 0, z: 0 },
+    { id: 'enemy', team: 'blue', x: 2, z: 0 },
+  ]);
+  assert.equal(result[0].objectiveId, 'enemy');
+});
+
+test('objective coordinator bounds scanning and keeps assignments deterministic', () => {
+  const agents = Array.from({ length: 300 }, (_, index) => ({
+    id: 'bot-' + String(index).padStart(3, '0'), team: 'red', position: { x: index, z: 0 },
+  }));
+  const result = new AIObjectiveCoordinator().assign(agents, [{ id: 'zone', x: 0, z: 0 }]);
+  assert.equal(result.length, 64);
+  assert.equal(result[0].agentId, 'bot-000');
+  assert.equal(result.at(-1).agentId, 'bot-063');
+});
