@@ -72,6 +72,43 @@ try {
   assert.equal(await menuButtons.first().textContent(), 'PLAY');
   record('Loading screen and complete main menu');
 
+  const gamepad = await page.evaluate(() => {
+    const pad = {
+      id: 'Xbox Wireless Controller (automated simulation)',
+      index: 0,
+      connected: true,
+      mapping: 'standard',
+      axes: [0, 0, 0, 0],
+      buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
+      timestamp: 1,
+    };
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] });
+    window.__operationZeroTestGamepad = pad;
+    return true;
+  });
+  assert.equal(gamepad, true);
+  await page.waitForFunction(() => document.getElementById('menu-controller')?.textContent.includes('CONNECTED'), null, { timeout: 10000 });
+  await page.evaluate(() => {
+    const button = window.__operationZeroTestGamepad.buttons[0];
+    button.pressed = true;
+    button.value = 1;
+    window.__operationZeroTestGamepad.timestamp++;
+  });
+  await page.locator('#panel.active').waitFor({ state: 'visible', timeout: 10000 });
+  assert.equal((await page.locator('#panel-title').textContent()).trim(), 'PLAY', 'Simulated Xbox A must select the focused menu item.');
+  await page.evaluate(() => {
+    const button = window.__operationZeroTestGamepad.buttons[0];
+    button.pressed = false;
+    button.value = 0;
+    window.__operationZeroTestGamepad.timestamp++;
+  });
+  await page.locator('#back-btn').click();
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [] });
+  });
+  await page.waitForFunction(() => document.getElementById('menu-controller')?.textContent.includes('NO CONTROLLER DETECTED'), null, { timeout: 10000 });
+  record('Xbox-compatible Gamepad API connection, A-button menu selection and disconnect recovery');
+
   await page.addScriptTag({ content: axeSource });
   const runAccessibility = async label => {
     const result = await page.evaluate(async () => window.axe.run(document, {
