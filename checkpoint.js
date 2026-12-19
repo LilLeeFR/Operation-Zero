@@ -4,8 +4,8 @@ export const CHECKPOINT = {
   currentStage: '22 — Full verification',
   lastCompletedStage: '21 — Performance (reduced AI perception allocations and target-list rebuilding, consolidated Zombies startup navigation rebuilding, throttled Zombies HUD refresh, and added rolling frame/update/render-submission plus renderer workload diagnostics; real-device benchmarks deferred to Stage 22)',
   nextStage: '22 — Full browser/controller/gameplay verification',
-  lastCompletedTask: 'Stage 21: optimized AI perception/target selection, Zombies startup/navigation/HUD workloads, and added read-only rolling performance diagnostics',
-  nextRequiredTask: 'Stage 22: Node.js 20 GitHub Actions syntax/core-integrity workflow passed on commit ee26d410e7d6f1e8996e09434e37c7e1a809dd4f. Browser gameplay, physical controller, cross-browser storage, Cloudflare runtime and real-device performance remain unverified.',
+  lastCompletedTask: 'Stage 21: optimized AI perception/target selection, Zombies startup/navigation/HUD workloads, and added read-only rolling performance diagnostics; Stage 22 CI now passes on 17a7fdbb9e29881770994f9d1f26ad559d1f811a with 16 automated tests, plus a release-scope audit recorded in TEST_RESULTS.md',
+  nextRequiredTask: 'Stage 22: Node.js 20 CI passed on commit 17a7fdbb9e29881770994f9d1f26ad559d1f811a, including 16 tests. Complete available browser/runtime verification when a supported browser session is available; deployment reachability is unverified. Release blockers confirmed by source audit: only eight weapon profiles exist, operator selection is unavailable, and the GAME CODE menu item has no implemented viewer/copy/export action. Keyboard rebinding, AI difficulty selection and custom HUD scale are also unavailable.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
