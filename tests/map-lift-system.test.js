@@ -59,11 +59,15 @@ test('AI navigation obstruction changes only when lift crosses actor-clearance h
   assert.equal(lift.snapshot().navigationBlocked, true);
   lift.call();
   let state;
-  for (let i = 0; i < 24; i++) state = lift.update(0.1);
-  assert.equal(state.navigationChanged, true);
+  let changed = false;
+  for (let i = 0; i < 24; i++) {
+    state = lift.update(0.1);
+    changed ||= state.navigationChanged;
+  }
+  assert.equal(changed, true);
   assert.equal(state.navigationBlocked, false);
   lift.call();
-  let changed = false;
+  changed = false;
   for (let i = 0; i < 24; i++) {
     state = lift.update(0.1);
     changed ||= state.navigationChanged;
