@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAP_ACCESS_MECHANISMS, MapAccessSystem, isAccessThresholdOccupied } from '../map-access-system.js';
 
-test('Floodgate has one authored access gate and unrelated maps have no access mechanism', () => {
-  assert.equal(MAP_ACCESS_MECHANISMS.length, 1);
+test('Floodgate and Blacksite have distinct authored access mechanisms', () => {
+  assert.equal(MAP_ACCESS_MECHANISMS.length, 2);
   assert.equal(MAP_ACCESS_MECHANISMS[0].id, 'floodgate-canal-gate');
+  assert.equal(MAP_ACCESS_MECHANISMS[1].id, 'blacksite-security-door');
+  assert.equal(MAP_ACCESS_MECHANISMS[1].position.z, 5.2);
   assert.equal(new MapAccessSystem('floodgate').snapshot().mechanismId, 'floodgate-canal-gate');
+  assert.equal(new MapAccessSystem('blacksite').snapshot().mechanismId, 'blacksite-security-door');
   assert.equal(new MapAccessSystem('dustline').snapshot().mechanismId, null);
 });
 
@@ -31,26 +34,27 @@ test('invalid access state requests are rejected without changing the gate', () 
 
 test('gate threshold occupancy detects players and AI agents without false positives', () => {
   assert.equal(isAccessThresholdOccupied([{ x: 0, z: 0 }]), true);
+  assert.equal(isAccessThresholdOccupied([{ x: 0, z: 5.2 }], { centerX: 0, centerZ: 5.2, halfWidth: 2.55, halfDepth: 0.72 }), true);
   assert.equal(isAccessThresholdOccupied([{ x: 6.2, z: 0 }, { x: 0, z: 0.8 }]), false);
   assert.equal(isAccessThresholdOccupied([{ x: NaN, z: 0 }, null, { x: 7, z: 1 }]), false);
   assert.equal(isAccessThresholdOccupied(null), false);
   assert.equal(isAccessThresholdOccupied([{ x: 1, z: 1 }], { halfWidth: 0.5, halfDepth: 0.5 }), false);
 });
 
-test('Floodgate access gate is physically built, collision-aware and controlled by the map switch', () => {
+test('map access mechanisms are physically built, collision-aware and controlled by their map switches', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /new MapAccessSystem\(activeMap\.id\)/);
-  assert.match(range, /buildFloodgateAccessGate\(\)/);
+  assert.match(range, /buildMapAccessMechanism\(\)/);
   assert.match(range, /world\.addStaticMesh\(panel\)/);
   assert.match(range, /world\.addStaticMesh\(floodgateGate\.panel\)/);
   assert.match(range, /rebuildAINavigationForMapAccess\(\)/);
   assert.match(range, /duration: 0\.85/);
   assert.match(range, /world\.colliders\.splice\(index, 1\)/);
-  assert.match(range, /applyFloodgateGateState\(result\.active\)/);
+  assert.match(range, /applyMapAccessMechanismState\(result\.active\)/);
   assert.match(range, /updateFloodgateGateAnimation\(dt\)/);
-  assert.match(range, /floodgateGate\.panel\.position\.y/);
+  assert.match(range, /mapAccessVisual\.panel\.position\.y/);
   assert.match(range, /applyReplayMapControlState\(timeMs\)/);
-  assert.match(range, /applyFloodgateGateState\(active, false(?:, true)?\)/);
+  assert.match(range, /applyMapAccessMechanismState\(active, false, true\)/);
 });
 
 test('gate close is refused while a player or AI agent occupies the canal threshold', () => {
@@ -59,5 +63,5 @@ test('gate close is refused while a player or AI agent occupies the canal thresh
   assert.match(range, /isAccessThresholdOccupied\(/);
   assert.match(range, /player\.position/);
   assert.match(range, /enemy\.agent\.position/);
-  assert.match(range, /GATE CLOSURE BLOCKED/);
+  assert.match(range, /ACCESS CLOSURE BLOCKED/);
 });
