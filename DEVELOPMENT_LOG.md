@@ -1,3 +1,10 @@
+## Stage 84 — interactive Harbor and Foundry machinery
+- Added the Harbor cargo crane: a mast, pivoting boom, cable and suspended cargo load. The Harbor switch smoothly swings the boom and lowers the cargo; deactivation returns it home.
+- Added the Foundry three-blade exhaust rotor, driven by the Foundry switch. Both machinery systems are map-owned visual objects, avoid world collision/navigation changes, reset between matches and record switch events.
+- Replay seeking reconstructs Harbor boom/load interpolation from activation/deactivation intervals and restores the Foundry rotor angle from the active interval. Replay rendering consumes recorded snapshots rather than advancing the same motion twice.
+- Automated coverage includes system availability, deterministic start/stop, bounded/invalid frame deltas, reset, replay reconstruction, switch integration and no-collider visual integration.
+- Verification: GitHub Actions [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) passed Node.js 20 syntax validation and 485/485 tests. Rendered appearance, clipping, physical controller and device performance remain Stage 22 QA.
+
 ## Stage 80 — persistent multiplayer map intel discovery
 - Added ten authored map-specific intel records and 3D terminal consoles across Dustline, Floodgate, Blacksite, Foundry, Overpass, Quarry, Harbor, Relay, Scrapyard and Observatory. Console visuals participate in map cleanup and are excluded from the Zombies Blacksite variant.
 - Added range-limited contextual prompts and keyboard/controller interaction. The recovery flow validates the record, writes the profile save first, and only then marks the live system collected. If persistence fails, the record remains available and a warning is announced.
