@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '81 — interactive map controls and environment props',
-  lastCompletedStage: '80 — persistent multiplayer map intel discovery',
-  nextStage: '81 — interactive map controls and environment props',
-  lastCompletedTask: 'Stage 80 added one original, proximity-based map intel console to each of the ten multiplayer maps, with authored story records, E/X interaction, persistent mapIntelFound saves, durable-write-before-collection behavior and a Player Profile archive showing recovered text and sealed files. Training and Zombies are excluded. GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests.',
-  nextRequiredTask: 'Stage 81 — extend functional environment interaction beyond intel consoles: implement selected map-specific switches, doors or terminals with real state changes and clear feedback, ensure interaction prompts and keyboard/controller inputs are consistent, preserve collision/navigation and save integrity, add integration/regression tests, and verify before completion.',
+  currentStage: '82 — physical map access mechanisms',
+  lastCompletedStage: '81 — interactive map control circuits',
+  nextStage: '82 — physical map access mechanisms',
+  lastCompletedTask: 'Stage 81 implemented one authored, proximity-based switch on each of the ten multiplayer maps. Each switch changes its own distinct-color local three-lamp circuit, lever, panel indicator and point-light output; E/X interaction uses the shared contextual prompt, events are recorded in replay, and switch state resets between matches. Lamp placements are clear of authored cover. Fixed shared environment material mutation so switches no longer recolor unrelated map lamps. GitHub Actions run 50532935143 passed Node.js 20 syntax validation and 466/466 automated tests.',
+  nextRequiredTask: 'Stage 82 — add a genuinely moving, map-specific access gate/door with a proximity switch interaction, synchronized open/closed visual state and collision/navigation behavior. Start with a map where a safe existing corridor can be gated; preserve AI/player traversal and reset state between matches. Add automated geometry/state/integration tests before completion.',
   completed: [
+    'Stage 81: implemented ten unique map-specific switch consoles and local colored lighting circuits, contextual E/X interaction, replay event recording, rematch reset and cover-clear placement. Switches now mutate only their own materials/lights, not the shared environment lamp material. GitHub Actions run 50532935143 passed Node.js 20 syntax validation and 466/466 automated tests. Browser-rendered lamp appearance and physical-device interaction remain Stage 22 QA.',
     'Stage 80: added one original proximity-based map intel console to each of the ten multiplayer arenas. Each record has a distinct title and narrative; E/X interaction requires a successful durable save before local collection state changes. Map intel IDs are validated and deduplicated in profile.mapIntelFound. Player Profile now contains an accessible archive with recovered story text and sealed records. Training and Zombies are excluded. GitHub Actions run 50532080157 passed Node.js 20 syntax validation and 459/459 automated tests. Rendered console readability and physical-device interaction remain Stage 22 QA.',
     'Stage 79: added smoothed gait start/stop, idle breathing/head movement and blended idle/moving/alert/engage/stunned poses. Live AI, Zombies and replay actors pass state-derived poses into the dependency-free shared animation controller. GitHub Actions run 50531530060 passed Node.js 20 syntax validation and 447/447 automated tests; browser-rendered animation review remains Stage 22.',
     'Stage 78: added deterministic per-weapon visual profiles for all 45 catalog weapons across seven silhouette families, unique seeded proportions/material colors/details, profile-specific recoil and movement bob, and saved gunsmith optic/cell/module visual geometry. The viewmodel rebuilds only when the weapon/build signature changes and preserves disposal behavior. GitHub Actions run 50531224878 passed Node.js 20 syntax validation and 439/439 tests; rendered viewmodel quality remains Stage 22 browser/GPU QA.',
@@ -184,9 +185,10 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
   lastVerifiedBuild: 'GitHub Actions run 50532080157 — Node.js 20 syntax validation passed.',
-  lastTestResults: '459/459 automated tests passed; 0 failed in GitHub Actions run 50532080157.',
+  lastTestResults: '466/466 automated tests passed; 0 failed in GitHub Actions run 50532935143.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
+    'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
