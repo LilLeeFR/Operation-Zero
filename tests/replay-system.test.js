@@ -165,3 +165,24 @@ test('replay finalization retains a frame for a match ending before the first sa
   assert.equal(replay.samples[0][0], 0);
   assert.equal(replay.samples[0][1][0][2], 4);
 });
+
+
+test('terminal replay snapshots safely filter invalid actors without exceeding actor limits', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100, maxActorsPerFrame: 2 });
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  const replay = recorder.finish({ outcome: 'draw' }, [
+    null,
+    { id: '', team: 'blue', position: { x: 1, y: 0, z: 0 } },
+    { id: 'player', team: 'blue', position: { x: 3, y: 0, z: 0 }, state: 'active' },
+    { id: 'rival', team: 'red', position: { x: 4, y: 0, z: 0 }, state: 'active' },
+  ]);
+  assert.equal(replay.samples[0][1].length, 2);
+  assert.deepEqual(replay.samples[0][1].map(actor => actor[0]), ['player', 'rival']);
+});
+
+test('live combat and Zombies match completion pass terminal actor snapshots to replay recorder', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /const terminalReplayActors = collectReplayActors\(\)/);
+  assert.match(range, /replayRecorder\.finish\([\s\S]*terminalReplayActors\)/);
+  assert.match(range, /replayRecorder\.finish\([\s\S]*collectReplayActors\(\)\)/);
+});
