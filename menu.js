@@ -591,8 +591,7 @@ function applyCareerAnalyticsFilter() {
   const visibleTrends = trendRows.filter(row => !row.hidden).length;
   const status = $('career-analytics-filter-status');
   if (status) status.textContent = mode === 'all' ? 'Showing all recorded modes and recent matches.' : visibleTrends ? 'Showing ' + mode.replaceAll('-', ' ').toUpperCase() + ' career statistics and recent matches.' : 'Showing ' + mode.replaceAll('-', ' ').toUpperCase() + ' career totals; no matches for this mode appear in the latest five-match trend.';
-  const empty = $('career-analytics-filter-empty');
-  if (empty) empty.hidden = visibleRows > 0;
+
 }
 
 function matchHistoryHtml() {
