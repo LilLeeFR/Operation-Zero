@@ -7,6 +7,7 @@ const require = createRequire(import.meta.url);
 const axeSource = require('axe-core').source;
 if (typeof axeSource !== 'string') throw new TypeError('axe-core browser source is unavailable.');
 const baseURL = process.env.OPERATION_ZERO_URL || 'http://127.0.0.1:4173';
+const reportPath = process.env.OPERATION_ZERO_REPORT || 'browser-qa-report.json';
 const report = {
   url: baseURL,
   startedAt: new Date().toISOString(),
@@ -228,13 +229,13 @@ try {
   });
   report.finishedAt = new Date().toISOString();
   report.status = 'passed';
-  await writeFile('browser-qa-report.json', JSON.stringify(report, null, 2));
+  await writeFile(reportPath, JSON.stringify(report, null, 2));
   process.stdout.write('Browser QA passed: ' + report.checks.length + ' checks.\n');
 } catch (error) {
   report.status = 'failed';
   report.failure = { name: error.name, message: error.message, stack: error.stack };
   report.finishedAt = new Date().toISOString();
-  await writeFile('browser-qa-report.json', JSON.stringify(report, null, 2));
+  await writeFile(reportPath, JSON.stringify(report, null, 2));
   throw error;
 } finally {
   await browser.close();
