@@ -96,3 +96,13 @@ test('objective match completion emits one authoritative result event', () => {
   assert.deepEqual(finished[0], { type: 'match-finished', reason: 'score-limit', winner: 'blue', scores: { blue: 30, red: 0 } });
   assert.equal(mode.snapshot().finishReason, 'score-limit');
 });
+
+test('live objective event handler presents a final match result to the player', async () => {
+  const fs = await import('node:fs');
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /event\.type === 'match-finished'/);
+  assert.match(range, /MATCH DRAW/);
+  assert.match(range, /Objective match complete/);
+  assert.match(range, /event\.scores\.blue/);
+  assert.match(range, /event\.scores\.red/);
+});

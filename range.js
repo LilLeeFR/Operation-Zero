@@ -2748,6 +2748,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
           } else if (event.type === 'point-rotated') {
             $('aim-status').textContent = `HARDPOINT ${event.zone} ACTIVE`;
             combatFeed.announce('HARDPOINT ROTATED', 'New active zone: ' + event.zone, 'info', 2.8);
+          } else if (event.type === 'match-finished') {
+            const resultTitle = event.winner === 'draw' ? 'MATCH DRAW' : event.winner === 'blue' ? 'VICTORY' : 'DEFEAT';
+            const resultTone = event.winner === 'blue' ? 'success' : event.winner === 'red' ? 'hostile' : 'info';
+            $('aim-status').textContent = resultTitle + ' · ' + event.scores.blue + '–' + event.scores.red;
+            combatFeed.announce(resultTitle, 'Objective match complete. Final score ' + event.scores.blue + '–' + event.scores.red + '.', resultTone, 5);
           }
         } }) : null;
     objectiveMarkerGroup.visible = Boolean(objectiveSystem || searchDestroy);
