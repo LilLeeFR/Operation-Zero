@@ -1,13 +1,14 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–53 have committed game implementations recorded in `checkpoint.js`. Stage 53 completes the guided training facility with five physical 3D lesson stations.
-- Lessons cover movement to a marked beacon, camera rotation, controller/keyboard jump and crouch controls, pause/interface use, and holding an objective zone. Each lesson has live progress and can be replayed from its station.
-- Per-lesson completion and overall training certification are saved in the player profile. Completing all five lessons opens a training completion screen. The existing training map now contains station terminals, beacons and an objective zone.
-- Latest Stage 53 verification: GitHub Actions run [50446574857](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50446574857), Node.js 20 syntax validation and 216/216 automated tests passed. Physical-controller and GPU/browser rendering are not verified.
-- Stage 54 is next: dynamic weather and environmental atmosphere. The current project still needs a full weather transition system and related wet/fog/snow effects.
+- Development stages 1–54 have committed game implementations recorded in `checkpoint.js`. Stage 54 adds deterministic per-map weather schedules and smooth transitions.
+- Outdoor maps support clear, clouds, rain, heavy rain, fog and thunderstorms; snow is enabled only on suitable maps. Indoor training and Blacksite environments remain weather-free.
+- Weather affects lighting, fog, precipitation particles, cloud layers, wet material response and reflective puddle surfaces. Procedural rain, wind and thunder cues use the existing audio system.
+- Graphics settings now persist a weather-effects toggle and intensity slider. Particle counts and cloud/puddle meshes are bounded to keep the effect workload controlled.
+- Latest Stage 54 verification: GitHub Actions run [50447221753](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447221753), Node.js 20 syntax validation and 224/224 automated tests passed.
+- Stage 55 is next: general environmental destruction and persistent visible damage states.
 - Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Automated tests do not close those gates.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
 - Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader audit, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch and exact source-to-deployment correspondence.
-- Additional feature work remains: dynamic weather, general environmental destruction, bespoke weapon-specific first-person meshes/animations, licensed/original audio integration and extended balance review. Existing procedural first-person view models and training lessons are implemented; do not describe these as missing.
+- Additional feature work remains: general environmental destruction, bespoke weapon-specific first-person meshes/animations, licensed/original audio integration and extended balance review. Existing procedural first-person view models, training lessons and dynamic weather are implemented; do not describe these as missing.
 
 ## Historical Stage 22 verification records (retain as historical evidence)
 - **45 original fictional weapon profiles** are integrated: 43 primary and 2 secondary. Five starter platforms plus 40 level-gated rewards unlock the complete catalog by Player Level 50.
