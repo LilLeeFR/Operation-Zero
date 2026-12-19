@@ -44,6 +44,22 @@ export function buildCareerAnalytics(history, replayHistory = [], profile = {}) 
   lifetime.killDeath = ratio(lifetime.kills, lifetime.deaths);
   lifetime.accuracy = ratio(lifetime.hits, lifetime.shots);
   lifetime.headshotRate = ratio(lifetime.headshots, lifetime.hits);
+  const lifetime = {
+    matches: safeCount(safeProfile.matches),
+    wins: safeCount(safeProfile.wins),
+    losses: safeCount(safeProfile.losses),
+    kills: safeCount(safeProfile.kills),
+    deaths: safeCount(safeProfile.deaths),
+    xp: safeCount(safeProfile.xp),
+    shots: safeCount(safeProfile.shots),
+    hits: safeCount(safeProfile.hits),
+    headshots: safeCount(safeProfile.headshots),
+  };
+  lifetime.draws = Math.max(0, lifetime.matches - lifetime.wins - lifetime.losses);
+  lifetime.winRate = ratio(lifetime.wins, lifetime.matches);
+  lifetime.killDeath = ratio(lifetime.kills, lifetime.deaths);
+  lifetime.accuracy = ratio(lifetime.hits, lifetime.shots);
+  lifetime.headshotRate = ratio(lifetime.headshots, lifetime.hits);
   return {
     totals,
     lifetime,
