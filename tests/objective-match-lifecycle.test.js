@@ -125,3 +125,13 @@ test('combat runtime actor cleanup is shared by match start, finish and incomple
   assert.match(finish, /clearCombatRuntimeActors\(\)/);
   assert.match(exit, /clearCombatRuntimeActors\(\)/);
 });
+
+
+test('Zombies startup reuses combat teardown before constructing its new AI system', () => {
+  const start = source.slice(source.indexOf('  function startZombiesMatch('), source.indexOf('  function spawnEnemy('));
+  assert.match(start, /clearCombatRuntimeActors\(\)/);
+  assert.match(start, /botRecords\.clear\(\)/);
+  assert.match(start, /clearZombies\(\)/);
+  assert.match(start, /aiSystem = new AISystem/);
+  assert.doesNotMatch(start, /aiSystem\?\.dispose\(\)/);
+});
