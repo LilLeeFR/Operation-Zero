@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { isFiniteObjectiveVector, normalizeEliminationTag, normalizeObjectiveAgents, normalizeObjectiveScore, normalizeObjectiveZones, normalizeObjectiveDeltaSeconds } from './objective-validation.js';
 
 export const OBJECTIVE_MODES = Object.freeze({
@@ -40,6 +39,15 @@ export const OBJECTIVE_DEFINITIONS = Object.freeze({
     zones: [],
   },
 });
+
+class ObjectiveVector {
+  constructor(x, y, z) { this.x = x; this.y = y; this.z = z; }
+  distanceTo(other) {
+    const dx = this.x - other.x, dy = this.y - other.y, dz = this.z - other.z;
+    return Math.sqrt(dx * dx + dy * dy + dz * dz);
+  }
+  clone() { return new ObjectiveVector(this.x, this.y, this.z); }
+}
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const MAX_OBJECTIVE_TAGS = 64;
@@ -89,7 +97,7 @@ export class ObjectiveModeSystem {
     const tag = {
       id: this.nextTagId++,
       team: normalized.team,
-      position: new THREE.Vector3(normalized.position.x, normalized.position.y, normalized.position.z),
+      position: new ObjectiveVector(normalized.position.x, normalized.position.y, normalized.position.z),
     };
     this.tags.push(tag);
     this.onEvent({ type: 'tag-dropped', tag: { id: tag.id, team: tag.team } });
@@ -135,7 +143,7 @@ export class ObjectiveModeSystem {
   _updateDomination(dt, playerPosition, agents) {
     const participants = [{ team: 'blue', position: playerPosition }, ...agents.map(agent => ({ team: agent.team, position: agent.position }))];
     for (const zone of this.definition.zones) {
-      const center = new THREE.Vector3(zone.x, 0.08, zone.z);
+      const center = new ObjectiveVector(zone.x, 0.08, zone.z);
       const present = participants.filter(item => item.position.distanceTo(center) <= 5.2);
       const blue = present.filter(item => item.team === 'blue').length;
       const red = present.filter(item => item.team === 'red').length;
