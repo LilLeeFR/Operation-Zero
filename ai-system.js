@@ -222,7 +222,8 @@ export class AIAgent {
 
   setObjective(objectiveId, position, role = 'objective-support') {
     if (typeof objectiveId !== 'string' || !objectiveId || !position ||
-      !Number.isFinite(position.x) || !Number.isFinite(position.z)) return false;
+      !Number.isFinite(position.x) || !Number.isFinite(position.z) ||
+      (position.y !== undefined && position.y !== null && !Number.isFinite(position.y))) return false;
     const changed = this.objectiveId !== objectiveId ||
       !this.patrolPoints[0] ||
       Math.hypot(this.patrolPoints[0].x - position.x, this.patrolPoints[0].z - position.z) > 0.25;
