@@ -1,3 +1,8 @@
+## Stage 54 — dynamic weather and environmental atmosphere
+- GitHub Actions run [50447221753](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447221753) passed Node.js 20 syntax validation and all 224 automated tests (224 passed, 0 failed).
+- Coverage includes outdoor map weather profiles, deterministic transitions, indoor exclusion, disable/intensity controls, lightning, graphics preferences and range/audio visual integration.
+- Actual GPU rendering, weather appearance, audio output and frame-time impact remain external QA.
+
 ## Stage 53 — guided training facility and lesson progression
 - GitHub Actions run [50446574857](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50446574857) passed Node.js 20 syntax validation and all 216 automated tests (216 passed, 0 failed).
 - Coverage includes five lesson definitions, movement beacon completion, camera yaw tracking, controller jump/crouch actions, pause/resume interface lesson, objective hold/reset, replaying completed lessons, persistent certification and range/HUD/save integration.
