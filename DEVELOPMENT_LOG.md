@@ -743,3 +743,10 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - The panel moves with eased 0.85-second animation. The real world collider is removed when the gate opens and restored before the panel completes closing; AI navigation is rebuilt after collision changes.
 - Added a threshold-occupancy guard for the player and AI agents. An occupied threshold blocks closure, restores the switch to its active state and announces the reason. Match reset and replay seeking restore the gate state consistently.
 - Verification: GitHub Actions [50533516048](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533516048) passed Node.js 20 syntax validation and 472/472 automated tests. Rendered browser traversal and physical-device checks remain Stage 22 QA.
+
+
+## Stage 83 — Blacksite powered security shutter
+- Extended the map access mechanism system with a second map-specific access door: a vertically retracting security shutter at the south entrance of Blacksite's central laboratory. Its existing switch controls both the shutter and lab status lights.
+- Replaced the former solid-box lab landmark with collidable side/rear walls and roof and a real front doorway opening. The shutter's closed collider blocks the doorway; raising the panel removes the collider and rebuilds AI navigation.
+- Applied per-mechanism threshold occupancy bounds so the player or an AI agent cannot be trapped by closing the shutter. The same mechanism state is reset between matches and reconstructed when replay seeking crosses recorded switch events.
+- Verification: GitHub Actions [50533963530](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533963530) passed Node.js 20 syntax validation and 472/472 automated tests. Rendered browser traversal and physical-device checks remain Stage 22 QA.
