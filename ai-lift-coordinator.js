@@ -65,7 +65,13 @@ export class AILiftCoordinator {
     agent.externalMovement = false;
     const current = agent.externalGoal;
     if (current && Math.hypot(current.x - point.x, current.z - point.z) < 0.05) return;
-    agent.setExternalGoal(point, this.navigation);
+    try {
+      return agent.setExternalGoal(point, this.navigation) === true;
+    } catch {
+      // Keep the current coordinator state and retry this goal on the next
+      // update rather than allowing one navigation adapter error to abort a match.
+      return false;
+    }
   }
 
   waitForClearance(agent, liftSystem) {
