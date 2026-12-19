@@ -53,7 +53,7 @@
         <div class="reticle" aria-hidden="true"><i></i><b></b></div>
         <div class="hud-bottom" id="control-prompts" role="status" aria-live="polite" aria-atomic="true" aria-label="Current gameplay controls; updates when the active input device changes"><span>W A S D <em>MOVE</em></span><span>MOUSE <em>LOOK</em></span><span>SHIFT <em>SPRINT</em></span><span>SPACE <em>JUMP</em></span><span>ESC <em>PAUSE</em></span></div>
         <aside id="combat-feed" aria-label="Recent combat events"></aside>
-        <div id="combat-announcement" role="status" aria-live="polite"></div>
+        <div id="combat-announcement" role="status" aria-live="polite" aria-atomic="true"></div>
       </section>
       <section id="training-hud" aria-label="Training lesson guidance">
         <div class="training-hud-panel"><div class="tag">OPERATION ZERO // TRAINING FACILITY</div>
@@ -143,7 +143,7 @@
           </div>
         </section>
       </section>
-      <section id="objective-hud" role="region" aria-labelledby="objective-title" aria-describedby="objective-state">
+      <section id="objective-hud" role="region" aria-labelledby="objective-title" aria-describedby="objective-score objective-state objective-time">
         <strong id="objective-title">OBJECTIVE MODE</strong>
         <span id="objective-score" aria-label="Blue team score and Red team score" aria-live="off">BLUE 0 — RED 0</span>
         <small id="objective-state" aria-label="Current objective state" aria-live="off">CAPTURE THE OBJECTIVE</small>
