@@ -96,3 +96,24 @@ test('clearing the combat feed also cancels current and queued announcements', (
     assert.equal(announcement.classList.contains('visible'), false);
   } finally { restore(); }
 });
+
+test('objective captures, neutralizations, tag confirmations and hardpoint rotations use concise announcements', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /combatFeed\.announce\(friendly \? 'OBJECTIVE CAPTURED' : 'RIVAL OBJECTIVE CAPTURED'/);
+  assert.match(range, /combatFeed\.announce\('OBJECTIVE NEUTRALIZED'/);
+  assert.match(range, /combatFeed\.announce\('DOG TAG CONFIRMED'/);
+  assert.match(range, /combatFeed\.announce\('DOG TAG DENIED'/);
+  assert.match(range, /combatFeed\.announce\('HARDPOINT ROTATED'/);
+});
+
+test('Search and Destroy round and Gun Game tier changes are announced without frame polling', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /combatFeed\.announce\(result\.team === 'blue' \? 'ROUND WON' : 'ROUND LOST'/);
+  assert.match(range, /combatFeed\.announce\('GUN GAME TIER ADVANCED'/);
+});
+
+test('match and Zombies results expose concise live summaries to assistive technology', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="ffa-result-summary" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /id="zombies-result-summary" aria-live="polite" aria-atomic="true"/);
+});
