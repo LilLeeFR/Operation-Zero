@@ -602,7 +602,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       : zombieSpawnPoints[event.index % zombieSpawnPoints.length];
     let profile = getZombieSpawnProfile(event.wave, event.index, event.count || zombieWaves?.countForWave(event.wave) || 6, event.stats);
     if (useAnnexSpawn) profile = { ...profile,
-      health: Math.round(profile.health * sectorEncounter.healthMultiplier),
+      maxHealth: Math.round(profile.maxHealth * sectorEncounter.healthMultiplier),
       speed: profile.speed * sectorEncounter.speedMultiplier,
       damage: Math.round(profile.damage * sectorEncounter.damageMultiplier),
       name: 'ARCHIVE ' + profile.name,
