@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, recordZombieMatch } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -305,6 +305,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let zombieBarricadeDamageGrace = 0;
   let zombieSpecialKills = 0;
   let zombieBossesDefeated = 0;
+  let zombieRunChallenges = [];
+  let zombieChallengeXP = 0;
+  let zombieChallengesCompleted = 0;
   let zombieBossWarning = '';
   let zombieBossWarningRemaining = 0;
   let zombieHudRefreshRemaining = 0;
@@ -440,6 +443,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (!purchase) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
       equippedLoadout = { ...equippedLoadout, primary: purchase.weaponId };
       weaponSystem.setLoadout(equippedLoadout);
+      applyZombieChallengeEvent('weapon');
       const station = zombieStationObjects.find(entry => entry.id === item.id);
       if (station) station.ring.material.color.setHex(0x394342);
       $('aim-status').textContent = purchase.name + ' ACQUIRED · LOADOUT UPDATED';
@@ -456,12 +460,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     } else if (item.type === 'route') {
       if (!zombieProgression.unlockRoute(item.id)) { $('aim-status').textContent = 'INSUFFICIENT POINTS · ' + item.cost + ' REQUIRED'; return false; }
       openZombieRoute(item.id);
+      applyZombieChallengeEvent('route');
       $('aim-status').textContent = item.name + ' UNLOCKED · NEW SECTOR ACCESSIBLE';
       audioSystem.play('purchase-confirm');
     } else if (item.type === 'barricade') {
       const repaired = zombieProgression.repairBarricade(item.id);
       if (!repaired) { $('aim-status').textContent = 'INSUFFICIENT POINTS OR BARRICADE AT FULL STRENGTH'; return false; }
       refreshZombieBarricadeVisual(item.id, repaired.boards);
+      applyZombieChallengeEvent('repair');
       $('aim-status').textContent = item.name + ' REINFORCED · ' + repaired.boards + '/' + repaired.maxBoards + ' BOARDS';
       audioSystem.play('purchase-confirm');
     }
@@ -565,6 +571,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     playerKills++;
   }
 
+  function applyZombieChallengeEvent(event, amount = 1) {
+    const completed = updateZombieRunChallenges(zombieRunChallenges, event, amount);
+    for (const challenge of completed) {
+      zombieChallengeXP += challenge.xp;
+      zombieChallengesCompleted++;
+      combatFeed.announce('CHALLENGE COMPLETE', challenge.title + ' · +' + challenge.xp + ' XP', 'success', 3.5);
+      $('aim-status').textContent = 'CHALLENGE COMPLETE · ' + challenge.title + ' · +' + challenge.xp + ' XP';
+    }
+    if (completed.length) renderZombiesHud();
+    return completed;
+  }
+
   function renderZombiesHud() {
     if (!zombieWaves) return;
     const state = zombieWaves.snapshot();
@@ -589,6 +607,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ? 'AREA SECURE · NEXT WAVE IN ' + Math.ceil(state.intermissionRemaining)
       : state.phase === 'spawning' ? 'HOSTILE SIGNALS DETECTED' : 'CONTAINMENT ACTIVE';
     $('zombies-time').textContent = Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0');
+    const challengeLabel = $('zombies-challenges');
+    if (challengeLabel) challengeLabel.innerHTML = zombieRunChallenges.map(item => '<div class="zombie-run-challenge ' + (item.completed ? 'completed' : '') + '"><span>' + item.title + '</span><strong>' + item.progress + ' / ' + item.target + '</strong><i><b style="width:' + Math.round(item.progress / item.target * 100) + '%"></b></i></div>').join('');
   }
 
   function updateZombies(dt) {
@@ -603,6 +623,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (event.type === 'wave-start') { audioSystem.play('wave-start'); audioSystem.play('zombie-growl', { intensity: .35 }); $('aim-status').textContent = 'WAVE ' + event.wave + ' · HOSTILES INBOUND'; combatFeed.announce('WAVE ' + event.wave, 'HOSTILES INBOUND · HOLD THE QUARANTINE YARD', 'warning', 3.2); }
       if (event.type === 'wave-clear') {
         const bonus = zombieProgression?.awardWaveClear(event.wave);
+        applyZombieChallengeEvent('wave', event.wave);
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
         audioSystem.play('wave-clear');
         combatFeed.announce('WAVE ' + event.wave + ' SECURED', '+' + (bonus?.amount || 0) + ' POINTS · PREPARE FOR THE NEXT WAVE', 'success', 3.2);
@@ -1105,12 +1126,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
     const xpEarned = zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
     const milestoneXP = zombieRecord.newMilestones.reduce((total, item) => total + item.xp, 0);
-    const progression = awardProgressionXP(save, xpEarned + milestoneXP);
+    const progression = awardProgressionXP(save, xpEarned + milestoneXP + zombieChallengeXP);
     writeSave(save);
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
+    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
