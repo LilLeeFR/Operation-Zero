@@ -5,7 +5,7 @@ export const CHECKPOINT = {
   lastCompletedStage: '21 — Performance (reduced AI perception allocations and target-list rebuilding, consolidated Zombies startup navigation rebuilding, throttled Zombies HUD refresh, and added rolling frame/update/render-submission plus renderer workload diagnostics; real-device benchmarks deferred to Stage 22)',
   nextStage: '22 — Full browser/controller/gameplay verification',
   lastCompletedTask: 'Stage 21: optimized AI perception/target selection, Zombies startup/navigation/HUD workloads, and added read-only rolling performance diagnostics; Stage 22: added controller preference/remapping/dead-zone and audio preference/fallback regression tests; all 22 automated tests and repository-wide syntax validation passed in GitHub Actions run 50420931723 on commit 27a45838d6da8e3a3b0bd5612f728f178c3e34bd',
-  nextRequiredTask: 'Stage 22: GitHub Actions run 50423887737 passed on commit 43f434728ba17a26418dcd306ff64c28f1251b4d with Node.js 20 syntax validation and all 34 automated tests passing, including graphics-settings and notification UI regression coverage. Continue safe source-level release-readiness verification. Browser runtime, actual screen-reader behavior, physical controller, live Cloudflare deployment and real-device performance remain unverified. Individual-file viewer/copy and ZIP packaging remain incomplete; keyboard rebinding, AI difficulty selection and custom HUD scale remain unavailable.',
+  nextRequiredTask: 'Stage 22: 35 automated tests and Node.js 20 syntax validation passed in GitHub Actions run 50424121265 on commit fa61ed32390c9dd59b71daa1708133bbcaf36ea7. Added an in-game source-file browser, selected-file copy/download, complete text export and dependency-free ZIP export; validate these with CI. Browser runtime, actual screen-reader behavior, physical controller, live Cloudflare deployment and real-device performance remain unverified. Keyboard rebinding, AI difficulty selection and custom HUD scale remain unavailable.',
   completed: [
     'Stage 1: project foundation, loading screen, menu and navigation restored from Stage 2 export',
     'Stage 2: reusable Three.js renderer and original 3D training compound restored from Stage 2 export',
@@ -99,7 +99,7 @@ export const PROJECT_FILES = [
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
   'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'SETTINGS_AND_SAVES.md', 'PERFORMANCE_REPORT.md', 'OBJECTIVE_MODES.md', 'package.json', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'VISUAL_UPGRADES.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md', 'AUDIO_SYSTEM.md',
-  '.github/workflows/verify.yml', 'tests/core-integrity.test.js', 'tests/device-settings.test.js', 'tests/release-audit.test.js', 'tests/graphics-settings.test.js', 'tests/ui-integrity.test.js',
+  'project-export.js', '.github/workflows/verify.yml', 'tests/core-integrity.test.js', 'tests/device-settings.test.js', 'tests/release-audit.test.js', 'tests/graphics-settings.test.js', 'tests/ui-integrity.test.js', 'tests/project-export.test.js',
 ];
 
 // Stage 22 handoff: STAGE22_HANDOFF.md added in commit a6da7ca34337d8bab409b184c68010e536aa607e. Automated baseline 35/35 passed; live Cloudflare, real browser, assistive technology, physical controller and real-device performance remain unverified. Stage 22/23 remain open.
