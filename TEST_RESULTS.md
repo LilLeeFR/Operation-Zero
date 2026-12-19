@@ -377,3 +377,11 @@
 - Automated tests: 132 passed, 0 failed.
 - Added coverage for operation phase ordering, repeat-run scaling, fixed permanent-upgrade prerequisites, points rewards, match/career persistence and live range/board wiring.
 - This is source and automated verification. GPU-enabled browser gameplay, physical Xbox hardware, screen-reader review, representative-device performance and production deployment correspondence remain unverified.
+
+
+## Stage 41 verification — 2026-12-19
+- GitHub Actions: [50441746367](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50441746367) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 137 passed, 0 failed.
+- Added coverage for sector/wave gating, warning-to-active transitions, timed exposure damage, temporary hostile speed multiplier, surge completion/cooldown/recurrence, reward and career persistence, and live range/HUD integration.
+- This is source and automated verification. GPU-enabled browser gameplay, physical Xbox hardware, screen-reader review, representative-device performance and production deployment correspondence remain unverified.
