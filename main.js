@@ -65,7 +65,7 @@ async function boot() {
     ['SAVE DATA', () => loadSave()],
     ['AUDIO ENGINE', () => audioSystem.setScene('menu')],
     ['INTERFACE', () => {
-      setPlayHandler((mode, mapId) => range?.enter(mode, mapId));
+      setPlayHandler((mode, mapId, modifierId) => range?.enter(mode, mapId, modifierId));
       initMenu(controller, { applyGraphicsQuality: quality => viewport?.setGraphicsQuality(quality) });
     }],
   ];
