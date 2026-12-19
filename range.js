@@ -27,6 +27,7 @@ import { EnvironmentalDamageSystem } from './environment-destruction.js';
 import { MapDiscoverySystem, normalizeMapDiscoveries } from './map-discovery-system.js';
 import { MapControlSystem } from './map-control-system.js';
 import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.js';
+import { HarborCraneSystem } from './harbor-crane-system.js';
 import { MapMachinerySystem } from './map-machinery-system.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
@@ -162,6 +163,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapControlSystem = null;
   let mapAccessSystem = null;
   let mapAccessVisual = null;
+  let harborCraneSystem = null;
+  let harborCraneVisual = null;
   let mapAccessAnimation = null;
   let mapMachinerySystem = null;
   let mapMachineryVisual = null;
@@ -273,6 +276,46 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       light.intensity = 0.3;
     }
     mapDiscoveryObjects.set(discovery.id, { platform, terminal, screen, beacon, light, screenMaterial, beaconMaterial });
+  }
+
+  function buildHarborCrane() {
+    if (!harborCraneSystem?.available) return;
+    const mastMaterial = new THREE.MeshStandardMaterial({ color: 0x34474d, metalness: 0.76, roughness: 0.38 });
+    const boomMaterial = new THREE.MeshStandardMaterial({ color: 0xc28a42, metalness: 0.62, roughness: 0.36, emissive: 0x3e2108, emissiveIntensity: 0.2 });
+    const cableMaterial = new THREE.MeshStandardMaterial({ color: 0x202a2e, metalness: 0.88, roughness: 0.28 });
+    const cargoMaterial = new THREE.MeshStandardMaterial({ color: 0x52646a, metalness: 0.58, roughness: 0.42 });
+    mapOwnedMaterials.push(mastMaterial, boomMaterial, cableMaterial, cargoMaterial);
+    const mast = new THREE.Mesh(new THREE.BoxGeometry(0.9, 4.8, 0.9), mastMaterial);
+    mast.position.set(21, 7.2, 24);
+    addMapObject(mast);
+    const cranePivot = new THREE.Group();
+    cranePivot.position.set(21, 9.6, 24);
+    const boom = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.34, 0.62), boomMaterial);
+    boom.position.set(4.25, 0, 0);
+    cranePivot.add(boom);
+    const counterweight = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.8, 1.05), mastMaterial);
+    counterweight.position.set(-1.05, -0.42, 0);
+    cranePivot.add(counterweight);
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.6, 7), cableMaterial);
+    cable.position.set(8.5, -0.8, 0);
+    cranePivot.add(cable);
+    const cargo = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.2, 1.45), cargoMaterial);
+    cargo.position.set(8.5, -1.9, 0);
+    cargo.castShadow = true;
+    cargo.receiveShadow = true;
+    cranePivot.add(cargo);
+    addMapObject(cranePivot);
+    harborCraneVisual = { cranePivot, cable, cargo };
+  }
+
+  function updateHarborCrane(dt) {
+    const state = harborCraneSystem?.update(dt);
+    if (!state?.available || !harborCraneVisual) return;
+    harborCraneVisual.cranePivot.rotation.y = state.angle;
+    harborCraneVisual.cable.scale.y = 1 + state.loadDrop / 1.6;
+    harborCraneVisual.cable.position.y = -0.8 - state.loadDrop / 2;
+    harborCraneVisual.cargo.position.y = -1.9 - state.loadDrop;
+    harborCraneVisual.cranePivot.updateMatrixWorld(true);
   }
 
   function buildMapAccessMechanism() {
@@ -491,6 +534,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapControlSystem.reset();
     applyMapControlVisualState(false);
     if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(false, false, true);
+    harborCraneSystem?.reset();
+    updateHarborCrane(0);
     mapMachinerySystem?.reset();
     applyMapMachineryVisualState(false, 0);
     nearestMapControl = null;
@@ -508,6 +553,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       return false;
     }
     applyMapControlVisualState(result.active, result.id, result.color);
+    harborCraneSystem?.setActive(result.active);
     mapMachinerySystem?.setActive(result.active);
     applyMapMachineryVisualState(result.active, mapMachinerySystem?.angle || 0);
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
@@ -535,6 +581,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       mapControlSystem.reset();
       if (active) mapControlSystem.toggle(control.id);
       applyMapControlVisualState(active, control.id, control.color);
+    harborCraneSystem?.setActive(active);
     }
     if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(active, false, true);
     if (mapMachinerySystem?.mechanism) {
@@ -732,6 +779,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapDiscoverySystem = includeMapIntel ? new MapDiscoverySystem(activeMap.id, loadSave().profile.mapIntelFound) : null;
     mapControlSystem = includeMapIntel ? new MapControlSystem(activeMap.id) : null;
     mapAccessSystem = includeMapIntel ? new MapAccessSystem(activeMap.id) : null;
+    harborCraneSystem = includeMapIntel ? new HarborCraneSystem(activeMap.id) : null;
+    harborCraneVisual = null;
     mapMachinerySystem = includeMapIntel ? new MapMachinerySystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
@@ -804,6 +853,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     buildMapAccessMechanism();
+    buildHarborCrane();
     buildMapMachinery();
     // Repeated industrial structure and light fixtures give every arena a consistent scale and visual finish.
     for (const y of [0.42, 5.02]) {
@@ -3550,6 +3600,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (activeMode === 'training') updateTrainingFacility(dt, gameplayInput);
     updateWeatherVisuals(dt);
     updateMapAccessAnimation(dt);
+    updateHarborCrane(dt);
     updateMapMachinery(dt);
     updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting)) {
