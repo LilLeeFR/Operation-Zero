@@ -45,6 +45,29 @@ export const ZOMBIE_SECTOR_OBJECTIVES = Object.freeze([
 ]);
 export const ZOMBIE_SECTOR_DEFENSE = Object.freeze({ id: 'annex-relay-defense', name: 'DEFEND THE ARCHIVE RELAY', duration: 25, radius: 8, reward: 1200, controlReward: 1500 });
 
+export const ZOMBIE_SECTOR_BOSS = Object.freeze({ id: 'annex-warden', name: 'ARCHIVE WARDEN', firstWave: 10, position: Object.freeze({ x: 0, z: -33.2 }), maxHealth: 1800, speed: 2.05, damage: 24, attackCooldown: 1.45, bonusPoints: 2500, lockdownSeconds: 35, lockdownRadius: 11, lockdownDamage: 12, lockdownDamageInterval: 5, reward: 3000 });
+
+export class ZombieSectorBossEncounter {
+  constructor() { this.status = 'locked'; this.remaining = ZOMBIE_SECTOR_BOSS.lockdownSeconds; this.damageCooldown = 0; this.rewardPaid = false; }
+  start({ wave = 1, sectorControlled = false } = {}) {
+    if (!sectorControlled || wave < ZOMBIE_SECTOR_BOSS.firstWave || this.status !== 'locked') return false;
+    this.status = 'active'; this.remaining = ZOMBIE_SECTOR_BOSS.lockdownSeconds; return this.snapshot();
+  }
+  update(deltaSeconds, { playerInSector = false, bossAlive = true } = {}) {
+    if (this.status !== 'active') return this.snapshot();
+    const dt = clamp(Number(deltaSeconds) || 0, 0, .25);
+    this.remaining = Math.max(0, this.remaining - dt);
+    this.damageCooldown = Math.max(0, this.damageCooldown - dt);
+    const damage = !playerInSector && this.damageCooldown <= 0 ? ZOMBIE_SECTOR_BOSS.lockdownDamage : 0;
+    if (damage) this.damageCooldown = ZOMBIE_SECTOR_BOSS.lockdownDamageInterval;
+    if (!bossAlive) { this.status = 'secured'; this.remaining = 0; }
+    else if (this.remaining <= 0) this.status = 'breached';
+    return { ...this.snapshot(), damage };
+  }
+  defeatBoss() { if (this.status !== 'active' || this.rewardPaid) return false; this.status = 'secured'; this.remaining = 0; this.rewardPaid = true; return { reward: ZOMBIE_SECTOR_BOSS.reward, status: this.status }; }
+  snapshot() { return { status: this.status, remaining: this.remaining, rewardPaid: this.rewardPaid, radius: ZOMBIE_SECTOR_BOSS.lockdownRadius }; }
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
