@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 44 — Zombies Annex operation-specific events and reward contracts. GitHub Actions run [50442523335](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50442523335) passed Node.js 20 syntax validation and all 154 automated tests (154 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 45 — Zombies Annex tactical operations and linked mission rewards. GitHub Actions run [50442708800](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50442708800) passed Node.js 20 syntax validation and all 159 automated tests (159 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -21,6 +21,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Event-specific Annex hostile formations triggered by containment surges and operation-chain sweep phases, with 2.5-second spawn telegraphs, bounded stat/reward scaling and persistent formation-clearance records
 - Adaptive Annex wave director that adjusts spawn pacing, alive limits, additional hostiles and reward multipliers from live surge/operation/formation state; timed Annex elimination challenges and career records
 - Replayable Annex event contracts tied to surges, formations, operation chains and adaptive challenges, with baseline-safe progress, one-active-contract rules and persistent rewards/records
+- Multi-system tactical operation packages combining event contracts, operation chains, containment surges, adaptive challenges and formations, with baseline-safe objective tracking and persistent completion rewards
 - Three persistent Alpha/Bravo/Charlie loadouts with primary/secondary weapons, tactical and lethal equipment, and three perk slots
 - Tactical Recon Pulse and Signal Disruptor; lethal Arc Charge and proximity Pulse Mine; Mobility, Fortified, Quick Hands and Scavenger gameplay perks
 - Save schema v3 with migrations from v1/v2; active loadout selection and controller-compatible equipment actions
