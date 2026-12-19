@@ -51,5 +51,5 @@ test('main menu and panel navigation prompts identify the current stage', () => 
   assert.match(menu, /function focusPanel/);
   assert.match(menu, /function ensurePanelControlNames/);
   assert.match(menu, /element\.setAttribute\('aria-label', fallback/);
-  assert.match(menu, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
+  assert.match(menu, /getAccessibilitySettings\(\)\.reducedMotion \? 'auto' : 'smooth'/);
 });
