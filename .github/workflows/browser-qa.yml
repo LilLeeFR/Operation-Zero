@@ -46,6 +46,8 @@ jobs:
           OPERATION_ZERO_URL: https://operation-zero.copsshow209.workers.dev
           OPERATION_ZERO_REPORT: browser-qa-production-report.json
         run: node scripts/browser-qa.mjs
+      - name: Validate browser evidence and hash tracked source files
+        run: node scripts/release-evidence-audit.mjs
       - name: Upload browser QA report
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,5 +59,7 @@ jobs:
             browser-qa-failure.png
             browser-qa-production-failure.png
             /tmp/operation-zero-http.log
+            SOURCE-MANIFEST.json
+            release-evidence-report.json
           if-no-files-found: warn
           retention-days: 14
