@@ -4116,6 +4116,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (pauseShown) resume();
     else showPause(true);
   });
+  addEventListener('keydown', event => {
+    if (!running || event.key !== 'Escape' || event.repeat || matchOver ||
+      replayPlayback || zombieAnnexOperationBoardOpen || zombieCampaignArchiveOpen) return;
+    event.preventDefault();
+    if (pauseShown) resume();
+    else showPause(true);
+  });
   controller.on('buttonpress', ({ action }) => {
     if (!running || !pauseShown) return;
     if (action === 'jump') pauseButtons[pauseFocus].click();
