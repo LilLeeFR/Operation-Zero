@@ -2992,7 +2992,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function returnToMenu() {
     replayRecorder.cancel();
-    unsubscribeAccessibility();
     clearReplayActors();
     resetEquipmentCharges();
     clearZombies();
