@@ -4,8 +4,10 @@ import { initMenu, returnToMainMenu, setPlayHandler, setReplayHandler } from './
 import { loadSave } from './saves.js';
 import { GamepadController } from './controller.js';
 import { audioSystem } from './audio-system.js';
+import { installAccessibleDialogFocus } from './accessible-dialogs.js';
 import { getGraphicsSettings, applyGraphicsSettings } from './settings-system.js';
 
+installAccessibleDialogFocus();
 const controller = new GamepadController();
 controller.start();
 let menuReady = false;
