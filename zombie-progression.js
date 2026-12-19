@@ -126,6 +126,47 @@ export class ZombieProgressionSystem {
 }
 
 
+
+export const ZOMBIE_RUN_CHALLENGES = Object.freeze([
+  { id: 'clear-hostiles', title: 'HOSTILE SWEEP', description: 'Neutralize 12 hostiles', event: 'kill', target: 12, xp: 250 },
+  { id: 'special-threats', title: 'SPECIALIST HUNTER', description: 'Neutralize 2 special hostiles', event: 'special', target: 2, xp: 350 },
+  { id: 'secure-waves', title: 'HOLD THE PERIMETER', description: 'Clear 3 waves', event: 'wave', target: 3, xp: 400 },
+  { id: 'deep-deployment', title: 'DEEP DEPLOYMENT', description: 'Reach wave 5', event: 'wave', target: 5, xp: 650 },
+  { id: 'arm-up', title: 'ARMED AND READY', description: 'Purchase a wall weapon', event: 'weapon', target: 1, xp: 200 },
+  { id: 'open-sector', title: 'EXPAND THE ZONE', description: 'Unlock a route', event: 'route', target: 1, xp: 250 },
+  { id: 'fortify', title: 'FORTIFY POSITION', description: 'Repair 3 barricade boards', event: 'repair', target: 3, xp: 300 },
+  { id: 'specialist-five', title: 'THREAT ELIMINATOR', description: 'Neutralize 5 special hostiles', event: 'special', target: 5, xp: 600 },
+]);
+
+export function createZombieRunChallenges(runNumber = 1) {
+  const start = (Math.max(1, Math.floor(Number(runNumber) || 1)) - 1) % ZOMBIE_RUN_CHALLENGES.length;
+  return Array.from({ length: 3 }, (_, offset) => {
+    const item = ZOMBIE_RUN_CHALLENGES[(start + offset * 2) % ZOMBIE_RUN_CHALLENGES.length];
+    return { ...item, progress: 0, completed: false };
+  });
+}
+
+export function updateZombieRunChallenges(challenges, event, amount = 1) {
+  if (!Array.isArray(challenges) || !Number.isFinite(Number(amount)) || Number(amount) <= 0) return [];
+  const completedNow = [];
+  for (const challenge of challenges) {
+    if (challenge.completed || challenge.event !== event) continue;
+    const previous = challenge.progress;
+    challenge.progress = Math.min(challenge.target, previous + Number(amount));
+    if (challenge.progress >= challenge.target) {
+      challenge.completed = true;
+      completedNow.push({ id: challenge.id, title: challenge.title, xp: challenge.xp });
+    }
+  }
+  return completedNow;
+}
+
+export function snapshotZombieRunChallenges(challenges) {
+  return (Array.isArray(challenges) ? challenges : []).map(({ id, title, description, target, progress, completed, xp }) => ({
+    id, title, description, target, progress, completed, xp,
+  }));
+}
+
 export const ZOMBIE_CAREER_MILESTONES = Object.freeze([
   { id: 'zombie-first-blood', name: 'FIRST BLOOD', description: 'Neutralize your first hostile.', xp: 100, test: totals => totals.kills >= 1 },
   { id: 'zombie-wave-five', name: 'HOLD THE LINE', description: 'Reach wave 5.', xp: 250, test: totals => totals.highestWave >= 5 },
@@ -178,6 +219,9 @@ export function recordZombieMatch(save, result = {}) {
     barricadesRepaired: number(result.barricadesRepaired),
     specialKills: number(result.specialKills),
     bossesDefeated: number(result.bossesDefeated),
+    challengesCompleted: number(result.challengesCompleted),
+    challengeXP: number(result.challengeXP),
+    challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
   };
   save.zombieMatchHistory = Array.isArray(save.zombieMatchHistory) ? save.zombieMatchHistory : [];
   save.zombieMatchHistory.push(record);
