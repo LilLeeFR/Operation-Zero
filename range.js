@@ -327,6 +327,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       visual.statusMaterial.emissiveIntensity = 0.55;
       visual.light.color.setHex(mapControlSystem.control.color);
       visual.light.intensity = 0.25;
+      visual.effectMaterial.color.setHex(0x465256);
+      visual.effectMaterial.emissive.setHex(0x182124);
+      visual.effectMaterial.emissiveIntensity = 0.08;
+      for (const effect of visual.effectLights) { effect.light.color.setHex(0x657276); effect.light.intensity = 0.12; }
     }
     environmentLamp.color.setHex(0xffbd78);
     environmentLamp.emissive.setHex(0xff8736);
