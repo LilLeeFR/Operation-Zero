@@ -477,7 +477,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     activeMap.name = 'QUARANTINE YARD';
     scene.background.setHex(0x111a1a);
-    scene.fog = new THREE.FogExp2(0x111a1a, 0.018);
+    scene.fog = new THREE.FogExp2(0x111a1a, 0.018); weatherBaseFog = scene.fog;
     sun.color.setHex(0x9db8b1);
     sun.intensity = 1.25;
     zombieArenaBuilt = true;
