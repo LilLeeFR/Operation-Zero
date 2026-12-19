@@ -84,13 +84,15 @@ test('live range builds the control panel, applies its visual state and records 
   assert.match(range, /effectLights\.push\(\{ lamp, light: effectLight \}\)/);
   assert.match(range, /visual\.effectMaterial\.emissiveIntensity = result\.active \? 1\.6 : 0\.08/);
   assert.match(range, /effect\.light\.intensity = result\.active \? 1\.25 : 0\.12/);
-  assert.match(range, /environmentLamp\.emissiveIntensity = result\.active \? 2\.1 : 0\.18/);
   assert.match(range, /visual\.effectMaterial\.emissiveIntensity = result\.active \? 1\.6 : 0\.08/);
   assert.match(range, /for \(const effect of visual\.effectLights\)/);
-  assert.match(range, /environmentLamp\.color\.setHex\(result\.active \? result\.color : 0x657276\)/);
+  assert.match(range, /effect\.light\.color\.setHex\(result\.active \? result\.color : 0x657276\)/);
+  const resetBlock = range.match(/function resetMapControl\(\)[\\s\\S]*?\n  }/)?.[0] || '';
+  const interactionBlock = range.match(/function interactMapControl\(id\)[\\s\\S]*?\n  }/)?.[0] || '';
+  assert.doesNotMatch(resetBlock, /environmentLamp/);
+  assert.doesNotMatch(interactionBlock, /environmentLamp/);
   assert.match(range, /function resetMapControl\(\)/);
   assert.match(range, /resetMapControl\(\);/);
-  assert.match(range, /environmentLamp\.emissiveIntensity = result\.active \? 2\.1 : 0\.18/);
   assert.match(range, /includeMapIntel: false/);
 });
 
