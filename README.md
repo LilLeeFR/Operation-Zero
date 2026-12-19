@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 55 — environmental destruction and persistent damage states. GitHub Actions run [50447542711](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50447542711) passed Node.js 20 syntax validation and all 231 automated tests (231 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open. Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 56 — advanced accessibility settings and application. GitHub Actions run [50516908714](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50516908714) passed Node.js 20 syntax validation and all 239 automated tests (239 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -13,6 +13,8 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Three.js menu scene and original 3D training compound
 - First-person keyboard/mouse movement, jump, sprint, gravity, collision and pause/resume
 - Browser Gamepad API detection, Xbox-compatible mappings, menu navigation, remapping and saved controller settings
+- Persistent accessibility preferences: color-vision filters, high-contrast mode, scalable interface/subtitle text, subtitle contrast/background, reduced UI motion and reduced camera-look sensitivity
+- Independent master, effects, environment, music and dialogue audio channels (music/dialogue content not currently authored)
 - Fictional weapon architecture with switching, firing state, magazine/reserve tracking, reload timing, aim state and HUD
 - Gunsmith workbench with per-weapon saved builds and fictional module effects
 - Persistent four-chapter Records Annex campaign with sequential lifetime objectives, recovered narrative intel, one-time chapter XP rewards and a career timeline
@@ -69,3 +71,7 @@ No framework build command is configured. Serve the repository root with `index.
 
 
 Latest release candidate `2.1.0-rc.2` passed GitHub Actions run [50432115275](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50432115275) with 63/63 tests. Its downloaded 75-file source ZIP passed integrity checks. This is not yet a public release or a verified production deployment.
+
+
+## Accessibility checkpoint
+See `ACCESSIBILITY_STATUS.md` for implemented preferences and explicit limitations. Color-vision matrices are visual approximations; no authored music tracks or voiced dialogue are included, and screen-reader/device QA remains open.
