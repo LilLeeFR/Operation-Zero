@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -108,6 +108,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieSectorObjects = new Map();
   const zombieObjectiveObjects = new Map();
   let zombieRecoveryObject = null;
+  let zombieAnnexRecovery = new ZombieAnnexRecoverySystem();
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -530,6 +531,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function interactZombieProgression(item) {
     if (!zombieProgression || !item || !playerAlive || !matchActive) return false;
+    if (item.type === 'annex-upgrade') {
+      const upgrade = zombieAnnexRecovery.purchaseUpgrade(item.id, zombieProgression.points);
+      if (!upgrade || !zombieProgression.spend(upgrade.cost)) return false;
+      $('aim-status').textContent = upgrade.name + ' INSTALLED · ' + upgrade.description;
+      combatFeed.announce('ANNEX UPGRADE INSTALLED', upgrade.name + ' · ' + upgrade.description, 'success', 4);
+      audioSystem.play('purchase-confirm'); renderZombiesHud(); return true;
+    }
+    if (item.type === 'annex-contract') {
+      if (!zombieAnnexRecovery.acceptContract()) return false;
+      $('aim-status').textContent = 'RECOVERY CONTRACT ACCEPTED · ELIMINATE 8 ANNEX HOSTILES';
+      combatFeed.announce('RECOVERY CONTRACT ACCEPTED', 'Eliminate 8 hostiles inside the Records Annex · 900 points', 'success', 4);
+      renderZombiesHud(); return true;
+    }
     if (item.type === 'boss-recovery') {
       const recovered = zombieSectorBossEncounter.claimRecovery();
       if (!recovered) return false;
@@ -719,6 +733,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       combatFeed.announce('WARDEN DEFEATED', 'CONTAINMENT PRESSURE REDUCED', 'success', 4);
     } else $('aim-status').textContent = zombie.archetype === 'regular' ? 'HOSTILE CONTAINMENT UNIT NEUTRALIZED' : zombie.archetypeName + ' NEUTRALIZED · BONUS AWARDED';
     zombieMatchKills++;
+    if (Math.hypot(zombie.agent.position.x, zombie.agent.position.z + 29) <= 14) {
+      const bonus = zombieAnnexRecovery.annexKillBonus;
+      if (bonus) zombieProgression?.award(bonus, 'annex-security-grid');
+      const contract = zombieAnnexRecovery.registerAnnexKill();
+      if (contract?.completed) { zombieProgression?.award(contract.reward, 'annex-recovery-contract'); combatFeed.announce('RECOVERY CONTRACT COMPLETE', '8 Annex hostiles eliminated · +' + contract.reward + ' points', 'success', 4); }
+    }
     applyZombieChallengeEvent('kill');
     if (zombie.archetype !== 'regular') applyZombieChallengeEvent('special');
     playerKills++;
@@ -745,12 +765,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-points').textContent = String(zombieProgression?.points || 0).padStart(5, '0');
     const nearbyBase = zombieProgression?.nearestInteractable(player.position, 5.8);
     const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
-    const nearby = zombieSectorBossEncounter.status === 'secured' && !zombieSectorBossEncounter.recoveryClaimed && recoveryDistance <= 5.8
+    const recoveryReady = zombieSectorBossEncounter.status === 'secured' && recoveryDistance <= 5.8;
+    const nextUpgrade = ZOMBIE_ANNEX_UPGRADES.find(item => !zombieAnnexRecovery.upgrades.has(item.id));
+    const recoveryAction = recoveryReady && !zombieSectorBossEncounter.recoveryClaimed
       ? { type: 'boss-recovery', name: 'RESTORE ANNEX SYSTEMS', reward: 1800, distance: recoveryDistance }
-      : nearbyBase;
+      : recoveryReady && nextUpgrade
+        ? { ...nextUpgrade, type: 'annex-upgrade', distance: recoveryDistance }
+        : recoveryReady && !zombieAnnexRecovery.contract.accepted && zombieAnnexRecovery.contract.completed < 3
+          ? { type: 'annex-contract', name: 'ACCEPT ANNEX RECOVERY CONTRACT', distance: recoveryDistance }
+          : null;
+    const nearby = recoveryAction || nearbyBase;
     if (zombieRecoveryObject) { const unlocked = zombieSectorBossEncounter.status === 'secured'; zombieRecoveryObject.base.visible = unlocked; zombieRecoveryObject.screen.visible = unlocked; zombieRecoveryObject.beacon.visible = unlocked; }
     $('zombies-interaction').textContent = nearby
-      ? nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
+      ? nearby.type === 'annex-upgrade' ? 'E / X  ·  INSTALL ' + nearby.name + '  ·  ' + nearby.cost + ' PTS' : nearby.type === 'annex-contract' ? 'E / X  ·  ' + nearby.name : nearby.type === 'boss-recovery' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
     const boss = [...zombies.values()].find(item => item.archetype === 'boss');
     $('zombies-boss-panel').classList.toggle('visible', Boolean(boss));
@@ -839,7 +866,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const hazard = annexEncounter.hazard;
       const hazardDistance = Math.hypot(player.position.x - hazard.center.x, player.position.z - hazard.center.z);
       if (hazardDistance <= hazard.radius && zombieSectorHazardCooldown <= 0) {
-        const damage = hasPerk('fortified', equippedLoadout) ? Math.max(1, Math.ceil(hazard.damage * .8)) : hazard.damage;
+        const filteredDamage = Math.max(1, Math.ceil(hazard.damage * zombieAnnexRecovery.gasDamageMultiplier));
+        const damage = hasPerk('fortified', equippedLoadout) ? Math.max(1, Math.ceil(filteredDamage * .8)) : filteredDamage;
         playerHealth = Math.max(0, playerHealth - damage);
         zombieSectorHazardCooldown = hazard.interval;
         audioSystem.play('player-damage', { intensity: .65 });
@@ -1002,7 +1030,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
-    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieSectorBossSpawned = false;
+    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieAnnexRecovery = new ZombieAnnexRecoverySystem(); zombieSectorBossSpawned = false;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
@@ -1364,6 +1392,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       sectorObjectivesCompleted: runProgress?.sectorObjectivesCompleted || 0,
       bossRecoveryClaims: zombieSectorBossEncounter.recoveryClaimed ? 1 : 0,
       bossRecoveryPoints: zombieSectorBossEncounter.recoveryClaimed ? 1800 : 0,
+      annexUpgradesPurchased: zombieAnnexRecovery.upgrades.size,
+      annexContractsCompleted: zombieAnnexRecovery.contract.completed,
+      annexContractPoints: zombieAnnexRecovery.contract.rewardPoints,
       bossRecoveryClaims: zombieSectorBossEncounter.recoveryClaimed ? 1 : 0,
       bossRecoveryPoints: zombieSectorBossEncounter.recoveryClaimed ? 1800 : 0,
       sectorDefenseWins: runProgress?.sectorDefenseWins || 0,
@@ -1929,9 +1960,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const nearSearchSite = Boolean(searchDestroy && playerAlive && searchSites.some(site => Math.hypot(player.position.x - site.x, player.position.z - site.z) <= 3.6));
     const nearestZombieBaseInteraction = activeMode === 'zombies' && zombieProgression ? zombieProgression.nearestInteractable(player.position, 5.8) : null;
     const recoveryDistance = Math.hypot(player.position.x + 5.2, player.position.z + 25.2);
-    const nearestZombieInteraction = activeMode === 'zombies' && zombieSectorBossEncounter.status === 'secured' && !zombieSectorBossEncounter.recoveryClaimed && recoveryDistance <= 5.8
-      ? { type: 'boss-recovery', name: 'RESTORE ANNEX SYSTEMS', reward: 1800, distance: recoveryDistance }
-      : nearestZombieBaseInteraction;
+    const recoveryReady = zombieSectorBossEncounter.status === 'secured' && recoveryDistance <= 5.8;
+    const nextUpgrade = ZOMBIE_ANNEX_UPGRADES.find(item => !zombieAnnexRecovery.upgrades.has(item.id));
+    const recoveryAction = recoveryReady && !zombieSectorBossEncounter.recoveryClaimed ? { type: 'boss-recovery', name: 'RESTORE ANNEX SYSTEMS', reward: 1800, distance: recoveryDistance }
+      : recoveryReady && nextUpgrade ? { ...nextUpgrade, type: 'annex-upgrade', distance: recoveryDistance }
+      : recoveryReady && !zombieAnnexRecovery.contract.accepted && zombieAnnexRecovery.contract.completed < 3 ? { type: 'annex-contract', name: 'ACCEPT ANNEX RECOVERY CONTRACT', distance: recoveryDistance } : null;
+    const nearestZombieInteraction = recoveryAction || nearestZombieBaseInteraction;
     const controllerInteracting = (activeMode === 'search-destroy' && nearSearchSite && gameplayInput.actions.reload) || (activeMode === 'zombies' && Boolean(nearestZombieInteraction) && gameplayInput.pressed.reload);
     if (controllerInteracting || !playerAlive) effectivePressed.reload = false;
     if (!playerAlive) effectivePressed.switchWeapon = false;
