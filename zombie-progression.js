@@ -125,6 +125,38 @@ export class ZombieProgressionSystem {
   }
 }
 
+
+export const ZOMBIE_CAREER_MILESTONES = Object.freeze([
+  { id: 'zombie-first-blood', name: 'FIRST BLOOD', description: 'Neutralize your first hostile.', xp: 100, test: totals => totals.kills >= 1 },
+  { id: 'zombie-wave-five', name: 'HOLD THE LINE', description: 'Reach wave 5.', xp: 250, test: totals => totals.highestWave >= 5 },
+  { id: 'zombie-wave-ten', name: 'TEN WAVES DEEP', description: 'Reach wave 10.', xp: 500, test: totals => totals.highestWave >= 10 },
+  { id: 'zombie-wave-twenty', name: 'NIGHTMARE SURVIVOR', description: 'Reach wave 20.', xp: 1000, test: totals => totals.highestWave >= 20 },
+  { id: 'zombie-kills-100', name: 'PURGE DETAIL', description: 'Neutralize 100 hostiles across all runs.', xp: 300, test: totals => totals.kills >= 100 },
+  { id: 'zombie-kills-500', name: 'EXTINCTION EVENT', description: 'Neutralize 500 hostiles across all runs.', xp: 1000, test: totals => totals.kills >= 500 },
+  { id: 'zombie-boss-one', name: 'WARDEN BREAKER', description: 'Defeat a Warden boss.', xp: 400, test: totals => totals.bossesDefeated >= 1 },
+  { id: 'zombie-boss-five', name: 'WARDEN HUNTER', description: 'Defeat five Warden bosses.', xp: 1200, test: totals => totals.bossesDefeated >= 5 },
+  { id: 'zombie-quartermaster', name: 'FULLY ARMED', description: 'Purchase 10 wall weapons across all runs.', xp: 350, test: totals => totals.weaponsPurchased >= 10 },
+  { id: 'zombie-engineer', name: 'BARRICADE ENGINEER', description: 'Repair 25 barricade boards across all runs.', xp: 350, test: totals => totals.barricadesRepaired >= 25 },
+]);
+
+export function getZombieCareerMilestones(save) {
+  const unlocked = new Set(Array.isArray(save?.zombieCareerMilestones) ? save.zombieCareerMilestones : []);
+  return ZOMBIE_CAREER_MILESTONES.map(item => ({ ...item, unlocked: unlocked.has(item.id) }));
+}
+
+function awardZombieCareerMilestones(save) {
+  const totals = save.profile.zombieCareerTotals;
+  const unlocked = new Set(Array.isArray(save.zombieCareerMilestones) ? save.zombieCareerMilestones : []);
+  const newlyUnlocked = [];
+  for (const milestone of ZOMBIE_CAREER_MILESTONES) {
+    if (unlocked.has(milestone.id) || !milestone.test(totals)) continue;
+    unlocked.add(milestone.id);
+    newlyUnlocked.push({ id: milestone.id, name: milestone.name, description: milestone.description, xp: milestone.xp });
+  }
+  save.zombieCareerMilestones = [...unlocked];
+  return newlyUnlocked;
+}
+
 /**
  * Persist a completed Zombies run without replacing earlier records.
  * History is intentionally bounded so local saves remain small and reliable.
@@ -154,5 +186,13 @@ export function recordZombieMatch(save, result = {}) {
   save.profile.zombieBestKills = Math.max(number(save.profile.zombieBestKills), record.kills);
   save.profile.zombieBestSurvivalSeconds = Math.max(number(save.profile.zombieBestSurvivalSeconds), record.survivalSeconds);
   save.profile.zombieBestPoints = Math.max(number(save.profile.zombieBestPoints), record.pointsEarned);
+  const totals = save.profile.zombieCareerTotals && typeof save.profile.zombieCareerTotals === 'object'
+    ? save.profile.zombieCareerTotals : {};
+  for (const field of ['kills', 'bossesDefeated', 'weaponsPurchased', 'barricadesRepaired']) {
+    totals[field] = number(totals[field]) + record[field];
+  }
+  totals.highestWave = Math.max(number(totals.highestWave), record.wave);
+  save.profile.zombieCareerTotals = totals;
+  record.newMilestones = awardZombieCareerMilestones(save);
   return record;
 }
