@@ -332,9 +332,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       visual.effectMaterial.emissiveIntensity = 0.08;
       for (const effect of visual.effectLights) { effect.light.color.setHex(0x657276); effect.light.intensity = 0.12; }
     }
-    environmentLamp.color.setHex(0xffbd78);
-    environmentLamp.emissive.setHex(0xff8736);
-    environmentLamp.emissiveIntensity = 0.18;
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
   }
@@ -358,9 +355,6 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         effect.light.color.setHex(result.active ? result.color : 0x657276);
         effect.light.intensity = result.active ? 1.25 : 0.12;
       }
-      environmentLamp.color.setHex(result.active ? result.color : 0x657276);
-      environmentLamp.emissive.setHex(result.active ? result.color : 0x162326);
-      environmentLamp.emissiveIntensity = result.active ? 2.1 : 0.18;
     }
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
     combatFeed.announce(result.title, result.effect + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY'), result.active ? 'success' : 'neutral', 4);
