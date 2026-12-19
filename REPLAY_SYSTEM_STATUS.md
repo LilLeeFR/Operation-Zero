@@ -71,3 +71,9 @@ GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/acti
 - Completed match history stores a replay ID only when the replay was actually retained. Save normalization clears references to replay records that are later deleted or evicted by retention cleanup.
 - Match History rechecks the saved replay library before opening a referenced replay and displays an unavailable state instead of presenting a broken link.
 - Verification: [GitHub Actions run 50524385750](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524385750), 395/395 automated tests passed.
+
+
+## Stage 76 — elimination attribution in replay events
+- Standard combat elimination events now include a bounded attribution object: credited actor, qualifying assists, per-actor damage/hit/headshot totals, weapon identity and total recent damage.
+- Replay payload sanitization now preserves nested JSON structures with bounded depth, object/array lengths, key/string lengths and finite numeric values. Empty or unsupported values are still discarded; this allows assist/contribution details to survive save normalization without accepting unbounded payloads.
+- The replay recorder regression suite checks nested assist and contribution fields survive normalization and that empty nested values are dropped. Full match playback and browser rendering remain Stage 22 runtime QA.
