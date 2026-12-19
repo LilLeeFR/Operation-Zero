@@ -1,3 +1,10 @@
+## Stage 80 — persistent multiplayer map intel discovery
+- Added ten authored map-specific intel records and 3D terminal consoles across Dustline, Floodgate, Blacksite, Foundry, Overpass, Quarry, Harbor, Relay, Scrapyard and Observatory. Console visuals participate in map cleanup and are excluded from the Zombies Blacksite variant.
+- Added range-limited contextual prompts and keyboard/controller interaction. The recovery flow validates the record, writes the profile save first, and only then marks the live system collected. If persistence fails, the record remains available and a warning is announced.
+- Added save migration and normalization for `profile.mapIntelFound`, plus a Player Profile archive showing all ten sealed/recovered files and full narrative text for recovered records. Added the dependency-free map discovery module, archive UI, documentation and tests to the project export manifest.
+- Automated coverage includes all ten maps, unique records, proximity bounds, duplicate/invalid input, one-time collection, save migration, write-before-collect behavior, controller/keyboard integration, Zombies exclusion and archive rendering.
+- Verification: GitHub Actions [50532080157](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532080157) passed Node.js 20 syntax validation and 459/459 automated tests. Rendered console placement, physical controller use and browser restart persistence remain Stage 22.
+
 ## Stage 79 — character animation and operator presentation
 - Reworked the shared character animation controller with smoothed gait start/stop, bounded frame deltas, idle breathing and subtle head movement. Added blended idle, moving, alert, engage and stunned pose targets with smoothed torso lean, arm raise and head tilt.
 - Attached head pivots to operator and Zombies animation rigs. Wired state-derived poses into live AI opponents and Zombies; replay actors restore the recorded actor state to choose the appropriate presentation pose.
