@@ -17,6 +17,7 @@ export class AIConnectorTraversalSequencer {
     this.destinationLevel = '';
     this.currentLevel = '';
     this.graphRevision = -1;
+    this.blockedReason = '';
   }
 
   start(agent, graph, adapters, startLevel, destinationLevel) {
@@ -50,12 +51,20 @@ export class AIConnectorTraversalSequencer {
       return true;
     }
     const adapter = this.adapters.get(step.connectorId);
-    if (!adapter || !adapter.start(this.agent, step)) {
+    if (!adapter) {
       this.state = 'blocked';
+      this.blockedReason = 'adapter-unavailable';
+      this.activeAdapter = null;
+      return false;
+    }
+    if (!adapter.start(this.agent, step)) {
+      this.state = 'blocked';
+      this.blockedReason = 'adapter-start-failed';
       this.activeAdapter = null;
       return false;
     }
     this.activeAdapter = adapter;
+    this.blockedReason = '';
     this.state = 'traversing';
     return true;
   }
@@ -67,7 +76,13 @@ export class AIConnectorTraversalSequencer {
     if (this.state === 'blocked') return this.snapshot();
     const step = this.route.steps[this.stepIndex];
     const result = this.activeAdapter?.update(this.agent, deltaSeconds, step) || { status: 'blocked' };
+    if (!result || !['active', 'complete', 'blocked'].includes(result.status)) {
+      this.state = 'blocked';
+      this.blockedReason = 'invalid-adapter-result';
+      return { ...this.snapshot(), adapterResult: result };
+    }
     if (result.status === 'complete') {
+      this.blockedReason = '';
       this.currentLevel = step.to;
       this.stepIndex++;
       this.activeAdapter = null;
@@ -75,14 +90,17 @@ export class AIConnectorTraversalSequencer {
       else this.beginStep();
     } else if (result.status === 'blocked') {
       this.state = 'blocked';
+      this.blockedReason = 'adapter-blocked';
     } else {
       this.state = 'traversing';
+      this.blockedReason = '';
     }
     return { ...this.snapshot(), adapterResult: result };
   }
 
   completeRoute() {
     this.state = 'complete';
+    this.blockedReason = '';
     this.activeAdapter = null;
     this.agent = null;
     this.graph = null;
@@ -95,6 +113,7 @@ export class AIConnectorTraversalSequencer {
     const route = this.graph.findRoute(this.currentLevel, this.destinationLevel);
     if (!route || route.steps.some(step => !this.adapters.has(step.connectorId))) {
       this.state = 'blocked';
+      this.blockedReason = 'route-unavailable';
       this.route = null;
       this.activeAdapter = null;
       return false;
@@ -135,6 +154,7 @@ export class AIConnectorTraversalSequencer {
     this.destinationLevel = '';
     this.currentLevel = '';
     this.graphRevision = -1;
+    this.blockedReason = '';
     return this.snapshot();
   }
 
@@ -148,6 +168,7 @@ export class AIConnectorTraversalSequencer {
       destinationLevel: this.destinationLevel,
       activeConnectorId: this.route?.steps[this.stepIndex]?.connectorId || null,
       graphRevision: this.graphRevision,
+      blockedReason: this.blockedReason,
     };
   }
 }
