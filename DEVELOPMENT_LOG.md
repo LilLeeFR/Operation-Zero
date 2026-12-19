@@ -1,3 +1,14 @@
+## Stage 19 — HUD and interface (source integration and isolated UI tests complete; browser QA deferred)
+- Added `ui-system.js` with a bounded four-entry combat feed and a high-priority announcement region. Runtime text is rendered with `textContent`; event tone values are allow-listed and each entry expires through the game update loop.
+- Added contextual mode identity for Training, Free-for-All, Team Deathmatch, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game and Zombies.
+- Integrated player and AI elimination feed entries, special-Zombie detection, Warden breach/defeat and wave start/clear announcements.
+- Added responsive feed/announcement layouts, reduced-motion support, improved focus-visible treatment and a targeted polite live region. Changed the frequently refreshed gameplay HUD container to `aria-live=off` to avoid repetitive screen-reader announcements.
+- Refreshed version/stage labels and corrected stale game-information text.
+- V8 syntax and isolated DOM-stub tests passed for entry limits, text-only rendering, tone validation, expiration, announcement lifecycle and cleanup. Static HTML IDs and integration references passed. Browser layout, assistive technology, gamepad navigation and live deployment remain unverified until Stage 22.
+
+## Next task
+Stage 20 — Saving and settings.
+
 # Operation Zero Development Log
 
 ## Stage 3 — Controller implementation (source review complete; runtime verification deferred)
