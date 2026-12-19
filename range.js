@@ -1507,6 +1507,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
     $('ffa-result-summary').textContent = 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · SECRETS ' + (runProgress?.secretsFound || 0) + ' · SECTOR OBJECTIVES ' + (runProgress?.sectorObjectivesCompleted || 0) + ' · DEFENSE WINS ' + (runProgress?.sectorDefenseWins || 0) + ' · SECTORS CONTROLLED ' + (runProgress?.sectorsControlled || 0) + ' · CONTROL POINTS ' + (runProgress?.sectorControlPoints || 0) + ' · SECRET POINTS ' + (runProgress?.secretPointsEarned || 0) + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
     $('zombies-hud').classList.remove('visible');
+    $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
   }
@@ -2042,7 +2043,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function update(dt) {
     if (!running) return;
     if (player.enabled && !player.active && !pauseShown) showPause(true);
-    if (pauseShown) return;
+    if (pauseShown || zombieAnnexOperationBoardOpen) return;
     visualClock += dt;
     const gameplayInput = controller.getGameplayInput();
     player.setControllerInput(gameplayInput);
@@ -2176,6 +2177,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('ffa-hud').classList.remove('visible');
     $('objective-hud').classList.remove('visible');
     $('zombies-hud').classList.remove('visible');
+    $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
     $('ffa-result').classList.remove('visible');
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
@@ -2226,6 +2228,35 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (action === 'crouch') returnToMenu();
   });
 
+  const operationOptions = $('zombies-operation-options');
+  operationOptions.addEventListener('click', event => {
+    const choice = event.target.closest('[data-annex-variant]');
+    if (choice) launchAnnexOperationVariant(choice.dataset.annexVariant);
+  });
+  function closeAnnexOperationBoard() {
+    zombieAnnexOperationBoardOpen = false;
+    $('zombies-operation-board').classList.remove('visible');
+    canvas.focus();
+  }
+  $('zombies-operation-close').onclick = closeAnnexOperationBoard;
+  addEventListener('keydown', event => {
+    if (zombieAnnexOperationBoardOpen && event.key === 'Escape') {
+      event.preventDefault();
+      closeAnnexOperationBoard();
+    }
+  });
+  controller.on('navigate', delta => {
+    if (!zombieAnnexOperationBoardOpen) return;
+    const buttons = [...$('zombies-operation-board').querySelectorAll('button:not(:disabled)')];
+    if (!buttons.length) return;
+    const current = Math.max(0, buttons.indexOf(document.activeElement));
+    buttons[(current + delta + buttons.length) % buttons.length].focus({ preventScroll: true });
+  });
+  controller.on('buttonpress', ({ action }) => {
+    if (!zombieAnnexOperationBoardOpen) return;
+    if (action === 'jump') document.activeElement?.click?.();
+    if (action === 'crouch') closeAnnexOperationBoard();
+  });
   $('resume-range').onclick = resume;
   $('exit-range').onclick = returnToMenu;
   $('ffa-rematch').onclick = () => enter(activeMode, activeMode === 'zombies' ? 'blacksite' : activeMap.id, zombieMatchModifier.id);
