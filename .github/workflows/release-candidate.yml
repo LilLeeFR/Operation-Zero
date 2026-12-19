@@ -42,6 +42,8 @@ jobs:
           exit 1
       - name: Verify WebGL, menus, settings, accessibility and live gameplay flows
         run: node scripts/browser-qa.mjs
+      - name: Validate local and production QA and generate source manifest
+        run: node scripts/release-evidence-audit.mjs
       - name: Verify the deployed Cloudflare Worker before packaging
         env:
           OPERATION_ZERO_URL: https://operation-zero.copsshow209.workers.dev
@@ -59,6 +61,7 @@ jobs:
           zip -r -X "$ARCHIVE" . -x '.git/*' 'node_modules/*' '*.zip' 'browser-qa-report.json'
           unzip -t "$ARCHIVE"
           sha256sum "$ARCHIVE" > "$ARCHIVE.sha256"
+          node scripts/release-evidence-audit.mjs "$ARCHIVE"
           cp browser-qa-report.json "Browser-QA-${VERSION}.json"
           cp browser-qa-production-report.json "Browser-QA-Production-${VERSION}.json"
           {
@@ -71,6 +74,8 @@ jobs:
             echo "Workflow run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             echo "Browser QA: passed against local source and live Cloudflare Worker (Chromium + SwiftShader; see attached JSON reports)"
             echo "Automated verification: passed (see workflow logs)"
+            echo "Deployment provenance: not established; Cloudflare metadata must expose a matching source SHA before claiming correspondence"
+            echo "Physical GPU, Xbox controller/vibration, screen-reader and representative-device gates: manual and open"
             echo "Deployment: not performed by this workflow"
             echo "Public release: not created by this workflow"
           } > "RELEASE-METADATA-${VERSION}.txt"
@@ -88,5 +93,8 @@ jobs:
             browser-qa-failure.png
             browser-qa-production-failure.png
             RELEASE-METADATA-${{ env.VERSION }}.txt
+            SOURCE-MANIFEST.json
+            release-evidence-report.json
+            release-evidence-archive-verification.json
           if-no-files-found: error
           retention-days: 90
