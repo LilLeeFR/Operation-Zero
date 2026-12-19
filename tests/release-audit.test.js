@@ -222,6 +222,10 @@ test('Stage 23 release packaging is verification-gated and does not deploy or pu
   assert.ok(workflow.includes('sha256sum'));
   assert.ok(workflow.includes('unzip -t'));
   assert.ok(workflow.includes('actions/upload-artifact@v4'));
+  assert.ok(workflow.includes('browser-qa-failure.png'));
+  const browserWorkflow = fs.readFileSync(path.join(root, '.github/workflows/browser-qa.yml'), 'utf8');
+  assert.ok(browserWorkflow.includes('browser-qa-production-failure.png'));
+  assert.ok(browserWorkflow.includes('browser-qa-failure.png'));
   assert.ok(workflow.includes('retention-days: 90'));
   assert.ok(!/wrangler|gh release create/i.test(workflow), 'Packaging must not silently deploy or publish a final release.');
   assert.ok(readiness.includes('GPU-enabled browser launch'));
