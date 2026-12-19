@@ -333,3 +333,7 @@ body.playing #toast { display: none; }
 .zombie-run-challenge.completed { border-color:rgba(116,174,126,.65); }
 .zombie-run-challenge.completed span { color:#a8d9a8; }
 .zombie-run-challenge.completed i b { background:#80bd83; }
+
+
+/* Stage 28 — selectable Zombies match modifiers */
+.modifier-description { margin:4px 0 12px; max-width:560px; color:#c5bca8; font-size:14px; letter-spacing:.4px; line-height:1.4; }
