@@ -1,3 +1,10 @@
+## Stage 70 verification — 2026-12-19
+- GitHub Actions: [50523666450](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523666450) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 379 passed, 0 failed.
+- Coverage includes standard and Zombies result details, win/defeat/draw labels, incomplete exit accounting without completed-match rewards, saved statistics/replay status, cinematic skip announcements, keyboard/Xbox input and focus return.
+- Source/automated verification only; actual screen-reader, controller hardware and browser runtime behavior remain external Stage 22 QA.
+
 ## Stage 69 verification — 2026-12-19
 - GitHub Actions: [50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267) — success.
 - Node.js 20 syntax validation: passed.
