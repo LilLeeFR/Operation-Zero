@@ -2,8 +2,8 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 38 is the latest completed gameplay stage; Stage 39 has not started. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 38 gameplay verification: GitHub Actions run [50440534910](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440534910), Node.js 20 syntax validation and 123/123 automated tests passed.
+- Development checkpoint: Stage 39 is the latest completed gameplay stage; Stage 40 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
+- Latest Stage 39 gameplay verification: GitHub Actions run [50441220554](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50441220554), Node.js 20 syntax validation and 128/128 automated tests passed.
 - Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
 - No public GitHub Release has been created by this work.
 - Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
@@ -40,7 +40,7 @@ Cloudflare Browser Rendering previously returned HTTP 429 and instructed waiting
 
 
 ## Latest source verification
-GitHub Actions run 50440534910 passed: 123/123 automated tests and Node.js 20 syntax validation for the Stage 38 gameplay changes. The subsequent audit/checkpoint commit passed run 50440596076. Earlier release-candidate archives are historical artifacts, not final releases; no public release or production deployment is claimed.
+GitHub Actions run 50441220554 passed: 128/128 automated tests and Node.js 20 syntax validation for the Stage 39 gameplay changes. Earlier release-candidate archives are historical artifacts, not final releases; no public release or production deployment is claimed.
 
 
 ## Candidate archive produced
