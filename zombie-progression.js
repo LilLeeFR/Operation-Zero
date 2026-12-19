@@ -20,6 +20,25 @@ export const ZOMBIE_MAP_SECTORS = Object.freeze([
   Object.freeze({ id: 'records-annex', name: 'RECORDS ANNEX', routeId: 'north-gate', description: 'A sealed archive sector beyond the Research Wing gate.', position: Object.freeze({ x: 0, z: -26.5 }) }),
 ]);
 
+export const ZOMBIE_SECTOR_ENCOUNTERS = Object.freeze([
+  Object.freeze({
+    sectorId: 'records-annex', routeId: 'north-gate', firstWave: 5,
+    name: 'ARCHIVE BREACH', description: 'Containment gas leaks and tougher archive hostiles.',
+    spawnPoints: Object.freeze([
+      Object.freeze({ x: -8.2, z: -31.5 }), Object.freeze({ x: 8.2, z: -31.5 }),
+      Object.freeze({ x: -5.8, z: -34.2 }), Object.freeze({ x: 5.8, z: -34.2 }),
+    ]),
+    healthMultiplier: 1.22, speedMultiplier: 1.08, damageMultiplier: 1.15,
+    hazard: Object.freeze({ center: Object.freeze({ x: 0, z: -30 }), radius: 5.2, damage: 8, interval: 1.5 }),
+  }),
+]);
+
+export function getZombieSectorEncounter(sectorId, wave, unlockedRoutes = []) {
+  const encounter = ZOMBIE_SECTOR_ENCOUNTERS.find(item => item.sectorId === sectorId);
+  if (!encounter || wave < encounter.firstWave || !unlockedRoutes.includes(encounter.routeId)) return null;
+  return encounter;
+}
+
 export const ZOMBIE_MAP_SECRETS = Object.freeze([
   Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
   Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
