@@ -416,3 +416,9 @@
 - Lift replay now filters events by connector ID and validated payloads, then applies events in stable chronological order, even when the source array is out of order.
 - Added reverse-seek, malformed event and cross-lift isolation tests.
 - GitHub Actions passed syntax validation and 545/545 automated tests.
+
+## Unreleased — Stage 98 lift collider and navigation synchronization
+
+- Centralized platform transform and dynamic collider refresh with validated ordering and invalid-position rejection.
+- Live and replay lift updates now share the same collider synchronization path.
+- Added both-map navigation-clearance and synchronization tests. CI passed 548/548 tests.
