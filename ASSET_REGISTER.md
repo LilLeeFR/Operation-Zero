@@ -6,12 +6,12 @@ This register records the source, license and integration status of shipped medi
 
 | Asset | Purpose | Source / creator | License | Status |
 |---|---|---|---|---|
-| `assets/audio/music/menu-theme.mp3` | Main menu / headquarters music | Original 32-bar arrangement composed for Operation Zero; rendered with FluidR3 GM | MIT; FluidR3 attribution in the accompanying license | Pending render workflow |
+| `assets/audio/music/menu-theme.mp3` | Main menu / headquarters music | Original 32-bar arrangement composed for Operation Zero; rendered with FluidR3 GM | MIT; FluidR3 attribution in the accompanying license | Integrated — verified by manifest checksum and automated asset test |
 | `assets/audio/music/combat-theme.mp3` | Standard match music | Original 32-bar arrangement composed for Operation Zero; rendered with FluidR3 GM | MIT; FluidR3 attribution in the accompanying license | Pending render workflow |
 | `assets/audio/music/zombies-theme.mp3` | Zombies survival music | Original 32-bar arrangement composed for Operation Zero; rendered with FluidR3 GM | MIT; FluidR3 attribution in the accompanying license | Pending render workflow |
 | `assets/audio/source/*.mid` | Editable MIDI arrangement sources | Original Operation Zero compositions | MIT | Pending render workflow |
 
-The FluidR3 General MIDI SoundFont is authored by Frank Wen and distributed under the MIT license. The render workflow installs the Debian `fluid-soundfont-gm` package for asset generation; the SoundFont itself is not shipped by the game. The full notice is in `assets/audio/music/LICENSE.txt`. The original MIDI arrangements and rendered Operation Zero tracks are project assets, not third-party game soundtrack recordings.
+The FluidR3 General MIDI SoundFont is authored by Frank Wen and distributed under the MIT license. The render workflow installs the Debian `fluid-soundfont-gm` package for asset generation; the SoundFont itself is not shipped by the game. The full notice is in `assets/audio/music/LICENSE.txt`. The original MIDI arrangements and rendered Operation Zero tracks are project assets, not third-party game soundtrack recordings. All three MP3 files and editable MIDI sources are now committed; `manifest.json` records each track's duration, byte size and SHA-256 checksum.
 
 ## Existing generated and procedural audio
 
