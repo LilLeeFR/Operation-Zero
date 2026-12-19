@@ -75,7 +75,7 @@ export class DynamicWeatherSystem {
     const wetTypes = ['rain', 'heavy-rain', 'thunderstorm'];
     const wetness = this.enabled && wetTypes.includes(type) ? (type === 'heavy-rain' || type === 'thunderstorm' ? .9 : .55) * this.intensity * blend : 0;
     const precipitation = type === 'snow' ? .5 * this.intensity * blend : wetTypes.includes(type) ? (type === 'heavy-rain' ? 1 : type === 'thunderstorm' ? .9 : .55) * this.intensity * blend : 0;
-    const fog = type === 'fog' ? .045 * this.intensity * blend : type === 'thunderstorm' ? .012 * this.intensity * blend : type === 'rain' || type === 'heavy-rain' ? .006 * this.intensity * blend : 0;
+    const fog = type === 'fog' ? .018 * this.intensity * blend : type === 'thunderstorm' ? .006 * this.intensity * blend : type === 'rain' || type === 'heavy-rain' ? .002 * this.intensity * blend : 0;
     this.lightningClock += delta;
     const lightning = this.enabled && type === 'thunderstorm' && this.lightningClock >= 7.5;
     if (lightning) this.lightningClock = 0;
