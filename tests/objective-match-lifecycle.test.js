@@ -113,7 +113,7 @@ test('incomplete match exit disposes combat actors and cancels pending activity'
 });
 
 test('objective marker cleanup is shared by combat and Zombies startup', () => {
-  const startCombat = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  const startCombat = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderFfaHud()'));
   const startZombies = source.slice(source.indexOf('  function startZombiesMatch('), source.indexOf('  function spawnEnemy('));
   assert.match(startCombat, /clearObjectiveMarkers\(\)/);
   assert.match(startZombies, /clearObjectiveMarkers\(\)/);
