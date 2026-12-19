@@ -1,3 +1,8 @@
+## Stage 22 — Current-stage information regression passed
+- Corrected the stale Stage 21 label in the in-game Information panel.
+- Added a regression test for the Stage 22 label and outstanding-QA disclosure. A regex escaping error in the initial test version was fixed.
+- GitHub Actions run 50424121265 passed on commit `fa61ed32390c9dd59b71daa1708133bbcaf36ea7`; all 35 automated tests and Node.js 20 syntax validation passed.
+
 ## Stage 22 — In-game status label correction
 - The Information panel still displayed Stage 21 after the project had moved into Stage 22. Updated it to show Stage 22 verification and clearly state that automated checks do not replace browser, controller or gameplay QA.
 - Added a regression test to prevent the stale stage label from returning. CI result is pending.
