@@ -1,3 +1,15 @@
+# Operation Zero — Current project checkpoint
+
+- Latest implemented development stage: **Stage 142 — release evidence documentation and CI integration**.
+- Automated verification: **587/587 tests passed**, run [50546967066](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967066).
+- Browser QA: **32 local checks and 31 live Cloudflare Worker checks passed**, run [50546967080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967080).
+- Release evidence audit: **207 tracked source files** hashed and validated.
+- Cloudflare inspection observed Worker version 670 at 100% traffic; its deployment metadata did not expose a source Git SHA. No deployment was changed by Stages 133–142.
+- Open release gates: physical GPU testing, physical Xbox/controller vibration, screen-reader review, representative-device performance, release-candidate archive execution, and source-to-deployment provenance.
+- Next development checkpoint: **Stage 143 — post-batch verification and deployment provenance reconciliation**.
+
+---
+
 ## Stage 91 — cross-map connector lifecycle (complete)
 - Map rebuilds now reset the active AI connector sequencer/adapter, restore the previous AI state and clear its external movement goal, and reset the outgoing lift before map geometry and colliders are replaced.
 - Added cross-map regression tests proving Blacksite and Foundry lifts do not share movement or blocked state, replay events are filtered by unique connector ID, and maps without a lift do not reconstruct lift state.
