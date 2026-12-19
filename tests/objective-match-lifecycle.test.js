@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+
+test('objective tag visuals share one safe cleanup path across mode transitions', () => {
+  assert.match(source, /function clearObjectiveTagMeshes\(\)/);
+  assert.match(source, /mesh\.geometry\?\.dispose\(\)/);
+  assert.match(source, /Array\.isArray\(mesh\.material\)/);
+  assert.match(source, /clearObjectiveTagMeshes\(\);/);
+});
+
+test('terminal match cleanup cancels delayed respawns and queued player shots', () => {
+  const finish = source.slice(source.indexOf('  function finishMatch()'), source.indexOf('  function resolvePlayerShot()'));
+  assert.match(finish, /matchOver = true/);
+  assert.match(finish, /matchActive = false/);
+  assert.match(finish, /respawnTimers\.clear\(\)/);
+  assert.match(finish, /pendingPlayerShot = null/);
+  assert.match(finish, /clearObjectiveTagMeshes\(\)/);
+});
+
+test('enemy removal never schedules respawns after a match has ended', () => {
+  const remove = source.slice(source.indexOf('  function removeEnemy('), source.indexOf('  function startCombatMatch()'));
+  assert.match(remove, /matchActive && !matchOver && activeMode !== 'gun-game'/);
+  assert.match(remove, /matchActive && !matchOver\) \{\s*gunGame\?\.register/);
+  assert.doesNotMatch(remove, /else if \(activeMode !== 'gun-game'\)\s*\{\s*respawnTimers\.set/);
+});
+
+test('match startup, zombie transition and menu return reuse objective-tag cleanup', () => {
+  const start = source.slice(source.indexOf('  function startCombatMatch()'), source.indexOf('  function renderGunGameHud()'));
+  const zombies = source.slice(source.indexOf('  function startZombiesMatch('), source.indexOf('  function spawnEnemy('));
+  const menu = source.slice(source.indexOf('  function returnToMenu()'), source.indexOf('  function updatePrompts()'));
+  assert.match(start, /clearObjectiveTagMeshes\(\)/);
+  assert.match(zombies, /clearObjectiveTagMeshes\(\)/);
+  assert.match(menu, /clearObjectiveTagMeshes\(\)/);
+});
