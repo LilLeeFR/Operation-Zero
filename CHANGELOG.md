@@ -1,3 +1,8 @@
+## Stage 88 — reusable multi-level AI navigation ✔
+- Added a reusable connector graph for lifts, stairs, ramps and other authored level transitions, including multi-hop route planning and safe staging lookup.
+- Integrated Blacksite's service lift with dynamic obstruction and replay synchronization while preserving flat navigation elsewhere.
+- Added regression coverage and exported the new module, test and status document. GitHub Actions [50537982618](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50537982618) passed 521/521 automated tests and syntax validation.
+
 ## Stage 73 — original soundtrack and licensed audio integration ✔
 
 - Committed original 32-bar menu, combat and Zombies compositions as editable MIDI sources and rendered looping MP3 assets, with MIT license notice and manifest SHA-256/duration/size metadata.
