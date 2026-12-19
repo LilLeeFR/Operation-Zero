@@ -34,9 +34,10 @@ function safeSettings() {
       deadZone: clamp(Number(saved.deadZone) || 0.16, 0.05, 0.4),
       sensitivity: clamp(Number(saved.sensitivity) || 1, 0.35, 2.5),
       vibration: saved.vibration !== false,
+      invertY: saved.invertY === true,
     };
   } catch {
-    return { mapping: { ...DEFAULT_MAPPING }, deadZone: 0.16, sensitivity: 1, vibration: true };
+    return { mapping: { ...DEFAULT_MAPPING }, deadZone: 0.16, sensitivity: 1, vibration: true, invertY: false };
   }
 }
 
@@ -137,6 +138,7 @@ export class GamepadController {
       deadZone: this.settings.deadZone,
       sensitivity: this.settings.sensitivity,
       vibration: this.settings.vibration,
+      invertY: this.settings.invertY,
     };
   }
 
@@ -153,6 +155,7 @@ export class GamepadController {
     if (name === 'deadZone') this.settings.deadZone = clamp(Number(value) || 0.16, 0.05, 0.4);
     if (name === 'sensitivity') this.settings.sensitivity = clamp(Number(value) || 1, 0.35, 2.5);
     if (name === 'vibration') this.settings.vibration = Boolean(value);
+    if (name === 'invertY') this.settings.invertY = Boolean(value);
     this.saveSettings();
   }
 
@@ -247,7 +250,7 @@ export class GamepadController {
       moveX: left.x,
       moveY: -left.y,
       lookX: right.x * this.settings.sensitivity,
-      lookY: right.y * this.settings.sensitivity,
+      lookY: right.y * this.settings.sensitivity * (this.settings.invertY ? -1 : 1),
       actions,
       pressed,
       buttonValues,
