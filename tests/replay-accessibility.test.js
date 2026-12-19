@@ -33,7 +33,7 @@ test('replay timeline exposes readable value text and pauses when it receives ke
 test('match result and settings toast summaries remain accessible status feedback', () => {
   const html = read('index.html');
   assert.match(html, /id="ffa-result"[^>]*aria-describedby="ffa-result-summary"/);
-  assert.match(html, /id="ffa-result-summary" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /id="ffa-result-summary" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /id="toast" role="status" aria-live="polite"/);
   assert.match(html, /id="replay-viewer" role="dialog" aria-modal="true"/);
   assert.match(html, /id="replay-viewer-summary"/);
