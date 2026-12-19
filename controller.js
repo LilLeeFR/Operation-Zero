@@ -226,11 +226,20 @@ export class GamepadController {
   }
 
   readPad(pad) {
-    const buttonValues = pad.buttons.map(button => button.value ?? (button.pressed ? 1 : 0));
-    const rawPressed = pad.buttons.map(button => Boolean(button.pressed || button.value > 0.55));
+    const buttons = Array.isArray(pad?.buttons) ? pad.buttons : [];
+    const axes = Array.isArray(pad?.axes) ? pad.axes : [];
+    const axis = index => {
+      const value = Number(axes[index]);
+      return Number.isFinite(value) ? clamp(value, -1, 1) : 0;
+    };
+    const buttonValues = buttons.map(button => {
+      const value = Number(button?.value);
+      return Number.isFinite(value) ? clamp(value, 0, 1) : (button?.pressed ? 1 : 0);
+    });
+    const rawPressed = buttons.map((button, index) => Boolean(button?.pressed || buttonValues[index] > 0.55));
     const rising = rawPressed.map((pressed, index) => pressed && !this.previousButtons[index]);
     const isRemapping = Boolean(this.remappingAction);
-    if (rawPressed.some(Boolean) || pad.axes.some(axis => Math.abs(axis) > 0.18)) this.setInputSource('controller');
+    if (rawPressed.some(Boolean) || axes.some((_, index) => Math.abs(axis(index)) > 0.18)) this.setInputSource('controller');
     this.previousButtons = rawPressed;
 
     if (this.remappingAction) {
@@ -244,8 +253,8 @@ export class GamepadController {
       }
     }
 
-    const left = applyDeadZone(pad.axes[0] || 0, pad.axes[1] || 0, this.settings.deadZone);
-    const right = applyDeadZone(pad.axes[2] || 0, pad.axes[3] || 0, this.settings.deadZone);
+    const left = applyDeadZone(axis(0), axis(1), this.settings.deadZone);
+    const right = applyDeadZone(axis(2), axis(3), this.settings.deadZone);
     const actions = {};
     const pressed = {};
     for (const action of ACTIONS) {
