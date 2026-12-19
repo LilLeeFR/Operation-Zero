@@ -8,9 +8,9 @@ export const MAP_LIFTS = Object.freeze([
     depth: 2.2,
     platformThickness: 0.28,
     lowY: -0.05,
-    highY: 2.2,
-    upperLanding: Object.freeze({ x: 1.4, z: -1, y: 2.2, width: 3, depth: 2.2, thickness: 0.25 }),
-    travelSeconds: 2.4,
+    highY: 4.16,
+    upperLanding: Object.freeze({ x: 1.4, z: -1, y: 4.16, width: 3, depth: 2.2, thickness: 0.25 }),
+    travelSeconds: 4.5,
     interactionRadius: 3.8,
   }),
 ]);
