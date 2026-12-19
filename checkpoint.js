@@ -203,7 +203,7 @@ export const CHECKPOINT = {
     'Stage 106: keyboard navigation prevents page scrolling while moving/selecting menu entries.',
     'Stage 105: save write read-back verification and corrupt-save recovery regression coverage.',
     'Stage 104: negative lift replay timestamps are rejected; local and production browser suites run in CI.',
-    'Stage 103: AI lift goal retry resilience and full Blacksite/Foundry integration round trips.'
+    'Stage 103: AI lift goal retry resilience and full Blacksite/Foundry integration round trips.',
     'Stage 102: atomic AI lift coordinator startup, finite actor-position validation and rejected-goal rollback; 551/551 CI tests passed.',
     'Stage 101: upper-level clearance staging regression coverage; 550/550 CI tests passed.',
     'Stage 100: shared map/match/actor connector lifecycle cleanup; 550/550 CI tests passed.',
