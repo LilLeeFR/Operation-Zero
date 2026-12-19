@@ -169,7 +169,7 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 89: GitHub Actions run 50538207946 passed JavaScript syntax validation and 528/528 automated tests. Stage 88: run 50537982618 passed Node.js syntax validation and 521/521 automated tests. Stage 87: run 50536642929 passed Node.js 20 syntax validation and 513/513 automated tests.',
+  tests: 'Stage 89: GitHub Actions run 50538364054 passed JavaScript syntax validation and 528/528 automated tests. Stage 88: run 50537982618 passed Node.js syntax validation and 521/521 automated tests. Stage 87: run 50536642929 passed Node.js 20 syntax validation and 513/513 automated tests.',
   completedFeatures: [
     'Stage 89: reusable multi-hop AI connector traversal sequencer, adapter lifecycle, safe replanning, blocked-route recovery and Blacksite lift integration; 528/528 CI tests passed.',
     'Stage 88: reusable multi-level connector graph, multi-hop route planning, safe staging lookup, dynamic obstruction/revision lifecycle, Blacksite lift integration, replay synchronization and flat-navigation fallback; 521/521 CI tests passed.',
@@ -203,8 +203,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50538207946 — JavaScript syntax validation passed.',
-  lastTestResults: '528/528 automated tests passed; 0 failed in GitHub Actions run 50538207946.',
+  lastVerifiedBuild: 'GitHub Actions run 50538364054 — JavaScript syntax validation passed.',
+  lastTestResults: '528/528 automated tests passed; 0 failed in GitHub Actions run 50538364054.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
