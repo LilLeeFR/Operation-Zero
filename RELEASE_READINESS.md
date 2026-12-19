@@ -40,7 +40,7 @@ Cloudflare Browser Rendering previously returned HTTP 429 and instructed waiting
 
 
 ## Latest source verification
-GitHub Actions run 50431563178 passed: 63/63 automated tests and Node.js 20 syntax validation. The release candidate packaging job itself has not yet been triggered; no downloadable ZIP artifact is claimed.
+GitHub Actions run 50440534910 passed: 123/123 automated tests and Node.js 20 syntax validation for the Stage 38 gameplay changes. The subsequent audit/checkpoint commit passed run 50440596076. Earlier release-candidate archives are historical artifacts, not final releases; no public release or production deployment is claimed.
 
 
 ## Candidate archive produced
