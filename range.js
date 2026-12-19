@@ -2413,7 +2413,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function collectReplayActors() {
-    const actors = [{ id: 'player', team: 'blue', position: player.position, yaw: player.yaw, state: playerAlive ? 'active' : 'downed' }];
+    const actors = [{ id: 'player', team: 'blue', position: player.position, yaw: player.yaw, pitch: camera.rotation.x, state: playerAlive ? 'active' : 'downed' }];
     if (activeMode === 'zombies') {
       const hostiles = [...zombies.values()].sort((a, b) => (a.archetype === 'boss' ? 0 : a.archetype === 'regular' ? 2 : 1) - (b.archetype === 'boss' ? 0 : b.archetype === 'regular' ? 2 : 1));
       for (const hostile of hostiles) { const forward = hostile.agent.forward; actors.push({ id: hostile.agent.id, team: 'zombies', position: hostile.agent.position, yaw: forward ? Math.atan2(forward.x, forward.z) : hostile.group.rotation.y, state: hostile.archetype }); }
@@ -2492,13 +2492,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const z = from[4] + (to[4] - from[4]) * blend;
       const yawDelta = Math.atan2(Math.sin(to[5] - from[5]), Math.cos(to[5] - from[5]));
       const yaw = from[5] + yawDelta * blend;
+      const pitch = (from[7] || 0) + ((to[7] || 0) - (from[7] || 0)) * blend;
       model.group.visible = true;
       model.group.position.set(x, y, z);
       model.group.rotation.y = yaw;
       model.group.updateMatrixWorld(true);
       animateCharacter(model.animation, timeMs / 1000, 1.5);
       visible.add(id);
-      if (id === 'player') playerActor = { x, y, z, yaw };
+      if (id === 'player') playerActor = { x, y, z, yaw, pitch };
     }
     for (const [id, model] of replayPlayback.actors) if (!visible.has(id)) model.group.visible = false;
     const target = playerActor || (() => { const actorId = [...ids][0]; const value = actorId ? (leftActors.get(actorId) || rightActors.get(actorId)) : null; return value ? { x: value[2], y: value[3], z: value[4], yaw: value[5] } : null; })();
@@ -2506,7 +2507,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       player.position.set(target.x, target.y, target.z);
       player.yaw = target.yaw;
       if (replayPlayback.cameraMode === 'first-person') {
-        camera.position.set(target.x, target.y + 1.62, target.z); camera.rotation.order = 'YXZ'; camera.rotation.set(0, target.yaw, 0);
+        camera.position.set(target.x, target.y + 1.62, target.z); camera.rotation.order = 'YXZ'; camera.rotation.set(target.pitch || 0, target.yaw, 0);
       } else if (replayPlayback.cameraMode === 'chase') {
         camera.position.set(target.x - Math.sin(target.yaw) * 5.5, target.y + 3.1, target.z - Math.cos(target.yaw) * 5.5); camera.lookAt(target.x, target.y + 1.1, target.z);
       } else {
