@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getWeaponVisualProfile, WEAPON_VISUAL_KINDS } from '../weapon-visual-profiles.js';
+import { WEAPON_CATALOG } from '../weapon-system.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root, 'weapon-viewmodel.js'), 'utf8');
@@ -13,12 +15,36 @@ test('weapon view model attaches a camera-following first-person group', () => {
   assert.match(source, /group\.name = 'operation-zero-first-person-weapon'/);
 });
 
-test('weapon view model builds distinct melee, pistol, compact, carbine, scatter, precision and heavy profiles', () => {
-  for (const kind of ['melee', 'pistol', 'compact', 'carbine', 'scatter', 'precision', 'heavy']) {
-    assert.ok(source.includes(`kind: '${kind}'`), 'Missing weapon silhouette: ' + kind);
+test('weapon visual profile system supports every intended silhouette class', () => {
+  assert.deepEqual(WEAPON_VISUAL_KINDS, ['melee', 'pistol', 'scatter', 'precision', 'heavy', 'compact', 'carbine']);
+  for (const kind of WEAPON_VISUAL_KINDS) {
+    const profile = getWeaponVisualProfile({ id: 'sample-' + kind, className: kind === 'melee' ? 'MELEE' : kind.toUpperCase() });
+    assert.equal(profile.kind, kind);
+    assert.ok(profile.width > 0 && profile.height > 0 && profile.length > 0 && profile.barrel > 0);
   }
   assert.match(source, /function build\(definition\)/);
-  assert.match(source, /snapshot\.id !== weaponId/);
+  assert.match(source, /getWeaponVisualProfile\(snapshot, snapshot\.build \|\| \{\}\)/);
+});
+
+test('all 45 weapons receive stable individual visual signatures and color/material identities', () => {
+  const profiles = WEAPON_CATALOG.map(definition => getWeaponVisualProfile(definition));
+  assert.equal(profiles.length, 45);
+  assert.equal(new Set(profiles.map(profile => profile.signature)).size, 45);
+  assert.equal(new Set(profiles.map(profile => profile.accentColor)).size, 45);
+  assert.ok(profiles.every(profile => profile.seed.length === 8 && profile.recoilScale > 0 && profile.bobScale > 0));
+});
+
+test('gunsmith optic, cell and module choices alter the visible weapon build signature', () => {
+  const definition = WEAPON_CATALOG[0];
+  const base = getWeaponVisualProfile(definition);
+  const configured = getWeaponVisualProfile(definition, { optic: 'flux', cell: 'expanded', module: 'pulse' });
+  assert.notEqual(base.signature, configured.signature);
+  assert.equal(configured.optic, 'flux');
+  assert.equal(configured.cell, 'expanded');
+  assert.equal(configured.module, 'pulse');
+  assert.match(source, /profile\.optic === 'flux'/);
+  assert.match(source, /profile\.cell === 'expanded'/);
+  assert.match(source, /profile\.module === 'pulse'/);
 });
 
 test('weapon view model supports recoil, aiming, reload, switching and movement sway', () => {
