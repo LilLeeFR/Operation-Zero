@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_ENCOUNTERS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -106,6 +106,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieStationObjects = [];
   const zombieSecretObjects = new Map();
   const zombieSectorObjects = new Map();
+  const zombieObjectiveObjects = new Map();
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -124,7 +125,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function buildMapGeometry(mapId = 'training') {
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
     for (const material of mapOwnedMaterials) material.dispose?.();
-    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear();
+    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear();
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -315,6 +316,21 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         for (const object of [gas, ring, warningLamp]) object.visible = false;
         hazardVisual = { gas, ring, warningLamp };
       }
+      for (const objective of ZOMBIE_SECTOR_OBJECTIVES) {
+        const terminalMaterial = new THREE.MeshStandardMaterial({ color: 0x334d50, roughness: .42, metalness: .72, emissive: 0x102a2b });
+        const screenMaterial = new THREE.MeshBasicMaterial({ color: 0x64d8c2, emissive: 0x237e70 });
+        mapOwnedMaterials.push(terminalMaterial, screenMaterial);
+        const terminal = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.55, .72), terminalMaterial);
+        terminal.position.set(objective.position.x, .78, objective.position.z); terminal.castShadow = true; addMapObject(terminal); props.push(terminal);
+        const screen = new THREE.Mesh(new THREE.BoxGeometry(.86, .48, .06), screenMaterial);
+        screen.position.set(objective.position.x, 1.05, objective.position.z + .39); addMapObject(screen); props.push(screen);
+        const ringMaterial = new THREE.MeshBasicMaterial({ color: 0x64d8c2, transparent: true, opacity: .88 });
+        mapOwnedMaterials.push(ringMaterial);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(.82, .055, 6, 24), ringMaterial);
+        ring.rotation.x = Math.PI / 2; ring.position.set(objective.position.x, .09, objective.position.z); addMapObject(ring); props.push(ring);
+        for (const object of [terminal, screen, ring]) object.visible = false;
+        zombieObjectiveObjects.set(objective.id, { terminal, screen, ring, objective });
+      }
       zombieSectorObjects.set(sector.id, { props, name: sector.name, hazardVisual });
     }
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
@@ -487,7 +503,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieDoorMeshes.delete(id); zombieDoorColliders.delete(id);
     for (const sector of ZOMBIE_MAP_SECTORS.filter(entry => entry.routeId === id)) {
       const visual = zombieSectorObjects.get(sector.id);
-      if (visual) { for (const object of visual.props) object.visible = true; if (visual.hazardVisual) Object.values(visual.hazardVisual).forEach(object => { object.visible = true; }); }
+      if (visual) { for (const object of visual.props) object.visible = true; if (visual.hazardVisual) Object.values(visual.hazardVisual).forEach(object => { object.visible = true; });
+      for (const objective of ZOMBIE_SECTOR_OBJECTIVES) { const marker = zombieObjectiveObjects.get(objective.id); if (marker) marker.terminal.visible = marker.screen.visible = marker.ring.visible = true; } }
       for (const secret of ZOMBIE_MAP_SECRETS.filter(entry => entry.routeId === id)) {
         const cache = zombieSecretObjects.get(secret.id);
         if (cache) { cache.cache.visible = true; cache.beacon.visible = true; cache.light.visible = true; }
@@ -536,7 +553,26 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       $('aim-status').textContent = item.name + ' REINFORCED · ' + repaired.boards + '/' + repaired.maxBoards + ' BOARDS';
       audioSystem.play('purchase-confirm');
     }
-    else if (item.type === 'secret') {
+    else if (item.type === 'sector-objective') {
+      const completed = zombieProgression.completeSectorObjective(item.id);
+      if (!completed) return false;
+      const visual = zombieObjectiveObjects.get(item.id);
+      if (visual) {
+        visual.terminal.material.color.setHex(0x315c48);
+        visual.screen.material.color.setHex(0x6cffaa);
+        visual.ring.material.color.setHex(0x6cffaa);
+        visual.ring.scale.setScalar(1.2);
+      }
+      if (item.id === 'restore-archive-relay') {
+        zombieProgression.startSectorDefense();
+        $('aim-status').textContent = 'ARCHIVE RELAY RESTORED · DEFEND THE RELAY FOR 25 SECONDS';
+        combatFeed.announce('SECTOR DEFENSE INITIATED', 'Hold the relay zone and repel nearby hostiles.', 'warning', 4);
+      } else {
+        $('aim-status').textContent = completed.sectorControlled ? 'RECORDS ANNEX SECURED · SECTOR CONTROL REWARD +' + ZOMBIE_SECTOR_DEFENSE.controlReward : 'ARCHIVE INDEX RECOVERED · +' + completed.reward + ' POINTS';
+        combatFeed.announce(completed.sectorControlled ? 'RECORDS ANNEX CONTROLLED' : 'ARCHIVE OBJECTIVE COMPLETE', completed.sectorControlled ? 'Sector secured · +' + ZOMBIE_SECTOR_DEFENSE.controlReward + ' control points' : completed.name + ' · +' + completed.reward + ' points', 'success', 4);
+      }
+      audioSystem.play('purchase-confirm', { intensity: .9 });
+    } else if (item.type === 'secret') {
       const found = zombieProgression.collectSecret(item.id);
       if (!found) return false;
       const visual = zombieSecretObjects.get(item.id);
@@ -681,7 +717,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-points').textContent = String(zombieProgression?.points || 0).padStart(5, '0');
     const nearby = zombieProgression?.nearestInteractable(player.position, 5.8);
     $('zombies-interaction').textContent = nearby
-      ? nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
+      ? nearby.type === 'secret' ? 'E / X  ·  DISCOVER ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : nearby.type === 'sector-objective' ? 'E / X  ·  ' + nearby.name + '  ·  +' + nearby.reward + ' PTS' : 'E / X  ·  ' + (nearby.type === 'weapon' ? 'BUY ' : nearby.type === 'route' ? 'UNLOCK ' : nearby.type === 'barricade' ? 'REPAIR ' : '') + nearby.name + '  ·  ' + nearby.cost + ' PTS' + (zombieProgression.points < nearby.cost ? '  ·  NEED MORE POINTS' : '')
       : 'E / X  ·  SEARCH THE QUARANTINE YARD FOR HIDDEN INTEL';
     const boss = [...zombies.values()].find(item => item.archetype === 'boss');
     $('zombies-boss-panel').classList.toggle('visible', Boolean(boss));
@@ -726,6 +762,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     const annexEncounter = getZombieSectorEncounter('records-annex', zombieWaves.snapshot().wave, zombieProgression ? [...zombieProgression.unlockedDoors] : []);
+    if (zombieProgression?.sectorDefense.status === 'active') {
+      const defense = ZOMBIE_SECTOR_DEFENSE;
+      const hostilesNearby = [...zombies.values()].filter(item => Math.hypot(item.agent.position.x, item.agent.position.z + 26.4) <= defense.radius).length;
+      const inZone = Math.hypot(player.position.x, player.position.z + 26.4) <= defense.radius;
+      const defenseState = zombieProgression.updateSectorDefense(dt, { playerInZone: playerAlive && inZone, hostilesNearby });
+      if (defenseState.status === 'secured') {
+        $('aim-status').textContent = 'ARCHIVE RELAY DEFENDED · +' + defense.reward + ' POINTS · ARCHIVE INDEX UNLOCKED';
+        combatFeed.announce('RELAY DEFENSE SUCCESSFUL', 'Archive Index terminal is now accessible · +' + defense.reward + ' points', 'success', 4);
+      } else {
+        $('aim-status').textContent = 'DEFEND ARCHIVE RELAY · ' + Math.ceil(defenseState.remaining) + 's · HOSTILES IN ZONE ' + hostilesNearby + (inZone ? '' : ' · RETURN TO RELAY');
+      }
+    }
     zombieSectorHazardCooldown = Math.max(0, zombieSectorHazardCooldown - dt);
     if (annexEncounter && playerAlive) {
       const hazard = annexEncounter.hazard;
@@ -1252,6 +1300,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       challengeXP: zombieChallengeXP,
       secretsFound: runProgress?.secretsFound || 0,
       secretPointsEarned: runProgress?.secretPointsEarned || 0,
+      sectorObjectivesCompleted: runProgress?.sectorObjectivesCompleted || 0,
+      sectorDefenseWins: runProgress?.sectorDefenseWins || 0,
+      sectorsControlled: runProgress?.sectorsControlled || 0,
+      sectorControlPoints: runProgress?.sectorControlPoints || 0,
       secretIds: runProgress?.collectedSecrets || [],
       sectorsUnlocked: ZOMBIE_MAP_SECTORS.filter(sector => runProgress?.unlockedDoors?.includes(sector.routeId)).length,
       challenges: snapshotZombieRunChallenges(zombieRunChallenges),
@@ -1266,7 +1318,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · SECRETS ' + (runProgress?.secretsFound || 0) + ' · SECRET POINTS ' + (runProgress?.secretPointsEarned || 0) + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
+    $('ffa-result-summary').textContent = 'ZOMBIES · ' + zombieMatchModifier.name + ' · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · CHALLENGES ' + zombieChallengesCompleted + '/' + zombieRunChallenges.length + ' · CHALLENGE XP ' + zombieChallengeXP + ' · SECRETS ' + (runProgress?.secretsFound || 0) + ' · SECTOR OBJECTIVES ' + (runProgress?.sectorObjectivesCompleted || 0) + ' · DEFENSE WINS ' + (runProgress?.sectorDefenseWins || 0) + ' · SECTORS CONTROLLED ' + (runProgress?.sectorsControlled || 0) + ' · CONTROL POINTS ' + (runProgress?.sectorControlPoints || 0) + ' · SECRET POINTS ' + (runProgress?.secretPointsEarned || 0) + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + (zombieRecord.newMilestones.length ? ' · MILESTONES ' + zombieRecord.newMilestones.map(item => item.name + ' +' + item.xp + ' XP').join(', ') : '') + progressionText;
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
