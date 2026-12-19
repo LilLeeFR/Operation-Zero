@@ -393,3 +393,5 @@ Stage 19 — UI polish.
 - Added hide/show lifecycle and geometry/material cleanup. Added focused tests and updated the GAME CODE manifest.
 
 - Replaced the initial Three.js-importing weapon-viewmodel unit tests with dependency-free source tests after CI confirmed the repository's Node test environment does not install runtime Three.js. Updated the in-game verification count and manifest count; final CI run 50430873623 passed 62/62 tests.
+
+- Source review identified that a camera child is not rendered when the camera is outside the scene graph. Added `scene.add(camera)` and a regression assertion. Follow-up CI run 50431030607 passed 62/62 tests.

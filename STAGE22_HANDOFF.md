@@ -101,3 +101,5 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - The weapon-viewmodel tests are dependency-free source checks because the CI environment does not install Three.js. They cover class profiles, event-driven animation, visibility and disposal. The actual WebGL render still needs a browser.
 - GAME CODE manifest: 68 unique repository files.
 - Physical controller, GPU/browser, accessibility and real-device QA remain unverified; Stage 23 release sign-off has not started.
+
+- Camera-render integration fix: added the gameplay camera to the scene so the camera-attached weapon model is rendered, with a source regression assertion. GitHub Actions run 50431030607 passed **62/62 tests** and Node.js 20 syntax validation on bcb303e60a4b633474aeb785e22c920e4b49e419.

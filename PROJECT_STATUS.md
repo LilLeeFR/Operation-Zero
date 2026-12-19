@@ -385,3 +385,9 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added procedural camera-attached first-person weapon models with seven class silhouettes and firing recoil, aim, reload, switch and movement sway animation. Four source-level tests cover model construction profiles, animation wiring and cleanup; a source integration check verifies match lifecycle and WeaponSystem connections.
 - GAME CODE manifest contains 68 unique existing files. The first weapon-model test draft attempted to import Three.js directly, but the CI test environment intentionally does not install runtime packages. It was replaced with dependency-free source tests; the final run passed.
 - Live WebGL appearance/performance, physical controller, accessibility and real-device checks remain outstanding. Browser Rendering is still under Cloudflare's rate limit; no retry was attempted.
+
+
+## Latest Stage 22 camera-render integration check
+- GitHub Actions run [50431030607](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431030607) passed on commit `bcb303e60a4b633474aeb785e22c920e4b49e419`: Node.js 20 syntax validation and **62/62 automated tests**.
+- Source review caught that the gameplay camera was not a child of the active scene. Added it to the scene so the camera-attached weapon model is traversed and rendered with the player camera; added a regression assertion for this wiring.
+- The 68-entry manifest remains unique and complete. Real WebGL visual quality, physical hardware and accessibility checks remain outstanding.

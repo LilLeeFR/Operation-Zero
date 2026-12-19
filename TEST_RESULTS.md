@@ -313,3 +313,10 @@
 - Automated tests: **62 passed, 0 failed**.
 - Added dependency-free source tests for camera attachment, seven silhouette categories, weapon ID rebuilds, recoil/aim/reload/switch/movement animation and resource cleanup. Integration test covers WeaponSystem event/snapshot and match lifecycle wiring.
 - Actual rendered appearance, GPU performance and physical-device behavior remain unverified.
+
+## Camera-attached weapon render integration — run 50431030607
+- Commit: `bcb303e60a4b633474aeb785e22c920e4b49e419`
+- Node.js 20 syntax validation: passed.
+- Automated tests: **62 passed, 0 failed**.
+- Regression coverage confirms the gameplay camera is added to the active scene and the procedural weapon view model is attached to that camera and updated from WeaponSystem state.
+- Actual WebGL rendering and GPU performance still require a supported browser/device.
