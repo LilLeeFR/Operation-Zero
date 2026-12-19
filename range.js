@@ -311,6 +311,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       visual.statusMaterial.emissiveIntensity = result.active ? 1.1 : 0.55;
       visual.light.color.setHex(result.active ? 0x66d69b : 0xd18b42);
       visual.light.intensity = result.active ? 1.45 : 0.25;
+      environmentLamp.color.setHex(result.active ? 0xffd19a : 0x657276);
+      environmentLamp.emissive.setHex(result.active ? 0xff8736 : 0x162326);
+      environmentLamp.emissiveIntensity = result.active ? 2.1 : 0.18;
     }
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
     combatFeed.announce(result.title, result.effect + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY'), result.active ? 'success' : 'neutral', 4);
@@ -506,6 +509,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     world.colliders.length = 0;
     activeFloorMaterial?.dispose();
     activeMap = getMapDefinition(mapId);
+    environmentLamp.color.setHex(0xffbd78); environmentLamp.emissive.setHex(0xff8736); environmentLamp.emissiveIntensity = 0.18;
     mapDiscoverySystem = includeMapIntel ? new MapDiscoverySystem(activeMap.id, loadSave().profile.mapIntelFound) : null;
     mapControlSystem = includeMapIntel ? new MapControlSystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
