@@ -53,7 +53,7 @@ test('AI agents expose objective role application and restore their base patrol 
   const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
   assert.match(source, /this\.basePatrolPoints = this\.patrolPoints\.map\(point => point\.clone\(\)\)/);
   assert.match(source, /setObjective\(objectiveId, position, role = 'objective-support'\)/);
-  assert.match(source, /this\.patrolPoints = \[new THREE\.Vector3\(position\.x, position\.y \?\? 0\.08, position\.z\)\]/);
+  assert.match(source, /this\.patrolPoints = \[new THREE\.Vector3\(targetX, position\.y \?\? 0\.08, targetZ\)\]/);
   assert.match(source, /clearObjective\(\)/);
   assert.match(source, /this\.patrolPoints = this\.basePatrolPoints\.map\(point => point\.clone\(\)\)/);
   assert.match(source, /objectiveRole: this\.objectiveRole/);
