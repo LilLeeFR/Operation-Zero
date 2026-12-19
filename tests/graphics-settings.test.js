@@ -21,7 +21,7 @@ function makeStorage(seed = {}) {
 
 test('graphics settings reject unknown quality values and return independent defaults', () => {
   assert.deepEqual(normalizeGraphicsSettings({ quality: 'ultra' }), { quality: 'high', hudScale: 1 });
-  assert.deepEqual(normalizeGraphicsSettings(null), { quality: 'high' });
+  assert.deepEqual(normalizeGraphicsSettings(null), { quality: 'high', hudScale: 1 });
   assert.ok(Object.isFrozen(DEFAULT_GRAPHICS_SETTINGS));
   const first = getGraphicsSettings();
   first.quality = 'low';
@@ -31,10 +31,10 @@ test('graphics settings reject unknown quality values and return independent def
 test('graphics settings recover safely from malformed or inaccessible storage', () => {
   assert.deepEqual(loadGraphicsSettings(makeStorage({
     'operation-zero-graphics-settings': '{bad-json',
-  })), { quality: 'high' });
+  })), { quality: 'high', hudScale: 1 });
   assert.deepEqual(loadGraphicsSettings({
     getItem() { throw new Error('storage blocked'); },
-  }), { quality: 'high' });
+  }), { quality: 'high', hudScale: 1 });
 });
 
 test('graphics setting changes notify subscribers with isolated snapshots', () => {
@@ -44,10 +44,10 @@ test('graphics setting changes notify subscribers with isolated snapshots', () =
   try {
     const changed = setGraphicsSetting('quality', 'balanced', storage);
     assert.deepEqual(changed, { quality: 'balanced', hudScale: 1 });
-    assert.deepEqual(received, [{ quality: 'balanced' }]);
+    assert.deepEqual(received, [{ quality: 'balanced', hudScale: 1 }]);
     received[0].quality = 'low';
     assert.equal(getGraphicsSettings().quality, 'balanced');
-    assert.deepEqual(JSON.parse(storage.getItem('operation-zero-graphics-settings')), { quality: 'balanced' });
+    assert.deepEqual(JSON.parse(storage.getItem('operation-zero-graphics-settings')), { quality: 'balanced', hudScale: 1 });
   } finally {
     unsubscribe();
   }
@@ -88,6 +88,7 @@ test('renderer quality respects device pixel ratio and handles absent renderer',
 
 test('HUD scale is clamped, persisted and applied without changing renderer quality', () => {
   const storage = makeStorage();
+  setGraphicsSetting('quality', 'high', storage);
   const root = { style: { values: {}, setProperty(name, value) { this.values[name] = value; } } };
   const changed = setGraphicsSetting('hudScale', 1.15, storage);
   assert.equal(changed.hudScale, 1.15);
