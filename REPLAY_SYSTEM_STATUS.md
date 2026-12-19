@@ -1,5 +1,13 @@
 # Replay System Status
 
+## Stage 69 storage and accessibility hardening
+
+- Replay storage usage is reported as an estimate in KiB, calculated from UTF-8 serialized bytes. The same byte convention is used for replay normalization, storage-budget preview and match storage.
+- Retention and storage budget controls retain their consequence descriptions. Pinned records remain protected; pin/unpin no longer triggers silent deletion of other recordings and instead directs the player to preview cleanup.
+- Manual cleanup displays the exact count and approximate space to be freed, then requires confirmation before deleting unpinned recordings. Cancel returns focus to the cleanup control; completion moves focus to the result status.
+- Single replay deletion and clear-all continue to require confirmation, with pinned and unpinned consequences stated.
+- Stage 69 verification: GitHub Actions run [50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267), 365/365 automated tests passed. Browser storage quota behavior and assistive-technology interaction remain external QA.
+
 ## Current implementation
 
 Stage 49 adds replay capture and persistence to supported match modes and Zombies.
