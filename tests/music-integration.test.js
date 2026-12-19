@@ -125,3 +125,29 @@ test('adaptive mix updates only the music fade bus and preserves master, effects
   assert.match(range, /waveState\?\.active \|\| 0\) \+ \(waveState\?\.pending \|\| 0/);
   assert.match(range, /boss: Boolean\(zombieSectorBossSpawned\)/);
 });
+
+
+test('music playback reports unsupported media-element environments without throwing', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Audio');
+  try {
+    Object.defineProperty(globalThis, 'Audio', { configurable: true, value: undefined });
+    const audio = new AudioSystem();
+    audio.context = { currentTime: 0 };
+    audio.musicGain = {};
+    audio.unlocked = true;
+    assert.equal(audio.startMusicTrack('menu'), false);
+    assert.equal(audio.getMusicStatus().status, 'unavailable');
+    audio.dispose();
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'Audio', descriptor);
+    else delete globalThis.Audio;
+  }
+});
+
+test('weather snapshots expose the exact weather and precipitation fields used by adaptive audio', () => {
+  const weather = read('weather-system.js');
+  assert.match(weather, /return \{ mapId: this\.mapId,[^}]*type,[^}]*precipitation/s);
+  const range = read('range.js');
+  assert.match(range, /weather: weather\.type/);
+  assert.match(range, /precipitation: weather\.precipitation/);
+});
