@@ -450,3 +450,12 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Main verification run [50431927936](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431927936) succeeded at 63/63 tests.
 - Cloudflare reports Worker version 218 at 100% traffic. It does not expose the matching source SHA. Repository has no Wrangler/Vite deployment config or build script; deployment was intentionally not attempted because entrypoint, assets and bindings cannot safely be reconstructed from the source-only release package.
 - No public release was published. External QA and source-to-production verification gates remain open.
+
+
+## Stage 65 — accessible challenges, achievements and unlock tracking
+- Player rank progress exposes human-readable XP progress and hides decorative fill from assistive technology.
+- Upcoming progression rewards are a labelled list with explicit locked level prerequisites and a meaningful all-earned empty state.
+- Player achievements distinguish locked from automatically awarded unlocks and expose level-based progress values.
+- Zombies run challenges expose descriptions, completion state and bounded progress values without live-announcing every increment; the existing event feed announces challenge completion.
+- Zombies career milestones expose individual lifetime requirements and bottleneck progress; Annex campaign chapters expose previous-chapter prerequisites, auto-award state and per-requirement progress.
+- GitHub Actions run [50520434568](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50520434568) passed Node.js 20 syntax validation and 311/311 automated tests.
