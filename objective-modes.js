@@ -181,7 +181,7 @@ export class ObjectiveModeSystem {
   _updateSinglePoint(dt, playerPosition, agents) {
     const zone = this.activeZone;
     if (!zone) return;
-    const center = new THREE.Vector3(zone.x, 0.08, zone.z);
+    const center = new ObjectiveVector(zone.x, 0.08, zone.z);
     const participants = [
       ...(isFiniteObjectiveVector(playerPosition) ? [{ team: 'blue', position: playerPosition }] : []),
       ...agents.map(agent => ({ team: agent.team, position: agent.position })),
