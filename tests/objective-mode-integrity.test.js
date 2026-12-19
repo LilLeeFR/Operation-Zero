@@ -62,3 +62,18 @@ test('objective frame delta normalization rejects non-finite and hostile values'
   assert.equal(normalizeObjectiveDeltaSeconds(Infinity), 0);
   assert.equal(normalizeObjectiveDeltaSeconds(Symbol('bad')), 0);
 });
+
+test('objective match clock expires even while the player position is invalid', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill', duration: 0.05 });
+  const snapshot = mode.update(0.1, { playerPosition: { x: NaN, y: 0, z: 0 } });
+  assert.equal(snapshot.remaining, 0);
+  assert.equal(snapshot.finished, true);
+  assert.equal(snapshot.winner, 'draw');
+});
+
+test('objective snapshots report a winner only after completion', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed' });
+  assert.equal(mode.snapshot().winner, null);
+  mode.addScore('red', 30);
+  assert.equal(mode.snapshot().winner, 'red');
+});

@@ -180,13 +180,18 @@ export class ObjectiveModeSystem {
 
   update(deltaSeconds, { playerPosition, agents = [] } = {}) {
     if (this.finished) return this.snapshot();
-    if (!isFiniteObjectiveVector(playerPosition)) return this.snapshot();
-    agents = normalizeObjectiveAgents(agents);
     const dt = normalizeObjectiveDeltaSeconds(deltaSeconds, 0.1);
     this.remaining = Math.max(0, this.remaining - dt);
-    if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
-    else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
-    else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
+    if (this.remaining <= 0) {
+      this.finished = true;
+      return this.snapshot();
+    }
+    if (isFiniteObjectiveVector(playerPosition)) {
+      agents = normalizeObjectiveAgents(agents);
+      if (this.mode === 'domination') this._updateDomination(dt, playerPosition, agents);
+      else if (this.mode === 'hardpoint' || this.mode === 'king-of-hill') this._updateSinglePoint(dt, playerPosition, agents);
+      else if (this.mode === 'kill-confirmed') this._collectTags(playerPosition, agents);
+    }
     this.finished = this.scores.blue >= this.definition.scoreLimit ||
       this.scores.red >= this.definition.scoreLimit || this.remaining <= 0;
     return this.snapshot();
@@ -205,6 +210,7 @@ export class ObjectiveModeSystem {
       zoneProgress: Object.fromEntries(this.zoneProgress),
       tags: this.tags.map(tag => ({ id: tag.id, team: tag.team, position: tag.position.clone() })),
       finished: this.finished,
+      winner: this.finished ? (this.scores.blue > this.scores.red ? 'blue' : this.scores.red > this.scores.blue ? 'red' : 'draw') : null,
     };
   }
 }
