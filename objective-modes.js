@@ -249,14 +249,16 @@ export class ObjectiveModeSystem {
       playerPosition = null;
       rawAgents = [];
     }
-    const playerIsValid = isFiniteObjectiveVector(playerPosition);
-    if (playerIsValid) {
-      try {
-        playerPosition = new ObjectiveVector(Number(playerPosition.x), Number(playerPosition.y), Number(playerPosition.z));
-      } catch {
+    try {
+      if (playerPosition && typeof playerPosition === 'object') {
+        const x = Number(playerPosition.x);
+        const y = Number(playerPosition.y);
+        const z = Number(playerPosition.z);
+        playerPosition = [x, y, z].every(Number.isFinite) ? new ObjectiveVector(x, y, z) : null;
+      } else {
         playerPosition = null;
       }
-    } else {
+    } catch {
       playerPosition = null;
     }
     const agents = normalizeObjectiveAgents(rawAgents);
