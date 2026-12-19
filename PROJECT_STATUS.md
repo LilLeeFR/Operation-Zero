@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 20 — Saving and settings
-LAST_COMPLETED_STAGE: 19 — HUD and interface (mode-aware combat feed, contextual mode identity, priority announcements, targeted live region, responsive styling and corrected game information; source/isolated UI tests passed; browser visual QA deferred to Stage 22)
+CURRENT_STAGE: 21 — Performance
+LAST_COMPLETED_STAGE: 20 — Saving and settings (validated save backups and recovery, preserved unsupported raw save data, recovery export, persistent graphics quality and controller invert-Y; isolated storage/renderer/controller tests passed; browser QA deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -146,6 +146,15 @@ LAST_COMPLETED_STAGE: 19 — HUD and interface (mode-aware combat feed, contextu
 - Status and position readouts use a restrained dark backing and stronger contrast for legibility over detailed scenes.
 - Character-owned materials are tracked and disposed with removed enemy models to prevent per-respawn material accumulation.
 - Added `VISUAL_UPGRADES.md`; added `visual-system.js` and the visual-upgrade document to the checkpoint manifest.
+
+## Stage 20 — Saving and settings
+- Hardened `saves.js` with a last-known-good backup, preservation of the first malformed or unsupported source, automatic restoration of a supported backup, and a recovery-data export from Settings.
+- Preserved schema v3 and the existing v1/v2 migration path; malformed nested profile collections are normalized without dropping valid profile statistics, progression, unlocks or loadouts.
+- Storage write failures now return `false` instead of claiming a save succeeded. Backup creation is best-effort so a full backup slot does not block a primary write.
+- Added `settings-system.js` with persistent Low/Balanced/High renderer presets. Quality applies immediately through the shared Three.js renderer using device-capped pixel ratio and shadow-map enablement.
+- Extended controller preferences with optional inverted vertical look; it persists with existing sensitivity, dead-zone, vibration and button remapping settings.
+- Existing independent audio mixer preferences remain unchanged. Added `SETTINGS_AND_SAVES.md` documenting storage keys, recovery, settings and verification boundaries.
+- Isolated save, renderer and controller tests passed. Browser storage/quota/private-mode, actual GPU and physical-controller QA remain deferred to Stage 22.
 
 ## Stage 19 — HUD and interface
 - Added `ui-system.js` with a bounded, accessible combat event feed and priority announcement layer. All event content is inserted as text, not HTML, to prevent markup injection from runtime labels.
