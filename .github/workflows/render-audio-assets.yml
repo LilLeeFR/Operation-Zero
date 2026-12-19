@@ -1,0 +1,59 @@
+name: Render Original Operation Zero Soundtrack
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/render_audio_assets.py'
+      - '.github/workflows/render-audio-assets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: operation-zero-audio-render
+  cancel-in-progress: false
+
+jobs:
+  render-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install licensed audio renderer and tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fluidsynth fluid-soundfont-gm ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install mido
+
+      - name: Render original menu, combat and Zombies music
+        run: |
+          test -f /usr/share/sounds/sf2/FluidR3_GM.sf2
+          python scripts/render_audio_assets.py --soundfont /usr/share/sounds/sf2/FluidR3_GM.sf2
+          test -s assets/audio/music/menu-theme.mp3
+          test -s assets/audio/music/combat-theme.mp3
+          test -s assets/audio/music/zombies-theme.mp3
+
+      - name: Commit generated MIDI sources and audio assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/audio/source assets/audio/music
+          if git diff --cached --quiet; then
+            echo "No soundtrack asset changes to commit."
+          else
+            git commit -m "Add original licensed Operation Zero soundtrack assets"
+            git push origin HEAD:main
+          fi
