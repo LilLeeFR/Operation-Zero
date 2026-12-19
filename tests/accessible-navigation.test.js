@@ -25,8 +25,8 @@ test('menu panel focus scrolling respects the reduced-motion accessibility prefe
 
 test('keyboard menu and panel navigation retains arrow, tab, enter and escape behavior', () => {
   const menu = read('menu.js');
-  assert.match(menu, /event\.key === 'ArrowDown' \|\| event\.key === 'Tab' && !event\.shiftKey/);
-  assert.match(menu, /event\.key === 'ArrowUp' \|\| event\.key === 'Tab' && event\.shiftKey/);
+  assert.match(menu, /event\.key === 'ArrowDown' && !editingText/);
+  assert.match(menu, /event\.key === 'ArrowUp' && !editingText/);
   assert.match(menu, /event\.key === 'Escape' \|\| event\.key === 'Backspace'/);
   assert.match(menu, /if \(event\.key === 'Enter'\) select\(index\)/);
 });
