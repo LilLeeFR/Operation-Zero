@@ -1,3 +1,9 @@
+## Stage 22 — Published Worker browser smoke check
+- Cloudflare Browser Rendering fetched the published Worker URL with HTTP 200 and page title `Operation Zero`.
+- The rendered DOM included the dynamically generated main-menu buttons, including GAME CODE, indicating the module-driven menu rendered in the browser session.
+- The accessibility-tree endpoint returned only the root `RootWebArea` node, so this is not a full accessibility audit. A screenshot response was generated, but could not be visually inspected in this session.
+- Cloudflare account API showed the `operation-zero` Worker with workers.dev enabled and a 100% deployment record for version 174. This is deployment metadata, not proof of full gameplay correctness.
+
 ## Stage 22 — Source browser and ZIP export verification passed
 - Added `project-export.js` with guarded sequential source loading and a dependency-free UTF-8 ZIP writer using stored entries and CRC-32 checksums.
 - GAME CODE now provides a manifest-backed source-file picker and preview, selected-file copy/download, complete project ZIP download, and the existing full text export. Keyboard Tab and controller navigation include the file preview and selector.
