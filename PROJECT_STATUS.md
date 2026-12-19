@@ -1,7 +1,7 @@
 # Operation Zero — Project Status
 
-CURRENT_STAGE: 19 — UI polish
-LAST_COMPLETED_STAGE: 18 — Audio (procedural Web Audio engine, 31 sound presets, eight weapon profiles, movement/AI/Zombie/Warden cues, scene ambience and persistent mixer controls; mocked audio tests passed; browser audio QA deferred to Stage 22)
+CURRENT_STAGE: 20 — Saving and settings
+LAST_COMPLETED_STAGE: 19 — HUD and interface (mode-aware combat feed, contextual mode identity, priority announcements, targeted live region, responsive styling and corrected game information; source/isolated UI tests passed; browser visual QA deferred to Stage 22)
 
 ## Implemented foundation
 - Loading screen, main menu, menu panels, profile and code-export entry
@@ -146,6 +146,14 @@ LAST_COMPLETED_STAGE: 18 — Audio (procedural Web Audio engine, 31 sound preset
 - Status and position readouts use a restrained dark backing and stronger contrast for legibility over detailed scenes.
 - Character-owned materials are tracked and disposed with removed enemy models to prevent per-respawn material accumulation.
 - Added `VISUAL_UPGRADES.md`; added `visual-system.js` and the visual-upgrade document to the checkpoint manifest.
+
+## Stage 19 — HUD and interface
+- Added `ui-system.js` with a bounded, accessible combat event feed and priority announcement layer. All event content is inserted as text, not HTML, to prevent markup injection from runtime labels.
+- Added a mode-aware title in the gameplay HUD for Training, FFA, TDM, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game and Zombies.
+- Integrated player/AI elimination feed entries, special Zombie alerts, Warden breach/defeat announcements and wave start/clear announcements.
+- Added responsive HUD feed and announcement styling, reduced-motion support, focus-visible improvements and a targeted live region so rapidly changing telemetry does not flood screen readers.
+- Updated menu version/stage labels and corrected outdated game information about the AI and current stage.
+- Browser rendering, screen-reader output, physical controller and live-host checks remain deferred to Stage 22.
 
 ## Stage 18 — Audio
 - Added `audio-system.js`, a shared procedural Web Audio engine with lazy creation after a user gesture, Safari `webkitAudioContext` fallback and safe no-audio behavior when Web Audio is unavailable or suspended.
