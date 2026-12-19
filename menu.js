@@ -298,12 +298,63 @@ function bindGunsmith() {
 
 const mapOptionsHtml = MAP_SELECT_OPTIONS.map(map => `<option value="${map.id}">${map.name} · ${map.theme || map.type}</option>`).join('');
 const playHtml = () => `<p class="note">SELECT DEPLOYMENT</p><label class="map-picker-label" for="map-select">COMBAT MAP</label><select class="map-picker" id="map-select">${mapOptionsHtml}</select><p>Every combat mode is a solo match against computer-controlled opponents. Objective modes are BLUE team (you plus two AI teammates) against three RED AI opponents. Zombies is a separate endless survival arena with escalating waves.</p><button class="btn" id="enter-training" data-deploy-mode="training" type="button">TRAINING COMPOUND</button><button class="btn" id="enter-ffa" data-deploy-mode="ffa" type="button">FREE-FOR-ALL · 4 RIVALS</button><button class="btn" id="enter-tdm" data-deploy-mode="tdm" type="button">TEAM DEATHMATCH · 3v3</button><button class="btn" data-deploy-mode="domination" type="button">DOMINATION · 3 ZONES</button><button class="btn" data-deploy-mode="hardpoint" type="button">HARDPOINT · ROTATING ZONE</button><button class="btn" data-deploy-mode="kill-confirmed" type="button">KILL CONFIRMED · DOG TAGS</button><button class="btn" data-deploy-mode="king-of-hill" type="button">KING OF THE HILL · CENTRAL HOLD</button><button class="btn" data-deploy-mode="search-destroy" type="button">SEARCH AND DESTROY · 4 ROUND WINS</button><button class="btn" data-deploy-mode="gun-game" type="button">GUN GAME · 8 WEAPON TIERS</button><button class="btn" data-deploy-mode="zombies" type="button">ZOMBIES · ENDLESS SURVIVAL</button><p class="range-note">Capture and hold objectives to score. Search and Destroy has alternating attack/defend rounds, planting and defusing. Gun Game advances your weapon after each elimination. Zombies sends escalating enemy waves into the Quarantine Yard; survive as long as possible. WASD / LEFT STICK move · Mouse / RIGHT STICK look · RT / LEFT CLICK fire · LT / RIGHT CLICK aim · X reload / interact · R reload · E interact · Y / Q switch · LB / G tactical · RB / F lethal · MENU / ESC pause.</p>`;
+
+function zombiesCareerHtml() {
+  const save = loadSave();
+  const profile = save.profile || {};
+  const history = (Array.isArray(save.zombieMatchHistory) ? save.zombieMatchHistory : [])
+    .map((record, index) => ({ record, index, timestamp: Date.parse(record?.playedAt) || 0 }))
+    .sort((a, b) => b.timestamp - a.timestamp || b.index - a.index);
+  const number = value => Math.max(0, Math.floor(Number(value) || 0));
+  const duration = value => {
+    const seconds = number(value);
+    return Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  };
+  const dateLabel = timestamp => {
+    if (!timestamp) return 'DATE UNAVAILABLE';
+    try { return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp); }
+    catch { return new Date(timestamp).toISOString(); }
+  };
+  const bests = [
+    ['HIGHEST WAVE', number(profile.highestWave)],
+    ['MOST KILLS', number(profile.zombieBestKills)],
+    ['LONGEST SURVIVAL', duration(profile.zombieBestSurvivalSeconds)],
+    ['MOST POINTS EARNED', number(profile.zombieBestPoints).toLocaleString()],
+  ];
+  const runRows = history.map(({ record, timestamp }, index) => {
+    const wave = Math.max(1, number(record.wave));
+    const kills = number(record.kills);
+    const survival = duration(record.survivalSeconds);
+    return `<article class="zombie-career-run">
+      <div class="zombie-career-run-heading"><div><span>RUN ${history.length - index} · ${dateLabel(timestamp)}</span><strong>WAVE ${wave}</strong></div><div class="zombie-career-run-kills"><span>HOSTILES</span><strong>${kills}</strong></div></div>
+      <p class="zombie-career-run-summary">SURVIVED ${survival} · ${number(record.pointsEarned).toLocaleString()} POINTS EARNED</p>
+      <details><summary>VIEW FULL RUN DETAILS</summary>
+        <dl class="zombie-career-details">
+          <div><dt>Points spent</dt><dd>${number(record.pointsSpent).toLocaleString()}</dd></div>
+          <div><dt>Weapons purchased</dt><dd>${number(record.weaponsPurchased)}</dd></div>
+          <div><dt>Routes unlocked</dt><dd>${number(record.routesUnlocked)}</dd></div>
+          <div><dt>Barricades repaired</dt><dd>${number(record.barricadesRepaired)}</dd></div>
+          <div><dt>Special kills</dt><dd>${number(record.specialKills)}</dd></div>
+          <div><dt>Warden bosses defeated</dt><dd>${number(record.bossesDefeated)}</dd></div>
+        </dl>
+      </details>
+    </article>`;
+  }).join('');
+  return `<section class="zombie-career">
+    <header class="zombie-career-header"><span>QUARANTINE PROTOCOL</span><h3>ZOMBIES CAREER RECORD</h3><p>Review your personal bests and the latest completed survival runs saved on this device.</p></header>
+    <div class="zombie-career-bests">${bests.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>
+    <div class="zombie-career-history-heading"><h3>RECENT RUNS</h3><span>${history.length} / 20 SAVED</span></div>
+    ${runRows || '<p class="zombie-career-empty">NO COMPLETED ZOMBIES RUNS YET. DEPLOY INTO QUARANTINE YARD TO START YOUR CAREER RECORD.</p>'}
+  </section>`;
+}
+
 const ITEMS = [
   ['PLAY', playHtml],
   ['WEAPONS', weaponsHtml],
   ['OPERATORS', operatorHtml],
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
+  ['ZOMBIES CAREER', zombiesCareerHtml],
   ['GAME INFORMATION', () => INFO],
   ['GAME CODE', projectCodeHtml],
 ];
