@@ -50,6 +50,7 @@ export function normalizeMatchHistory(value, replayHistory = []) {
     const record = normalizeMatchHistoryRecord(item);
     if (record) {
       if (record.replayId && !replayIds.has(record.replayId)) record.replayId = null;
+      if (unique.has(record.id)) unique.delete(record.id);
       unique.set(record.id, record);
     }
   }
