@@ -577,10 +577,26 @@ function applyMatchHistoryFilter() {
   if (status) status.textContent = !cards.length ? '' : visible ? 'Showing ' + visible + ' of ' + cards.length + ' completed matches.' : 'No completed matches match these filters.';
 }
 
+function applyCareerAnalyticsFilter() {
+  const mode = $('career-mode-filter')?.value || 'all';
+  const rows = [...document.querySelectorAll('[data-career-mode-row]')];
+  const columns = [...document.querySelectorAll('[data-career-mode-column]')];
+  let visibleRows = 0;
+  for (const row of rows) {
+    row.hidden = mode !== 'all' && row.dataset.careerModeRow !== mode;
+    if (!row.hidden) visibleRows++;
+  }
+  for (const column of columns) column.hidden = mode !== 'all' && column.dataset.careerModeColumn !== mode;
+  const status = $('career-analytics-filter-status');
+  if (status) status.textContent = mode === 'all' ? 'Showing all recorded modes and recent matches.' : 'Showing ' + mode.replaceAll('-', ' ').toUpperCase() + ' career statistics and recent matches.';
+  const empty = $('career-analytics-filter-empty');
+  if (empty) empty.hidden = visibleRows > 0;
+}
+
 function matchHistoryHtml() {
   const save = loadSave();
   const history = normalizeMatchHistory(save.matchHistory, save.replayHistory);
-  const analytics = buildCareerAnalytics(history, save.replayHistory);
+  const analytics = buildCareerAnalytics(history, save.replayHistory, save.profile);
   const replayMap = new Map((Array.isArray(save.replayHistory) ? save.replayHistory : []).map(record => [record.id, record]));
   const outcomeLabels = { win: 'VICTORY', loss: 'DEFEAT', draw: 'DRAW', 'containment-lost': 'CONTAINMENT LOST' };
   const cards = [...history].reverse().map(record => {
@@ -607,9 +623,31 @@ function matchHistoryHtml() {
   const filters = history.length ? '<div class="match-history-filters"><label for="match-history-search">SEARCH MATCH HISTORY<input id="match-history-search" type="search" data-match-history-search autocomplete="off" placeholder="Search mode, map, outcome or score"></label><label for="match-history-mode-filter">FILTER BY MODE<select id="match-history-mode-filter" data-match-history-mode-filter><option value="all">ALL MODES</option>' + modeOptions + '</select></label></div>' : '';
   const percent = value => value == null ? 'N/A' : Math.round(value * 100) + '%';
   const decimal = value => value == null ? 'N/A' : value.toFixed(2);
-  const analyticsRows = analytics.modes.map(item => '<tr><th scope="row">' + escapeReplayText(item.mode.replaceAll('-', ' ').toUpperCase()) + '</th><td>' + item.matches + '</td><td>' + item.wins + '</td><td>' + item.losses + '</td><td>' + item.draws + '</td><td>' + item.kills + '</td><td>' + item.deaths + '</td><td>' + item.xp.toLocaleString() + '</td></tr>').join('');
-  const trendRows = analytics.trends.map(item => '<li><time datetime="' + escapeReplayText(item.endedAt) + '">' + escapeReplayText(new Date(item.endedAt).toLocaleDateString()) + '</time><span>' + escapeReplayText(item.mode.toUpperCase()) + '</span><b>' + item.kills + ' K / ' + item.deaths + ' D</b><span>' + item.xpEarned + ' XP</span></li>').join('');
-  const analyticsSection = '<section class="career-analytics" aria-labelledby="career-analytics-title"><h3 id="career-analytics-title">CAREER ANALYTICS</h3><p class="range-note">Calculated only from the completed matches retained in this 20-record history. Incomplete exits are excluded.</p><div class="career-analytics-summary" role="list" aria-label="Career totals"><div role="listitem"><span>WIN RATE</span><strong>' + percent(analytics.ratios.winRate) + '</strong></div><div role="listitem"><span>K / D RATIO</span><strong>' + decimal(analytics.ratios.killDeath) + '</strong></div><div role="listitem"><span>AVERAGE XP / MATCH</span><strong>' + (analytics.ratios.xpPerMatch == null ? 'N/A' : Math.round(analytics.ratios.xpPerMatch).toLocaleString()) + '</strong></div><div role="listitem"><span>RETAINED REPLAYS</span><strong>' + analytics.replayLinkedCount + '</strong></div></div><p class="range-note">' + analytics.totals.matches + ' MATCHES · ' + analytics.totals.wins + ' WINS · ' + analytics.totals.losses + ' LOSSES · ' + analytics.totals.draws + ' DRAWS · ' + analytics.totals.kills + ' ELIMINATIONS · ' + analytics.totals.deaths + ' DEATHS · ' + analytics.totals.xp.toLocaleString() + ' XP</p>' + (analyticsRows ? '<div class="career-analytics-table-wrap"><table class="career-analytics-table"><caption>Completed match totals by mode</caption><thead><tr><th scope="col">MODE</th><th scope="col">MATCHES</th><th scope="col">W</th><th scope="col">L</th><th scope="col">D</th><th scope="col">K</th><th scope="col">DEATHS</th><th scope="col">XP</th></tr></thead><tbody>' + analyticsRows + '</tbody></table></div>' : '<p class="match-history-empty">NO ANALYTICS AVAILABLE UNTIL A MATCH IS COMPLETED.</p>') + '<section aria-label="Recent match performance"><h4>RECENT FORM · LAST FIVE COMPLETED MATCHES</h4>' + (trendRows ? '<ol class="career-trend-list">' + trendRows + '</ol>' : '<p>No recent performance trend is available.</p>') + '</section><section aria-label="Zombies career bests"><h4>ZOMBIES · RETAINED HISTORY</h4><p>' + analytics.zombies.runs + ' RUNS · BEST WAVE ' + analytics.zombies.bestWave + ' · BEST SURVIVAL ' + analytics.zombies.bestSurvivalSeconds + ' SECONDS · ' + analytics.zombies.totalKills + ' ELIMINATIONS</p></section></section>';
+  const lifetime = analytics.lifetime;
+  const modeOptionsAnalytics = analytics.modes.map(item => '<option value="' + escapeReplayText(item.mode) + '">' + escapeReplayText(item.mode.replaceAll('-', ' ').toUpperCase()) + '</option>').join('');
+  const analyticsRows = analytics.modes.map(item => '<tr data-career-mode-row="' + escapeReplayText(item.mode) + '"><th scope="row">' + escapeReplayText(item.mode.replaceAll('-', ' ').toUpperCase()) + '</th><td>' + item.matches + '</td><td>' + item.wins + '</td><td>' + item.losses + '</td><td>' + item.draws + '</td><td>' + item.kills + '</td><td>' + item.deaths + '</td><td>' + item.xp.toLocaleString() + '</td><td>' + percent(item.winRate) + '</td><td>' + decimal(item.killDeath) + '</td><td>' + (item.xpPerMatch == null ? 'N/A' : Math.round(item.xpPerMatch).toLocaleString()) + '</td></tr>').join('');
+  const trendRows = analytics.trends.map(item => '<tr data-career-mode-row="' + escapeReplayText(item.mode) + '"><td><time datetime="' + escapeReplayText(item.endedAt) + '">' + escapeReplayText(new Date(item.endedAt).toLocaleDateString()) + '</time></td><th scope="row">' + escapeReplayText(item.mode.replaceAll('-', ' ').toUpperCase()) + '</th><td>' + (item.outcome === 'win' ? 'WIN' : item.outcome === 'draw' ? 'DRAW' : item.outcome === 'containment-lost' ? 'CONTAINMENT LOST' : 'LOSS') + '</td><td>' + item.kills + '</td><td>' + item.deaths + '</td><td>' + item.xpEarned + '</td></tr>').join('');
+  const maxKills = Math.max(1, ...analytics.trends.map(item => item.kills));
+  const maxXP = Math.max(1, ...analytics.trends.map(item => item.xpEarned));
+  const killBars = analytics.trends.map((item, index) => '<span class="career-chart-column" data-career-mode-column="' + escapeReplayText(item.mode) + '" style="height:' + Math.max(3, Math.round(item.kills / maxKills * 100)) + '%" title="Match ' + (index + 1) + ': ' + item.kills + ' eliminations" aria-hidden="true"></span>').join('');
+  const xpBars = analytics.trends.map((item, index) => '<span class="career-chart-column career-chart-xp" data-career-mode-column="' + escapeReplayText(item.mode) + '" style="height:' + Math.max(3, Math.round(item.xpEarned / maxXP * 100)) + '%" title="Match ' + (index + 1) + ': ' + item.xpEarned + ' XP" aria-hidden="true"></span>').join('');
+  const analyticsSection = '<section class="career-analytics" aria-labelledby="career-analytics-title"><h3 id="career-analytics-title">CAREER ANALYTICS</h3><p class="range-note">Lifetime figures use saved career counters. Mode breakdown and trends use only the latest 20 validated completed match records. Incomplete exits are excluded.</p>' +
+    '<div class="career-analytics-summary" role="list" aria-label="Lifetime career statistics">' +
+    '<div role="listitem"><span>COMPLETED MATCHES</span><strong>' + lifetime.matches.toLocaleString() + '</strong></div>' +
+    '<div role="listitem"><span>WIN RATE</span><strong>' + percent(lifetime.winRate) + '</strong></div>' +
+    '<div role="listitem"><span>K / D RATIO</span><strong>' + decimal(lifetime.killDeath) + '</strong></div>' +
+    '<div role="listitem"><span>ACCURACY</span><strong>' + percent(lifetime.accuracy) + '</strong></div>' +
+    '<div role="listitem"><span>CAREER XP</span><strong>' + lifetime.xp.toLocaleString() + '</strong></div>' +
+    '<div role="listitem"><span>HEADSHOTS</span><strong>' + lifetime.headshots.toLocaleString() + '</strong></div></div>' +
+    '<p class="range-note">LIFETIME: ' + lifetime.wins + ' WINS · ' + lifetime.losses + ' LOSSES · ' + lifetime.draws + ' DRAWS · ' + lifetime.kills + ' ELIMINATIONS · ' + lifetime.deaths + ' DEATHS · ' + lifetime.hits + ' / ' + lifetime.shots + ' HITS / SHOTS · ' + (lifetime.headshotRate == null ? 'HEADSHOT RATE N/A' : percent(lifetime.headshotRate) + ' HEADSHOT RATE') + ' · ' + (save.profile.incompleteMatches || 0) + ' INCOMPLETE EXITS</p>' +
+    '<h4>MODE BREAKDOWN · RETAINED MATCH HISTORY</h4>' +
+    (analytics.modes.length ? '<label class="career-mode-filter" for="career-mode-filter">FILTER ANALYTICS BY MODE<select id="career-mode-filter" data-career-mode-filter><option value="all">ALL RECORDED MODES</option>' + modeOptionsAnalytics + '</select></label>' +
+    '<div class="career-analytics-table-wrap"><table class="career-analytics-table"><caption>Completed match totals by mode</caption><thead><tr><th scope="col">MODE</th><th scope="col">MATCHES</th><th scope="col">W</th><th scope="col">L</th><th scope="col">D</th><th scope="col">K</th><th scope="col">DEATHS</th><th scope="col">XP</th><th scope="col">WIN %</th><th scope="col">K/D</th><th scope="col">AVG XP</th></tr></thead><tbody>' + analyticsRows + '</tbody></table></div>' :
+    '<p class="match-history-empty">NO ANALYTICS AVAILABLE UNTIL A COMPLETED MATCH IS SAVED.</p>') +
+    '<section class="career-trend-section" aria-labelledby="career-trend-title"><h4 id="career-trend-title">RECENT PERFORMANCE · LAST FIVE COMPLETED MATCHES</h4>' +
+    (analytics.trends.length ? '<div class="career-chart-grid" aria-hidden="true"><div class="career-chart-panel"><span>ELIMINATIONS</span><div class="career-chart-bars">' + killBars + '</div></div><div class="career-chart-panel"><span>XP EARNED</span><div class="career-chart-bars">' + xpBars + '</div></div></div><div class="career-analytics-table-wrap"><table class="career-trend-table"><caption>Exact values for recent performance charts</caption><thead><tr><th scope="col">DATE</th><th scope="col">MODE</th><th scope="col">OUTCOME</th><th scope="col">ELIMINATIONS</th><th scope="col">DEATHS</th><th scope="col">XP</th></tr></thead><tbody>' + trendRows + '</tbody></table></div>' : '<p class="match-history-empty">NO RECENT PERFORMANCE TREND IS AVAILABLE.</p>') +
+    '</section><section aria-label="Zombies career bests"><h4>ZOMBIES PERSONAL BESTS · SAVED CAREER RECORDS</h4><p>' + analytics.zombies.runs + ' RUNS · BEST WAVE ' + analytics.zombies.bestWave + ' · BEST SURVIVAL ' + analytics.zombies.bestSurvivalSeconds + ' SECONDS · BEST KILLS ' + analytics.zombies.bestKills + ' · BEST POINTS ' + analytics.zombies.bestPoints + ' · ' + analytics.zombies.totalKills + ' LIFETIME ELIMINATIONS</p></section>' +
+    '<p id="career-analytics-filter-status" role="status" aria-live="polite" aria-atomic="true">' + analytics.modes.length + ' MODES WITH SAVED COMPLETED MATCH RECORDS.</p></section>';
   return '<section class="match-history" aria-labelledby="match-history-title"><h2 id="match-history-title">MATCH HISTORY</h2>' +
     '<p id="match-history-summary" class="range-note" role="status" aria-live="polite" aria-atomic="true">' + history.length + ' / 20 COMPLETED MATCHES SAVED · ' + (save.profile.incompleteMatches || 0) + ' INCOMPLETE EXITS TRACKED SEPARATELY</p>' +
     '<p class="match-history-note">Only completed match results appear here. Incomplete exits are tracked separately and never counted as wins or losses.</p>' +
@@ -1380,6 +1418,7 @@ export function initMenu(controller, options = {}) {
     if (event.target.matches('[data-match-history-search]')) applyMatchHistoryFilter();
   });
   $('panel-body').addEventListener('change', event => {
+    if (event.target.matches('[data-career-mode-filter]')) { applyCareerAnalyticsFilter(); return; }
     if (event.target.matches('[data-match-history-mode-filter]')) { applyMatchHistoryFilter(); return; }
     if (event.target.matches('[data-replay-mode-filter]')) { applyReplayLibraryFilter(); return; }
     if (!event.target.matches('[data-replay-retention], [data-replay-budget], [data-replay-auto-cleanup]')) return;
