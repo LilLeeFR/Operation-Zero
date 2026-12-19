@@ -1690,7 +1690,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
-    const modeLabels = { training:'TRAINING RANGE', ffa:'FREE-FOR-ALL', tdm:'TEAM DEATHMATCH', domination:'DOMINATION', hardpoint:'HARDPOINT', 'kill-confirmed':'KILL CONFIRMED', 'king-of-the-hill':'KING OF THE HILL', 'search-destroy':'SEARCH & DESTROY', 'gun-game':'GUN GAME', zombies:'ZOMBIES SURVIVAL' };
+    const modeLabels = { training:'TRAINING RANGE', ffa:'FREE-FOR-ALL', tdm:'TEAM DEATHMATCH', domination:'DOMINATION', hardpoint:'HARDPOINT', 'kill-confirmed':'KILL CONFIRMED', 'king-of-hill':'KING OF THE HILL', 'search-destroy':'SEARCH & DESTROY', 'gun-game':'GUN GAME', zombies:'ZOMBIES SURVIVAL' };
     $('match-context').textContent = modeLabels[activeMode] || 'TRAINING RANGE';
     combatFeed.clear();
     combatFeed.announce(modeLabels[activeMode] || 'TRAINING RANGE', activeMode === 'zombies' ? 'SURVIVE THE QUARANTINE WAVES' : 'DEPLOYMENT READY', 'neutral', 2.5);
