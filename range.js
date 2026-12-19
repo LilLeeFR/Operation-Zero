@@ -1248,25 +1248,32 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     zombieChallengeHudKey = key;
     const fragment = document.createDocumentFragment();
     for (const item of zombieRunChallenges) {
+      const progressValue = Math.min(item.target, Math.max(0, Number(item.progress) || 0));
+      const percent = Math.round(progressValue / Math.max(1, item.target) * 100);
+      const stateText = item.completed ? 'COMPLETED · XP AWARDED' : 'IN PROGRESS';
       const card = document.createElement('div');
       card.className = 'zombie-run-challenge' + (item.completed ? ' completed' : '');
       card.setAttribute('role', 'listitem');
+      card.setAttribute('aria-label', item.title + ', ' + stateText);
       const title = document.createElement('span');
       title.textContent = item.title;
       const value = document.createElement('strong');
-      value.textContent = item.progress + ' / ' + item.target;
+      value.textContent = progressValue + ' / ' + item.target;
+      const description = document.createElement('small');
+      description.textContent = item.description + ' · ' + stateText;
       const progress = document.createElement('div');
       progress.className = 'zombie-run-challenge-progress';
       progress.setAttribute('role', 'progressbar');
       progress.setAttribute('aria-label', item.title + ' challenge progress');
       progress.setAttribute('aria-valuemin', '0');
       progress.setAttribute('aria-valuemax', String(item.target));
-      progress.setAttribute('aria-valuenow', String(Math.min(item.target, item.progress)));
-      progress.setAttribute('aria-valuetext', item.progress + ' of ' + item.target + (item.completed ? ', completed' : ''));
+      progress.setAttribute('aria-valuenow', String(progressValue));
+      progress.setAttribute('aria-valuetext', progressValue + ' of ' + item.target + ', ' + stateText.toLowerCase());
       const fill = document.createElement('i');
-      fill.style.width = Math.round(item.progress / item.target * 100) + '%';
+      fill.setAttribute('aria-hidden', 'true');
+      fill.style.width = percent + '%';
       progress.append(fill);
-      card.append(title, value, progress);
+      card.append(title, value, description, progress);
       fragment.append(card);
     }
     container.replaceChildren(fragment);
