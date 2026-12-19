@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '78 — weapon-specific first-person presentation',
-  lastCompletedStage: '77 — coordinated AI objective behavior',
-  nextStage: '78 — weapon-specific first-person presentation',
-  lastCompletedTask: 'Stage 77 implemented deterministic team-aware AI objective coordination. Domination agents distribute across control zones; Hardpoint and King of the Hill agents follow the active point; Kill Confirmed agents pursue opposing-team tags and ignore friendly tags. Objective roles are exposed in snapshots, and base patrol routes are restored when objectives disappear. GitHub Actions run 50530974468 passed Node.js 20 syntax validation and 437/437 automated tests.',
-  nextRequiredTask: 'Stage 78 — improve first-person weapon presentation with distinct, correctly integrated per-weapon viewmodel geometry/material/animation profiles where assets and architecture support them; preserve the existing 45-weapon catalog, controls, attachment handling and performance budgets; add regression coverage and verify the complete integration.',
+  currentStage: '79 — character animation and operator presentation',
+  lastCompletedStage: '78 — weapon-specific first-person presentation',
+  nextStage: '79 — character animation and operator presentation',
+  lastCompletedTask: 'Stage 78 implemented deterministic individual visual profiles for all 45 weapons, seven silhouette families, per-weapon material/geometry variations, profile-specific recoil and movement bob, and live gunsmith optic/cell/module geometry. The first-person viewmodel rebuilds only when weapon/build signature changes and retains disposal and existing input behavior. GitHub Actions run 50531224878 passed Node.js 20 syntax validation and 439/439 automated tests.',
+  nextRequiredTask: 'Stage 79 — audit and improve existing operator/character animation transitions and presentation without replacing the established character system; identify actual transition gaps, implement bounded state blending and cleanup, add focused regression coverage, and verify integration.',
   completed: [
+    'Stage 78: added deterministic per-weapon visual profiles for all 45 catalog weapons across seven silhouette families, unique seeded proportions/material colors/details, profile-specific recoil and movement bob, and saved gunsmith optic/cell/module visual geometry. The viewmodel rebuilds only when the weapon/build signature changes and preserves disposal behavior. GitHub Actions run 50531224878 passed Node.js 20 syntax validation and 439/439 tests; rendered viewmodel quality remains Stage 22 browser/GPU QA.',
     'Stage 77: added deterministic team-aware AI objective assignment with distance/load balancing and retention hysteresis. Domination agents distribute across control zones; Hardpoint/King of the Hill agents follow the active objective; Kill Confirmed agents pursue opposing-team tags and ignore friendly tags. Agent snapshots expose objective ID and lead/support role. Objective routes replace the active patrol path while preserving/restoring each agent\'s base patrol route. Extracted dependency-free ai-coordination.js and added regression coverage. GitHub Actions run 50530974468 passed Node.js 20 syntax validation and 437/437 tests. Browser-rendered AI movement remains Stage 22 runtime QA.',
     'Stage 76: implemented bounded multi-event combat damage attribution for standard combat modes. Player weapon hits, AI damage and player area-equipment damage feed a per-target ledger recording actor, damage, hits, headshots, weapon and recency. Contributions expire after 12 seconds; each target is capped at eight contributors; resolving an elimination consumes its ledger once. Qualifying assists (20+ damage) are announced and killer/assist/contribution data is stored with replay elimination events. Replay payload normalization now preserves bounded nested attribution data. GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests. Browser-rendered combat and replay playback remain Stage 22 runtime QA.',
     'Stage 75: extended adaptive audio to environmental ambience. Weather and precipitation, match intensity, Zombies wave pressure and boss state now adjust the existing ambience bus through a bounded, smoothed target while preserving scene-specific levels, user ambience volume and mute behavior. Hardened wave normalization against Infinity, NaN-like input and extreme values by using a finite 0–100000 integer range. Added deterministic tests for calm/storm/wave/boss response, bounds, invalid wave values and ambience-bus routing. GitHub Actions run 50529892470 passed Node.js 20 syntax validation and 424/424 automated tests. Browser playback, speaker balance and physical-device listening remain external runtime QA.',
@@ -157,8 +158,9 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 77: GitHub Actions run 50530974468 passed Node.js 20 syntax validation and 437/437 automated tests.',
+  tests: 'Stage 78: GitHub Actions run 50531224878 passed Node.js 20 syntax validation and 439/439 automated tests.',
   completedFeatures: [
+    'Stage 78: per-weapon viewmodel profiles, seven silhouettes, unique seeded materials/details, attachment geometry and animation scales; 439/439 CI tests passed.'
     'Stage 76: multi-event combat damage attribution for player weapon, AI and area-equipment damage',
     'Stage 76: bounded killer/assist/contribution details in replay elimination events',
     'Stage 76: live assist announcements and regression coverage for expiry, caps and invalid input',
@@ -166,6 +168,7 @@ export const CHECKPOINT = {
     'Stage 77: stable lead/support roles and restoration of original AI patrol routes',
   ],
   incompleteFeatures: [
+    'Stage 22 browser/GPU rendering and physical-device inspection of all weapon viewmodels remains outstanding.'
     'Bespoke first-person weapon models, per-platform animations and additional weapon-specific effects remain future polish.',
     'Stage 22 browser/GPU/controller/accessibility/device verification remains outstanding.',
     'Recorded character dialogue and bespoke per-weapon first-person models/animations are not included.',
@@ -175,13 +178,13 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50530974468 — Node.js 20 syntax validation passed.',
-  lastTestResults: '437/437 automated tests passed; 0 failed in GitHub Actions run 50530974468.',
+  lastVerifiedBuild: 'GitHub Actions run 50531224878 — Node.js 20 syntax validation passed.',
+  lastTestResults: '439/439 automated tests passed; 0 failed in GitHub Actions run 50531224878.',
   unverifiedFeatures: [
     'Browser-rendered combat and replay playback for Stage 76.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'No Stage 76 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
+  deploymentStatus: 'No Stage 78 deployment was performed. The existing Cloudflare Worker deployment was not revalidated against this source commit.',
   finalReleaseStatus: 'Not released. Stage 22 external runtime/device QA and Stage 23 release sign-off remain open.'
 };
 
