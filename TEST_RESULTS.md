@@ -1,3 +1,11 @@
+## Stage 22 — 45 weapons and operator selection verified
+- 45 unique weapon profiles validated: 43 primary, 2 secondary. Five starter weapons and 40 level-based weapon rewards unlock the full catalog by Level 50.
+- Six unique operator identities and persistent selection validated, including menu/profile/HUD wiring.
+- GAME CODE source browsing and ZIP generation tests remain passing.
+- GitHub Actions run `50429101385` passed: Node.js 20 syntax validation and 43/43 tests.
+- Published Worker Playwright smoke check returned HTTP 200, opened GAME CODE, loaded the preview and verified 59/59 manifest paths. Simulated Xbox controller navigation passed.
+- WebGL gameplay, physical controller, full screen-reader audit and real-device performance remain unverified.
+
 ## Stage 22 — Xbox Gamepad API simulation
 - Playwright injected a standard-mapping Xbox Wireless Controller test pad before startup.
 - Verified connected badge, A to open the main menu, D-pad Down navigation, A to open WEAPONS, and B to return.
