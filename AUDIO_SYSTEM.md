@@ -67,3 +67,10 @@ V8 syntax parsing, isolated mocked-Web-Audio tests, preset coverage, weapon-prof
 - `AudioSystem` starts tracks only after a trusted gesture, loops them, crossfades scene changes over 1.6 seconds, attenuates the active score while paused and releases old media elements after the fade. Mute and the separate music gain remain authoritative.
 - Existing procedural rain, wind and thunder ambience plus victory/defeat stingers remain integrated. Recorded voice acting is not included.
 - GitHub Actions run [50526821376](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50526821376) passed Node.js 20 syntax validation and 418/418 tests. Actual speaker/headphone mix and browser/device playback still require external listening QA.
+
+
+## Stage 75 — Adaptive environmental ambience
+- Environmental ambience now adapts to weather and precipitation, match intensity, Zombies wave pressure and boss state through the existing ambience gain bus.
+- The adaptive target is clamped to 0.85–1.35 and applied through the existing 0.5-second gain smoothing; scene levels, independent ambience volume and mute/unlock behavior remain authoritative.
+- Wave input is normalized to a finite integer between 0 and 100,000 before it affects the mix. Invalid values safely normalize to zero.
+- Automated integration coverage includes calm/storm/wave/boss responses, reset behavior, invalid and extreme wave values, and ambience bus routing. GitHub Actions run [50529892470](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50529892470) passed 424/424 tests and Node.js 20 syntax validation. Real browser audio and physical listening remain unverified.
