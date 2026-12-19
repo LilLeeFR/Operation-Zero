@@ -91,3 +91,36 @@ test('music channel preferences persist independently and mute state remains aut
     else delete globalThis.localStorage;
   }
 });
+
+test('adaptive mix state is bounded, deterministic and responds to weather, waves and boss phases', () => {
+  const audio = new AudioSystem();
+  audio.setScene('zombies');
+  const baseline = audio.setAdaptiveState({ intensity: 0, weather: 'clear', precipitation: 0, wave: 0, boss: false });
+  assert.equal(baseline.target, 1);
+  const storm = audio.setAdaptiveState({ intensity: 1, weather: 'thunderstorm', precipitation: 1, wave: 12, boss: true });
+  assert.equal(storm.target, 1.45);
+  assert.equal(storm.weather, 'thunderstorm');
+  assert.equal(storm.wave, 12);
+  assert.equal(storm.boss, true);
+  assert.deepEqual(audio.getAdaptiveState(), storm);
+  const safe = audio.setAdaptiveState({ intensity: 99, weather: 'invalid-weather', precipitation: -4, wave: -2, boss: 0 });
+  assert.equal(safe.intensity, 1);
+  assert.equal(safe.weather, 'clear');
+  assert.equal(safe.precipitation, 0);
+  assert.equal(safe.wave, 0);
+  assert.equal(safe.target, 1.16);
+  audio.dispose();
+});
+
+test('adaptive mix updates only the music fade bus and preserves master, effects and user music settings', () => {
+  const audio = read('audio-system.js');
+  assert.match(audio, /this\.musicFadeGain\.gain\.setTargetAtTime\(target/);
+  assert.match(audio, /setAdaptiveState\(/);
+  assert.match(audio, /this\.musicGain\?\.gain\.setTargetAtTime\(this\.settings\.music/);
+  assert.match(audio, /this\.masterGain\.gain\.setTargetAtTime\(this\.settings\.muted/);
+  const range = read('range.js');
+  assert.match(range, /audioSystem\.setAdaptiveState\(\{ intensity:/);
+  assert.match(range, /weather: weather\.type/);
+  assert.match(range, /wave: waveState\?\.wave/);
+  assert.match(range, /boss: Boolean\(zombieSectorBossEncounter\?\.active\)/);
+});
