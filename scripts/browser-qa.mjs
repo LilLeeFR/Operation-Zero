@@ -42,9 +42,12 @@ try {
   const page = await context.newPage();
   page.on('pageerror', error => report.pageErrors.push(error.message));
   page.on('requestfailed', request => {
-    if (request.url().startsWith(baseURL)) {
-      report.failedSameOriginRequests.push({ url: request.url(), error: request.failure()?.errorText || 'request failed' });
-    }
+    if (!request.url().startsWith(baseURL)) return;
+    const error = request.failure()?.errorText || 'request failed';
+    // Browser cancellation is expected when the audio scene changes or a
+    // navigation supersedes an in-flight request; it is not a missing asset.
+    if (error === 'net::ERR_ABORTED') return;
+    report.failedSameOriginRequests.push({ url: request.url(), error });
   });
 
   const response = await page.goto(baseURL, { waitUntil: 'domcontentloaded', timeout: 60000 });
