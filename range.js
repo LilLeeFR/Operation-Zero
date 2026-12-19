@@ -2426,7 +2426,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function clearReplayActors() {
     if (!replayPlayback) return;
     for (const actor of replayPlayback.actors.values()) {
-      if (actor.kind === 'zombie') disposeZombieModel(actor); else disposeEnemyModel(actor);
+      if (actor.kind === 'zombie') disposeZombieModel(actor.group); else disposeEnemyModel(actor.group);
     }
     replayPlayback = null;
     $('replay-viewer').classList.remove('visible');
