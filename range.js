@@ -30,7 +30,7 @@ import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.
 import { HarborCraneSystem } from './harbor-crane-system.js';
 import { MapMachinerySystem } from './map-machinery-system.js';
 import { RelayTerminalSystem } from './relay-terminal-system.js';
-import { MapLiftSystem } from './map-lift-system.js';
+import { MapLiftSystem, isInsideLiftFootprint, isOnLiftPlatform } from './map-lift-system.js';
 import { AILiftCoordinator, AI_LIFT_STATES } from './ai-lift-coordinator.js';
 import { MultiLevelNavigationGraph } from './multi-level-navigation.js';
 import { AIConnectorTraversalSequencer } from './ai-connector-traversal.js';
@@ -646,10 +646,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function isInsideMapLiftFootprint(position) {
-    const lift = mapLiftSystem?.lift;
-    if (!lift || !position) return false;
-    return Math.abs(position.x - lift.position.x) <= lift.width / 2 - 0.12
-      && Math.abs(position.z - lift.position.z) <= lift.depth / 2 - 0.12;
+    return isInsideLiftFootprint(mapLiftSystem?.lift, position, 0.12);
+  }
+
+  function isOnMapLiftPlatform(position) {
+    return isOnLiftPlatform(mapLiftSystem?.lift, position, 0.08);
   }
 
   function updateMapLift(dt) {
@@ -657,7 +658,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const lift = mapLiftSystem.lift;
     const previousTop = mapLiftVisual.platform.position.y + lift.platformThickness / 2;
     const playerInside = playerAlive && isInsideMapLiftFootprint(player.position);
-    const playerRiding = playerInside && player.grounded && Math.abs(player.position.y - previousTop) <= 0.16;
+    const playerRiding = playerInside && isOnMapLiftPlatform(player.position) && player.grounded && Math.abs(player.position.y - previousTop) <= 0.16;
     const playerBlocking = playerInside && (!playerRiding || Boolean(aiLiftCoordinator.riderId));
     const riderId = aiLiftCoordinator.riderId;
     const aiBlocking = [...enemies.values()].some(enemy => enemy.agent.id !== riderId && isInsideMapLiftFootprint(enemy.agent.position));
