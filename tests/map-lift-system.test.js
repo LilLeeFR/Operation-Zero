@@ -93,6 +93,9 @@ test('lift replay seeking reconstructs travel and mid-trip direction changes', (
   assert.ok(Math.abs(descending.currentY - (MAP_LIFTS[0].lowY + MAP_LIFTS[0].highY) / 2) < 1e-9);
   assert.equal(descending.targetY, MAP_LIFTS[0].lowY);
   assert.equal(lift.setReplayState(null, MAP_LIFTS[0].travelSeconds * 1500), false);
+  const beforeInvalidSeek = lift.snapshot();
+  assert.equal(lift.setReplayState(events, -1), false);
+  assert.deepEqual(lift.snapshot(), beforeInvalidSeek, 'Invalid negative seek must not mutate the active lift state.');
 });
 
 test('lift replay preserves blocked pauses instead of inventing uninterrupted travel', () => {
