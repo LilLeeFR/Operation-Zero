@@ -15,6 +15,46 @@ export const RANKS = Object.freeze([
   { level: 50, name: 'APEX' },
 ]);
 
+const ADDITIONAL_WEAPON_REWARDS = Object.freeze([
+  { level: 9, type: 'weapon', id: 'helix-repeater', name: 'HELIX REPEATER', description: 'Original helix repeater energy platform.' },
+  { level: 10, type: 'weapon', id: 'prism-smg', name: 'PRISM SMG', description: 'Original prism smg energy platform.' },
+  { level: 11, type: 'weapon', id: 'nova-burst', name: 'NOVA BURST', description: 'Original nova burst energy platform.' },
+  { level: 12, type: 'weapon', id: 'ion-scatter', name: 'ION SCATTER', description: 'Original ion scatter energy platform.' },
+  { level: 13, type: 'weapon', id: 'rift-dmr', name: 'RIFT DMR', description: 'Original rift dmr energy platform.' },
+  { level: 14, type: 'weapon', id: 'eclipse-rail', name: 'ECLIPSE RAIL', description: 'Original eclipse rail energy platform.' },
+  { level: 15, type: 'weapon', id: 'solstice-carbine', name: 'SOLSTICE CARBINE', description: 'Original solstice carbine energy platform.' },
+  { level: 16, type: 'weapon', id: 'vortex-smg', name: 'VORTEX SMG', description: 'Original vortex smg energy platform.' },
+  { level: 17, type: 'weapon', id: 'aegis-burst', name: 'AEGIS BURST', description: 'Original aegis burst energy platform.' },
+  { level: 18, type: 'weapon', id: 'comet-dmr', name: 'COMET DMR', description: 'Original comet dmr energy platform.' },
+  { level: 19, type: 'weapon', id: 'titan-cannon', name: 'TITAN CANNON', description: 'Original titan cannon energy platform.' },
+  { level: 20, type: 'weapon', id: 'lumen-beam', name: 'LUMEN BEAM', description: 'Original lumen beam energy platform.' },
+  { level: 21, type: 'weapon', id: 'spectre-carbine', name: 'SPECTRE CARBINE', description: 'Original spectre carbine energy platform.' },
+  { level: 22, type: 'weapon', id: 'cascade-smg', name: 'CASCADE SMG', description: 'Original cascade smg energy platform.' },
+  { level: 23, type: 'weapon', id: 'quasar-burst', name: 'QUASAR BURST', description: 'Original quasar burst energy platform.' },
+  { level: 24, type: 'weapon', id: 'monarch-dmr', name: 'MONARCH DMR', description: 'Original monarch dmr energy platform.' },
+  { level: 25, type: 'weapon', id: 'palisade-rail', name: 'PALISADE RAIL', description: 'Original palisade rail energy platform.' },
+  { level: 26, type: 'weapon', id: 'ember-carbine', name: 'EMBER CARBINE', description: 'Original ember carbine energy platform.' },
+  { level: 27, type: 'weapon', id: 'cyclone-smg', name: 'CYCLONE SMG', description: 'Original cyclone smg energy platform.' },
+  { level: 28, type: 'weapon', id: 'zenith-burst', name: 'ZENITH BURST', description: 'Original zenith burst energy platform.' },
+  { level: 29, type: 'weapon', id: 'atlas-dmr', name: 'ATLAS DMR', description: 'Original atlas dmr energy platform.' },
+  { level: 30, type: 'weapon', id: 'aurora-cannon', name: 'AURORA CANNON', description: 'Original aurora cannon energy platform.' },
+  { level: 31, type: 'weapon', id: 'pulse-lance', name: 'PULSE LANCE', description: 'Original pulse lance energy platform.' },
+  { level: 32, type: 'weapon', id: 'tempest-carbine', name: 'TEMPEST CARBINE', description: 'Original tempest carbine energy platform.' },
+  { level: 33, type: 'weapon', id: 'glacier-smg', name: 'GLACIER SMG', description: 'Original glacier smg energy platform.' },
+  { level: 34, type: 'weapon', id: 'solar-burst', name: 'SOLAR BURST', description: 'Original solar burst energy platform.' },
+  { level: 35, type: 'weapon', id: 'oracle-dmr', name: 'ORACLE DMR', description: 'Original oracle dmr energy platform.' },
+  { level: 36, type: 'weapon', id: 'bastion-rail', name: 'BASTION RAIL', description: 'Original bastion rail energy platform.' },
+  { level: 37, type: 'weapon', id: 'wildfire-carbine', name: 'WILDFIRE CARBINE', description: 'Original wildfire carbine energy platform.' },
+  { level: 38, type: 'weapon', id: 'mirage-smg', name: 'MIRAGE SMG', description: 'Original mirage smg energy platform.' },
+  { level: 39, type: 'weapon', id: 'falcon-burst', name: 'FALCON BURST', description: 'Original falcon burst energy platform.' },
+  { level: 40, type: 'weapon', id: 'horizon-dmr', name: 'HORIZON DMR', description: 'Original horizon dmr energy platform.' },
+  { level: 41, type: 'weapon', id: 'nova-cannon', name: 'NOVA CANNON', description: 'Original nova cannon energy platform.' },
+  { level: 42, type: 'weapon', id: 'starlight-beam', name: 'STARLIGHT BEAM', description: 'Original starlight beam energy platform.' },
+  { level: 43, type: 'weapon', id: 'nightfall-carbine', name: 'NIGHTFALL CARBINE', description: 'Original nightfall carbine energy platform.' },
+  { level: 44, type: 'weapon', id: 'ranger-smg', name: 'RANGER SMG', description: 'Original ranger smg energy platform.' },
+  { level: 45, type: 'weapon', id: 'apex-burst', name: 'APEX BURST', description: 'Original apex burst energy platform.' },
+]);
+
 export const PROGRESSION_REWARDS = Object.freeze([
   { level: 2, type: 'attachment', id: 'flux', name: 'FLUX OPTIC', description: 'Cleaner targeting display option.' },
   { level: 3, type: 'weapon', id: 'vector-pulse', name: 'VECTOR PULSE', description: 'Pulse SMG platform.' },
@@ -30,7 +70,8 @@ export const PROGRESSION_REWARDS = Object.freeze([
   { level: 30, type: 'achievement', id: 'vanguard', name: 'VANGUARD', description: 'Reach Player Level 30.' },
   { level: 40, type: 'achievement', id: 'commander', name: 'COMMANDER', description: 'Reach Player Level 40.' },
   { level: 50, type: 'achievement', id: 'apex', name: 'APEX', description: 'Reach maximum Player Level.' },
-]);
+  ...ADDITIONAL_WEAPON_REWARDS,
+].sort((a, b) => a.level - b.level));
 
 export function xpForLevel(level) {
   const target = Math.max(1, Math.min(MAX_PLAYER_LEVEL + 1, Math.floor(Number(level) || 1)));
