@@ -42,12 +42,16 @@ export function normalizeMatchHistoryRecord(value) {
   };
 }
 
-export function normalizeMatchHistory(value) {
+export function normalizeMatchHistory(value, replayHistory = []) {
   if (!Array.isArray(value)) return [];
+  const replayIds = new Set((Array.isArray(replayHistory) ? replayHistory : []).map(item => cleanText(item?.id, 80)).filter(Boolean));
   const unique = new Map();
   for (const item of value.slice(-MATCH_HISTORY_LIMIT * 3)) {
     const record = normalizeMatchHistoryRecord(item);
-    if (record) unique.set(record.id, record);
+    if (record) {
+      if (record.replayId && !replayIds.has(record.replayId)) record.replayId = null;
+      unique.set(record.id, record);
+    }
   }
   return [...unique.values()].slice(-MATCH_HISTORY_LIMIT);
 }
@@ -59,7 +63,8 @@ export function recordMatchHistory(save, value) {
   const id = cleanText(value?.id, 80) || 'match-' + Date.now().toString(36) + '-' + (++sequence).toString(36);
   const record = normalizeMatchHistoryRecord({ ...value, id });
   if (!record) return { recorded: false, reason: 'invalid-record' };
-  const history = normalizeMatchHistory(save.matchHistory).filter(item => item.id !== record.id);
+  if (record.replayId && !(Array.isArray(save.replayHistory) && save.replayHistory.some(item => item?.id === record.replayId))) record.replayId = null;
+  const history = normalizeMatchHistory(save.matchHistory, save.replayHistory).filter(item => item.id !== record.id);
   save.matchHistory = [...history, record].slice(-MATCH_HISTORY_LIMIT);
   return { recorded: true, record };
 }
