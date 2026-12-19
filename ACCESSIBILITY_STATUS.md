@@ -32,3 +32,10 @@
 - There is no active camera-shake system; the reduced-screen-shake preference suppresses explicitly marked interface shake effects only.
 - Full WCAG review, screen-reader testing, keyboard-only end-to-end review, color-vision user testing, and mobile/tablet verification remain external QA.
 - Additional color-independent labels/patterns should be reviewed across every mode HUD and map before final accessibility sign-off.
+
+
+## Stage 57 — HUD semantics
+- FFA player condition, Zombies operator condition, Archive Warden condition and training lesson progress now expose named `progressbar` roles, bounded values and live `aria-valuenow` / `aria-valuetext` updates.
+- Objective/team score identity is textual (Blue/Red) and does not depend on team color alone.
+- Existing combat announcements, Zombies warnings and toast status use polite live regions.
+- Source and automated regression checks passed 244/244 tests. This is not a full WCAG or screen-reader certification; real assistive-technology testing remains outstanding.
