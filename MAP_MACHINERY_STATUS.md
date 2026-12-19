@@ -2,19 +2,19 @@
 
 ## Implemented
 
-- The Foundry map has a visible three-blade exhaust rotor mounted on the eastern furnace tower.
-- The Foundry switch controls both its local furnace indicator-light circuit and the exhaust rotor. The rotor visibly turns while powered and stops at its neutral position when switched off.
-- Rotor geometry, lighting and state are map-owned and disposed with the map. The rotor has no collision and does not alter player or AI navigation.
-- The active state resets between matches. Replay seeking reconstructs the rotor's rotation from the recorded switch activation time, rather than relying on playback frame history.
+- **Harbor crane:** The Harbor switch drives a moving crane boom and suspended cargo. The boom swings smoothly and the load lowers/raises with bounded easing.
+- **Foundry exhaust rotor:** A visible three-blade rotor is mounted on the eastern furnace tower. The Foundry switch starts/stops rotation and changes local indicator lighting.
+- Both systems use the existing map-control interaction, reset between matches and integrate with recorded environment-control events.
+- Replay seeking reconstructs Harbor boom/cargo motion across activation and deactivation events and computes the Foundry rotor angle from its activation time. During replay, frame updates read snapshots rather than advancing animation a second time.
+- Geometry and materials are owned by their maps and disposed when maps are rebuilt. These machinery systems do not add collision or change player/AI navigation.
 
 ## Automated verification
 
-- Pure state tests cover map availability, start/stop, deterministic angular progression, bounded frame deltas, invalid delta input, replay-time reconstruction and reset behavior.
-- Live integration tests cover the Foundry rotor geometry, switch state, per-frame animation, replay restoration and project export manifest.
+- GitHub Actions [50534453571](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50534453571) passed Node.js 20 syntax validation and 485/485 automated tests.
+- Coverage includes availability, activation/deactivation, bounded frame deltas, reset, replay timeline reconstruction and live range integration.
 
 ## Remaining runtime checks
 
-- Inspect the rotor from ground level in a rendered Foundry match.
-- Verify blade rotation, lighting and clipping from supported camera positions.
-- Confirm replay scrubbing reproduces the correct rotor angle.
+- Inspect crane boom/cargo and rotor movement in rendered Harbor and Foundry matches.
+- Confirm replay scrubbing visually reconstructs both systems.
 - Measure lower-end device performance and physical Xbox/keyboard interaction in browser.
