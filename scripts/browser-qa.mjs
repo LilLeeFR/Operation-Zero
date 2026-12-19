@@ -4,7 +4,8 @@ import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 
 const require = createRequire(import.meta.url);
-const axeSource = require('axe-core/axe.min.js');
+const axeSource = require('axe-core').source;
+if (typeof axeSource !== 'string') throw new TypeError('axe-core browser source is unavailable.');
 const baseURL = process.env.OPERATION_ZERO_URL || 'http://127.0.0.1:4173';
 const report = {
   url: baseURL,
