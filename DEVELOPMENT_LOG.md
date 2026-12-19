@@ -1,3 +1,10 @@
+## Stage 65 — accessible challenges, achievements and unlock tracking
+
+- Player profile lists every progression achievement with explicit locked/unlocked status and a level-based progress bar.
+- Zombies run challenges are a semantic list; each challenge has a labelled progressbar with numeric and text values.
+- Challenge HUD updates only when challenge data changes, avoiding repeated DOM replacement each frame. Challenge completion is announced through the existing accessible event status.
+- Added five regression tests. GitHub Actions run `50520384637` passed Node.js 20 syntax validation and 309/309 automated tests.
+
 ## Stage 64 — accessible operator, cosmetics and collection navigation
 
 - Operator roster is now a semantic list with an explicitly controlled region; operator cards expose listitem and pressed state semantics.
