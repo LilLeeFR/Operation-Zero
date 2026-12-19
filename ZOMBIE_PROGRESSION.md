@@ -73,3 +73,7 @@ Elite-cycle scaling is applied before the selected variant multiplier. Completed
 
 ## Multi-phase Annex operation chain — Stage 40
 The operation board can launch the Containment Recovery Sequence. Its three phases require both Annex security upgrades, one completed eight-hostile recovery contract, and a scaled Annex hostile sweep. Each phase pays points; the full sequence adds a completion bonus. Repeat operations increase hostile requirements and rewards, while the permanent two-upgrade phase remains fixed so it can be completed again. The live range advances phases from actual upgrade purchases, recovery-contract completions and Annex eliminations. Chain starts, completions, points and per-variant totals persist in match history, modifier career stats and lifetime career totals. Verification: 132/132 automated tests passed in GitHub Actions run 50441499657.
+
+
+## Annex containment surges — Stage 41
+After the Archive Warden is defeated, containment surges can begin at Wave 8. Each cycle has a six-second warning, eighteen-second active vent phase and twelve-second cooldown, then becomes eligible again three waves later. The marked vent zone deals seven damage every 3.5 seconds to an exposed player, and active surges temporarily increase hostile movement speed by 15%. Surviving the active phase awards 1,000 points. Surge count, exposure damage and reward totals persist in match history, modifier career records and lifetime Zombies career totals. Verification: 137/137 automated tests passed in GitHub Actions run 50441746367.
