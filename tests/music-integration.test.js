@@ -151,3 +151,27 @@ test('weather snapshots expose the exact weather and precipitation fields used b
   assert.match(range, /weather: weather\.type/);
   assert.match(range, /precipitation: weather\.precipitation/);
 });
+
+test('adaptive environmental ambience responds smoothly to precipitation, intensity, Zombies waves and boss state', () => {
+  const audio = new AudioSystem();
+  audio.setScene('combat');
+  const baseline = audio.setAdaptiveState({ intensity: 0, weather: 'clear', precipitation: 0, wave: 0, boss: false });
+  assert.equal(baseline.ambienceTarget, 1);
+  const storm = audio.setAdaptiveState({ intensity: 1, weather: 'thunderstorm', precipitation: 1, wave: 0, boss: false });
+  assert.equal(storm.ambienceTarget, 1.35);
+  audio.setScene('zombies');
+  const wave = audio.setAdaptiveState({ intensity: .5, weather: 'rain', precipitation: .5, wave: 8, boss: true });
+  assert.ok(wave.ambienceTarget > 1);
+  assert.ok(wave.ambienceTarget <= 1.35);
+  const calm = audio.setAdaptiveState({ intensity: 0, weather: 'clear', precipitation: 0, wave: 0, boss: false });
+  assert.equal(calm.ambienceTarget, 1);
+  audio.dispose();
+});
+
+test('adaptive ambience is applied through the existing ambience bus without bypassing mute or scene levels', () => {
+  const audio = read('audio-system.js');
+  assert.match(audio, /this\.settings\.ambience \* factors\[this\.scene\] \* this\.adaptiveAmbienceTarget/);
+  assert.match(audio, /this\.applyScene\(\);\s*return this\.getAdaptiveState\(\)/);
+  assert.match(audio, /this\.ambienceGain\.gain\.setTargetAtTime\(target, this\.context\.currentTime, \.5\)/);
+  assert.match(audio, /this\.unlocked && !this\.settings\.muted/);
+});
