@@ -43,6 +43,22 @@ const SOUND_BANK = {
   'metal-break': { frequency: 260, end: 74, duration: .5, gain: .07, wave: 'square', noise: .58 },
 };
 
+export const AUDIO_CUE_CAPTIONS = Object.freeze({
+  'wave-start': Object.freeze({ label: 'WAVE INCOMING', detail: 'A new hostile wave is approaching.' }),
+  'wave-clear': Object.freeze({ label: 'WAVE CLEARED', detail: 'The current hostile wave has been cleared.' }),
+  'boss-spawn': Object.freeze({ label: 'BOSS ALERT', detail: 'A boss hostile has entered the arena.' }),
+  'boss-warning': Object.freeze({ label: 'BOSS ATTACK WARNING', detail: 'A powerful boss attack is imminent.' }),
+  'boss-slam': Object.freeze({ label: 'BOSS IMPACT', detail: 'A heavy boss attack has landed.' }),
+  'phase-change': Object.freeze({ label: 'BOSS PHASE CHANGE', detail: 'The boss has changed its attack phase.' }),
+  'equipment-pulse': Object.freeze({ label: 'EQUIPMENT READY', detail: 'Special equipment is ready to use.' }),
+  'purchase-confirm': Object.freeze({ label: 'PURCHASE CONFIRMED', detail: 'The selected item was purchased.' }),
+  'victory-sting': Object.freeze({ label: 'MATCH VICTORY', detail: 'The match ended in a victory.' }),
+  'defeat-sting': Object.freeze({ label: 'MATCH DEFEAT', detail: 'The match ended in a defeat.' }),
+  'prop-break': Object.freeze({ label: 'ENVIRONMENTAL OBJECT BROKEN', detail: 'A nearby environmental object has broken.' }),
+  'glass-break': Object.freeze({ label: 'GLASS BREAK', detail: 'A nearby glass object has broken.' }),
+  'metal-break': Object.freeze({ label: 'METAL BREAK', detail: 'A nearby metal object has broken.' }),
+});
+
 const WEAPON_TONES = {
   'arc-carbine': [118, 48],
   'ion-sidearm': [510, 190],
@@ -67,6 +83,7 @@ export class AudioSystem {
     this.scene = 'off';
     this.unlocked = false;
     this.disposed = false;
+    this.cueListeners = new Set();
   }
 
   readSettings() {
@@ -193,7 +210,21 @@ export class AudioSystem {
     }
   }
 
+  onCue(listener) {
+    if (typeof listener !== 'function') return () => {};
+    this.cueListeners.add(listener);
+    return () => this.cueListeners.delete(listener);
+  }
+
+  emitCue(cue) {
+    for (const listener of this.cueListeners) {
+      try { listener({ ...cue }); } catch {}
+    }
+  }
+
   play(name, options = {}) {
+    const caption = AUDIO_CUE_CAPTIONS[name];
+    if (caption) this.emitCue({ id: name, ...caption });
     if (!this.context || !this.unlocked || this.settings.muted || (options.channel !== 'music' && options.channel !== 'dialogue' && this.settings.effects <= 0)) return false;
     const context = this.context;
     const preset = SOUND_BANK[name];
