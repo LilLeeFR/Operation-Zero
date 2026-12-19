@@ -300,6 +300,24 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapControlObjects.set(control.id, { housing, panel, indicator, lever, light, statusMaterial });
   }
 
+  function resetMapControl() {
+    if (!mapControlSystem) return;
+    mapControlSystem.reset();
+    for (const visual of mapControlObjects.values()) {
+      visual.lever.rotation.z = 0;
+      visual.statusMaterial.color.setHex(0xd18b42);
+      visual.statusMaterial.emissive.setHex(0x6a3c12);
+      visual.statusMaterial.emissiveIntensity = 0.55;
+      visual.light.color.setHex(0xd18b42);
+      visual.light.intensity = 0.25;
+    }
+    environmentLamp.color.setHex(0xffbd78);
+    environmentLamp.emissive.setHex(0xff8736);
+    environmentLamp.emissiveIntensity = 0.18;
+    nearestMapControl = null;
+    updateMapDiscoveryPrompt();
+  }
+
   function interactMapControl(id) {
     const result = mapControlSystem?.toggle(id);
     if (!result) return false;
@@ -3379,6 +3397,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
+    resetMapControl();
     buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
     trainingCompletionShown = false;
     if (activeMode === 'training') {
