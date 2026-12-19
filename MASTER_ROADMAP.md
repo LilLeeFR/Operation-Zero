@@ -303,3 +303,19 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - Verification: GitHub Actions [50540762067](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540762067) passed syntax validation and **551/551 automated tests**.
 - Browser-rendered lift traversal, replay playback, physical controller operation and production deployment remain unverified.
 
+
+
+## Development continuation — Stages 123–132
+
+- [x] Stage 123 — structured local browser release-diagnostic report.
+- [x] Stage 124 — safe WebGL capability detection and temporary canvas cleanup.
+- [x] Stage 125 — non-destructive browser storage round-trip probe.
+- [x] Stage 126 — Gamepad API, live connection and haptic capability report.
+- [x] Stage 127 — reduced-motion, forced-colors and keyboard checks; screen-reader review explicitly manual.
+- [x] Stage 128 — viewport and device-pixel-ratio reporting.
+- [x] Stage 129 — Web Audio API availability reporting, without claiming output validation.
+- [x] Stage 130 — automated attention versus manual-review classification.
+- [x] Stage 131 — Game Information diagnostics interface.
+- [x] Stage 132 — unit/browser QA, export manifest and documentation integration.
+
+Completion here means implementation and integration. The new batch's CI/browser runs must pass before it is marked verified, and physical-device, screen-reader and source-to-deployment provenance gates remain open.
