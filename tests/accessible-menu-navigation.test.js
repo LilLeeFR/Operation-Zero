@@ -49,4 +49,7 @@ test('main menu and panel navigation prompts identify the current stage', () => 
   assert.match(menu, /STAGE 59 · ↑↓/);
   assert.match(menu, /function focusMenu/);
   assert.match(menu, /function focusPanel/);
+  assert.match(menu, /function ensurePanelControlNames/);
+  assert.match(menu, /element\.setAttribute\('aria-label', fallback/);
+  assert.match(menu, /matchMedia\('\(prefers-reduced-motion: reduce\)'\)/);
 });
