@@ -24,14 +24,14 @@ test('training lesson completion count and station guidance expose polite status
   const range = read('range.js');
   assert.ok(html.includes('id="training-progress-label" role="status" aria-live="polite" aria-atomic="true"'));
   assert.ok(html.includes('id="training-station-prompt" class="training-station-prompt" role="status" aria-live="polite" aria-atomic="true"'));
-  assert.ok(html.includes('id="training-control-guide" aria-label="Training keyboard and controller controls"'));
+  assert.match(html, /id="training-control-guide"[^>]*aria-label="Training keyboard and controller controls"/);
   assert.ok(range.includes("setTrainingStatusText('training-station-prompt'"));
 });
 
 test('training lesson progress exposes live numeric and text values without repeated status writes', () => {
   const html = read('index.html');
   const range = read('range.js');
-  assert.ok(html.includes('role="progressbar" aria-label="Training lesson progress" aria-valuemin="0" aria-valuemax="100"'));
+  assert.match(html, /role="progressbar" aria-label="Training lesson progress"[^>]*aria-valuemin="0" aria-valuemax="100"/);
   assert.ok(range.includes("parentElement?.setAttribute('aria-valuenow', String(trainingProgress))"));
   assert.ok(range.includes("parentElement?.setAttribute('aria-valuetext', trainingProgress + ' percent lesson progress')"));
   assert.ok(range.includes('if (element && element.textContent !== value) element.textContent = value'));
