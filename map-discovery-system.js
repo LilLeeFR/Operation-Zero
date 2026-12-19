@@ -1,7 +1,7 @@
 const DISCOVERIES = Object.freeze([
   Object.freeze({ id: 'dustline-ledger', mapId: 'dustline', name: 'OUTPOST LEDGER', title: 'THE LAST RESUPPLY', position: Object.freeze({ x: -22, z: 8 }), text: 'The Dustline station kept its final supply ledger after the evacuation. Its margin notes record the crew choosing to leave the outpost lights on for the next relief team.' }),
   Object.freeze({ id: 'floodgate-maintenance', mapId: 'floodgate', name: 'LOCK MAINTENANCE LOG', title: 'THE QUIET CHANNEL', position: Object.freeze({ x: 22, z: 8 }), text: 'Floodgate operators logged a silent pressure change in the east channel. The lock was secured, but the maintenance team never found the source of the signal.' }),
-  Object.freeze({ id: 'blacksite-lab-note', mapId: 'blacksite', name: 'LAB NOTE 09', title: 'THE EMPTY CHAIR', position: Object.freeze({ x: -22, z: -20 }), text: 'A sealed Blacksite note describes an empty observation chair and a recorder that continued to capture room tone after the lab was powered down.' }),
+  Object.freeze({ id: 'blacksite-lab-note', mapId: 'blacksite', name: 'LAB NOTE 09', title: 'THE EMPTY CHAIR', position: Object.freeze({ x: -26, z: -10 }), text: 'A sealed Blacksite note describes an empty observation chair and a recorder that continued to capture room tone after the lab was powered down.' }),
   Object.freeze({ id: 'foundry-shift-record', mapId: 'foundry', name: 'SHIFT RECORD', title: 'THE FINAL CAST', position: Object.freeze({ x: 22, z: -20 }), text: 'The Foundry night shift left a casting record with one unfinished component. The supervisor marked it for the next crew, though no follow-up shift appears in the archive.' }),
   Object.freeze({ id: 'overpass-traffic-tape', mapId: 'overpass', name: 'TRAFFIC ARCHIVE', title: 'THE CLOSED RAMP', position: Object.freeze({ x: -22, z: -8 }), text: 'An Overpass traffic archive shows every ramp closed during a maintenance window. One vehicle marker remained on the map after the system reset.' }),
   Object.freeze({ id: 'quarry-survey', mapId: 'quarry', name: 'SURVEY TABLET', title: 'THE DEEP MARKER', position: Object.freeze({ x: 22, z: 8 }), text: 'The Quarry survey tablet records an unexplained marker beneath the extraction floor. The survey team recommended a second scan, but the request was never approved.' }),
@@ -22,6 +22,9 @@ export function normalizeMapDiscoveries(value) {
 export function getMapDiscovery(mapId) {
   return typeof mapId === 'string' ? DISCOVERY_BY_MAP.get(mapId) || null : null;
 }
+
+
+export function getMapDiscoveries() { return DISCOVERIES.map(item => ({ ...item, position: { ...item.position } })); }
 
 export class MapDiscoverySystem {
   constructor(mapId, discovered = []) {
