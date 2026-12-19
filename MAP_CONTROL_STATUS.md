@@ -13,7 +13,7 @@
 
 The map-control tests cover all ten map definitions, unique colors and IDs, panel/light clearance from cover, proximity limits, invalid positions, activation/deactivation, cross-map rejection, reset behavior, local lighting isolation, replay event recording and replay seek restoration, plus keyboard/controller prompt integration.
 
-Latest verified baseline: [GitHub Actions run 50532935143](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532935143) passed Node.js 20 syntax validation and 466/466 tests. A follow-up run is verifying the final shared-material isolation adjustment.
+Latest verified baseline: [GitHub Actions run 50533120249](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533120249) passed Node.js 20 syntax validation and 466/466 tests. The final shared-material isolation and replay-seek restoration changes are covered by this passing run.
 
 ## Remaining runtime checks
 
