@@ -33,6 +33,7 @@ import { RelayTerminalSystem } from './relay-terminal-system.js';
 import { MapLiftSystem } from './map-lift-system.js';
 import { AILiftCoordinator } from './ai-lift-coordinator.js';
 import { MultiLevelNavigationGraph } from './multi-level-navigation.js';
+import { AIConnectorTraversalSequencer } from './ai-connector-traversal.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -177,6 +178,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapLiftVisual = null;
   let multiLevelNavigation = new MultiLevelNavigationGraph();
   const aiLiftCoordinator = new AILiftCoordinator();
+  const aiConnectorSequencer = new AIConnectorTraversalSequencer();
   let nearestMapLift = null;
   let relayTerminalSystem = null;
   let relayTerminalVisual = null;
@@ -699,7 +701,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const staging = multiLevelNavigation.nearestStaging(enemy.agent.position, 'lower', { radius: 80 });
       if (!navigationRoute || !staging || staging.connectorId !== mapLiftSystem.lift.id) return;
       const navigation = new AINavigationGrid(world.colliders.filter(collider => collider !== mapLiftVisual.collider));
-      if (!aiLiftCoordinator.start(enemy.agent, mapLiftSystem, navigation)) return;
+      const liftAdapter = {
+        start: (agent, step) => step.connectorId === mapLiftSystem.lift.id && aiLiftCoordinator.start(agent, mapLiftSystem, navigation),
+        update: (agent, deltaSeconds) => {
+          const coordinatorResult = aiLiftCoordinator.update(agent, mapLiftSystem, deltaSeconds);
+          return { status: coordinatorResult.state === 'complete' ? 'complete' : 'active', coordinatorResult };
+        },
+        reset: agent => aiLiftCoordinator.reset(agent),
+        safeToReplan: agent => aiLiftCoordinator.riderId !== agent.id && !isInsideMapLiftFootprint(agent.position),
+      };
+      if (!aiConnectorSequencer.start(enemy.agent, multiLevelNavigation,
+        new Map([[mapLiftSystem.lift.id, liftAdapter]]), 'lower', 'upper')) return;
     }
     if (!enemy) enemy = enemies.get(aiLiftCoordinator.agentId);
     if (!enemy) return;
@@ -713,8 +725,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       enemy.group.position.copy(enemy.agent.position);
       return;
     }
-    const result = aiLiftCoordinator.update(enemy.agent, mapLiftSystem, dt);
-    if (result.callRequested && matchActive) replayRecorder.event('map-lift', { id: mapLiftSystem.lift.id, targetY: result.targetY });
+    aiConnectorSequencer.notifyConnectorChanged();
+    const sequence = aiConnectorSequencer.update(dt);
+    const result = sequence.adapterResult?.coordinatorResult;
+    if (result?.callRequested && matchActive) replayRecorder.event('map-lift', { id: mapLiftSystem.lift.id, targetY: result.targetY });
     enemy.group.position.copy(enemy.agent.position);
   }
 
@@ -816,6 +830,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function resetMapControl() {
     const liftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
+    aiConnectorSequencer.reset();
     aiLiftCoordinator.reset(liftAgent);
     if (!mapControlSystem) return;
     mapControlSystem.reset();
