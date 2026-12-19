@@ -112,7 +112,7 @@ function settingsHtml() {
     <div class="setting-row"><label for="audio-ambience">ENVIRONMENT AMBIENCE</label><input id="audio-ambience" type="range" min="0" max="1" step="0.05" value="${audio.ambience}"><output id="audio-ambience-value" class="setting-value">${Math.round(audio.ambience * 100)}%</output></div>
     <div class="setting-row"><label for="audio-music">MUSIC CHANNEL</label><input id="audio-music" type="range" min="0" max="1" step="0.05" value="${audio.music}"><output id="audio-music-value" class="setting-value">${Math.round(audio.music * 100)}%</output></div>
     <div class="setting-row"><label for="audio-dialogue">DIALOGUE CHANNEL</label><input id="audio-dialogue" type="range" min="0" max="1" step="0.05" value="${audio.dialogue}"><output id="audio-dialogue-value" class="setting-value">${Math.round(audio.dialogue * 100)}%</output></div>
-    <p class="range-note">Music and dialogue channels are independently adjustable; no authored music tracks or voiced dialogue are currently included in this build.</p>
+    <p class="range-note">Original looping menu, standard-match and Zombies soundtracks crossfade between scenes. Dialogue has a separate volume channel; recorded voice acting is not included.</p>
     <div class="setting-row"><label for="audio-muted">MUTE ALL AUDIO</label><input id="audio-muted" type="checkbox" ${audio.muted ? 'checked' : ''}><span class="setting-value">${audio.muted ? 'ON' : 'OFF'}</span></div>
     <button class="remap-btn" id="audio-preview" type="button">PREVIEW WEAPON SOUND</button>
     <p id="audio-settings-status" class="range-note" role="status" aria-live="polite" aria-atomic="true">Audio changes apply immediately. Important cue captions remain visible when audio is muted.</p>
