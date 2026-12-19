@@ -22,6 +22,10 @@ test('career analytics derives per-mode totals, rates and trends from validated 
   assert.equal(result.ratios.killDeath, 4);
   assert.equal(result.ratios.xpPerMatch, 122.5);
   assert.equal(result.modes.find(item => item.mode === 'ffa').wins, 1);
+  assert.equal(result.modes.find(item => item.mode === 'ffa').winRate, 0.5);
+  assert.equal(result.modes.find(item => item.mode === 'ffa').killDeath, 2);
+  assert.equal(result.modes.find(item => item.mode === 'ffa').xpPerMatch, 100);
+  assert.equal(result.zombies.bestKills, 30);
   assert.equal(result.zombies.bestWave, 14);
   assert.equal(result.zombies.bestSurvivalSeconds, 720);
   assert.equal(result.replayLinkedCount, 1);
