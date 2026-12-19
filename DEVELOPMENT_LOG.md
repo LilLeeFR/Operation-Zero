@@ -1,3 +1,8 @@
+## Stage 91 — cross-map connector lifecycle
+- Updated map rebuilding to reset the active AIConnectorTraversalSequencer adapter, restore the previous AI participant's state and external movement goal, and reset the outgoing lift before old geometry/colliders are cleared.
+- Added cross-map state-isolation and replay-ID tests for Blacksite and Foundry, plus integration assertions for cleanup ordering.
+- GitHub Actions [50538746866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538746866) passed JavaScript syntax validation and 533/533 automated tests.
+
 ## Stage 90 — second authored vertical AI connector
 - Added Foundry Maintenance Lift to the existing map-specific lift definitions. It has independent geometry, platform height, travel speed and upper landing; the original Blacksite definition remains unchanged.
 - Reused the live Three.js map builder for the shaft, landing, platform, call panels, status light and moving collider.
