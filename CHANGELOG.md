@@ -1,10 +1,11 @@
 ## Stage 72 — career archive analytics and performance trends
 
-- Added a validated analytics layer derived exclusively from retained completed match history; malformed records are discarded and duplicate IDs follow the history normalization rules.
-- Added per-mode wins/losses/draws, match totals, eliminations, deaths and XP; overall win rate, K/D and average XP safely display unavailable values when denominators are zero.
-- Added the five most recent completed-match performance rows, Zombies best wave/survival/eliminations, and a count of replay links that still resolve to retained replay records.
-- Integrated the dashboard into Match History with semantic summary groups, a captioned per-mode table, recent-form list, explicit incomplete-exit exclusion and responsive horizontal table scrolling.
-- Added unit and menu/style integration tests for empty, mixed-mode, malformed, duplicate, replay-retention and trend-limited histories.
+- Added a validated analytics layer combining saved lifetime profile counters with the latest 20 validated completed-match records. Incomplete exits are excluded from completed-match analytics.
+- Added standard-match lifetime totals, win/loss/draw consistency checks, win rate, K/D, accuracy, headshot rate, career XP and headshot totals; invalid or zero denominators display N/A.
+- Added per-mode wins/losses/draws, match totals, eliminations, deaths, XP, win rate, K/D and average XP from retained match history.
+- Added recent form and the five newest completed-match trends, including actual outcomes and replay links only when the saved replay still exists.
+- Added compact elimination and XP charts with exact-value accessible tables, a mode filter across table rows and chart columns, and saved Zombies lifetime bests for wave, survival, eliminations and points.
+- GitHub Actions run [50525195921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50525195921) passed Node.js 20 syntax validation and 412/412 automated tests.
 
 ## Stage 71 — persistent match history and career archive
 
