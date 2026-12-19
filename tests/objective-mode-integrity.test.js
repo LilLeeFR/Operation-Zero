@@ -349,3 +349,51 @@ test('objective participant coordinates reject coercion that produces non-finite
   assert.deepEqual(normalized.map(agent => agent.id), ['good']);
   assert.equal(normalized[0].position.x, 2);
 });
+
+
+test('throwing player-position accessor does not discard valid AI objective participants', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
+  const agent = { id: 'red-ai', team: 'red', position: { x: 0, y: 0.08, z: 0 } };
+  const state = {
+    get playerPosition() { throw new Error('player transform unavailable'); },
+    agents: [agent],
+  };
+  const snapshot = mode.update(0.1, state);
+  assert.ok(snapshot.scores.red > 0);
+  assert.equal(snapshot.scores.blue, 0);
+});
+
+test('throwing AI collection accessor does not discard a valid player objective position', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
+  const state = {
+    playerPosition: { x: 0, y: 0.08, z: 0 },
+    get agents() { throw new Error('AI collection unavailable'); },
+  };
+  const snapshot = mode.update(0.1, state);
+  assert.ok(snapshot.scores.blue > 0);
+  assert.equal(snapshot.scores.red, 0);
+});
+
+test('participant team accessor is read once and the captured team is used in the immutable snapshot', () => {
+  let reads = 0;
+  const agent = {
+    id: 'stable-team',
+    get team() { reads++; return reads === 1 ? 'blue' : 'green'; },
+    position: { x: 1, y: 0, z: 2 },
+  };
+  const [snapshot] = normalizeObjectiveAgents([agent]);
+  assert.equal(reads, 1);
+  assert.equal(snapshot.team, 'blue');
+  assert.equal(Object.isFrozen(snapshot), true);
+});
+
+test('player and AI objective state fields fail independently when both accessors are hostile', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
+  const state = Object.defineProperties({}, {
+    playerPosition: { get() { throw new Error('player unavailable'); } },
+    agents: { get() { return [{ id: 'red-ai', team: 'red', position: { x: 0, y: 0.08, z: 0 } }]; } },
+  });
+  const snapshot = mode.update(0.1, state);
+  assert.ok(snapshot.scores.red > 0);
+  assert.equal(snapshot.scores.blue, 0);
+});
