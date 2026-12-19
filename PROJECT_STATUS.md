@@ -1,3 +1,10 @@
+## Stage 22 — Simulated Xbox controller integration passed
+- A Playwright browser test injected a standard-layout simulated Xbox Wireless Controller through the Gamepad API before app startup.
+- The game detected the controller and displayed its connected status.
+- A button opened the main menu; D-pad Down selected WEAPONS; A opened the WEAPONS panel; B returned to the main menu.
+- No page-level JavaScript errors occurred in the controller flow.
+- This is a software Gamepad API simulation, not a physical Xbox controller test. Real hardware, Bluetooth/USB reconnection and vibration remain unverified.
+
 ## Stage 22 — Live browser smoke test of GAME CODE passed
 - Used Cloudflare Browser Rendering with Playwright against the published Worker URL.
 - HTTP status: 200. The loading sequence reached READY; pressing Enter opened the main menu; GAME CODE opened successfully.
