@@ -1,6 +1,15 @@
-Current development checkpoint: **Stage 88 complete** (521/521 automated tests passed in [run 50537982618](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50537982618)); **Stage 89 — multi-connector AI traversal sequencing** is next. A reusable graph now validates and routes across multiple authored vertical connectors, selects lowest-travel-time multi-hop paths, exposes safe staging points, tracks dynamic obstruction and synchronizes Blacksite lift state during live play and replay seeking. Blacksite's existing physical lift coordinator remains intact; maps without connectors retain flat A* navigation. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
+Current development checkpoint: **Stage 89 complete** (528/528 automated tests passed in [run 50538207946](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538207946)); **Stage 90 — second authored vertical AI connector** is next. A reusable traversal sequencer now executes multi-hop connector routes through adapter-owned physical systems, advances only after each connector completes, tracks level changes, replans only at safe staging points and resets adapters safely. Blacksite's lift uses the sequencer without losing its existing collision/occupancy safeguards; maps without connectors retain flat A* navigation. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
 
 # Operation Zero Roadmap
+
+## Stage 89 — multi-connector AI traversal sequencing (complete)
+
+- Added `AIConnectorTraversalSequencer` to execute multi-hop routes through connector-specific physical adapters. It validates adapter coverage, starts connectors in route order, advances only after an adapter reports completion and tracks the actor's current level.
+- Dynamic graph changes trigger replanning only when the active adapter explicitly confirms a safe detachment point. The sequencer does not detach an AI from a moving or occupied connector; blocked routes can be retried after availability changes.
+- Integrated the sequencer with Blacksite's existing lift coordinator. Lift-specific collision, occupancy, rider carry, boarding/disembarking and replay events remain owned by the physical lift system. Match reset and missing-agent cleanup release the active adapter.
+- Added six sequencer tests and live integration regression coverage. GitHub Actions [50538207946](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538207946) passed syntax validation and 528/528 automated tests.
+- Only the Blacksite lift currently has a physical connector adapter. Additional maps need authored connector geometry, collision, occupancy, traversal and replay integration. Browser runtime checks remain Stage 22.
+
 
 ## Stage 88 — reusable multi-level AI navigation (complete)
 
