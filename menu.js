@@ -61,7 +61,7 @@ function profileHtml() {
   <section class="progression-reward-list" role="region" aria-label="Upcoming progression rewards"><h3>NEXT UNLOCKS</h3>${rewardRows ? '<div class="progression-reward-items" role="list" aria-label="Locked upcoming rewards">' + rewardRows + '</div>' : '<p class="range-note" role="status">All progression rewards have been earned.</p>'}</section>
   <section class="progression-inventory" aria-label="Unlocked player collection"><h3>UNLOCKED ARSENAL</h3><p>${weapons || 'No weapons unlocked'}</p><h3>GUNSMITH OPTIONS</h3><p>${attachments || 'Standard configurations available'}</p></section>
   <section class="achievement-collection" role="region" aria-label="Player achievements"><h3>ACHIEVEMENTS</h3><p class="range-note" role="status" aria-live="polite" aria-atomic="true">${achievementItems.filter(item => item.unlocked).length} / ${achievementItems.length} ACHIEVEMENTS UNLOCKED</p>${achievementRows ? '<div class="achievement-list" role="list" aria-label="Achievement unlock states">' + achievementRows + '</div>' : '<p class="range-note">NO ACHIEVEMENTS ARE DEFINED IN THIS PROFILE VERSION.</p>'}</section>
-  <h3 id="career-record-heading">COMBAT RECORD</h3><table class="career-statistics" aria-labelledby="career-record-heading"><caption class="sr-only">Career statistics across all supported game modes</caption><tbody>${rows.map(row => `<tr><th scope="row">${row[0]}</th><td><b>${row[1]}</b></td></tr>`).join('')}</tbody></table><br><button class="btn" id="reset-save" type="button">RESET SAVE DATA</button>`;
+  <h3 id="career-record-heading">COMBAT RECORD</h3><table class="career-statistics" aria-labelledby="career-record-heading"><caption class="sr-only">Career statistics across all supported game modes</caption><tbody>${rows.map(row => `<tr><th scope="row">${row[0]}</th><td><b>${row[1]}</b></td></tr>`).join('')}</tbody></table><br><p id="reset-save-warning" class="sr-only">Resetting replaces the current profile, career statistics, unlocks, saved settings and replay library with a new profile. This cannot be undone.</p><button class="btn" id="reset-save" type="button" aria-describedby="reset-save-warning">RESET SAVE DATA</button>`;
 }
 const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space jump · Esc pause · keyboard keys remappable in Settings. Xbox-compatible Gamepad API input is available in this build.<br><br>
 <b>MODES:</b> Free-for-All, Team Deathmatch, Domination, Hardpoint, Kill Confirmed, King of the Hill, Search and Destroy, Gun Game, Zombies.<br><br>
@@ -744,9 +744,10 @@ function closeResetConfirmation(confirmed) {
   $('confirm-overlay').classList.remove('visible');
   if (confirmed) {
     resetSave();
+    const persisted = getSavePersistenceStatus() === 'saved';
     $('panel-body').innerHTML = profileHtml();
     bindResetButton();
-    toast('Save data reset');
+    toast(persisted ? 'SAVE DATA RESET AND SAVED LOCALLY' : 'SAVE RESET COULD NOT BE SAVED · EXISTING BROWSER DATA MAY REMAIN');
   }
   focusPanel();
 }
@@ -1199,9 +1200,9 @@ export function initMenu(controller, options = {}) {
       if (record) {
         const pinned = !record.pinned;
         const changed = setReplayPinned(save, record.id, pinned);
-        const cleanup = changed && save.replaySettings?.autoCleanup !== false ? applyReplayCleanup(save) : null;
+        const cleanupPreview = changed && save.replaySettings?.autoCleanup !== false ? previewReplayCleanup(save) : null;
         const persisted = changed && writeSave(save);
-        message = (pinned ? 'REPLAY PINNED' : 'REPLAY UNPINNED') + (cleanup?.removeCount ? ' · CLEANUP REMOVED ' + cleanup.removeCount + ' RECORDS' : '') + (persisted ? ' · SAVED LOCALLY' : ' · SAVE FAILED · CHANGE MAY NOT PERSIST');
+        message = (pinned ? 'REPLAY PINNED' : 'REPLAY UNPINNED') + (cleanupPreview?.removeCount ? ' · ' + cleanupPreview.removeCount + ' RECORDS NEED CLEANUP · PREVIEW BEFORE DELETING' : '') + (persisted ? ' · SAVED LOCALLY' : ' · SAVE FAILED · CHANGE MAY NOT PERSIST');
       }
       $('panel-body').innerHTML = replayLibraryHtml();
       const status = $('replay-filter-status');
