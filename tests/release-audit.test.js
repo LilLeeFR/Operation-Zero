@@ -75,7 +75,7 @@ test('GAME CODE menu exports every checkpoint-manifest file and uses clipboard/d
 
 test('game information panel reports the current verification stage accurately', () => {
   const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
-  assert.match(menu, /STAGE:<\\/b> 22 Verification/);
+  assert.match(menu, /STAGE:<\/b> 22 Verification/);
   assert.match(menu, /automated checks passed; browser, controller and gameplay QA remain outstanding/);
-  assert.doesNotMatch(menu, /STAGE:<\\/b> 21 Performance/);
+  assert.doesNotMatch(menu, /STAGE:<\/b> 21 Performance/);
 });
