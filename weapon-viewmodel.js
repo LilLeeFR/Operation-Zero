@@ -5,13 +5,17 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 function weaponProfile(definition) {
   const type = String(definition.className || '').toLowerCase();
   const id = String(definition.id || '').toLowerCase();
-  if (id.includes('blade') || type.includes('melee')) return { kind: 'melee', width: 0.1, height: 0.09, length: 0.28, barrel: 0.04 };
-  if (type.includes('pistol') || type.includes('sidearm')) return { kind: 'pistol', width: 0.16, height: 0.13, length: 0.34, barrel: 0.12 };
-  if (type.includes('shotgun') || type.includes('scatter')) return { kind: 'scatter', width: 0.23, height: 0.17, length: 0.58, barrel: 0.34 };
-  if (type.includes('sniper') || type.includes('marksman') || type.includes('precision') || type.includes('dmr') || type.includes('rail')) return { kind: 'precision', width: 0.22, height: 0.16, length: 0.68, barrel: 0.42 };
-  if (type.includes('lmg') || type.includes('cannon') || type.includes('launcher') || type.includes('support')) return { kind: 'heavy', width: 0.29, height: 0.2, length: 0.72, barrel: 0.4 };
-  if (type.includes('smg')) return { kind: 'compact', width: 0.19, height: 0.14, length: 0.42, barrel: 0.2 };
-  return { kind: 'carbine', width: 0.22, height: 0.16, length: 0.56, barrel: 0.32 };
+  let hash = 2166136261;
+  for (const character of id) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  const variant = (hash >>> 0) % 5;
+  const common = { variant, optic: definition.build?.optic === 'flux', expandedCell: definition.build?.cell === 'expanded', pulseModule: definition.build?.module === 'pulse' };
+  if (id.includes('blade') || type.includes('melee')) return { ...common, kind: 'melee', width: 0.1, height: 0.09, length: 0.28, barrel: 0.04 };
+  if (type.includes('pistol') || type.includes('sidearm')) return { ...common, kind: 'pistol', width: 0.16, height: 0.13, length: 0.34, barrel: 0.12 };
+  if (type.includes('shotgun') || type.includes('scatter')) return { ...common, kind: 'scatter', width: 0.23, height: 0.17, length: 0.58, barrel: 0.34 };
+  if (type.includes('sniper') || type.includes('marksman') || type.includes('precision') || type.includes('dmr') || type.includes('rail')) return { ...common, kind: 'precision', width: 0.22, height: 0.16, length: 0.68, barrel: 0.42 };
+  if (type.includes('lmg') || type.includes('cannon') || type.includes('launcher') || type.includes('support')) return { ...common, kind: 'heavy', width: 0.29, height: 0.2, length: 0.72, barrel: 0.4 };
+  if (type.includes('smg')) return { ...common, kind: 'compact', width: 0.19, height: 0.14, length: 0.42, barrel: 0.2 };
+  return { ...common, kind: 'carbine', width: 0.22, height: 0.16, length: 0.56, barrel: 0.32 };
 }
 
 export function createWeaponViewModel(camera) {
