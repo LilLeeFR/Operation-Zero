@@ -1,3 +1,10 @@
+## Stage 22 — Published GAME CODE browser smoke test
+- Playwright loaded the published Worker, waited for READY, pressed Enter, opened GAME CODE, and confirmed the panel populated.
+- All 59 manifest-listed source/documentation/test paths returned HTTP 200.
+- `index.html` preview loaded at 7,295 characters and the six expected controls appeared in focus order.
+- No page-level JavaScript errors were reported. Browser Rendering disables WebGL, so 3D range rendering was not verified in this sandbox.
+- Accessibility-tree output was only the root web-area node; full assistive-technology and physical controller testing remain outstanding.
+
 ## Stage 22 — Published Worker smoke-check evidence
 - Browser Rendering returned HTTP 200 and the Operation Zero document title; generated menu markup included GAME CODE.
 - Accessibility tree returned only a root web-area node; full assistive-technology behavior remains unverified.
