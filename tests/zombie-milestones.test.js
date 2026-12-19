@@ -21,7 +21,7 @@ test('career milestones use lifetime totals and retain unlocks across weaker run
   assert.ok(second.newMilestones.some(item => item.id === 'zombie-kills-100'));
   assert.equal(data.profile.zombieCareerTotals.kills, 105);
   assert.equal(data.profile.zombieCareerTotals.highestWave, 8);
-  assert.equal(getZombieCareerMilestones(data).filter(item => item.unlocked).length, 3);
+  assert.equal(getZombieCareerMilestones(data).filter(item => item.unlocked).length, 4);
 });
 
 test('all milestone definitions have unique ids and positive XP rewards', () => {
