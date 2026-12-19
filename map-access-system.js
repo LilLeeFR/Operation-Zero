@@ -40,3 +40,12 @@ export class MapAccessSystem {
     };
   }
 }
+
+export function isAccessThresholdOccupied(positions, { halfWidth = 6.15, halfDepth = 0.72 } = {}) {
+  if (!Array.isArray(positions)) return false;
+  const width = Number.isFinite(halfWidth) ? Math.max(0, Math.min(20, halfWidth)) : 6.15;
+  const depth = Number.isFinite(halfDepth) ? Math.max(0, Math.min(5, halfDepth)) : 0.72;
+  return positions.some(position => position &&
+    Number.isFinite(position.x) && Number.isFinite(position.z) &&
+    Math.abs(position.x) < width && Math.abs(position.z) < depth);
+}
