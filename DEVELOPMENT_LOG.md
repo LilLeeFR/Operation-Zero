@@ -1,3 +1,9 @@
+## Stage 90 — second authored vertical AI connector
+- Added Foundry Maintenance Lift to the existing map-specific lift definitions. It has independent geometry, platform height, travel speed and upper landing; the original Blacksite definition remains unchanged.
+- Reused the live Three.js map builder for the shaft, landing, platform, call panels, status light and moving collider.
+- The Foundry lift registers with the active map's multi-level graph and runs through the AI connector sequencer and lift coordinator. Existing occupancy protection, navigation updates and reset behavior are retained.
+- Added Foundry-specific travel, navigation, replay and integration regressions. GitHub Actions [50538585641](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538585641) passed syntax validation and 530/530 automated tests.
+
 ## Stage 89 — multi-connector AI traversal sequencing
 - Added `AIConnectorTraversalSequencer` to execute multi-hop connector routes through physical adapters. The sequencer validates route coverage, advances connector steps in order, tracks the current level and owns adapter reset/replanning lifecycle.
 - Replanning is restricted to adapter-approved safe staging points. Blocked routes can be retried after graph availability changes without detaching an actor from a moving connector.
