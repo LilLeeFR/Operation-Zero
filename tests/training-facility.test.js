@@ -79,7 +79,7 @@ test('all five lesson completions set the persistent training certification flag
   system.startLesson('interface'); system.recordAction('pause-open'); system.recordAction('pause-resume'); system.update();
   system.startLesson('objective');
   let result;
-  for (let i = 0; i < 50; i++) result = system.update({ dt: .1, objectiveInside: true });
+  for (let i = 0; i < 51; i++) result = system.update({ dt: .1, objectiveInside: true });
   assert.equal(result.allCompleted, true);
   assert.equal(save.profile.trainingCompleted, true);
   assert.equal(system.snapshot().completedCount, 5);
@@ -93,7 +93,7 @@ test('training range integrates physical stations, HUD, keyboard/controller inpu
   assert.match(range, /function startTrainingLesson/);
   assert.match(range, /function updateTrainingFacility/);
   assert.match(range, /nearestTrainingStation/);
-  assert.match(range, /trainingSystem\.recordAction\('pause-open'\)/);
+  assert.match(range, /trainingSystem\.recordAction\(show \? 'pause-open' : 'pause-resume'\)/);
   assert.match(range, /trainingSystem\.recordAction\('jump'\)/);
   assert.match(range, /writeSave\(trainingSystem\.save\)/);
   assert.match(html, /id="training-hud"/);
