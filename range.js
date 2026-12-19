@@ -317,21 +317,32 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapControlObjects.set(control.id, { housing, panel, indicator, lever, light, statusMaterial, effectMaterial, effectLights });
   }
 
+  function applyMapControlVisualState(active, id = mapControlSystem?.control?.id, color = mapControlSystem?.control?.color || 0xd18b42) {
+    const visual = mapControlObjects.get(id);
+    if (visual) {
+      visual.lever.rotation.z = active ? -0.42 : 0;
+      visual.statusMaterial.color.setHex(active ? color : 0x465256);
+      visual.statusMaterial.emissive.setHex(active ? (color >> 2) : 0x182124);
+      visual.statusMaterial.emissiveIntensity = active ? 1.1 : 0.08;
+      visual.light.color.setHex(active ? color : 0x657276);
+      visual.light.intensity = active ? 1.45 : 0.12;
+      visual.effectMaterial.color.setHex(active ? color : 0x465256);
+      visual.effectMaterial.emissive.setHex(active ? color : 0x182124);
+      visual.effectMaterial.emissiveIntensity = active ? 1.6 : 0.08;
+      for (const effect of visual.effectLights) {
+        effect.light.color.setHex(active ? color : 0x657276);
+        effect.light.intensity = active ? 1.25 : 0.12;
+      }
+    }
+    environmentLamp.color.setHex(active ? color : 0x657276);
+    environmentLamp.emissive.setHex(active ? color : 0x162326);
+    environmentLamp.emissiveIntensity = active ? 2.1 : 0.18;
+  }
+
   function resetMapControl() {
     if (!mapControlSystem) return;
     mapControlSystem.reset();
-    for (const visual of mapControlObjects.values()) {
-      visual.lever.rotation.z = 0;
-      visual.statusMaterial.color.setHex(mapControlSystem.control.color);
-      visual.statusMaterial.emissive.setHex(mapControlSystem.control.color).multiplyScalar(0.25);
-      visual.statusMaterial.emissiveIntensity = 0.55;
-      visual.light.color.setHex(mapControlSystem.control.color);
-      visual.light.intensity = 0.25;
-      visual.effectMaterial.color.setHex(0x465256);
-      visual.effectMaterial.emissive.setHex(0x182124);
-      visual.effectMaterial.emissiveIntensity = 0.08;
-      for (const effect of visual.effectLights) { effect.light.color.setHex(0x657276); effect.light.intensity = 0.12; }
-    }
+    applyMapControlVisualState(false);
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
   }
@@ -339,23 +350,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function interactMapControl(id) {
     const result = mapControlSystem?.toggle(id);
     if (!result) return false;
-    const visual = mapControlObjects.get(result.id);
-    if (visual) {
-      visual.lever.rotation.z = result.active ? -0.42 : 0;
-      const controlColor = result.active ? result.color : 0x465256;
-      visual.statusMaterial.color.setHex(result.active ? result.color : 0xd18b42);
-      visual.statusMaterial.emissive.setHex(result.active ? (result.color >> 2) : 0x6a3c12);
-      visual.statusMaterial.emissiveIntensity = result.active ? 1.1 : 0.55;
-      visual.light.color.setHex(result.active ? result.color : 0xd18b42);
-      visual.light.intensity = result.active ? 1.45 : 0.25;
-      visual.effectMaterial.color.setHex(controlColor);
-      visual.effectMaterial.emissive.setHex(result.active ? result.color : 0x182124);
-      visual.effectMaterial.emissiveIntensity = result.active ? 1.6 : 0.08;
-      for (const effect of visual.effectLights) {
-        effect.light.color.setHex(result.active ? result.color : 0x657276);
-        effect.light.intensity = result.active ? 1.25 : 0.12;
-      }
-    }
+    applyMapControlVisualState(result.active, result.id, result.color);
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
     combatFeed.announce(result.title, result.effect + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY'), result.active ? 'success' : 'neutral', 4);
     audioSystem.play('ui-select', { intensity: .7 });
@@ -363,6 +358,20 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
     return true;
+  }
+
+  function applyReplayMapControlState(timeMs) {
+    const control = mapControlSystem?.control;
+    if (!control || !replayPlayback) return;
+    let active = false;
+    for (const event of replayPlayback.record.events || []) {
+      if (event.timeMs > timeMs) break;
+      if (event.type === 'environment-control' && event.data?.id === control.id) active = Boolean(event.data.active);
+    }
+    if (mapControlSystem.active === active) return;
+    mapControlSystem.reset();
+    if (active) mapControlSystem.toggle(control.id);
+    applyMapControlVisualState(active, control.id, control.color);
   }
 
   function updateMapDiscoveryPrompt() {
@@ -3103,6 +3112,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function renderReplayFrame(timeMs) {
     if (!replayPlayback || !replayPlayback.record.samples.length) return;
+    applyReplayMapControlState(timeMs);
     const samples = replayPlayback.record.samples;
     let rightIndex = samples.findIndex(frame => frame[0] >= timeMs);
     if (rightIndex < 0) rightIndex = samples.length - 1;
