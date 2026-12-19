@@ -46,6 +46,19 @@ test('career analytics handles empty, malformed, duplicate and retention-limited
   assert.equal(mixed.replayLinkedCount, 0);
 });
 
+test('career analytics is bounded by the twenty completed records retained by match history', () => {
+  const history = Array.from({ length: 27 }, (_, index) => record('retained-' + index, 'ffa', 'win', {
+    startedAt: new Date(Date.UTC(2026, 11, 19, 9, index)).toISOString(),
+    endedAt: new Date(Date.UTC(2026, 11, 19, 9, index + 1)).toISOString(),
+    kills: index,
+  }));
+  const result = buildCareerAnalytics(history);
+  assert.equal(result.totals.matches, 20);
+  assert.equal(result.totals.kills, 330);
+  assert.equal(result.trends.length, 5);
+  assert.equal(result.trends[0].id, 'retained-22');
+});
+
 test('career analytics limits recent trends to the five newest valid completed matches', () => {
   const history = Array.from({ length: 8 }, (_, index) => record('m' + index, 'ffa', index % 2 ? 'loss' : 'win', {
     startedAt: new Date(Date.UTC(2026, 11, 19, 10, index)).toISOString(),
