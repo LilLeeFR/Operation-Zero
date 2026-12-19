@@ -10,7 +10,7 @@ test('career analytics is integrated into Match History using validated saved re
   assert.match(menu, /const analytics = buildCareerAnalytics\(history, save\.replayHistory\)/);
   assert.match(menu, /CAREER ANALYTICS/);
   assert.match(menu, /RECENT FORM · LAST FIVE COMPLETED MATCHES/);
-  assert.match(menu, /ZOMBIES PERSONAL BESTS/);
+  assert.match(menu, /ZOMBIES · RETAINED HISTORY/);
   assert.match(menu, /INCOMPLETE EXITS ARE EXCLUDED/);
 });
 
