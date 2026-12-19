@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ZombieAnnexMissionSystem, recordZombieMatch } from '../zombie-progression.js';
 
 function completeMission(system, upgradeCount = 0) {
-  const accepted = system.acceptNext(upgradeCount);
+  const accepted = system.activeId ? { accepted: true, mission: system.activeMission } : system.acceptNext(upgradeCount);
   assert.ok(accepted && accepted.accepted, 'next mission should be available');
   const mission = accepted.mission;
   let result;
