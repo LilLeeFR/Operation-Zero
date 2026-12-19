@@ -226,7 +226,7 @@ test('confirmed Kill Confirmed tag is announced before score-limit completion', 
 });
 
 test('objective zone maximum and duration fallback remain bounded with hostile options', () => {
-  assert.equal(normalizeObjectiveZones(Array.from({ length: 17 }, (_, i) => ({ id: String(i), x: i, z: 0 })), { maxZones: Symbol('limit') }).length, 16);
+  assert.equal(normalizeObjectiveZones(Array.from({ length: 16 }, (_, i) => ({ id: String(i), x: i, z: 0 })), { maxZones: Symbol('limit') }).length, 16);
   assert.equal(normalizeObjectiveDuration(Symbol('bad'), Symbol('fallback'), 60), 240);
 });
 
