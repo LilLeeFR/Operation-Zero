@@ -63,6 +63,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let weatherSystem = null;
   let weatherParticles = null;
   let weatherParticlePositions = null;
+  let weatherClouds = [];
+  let weatherCloudMaterial = null;
+  let weatherPuddles = [];
+  let weatherPuddleMaterial = null;
   let weatherAudioClock = 0;
   const weatherMaterialBaselines = new Map();
   const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.08, 120);
@@ -180,6 +184,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function clearWeatherVisuals() {
     if (weatherParticles) { scene.remove(weatherParticles); weatherParticles.geometry.dispose(); weatherParticles.material.dispose(); weatherParticles = null; weatherParticlePositions = null; }
+    for (const cloud of weatherClouds) { scene.remove(cloud); cloud.geometry.dispose(); } weatherClouds = []; weatherCloudMaterial?.dispose(); weatherCloudMaterial = null;
+    for (const puddle of weatherPuddles) { scene.remove(puddle); puddle.geometry.dispose(); } weatherPuddles = []; weatherPuddleMaterial?.dispose(); weatherPuddleMaterial = null;
     weatherSystem = null; weatherMaterialBaselines.clear(); weatherAudioClock = 0; scene.fog = weatherBaseFog; sun.intensity = weatherBaseSunIntensity; ambientLight.intensity = weatherBaseAmbientIntensity;
   }
 
@@ -193,6 +199,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.BufferAttribute(weatherParticlePositions, 3));
     const material = new THREE.PointsMaterial({ color: 0xa8c9dc, size: .055, transparent: true, opacity: .35, depthWrite: false, sizeAttenuation: true });
     weatherParticles = new THREE.Points(geometry, material); weatherParticles.frustumCulled = false; scene.add(weatherParticles);
+    weatherCloudMaterial = new THREE.MeshStandardMaterial({ color: 0x89949a, roughness: 1, transparent: true, opacity: 0, depthWrite: false });
+    for (let i = 0; i < 4; i++) { const cloud = new THREE.Mesh(new THREE.SphereGeometry(4, 8, 6), weatherCloudMaterial); cloud.scale.set(3.4 + i * .35, .28, 1.8 + (i % 2) * .4); cloud.position.set(-20 + i * 13, 23 + (i % 2) * 2, -18 + i * 11); cloud.castShadow = false; cloud.receiveShadow = false; weatherClouds.push(cloud); scene.add(cloud); }
+    weatherPuddleMaterial = new THREE.MeshStandardMaterial({ color: 0x2c424a, roughness: .1, metalness: .58, transparent: true, opacity: 0, depthWrite: false });
+    for (const [x, z, scale] of [[-15, -7, 1.1], [-5, 13, .8], [9, -13, 1.25], [17, 8, .95], [1, 4, .75]]) { const puddle = new THREE.Mesh(new THREE.CircleGeometry(1.45, 20), weatherPuddleMaterial); puddle.rotation.x = -Math.PI / 2; puddle.position.set(x, .045, z); puddle.scale.set(scale, scale * .72, 1); weatherPuddles.push(puddle); scene.add(puddle); }
     for (const item of mapOwnedMaterials) if (item?.isMaterial && !weatherMaterialBaselines.has(item.uuid)) weatherMaterialBaselines.set(item.uuid, { material: item, roughness: item.roughness, metalness: item.metalness });
   }
 
@@ -215,6 +225,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     const cloudiness = weather.cloudiness || 0;
+    if (weatherCloudMaterial) { weatherCloudMaterial.opacity = Math.min(.62, cloudiness * .7); for (const cloud of weatherClouds) { cloud.visible = cloudiness > .04; cloud.position.x += dt * .32; if (cloud.position.x > 25) cloud.position.x = -25; } }
+    if (weatherPuddleMaterial) { weatherPuddleMaterial.opacity = Math.min(.48, weather.wetness * .48); for (const puddle of weatherPuddles) puddle.visible = weather.wetness > .06; }
     sun.intensity = weatherBaseSunIntensity * (1 - cloudiness); ambientLight.intensity = weatherBaseAmbientIntensity * (1 - cloudiness * .35);
     if (weather.fog > 0) { if (!weatherFog) weatherFog = new THREE.FogExp2(0x8999a1, weather.fog); weatherFog.density = weather.fog; scene.fog = weatherFog; } else scene.fog = weatherBaseFog;
     for (const baseline of weatherMaterialBaselines.values()) { baseline.material.roughness = Math.max(.08, baseline.roughness - weather.wetness * .55); baseline.material.metalness = Math.min(1, baseline.metalness + weather.wetness * .18); }
