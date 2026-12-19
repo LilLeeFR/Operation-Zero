@@ -575,7 +575,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function resetRelayTerminal() {
-    resetRelayTerminal();
+    relayTerminalSystem?.reset();
+    nearestRelayTerminal = null;
+    updateRelayTerminalVisual();
   }
 
   function buildMapLift() {
@@ -585,7 +587,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const platformMaterial = new THREE.MeshStandardMaterial({ color: 0x68777a, metalness: 0.72, roughness: 0.34 });
     const accentMaterial = new THREE.MeshStandardMaterial({ color: 0x68c9b0, metalness: 0.48, roughness: 0.36, emissive: 0x164f42, emissiveIntensity: 0.38 });
     mapOwnedMaterials.push(frameMaterial, platformMaterial, accentMaterial);
-    block([1.4, 1.85, -1], [3, 0.25, 2.2], frameMaterial);
+    block([lift.upperLanding.x, lift.upperLanding.y, lift.upperLanding.z], [lift.upperLanding.width, lift.upperLanding.thickness, lift.upperLanding.depth], frameMaterial);
     for (const side of [-1, 1]) {
       const rail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.1, 0.18), frameMaterial);
       rail.position.set(lift.position.x + side * (lift.width / 2 + 0.08), (lift.lowY + lift.highY) / 2 + 0.7, lift.position.z);
@@ -612,46 +614,53 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       platform,
       collider: world.colliders[world.colliders.length - 1],
       statusLight,
-      lastNavY: lift.lowY,
+      navigationBlocked: mapLiftSystem.navigationBlocked,
+      blockedAnnounced: false,
     };
   }
 
-  function applyMapLiftVisualState(currentY, moveActors = true) {
+  function applyMapLiftVisualState(currentY) {
     if (!mapLiftVisual || !Number.isFinite(currentY)) return;
-    const lift = mapLiftSystem?.lift;
-    if (!lift) return;
-    const previousY = mapLiftVisual.platform.position.y;
-    const deltaY = currentY - previousY;
-    if (moveActors && Math.abs(deltaY) > 1e-6) {
-      const platformTop = previousY + lift.platformThickness / 2;
-      const onPlatform = position => position &&
-        Math.abs(position.x - lift.position.x) <= lift.width / 2 - 0.12 &&
-        Math.abs(position.z - lift.position.z) <= lift.depth / 2 - 0.12 &&
-        Math.abs(position.y - platformTop) <= 0.3;
-      if (onPlatform(player.position)) player.position.y += deltaY;
-      for (const enemy of enemies.values()) {
-        if (onPlatform(enemy.agent.position)) {
-          enemy.agent.position.y += deltaY;
-          if (enemy.group?.position) enemy.group.position.y += deltaY;
-        }
-      }
-    }
     mapLiftVisual.platform.position.y = currentY;
     mapLiftVisual.platform.updateMatrixWorld(true);
     mapLiftVisual.collider.setFromObject(mapLiftVisual.platform);
-    const moving = Math.abs(mapLiftSystem.currentY - mapLiftSystem.targetY) > 1e-6;
-    mapLiftVisual.statusLight.intensity = moving ? 1.05 : 0.18;
-    if (Math.abs(currentY - mapLiftVisual.lastNavY) >= 0.5 || (!moving && Math.abs(deltaY) > 1e-6)) {
+    const navigationBlocked = Boolean(mapLiftSystem?.navigationBlocked);
+    if (navigationBlocked !== mapLiftVisual.navigationBlocked) {
+      mapLiftVisual.navigationBlocked = navigationBlocked;
       rebuildAINavigationForMapAccess();
-      mapLiftVisual.lastNavY = currentY;
     }
+    const moving = Math.abs(mapLiftSystem.currentY - mapLiftSystem.targetY) > 1e-6;
+    mapLiftVisual.statusLight.color.setHex(mapLiftSystem.blocked ? 0xe16b53 : moving ? 0xe2b45e : 0x68c9b0);
+    mapLiftVisual.statusLight.intensity = mapLiftSystem.blocked ? 1.35 : moving ? 1.05 : 0.18;
+  }
+
+  function isInsideMapLiftFootprint(position) {
+    const lift = mapLiftSystem?.lift;
+    if (!lift || !position) return false;
+    return Math.abs(position.x - lift.position.x) <= lift.width / 2 - 0.12
+      && Math.abs(position.z - lift.position.z) <= lift.depth / 2 - 0.12;
   }
 
   function updateMapLift(dt) {
-    if (replayPlayback) return;
-    const state = mapLiftSystem?.update(dt);
-    if (!state?.liftId) return;
-    applyMapLiftVisualState(state.currentY, true);
+    if (!mapLiftSystem?.lift || replayPlayback || !mapLiftVisual) return;
+    const lift = mapLiftSystem.lift;
+    const previousTop = mapLiftVisual.platform.position.y + lift.platformThickness / 2;
+    const playerInside = playerAlive && isInsideMapLiftFootprint(player.position);
+    const playerRiding = playerInside && player.grounded && Math.abs(player.position.y - previousTop) <= 0.16;
+    const playerBlocking = playerInside && !playerRiding;
+    const aiBlocking = [...enemies.values()].some(enemy => isInsideMapLiftFootprint(enemy.agent.position));
+    const state = mapLiftSystem.update(dt, { blocked: playerBlocking || aiBlocking });
+    if (playerRiding && Math.abs(state.deltaY) > 1e-6) {
+      player.position.y += state.deltaY;
+      player.velocity.y = 0;
+    }
+    if (state.blocked && !mapLiftVisual.blockedAnnounced) {
+      mapLiftVisual.blockedAnnounced = true;
+      combatFeed.announce('LIFT PAUSED', 'Clear the lift platform and shaft to resume movement.', 'warning', 3);
+    } else if (!state.blocked) {
+      mapLiftVisual.blockedAnnounced = false;
+    }
+    applyMapLiftVisualState(state.currentY);
   }
 
   function interactMapLift(id) {
