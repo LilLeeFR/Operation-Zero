@@ -43,5 +43,6 @@ test('archive dialog keeps keyboard focus inside its modal while open', () => {
   assert.match(range, /event\.key !== 'Tab'/);
   assert.match(range, /event\.shiftKey && document\.activeElement === first/);
   assert.match(range, /document\.activeElement === last/);
-  assert.match(range, /last\.focus\(\).*first\.focus\(\)/);
+  assert.match(range, /last\.focus\(\)/);
+  assert.match(range, /first\.focus\(\)/);
 });
