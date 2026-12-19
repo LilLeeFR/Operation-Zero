@@ -13,6 +13,7 @@ function defaultSave() {
     unlockedAttachments: [],
     weaponLoadouts: {},
     equippedWeapon: 'arc-carbine',
+    operatorId: 'sentinel',
     activeLoadoutId: 'alpha',
     loadouts: {
       alpha: { primary:'arc-carbine',secondary:'ion-sidearm',tactical:'recon-pulse',lethal:'arc-charge',perks:['mobility','fortified','quick-hands'] },
