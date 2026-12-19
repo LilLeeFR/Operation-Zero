@@ -1,3 +1,11 @@
+## Stage 47 — persistent Zombies Annex campaign chapters and narrative intel
+- Connected the four existing campaign chapter definitions to the actual Zombies match-recording path; lifetime totals now include recovered secrets and sectors opened as well as the existing Annex activity counters.
+- Added ordered, one-time chapter completion and story-intel unlocks across matches. Chapter rewards grant 600 / 1,000 / 1,500 / 2,200 progression XP through the existing match-finish progression path.
+- Normalized duplicate and unknown chapter/intel IDs to protect saved profile state.
+- Added the Zombies Career campaign timeline with objective progress, chapter status and recovered story intel; saved run details now identify chapters unlocked in that run.
+- Added regression coverage for all four chapter thresholds, sequential prerequisites, cross-run progression, one-time rewards, malformed legacy collections and career UI integration.
+- GitHub Actions run `50443386772` passed Node.js 20 syntax validation and all 169 tests (169 passed, 0 failed). Browser/GPU, physical-controller, assistive-technology, device-performance and production-deployment checks remain external release gates.
+
 ## Stage 22 verification update
 - Added controller/audio settings regression tests covering persistence, bounds, remapping, dead-zone behavior, listener cleanup and missing-browser-audio fallback.
 - Corrected a test-only signed-zero assertion after the first expanded run; GitHub Actions run 50420931723 passed all 22 tests and repository-wide syntax validation on commit 27a45838d6da8e3a3b0bd5612f728f178c3e34bd.
