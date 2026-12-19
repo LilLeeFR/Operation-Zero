@@ -90,6 +90,8 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
     '.github/workflows/release-candidate.yml',
     '.github/workflows/browser-qa.yml',
     'scripts/browser-qa.mjs',
+    'tests/post-connector-integration.test.js',
+    'tests/save-persistence.test.js',
     'tests/core-integrity.test.js',
     'tests/device-settings.test.js',
     'tests/release-audit.test.js',
@@ -212,11 +214,13 @@ test('Stage 23 release packaging is verification-gated and does not deploy or pu
   assert.ok(workflow.includes('tags:'));
   assert.ok(workflow.includes('npm run verify'));
   assert.ok(workflow.includes('node scripts/browser-qa.mjs'));
+  assert.ok(workflow.includes('OPERATION_ZERO_URL: https://operation-zero.copsshow209.workers.dev'));
+  assert.ok(workflow.includes('Browser-QA-Production-'));
   assert.ok(workflow.includes('sha256sum'));
   assert.ok(workflow.includes('unzip -t'));
   assert.ok(workflow.includes('actions/upload-artifact@v4'));
   assert.ok(workflow.includes('retention-days: 90'));
-  assert.ok(!/cloudflare|wrangler|gh release create/i.test(workflow));
+  assert.ok(!/wrangler|gh release create/i.test(workflow), 'Packaging must not silently deploy or publish a final release.');
   assert.ok(readiness.includes('GPU-enabled browser launch'));
   assert.ok(readiness.includes('Physical Xbox controller'));
   assert.ok(readiness.includes('Screen-reader'));
