@@ -552,6 +552,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     return true;
   }
 
+  function resetRelayTerminal() {
+    relayTerminalSystem?.reset();
+    nearestRelayTerminal = null;
+    updateRelayTerminalVisual();
+  }
+
   function updateRelayTerminal(dt) {
     if (!relayTerminalSystem?.available) return;
     if (replayPlayback) { updateRelayTerminalVisual(); return; }
@@ -565,9 +571,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function resetRelayTerminal() {
-    relayTerminalSystem?.reset();
-    updateRelayTerminalVisual();
-    nearestRelayTerminal = null;
+    resetRelayTerminal();
   }
 
   function buildMapControlConsole() {
