@@ -30,7 +30,7 @@ import { MapAccessSystem, isAccessThresholdOccupied } from './map-access-system.
 import { HarborCraneSystem } from './harbor-crane-system.js';
 import { MapMachinerySystem } from './map-machinery-system.js';
 import { RelayTerminalSystem } from './relay-terminal-system.js';
-import { MapLiftSystem, isInsideLiftFootprint, isOnLiftPlatform } from './map-lift-system.js';
+import { MapLiftSystem, isInsideLiftFootprint, isOnLiftPlatform, syncLiftPlatformCollider } from './map-lift-system.js';
 import { AILiftCoordinator, AI_LIFT_STATES } from './ai-lift-coordinator.js';
 import { MultiLevelNavigationGraph } from './multi-level-navigation.js';
 import { AIConnectorTraversalSequencer } from './ai-connector-traversal.js';
@@ -632,9 +632,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function applyMapLiftVisualState(currentY) {
     if (!mapLiftVisual || !Number.isFinite(currentY)) return;
-    mapLiftVisual.platform.position.y = currentY;
-    mapLiftVisual.platform.updateMatrixWorld(true);
-    mapLiftVisual.collider.setFromObject(mapLiftVisual.platform);
+    if (!syncLiftPlatformCollider(mapLiftVisual.platform, mapLiftVisual.collider, currentY)) return;
     const navigationBlocked = Boolean(mapLiftSystem?.navigationBlocked);
     if (navigationBlocked !== mapLiftVisual.navigationBlocked) {
       mapLiftVisual.navigationBlocked = navigationBlocked;
