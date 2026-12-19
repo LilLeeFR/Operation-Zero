@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -628,15 +628,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-warning').textContent = '';
   }
 
+  let zombieSectorBossEncounter = new ZombieSectorBossEncounter();
+  let zombieSectorBossSpawned = false;
+
   function spawnZombie(event) {
     if (!aiSystem || zombies.has(event.id)) return;
     const unlockedRoutes = zombieProgression ? [...zombieProgression.unlockedDoors] : [];
     const sectorEncounter = getZombieSectorEncounter('records-annex', event.wave, unlockedRoutes);
     const useAnnexSpawn = Boolean(sectorEncounter && event.index % 3 === 0);
-    const spawn = useAnnexSpawn
+    const spawn = event.sectorBoss ? ZOMBIE_SECTOR_BOSS.position : useAnnexSpawn
       ? sectorEncounter.spawnPoints[Math.floor(event.index / 3) % sectorEncounter.spawnPoints.length]
       : zombieSpawnPoints[event.index % zombieSpawnPoints.length];
-    let profile = getZombieSpawnProfile(event.wave, event.index, event.count || zombieWaves?.countForWave(event.wave) || 6, event.stats);
+    let profile = event.profile || getZombieSpawnProfile(event.wave, event.index, event.count || zombieWaves?.countForWave(event.wave) || 6, event.stats);
     if (useAnnexSpawn) profile = { ...profile,
       maxHealth: Math.round(profile.maxHealth * sectorEncounter.healthMultiplier),
       speed: profile.speed * sectorEncounter.speedMultiplier,
@@ -683,6 +686,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     audioSystem.play('elimination', { intensity: zombie.archetype === 'boss' ? 1.1 : .5 });
     combatFeed.push(zombie.archetypeName.toUpperCase() + ' NEUTRALIZED', headshot ? 'PRECISION HIT' : 'HOSTILE CONTAINMENT UNIT', 'success');
     if (zombie.archetype === 'boss') {
+      if (id === 'annex-sector-boss') {
+        const secured = zombieSectorBossEncounter.defeatBoss();
+        if (secured) { zombieProgression?.award(ZOMBIE_SECTOR_BOSS.reward, 'annex-boss'); $('aim-status').textContent = 'ARCHIVE WARDEN DEFEATED · LOCKDOWN ENDED · +' + secured.reward + ' POINTS'; combatFeed.announce('ANNEX LOCKDOWN ENDED', 'Archive Warden defeated · +' + secured.reward + ' points', 'success', 5); }
+      }
       audioSystem.play('victory-sting');
       zombieBossesDefeated++;
       zombieBossWarning = '';
@@ -759,6 +766,33 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         $('aim-status').textContent = 'WAVE ' + event.wave + ' CLEARED · +' + (bonus?.amount || 0) + ' POINTS';
         audioSystem.play('wave-clear');
         combatFeed.announce('WAVE ' + event.wave + ' SECURED', '+' + (bonus?.amount || 0) + ' POINTS · PREPARE FOR THE NEXT WAVE', 'success', 3.2);
+      }
+    }
+    const currentWave = zombieWaves.snapshot().wave;
+    if (!zombieSectorBossSpawned && zombieProgression?.sectorsControlled > 0 && currentWave >= ZOMBIE_SECTOR_BOSS.firstWave) {
+      const started = zombieSectorBossEncounter.start({ wave: currentWave, sectorControlled: true });
+      if (started) {
+        zombieSectorBossSpawned = true;
+        spawnZombie({ id: 'annex-sector-boss', wave: currentWave, index: 0, count: 1, sectorBoss: true, profile: { id: 'boss', name: ZOMBIE_SECTOR_BOSS.name, maxHealth: ZOMBIE_SECTOR_BOSS.maxHealth, speed: ZOMBIE_SECTOR_BOSS.speed, damage: ZOMBIE_SECTOR_BOSS.damage, attackCooldown: ZOMBIE_SECTOR_BOSS.attackCooldown, bonusPoints: ZOMBIE_SECTOR_BOSS.bonusPoints } });
+        $('aim-status').textContent = 'ANNEX LOCKDOWN · ARCHIVE WARDEN DETECTED · SURVIVE AND ELIMINATE THE BOSS';
+        combatFeed.announce('RECORDS ANNEX LOCKDOWN', 'Archive Warden detected · lockdown systems active', 'warning', 5);
+      }
+    }
+    if (zombieSectorBossEncounter.status === 'active') {
+      const inSector = Math.hypot(player.position.x, player.position.z + 29) <= ZOMBIE_SECTOR_BOSS.lockdownRadius;
+      const bossAlive = zombies.has('annex-sector-boss');
+      const lockdown = zombieSectorBossEncounter.update(dt, { playerInSector: inSector, bossAlive });
+      if (lockdown.damage && playerAlive) {
+        playerHealth = Math.max(0, playerHealth - lockdown.damage);
+        audioSystem.play('player-damage', { intensity: .72 });
+        combatFeed.push('LOCKDOWN EXPOSURE', '-' + lockdown.damage + ' HEALTH · RETURN TO THE ANNEX', 'warning');
+        if (playerHealth <= 0) { playerAlive = false; playerDeaths++; player.enabled = false; player.active = false; player.keys.clear(); player.velocity.set(0, 0, 0); finishMatch(); return; }
+      }
+      if (lockdown.status === 'breached') {
+        $('aim-status').textContent = 'ANNEX LOCKDOWN BREACHED · ARCHIVE WARDEN REMAINS ACTIVE';
+        combatFeed.announce('LOCKDOWN BREACHED', 'Containment pressure is escalating', 'danger', 4);
+      } else if (lockdown.status === 'active') {
+        $('aim-status').textContent = 'ANNEX LOCKDOWN · ' + Math.ceil(lockdown.remaining) + 's · ' + (inSector ? 'ELIMINATE THE ARCHIVE WARDEN' : 'RETURN TO THE ANNEX');
       }
     }
     const annexEncounter = getZombieSectorEncounter('records-annex', zombieWaves.snapshot().wave, zombieProgression ? [...zombieProgression.unlockedDoors] : []);
@@ -942,6 +976,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const careerSave = loadSave();
     zombieRunChallenges = createZombieRunChallenges((careerSave.profile.zombieMatches || 0) + 1);
     zombieChallengeXP = 0; zombieChallengesCompleted = 0;
+    zombieSectorBossEncounter = new ZombieSectorBossEncounter(); zombieSectorBossSpawned = false;
     zombieMatchKills = 0; zombieElapsed = 0; zombieAttackGrace = 0; zombieBarricadeDamageGrace = 0; zombieSectorHazardCooldown = 0; zombieSpecialKills = 0; zombieBossesDefeated = 0; zombieBossWarning = ''; zombieBossWarningRemaining = 0;
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     aiSystem.navigation = new AINavigationGrid(world.colliders);
