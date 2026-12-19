@@ -36,7 +36,7 @@ export class AIConnectorTraversalSequencer {
     this.destinationLevel = idOf(destinationLevel);
     this.graphRevision = graph.revision;
     if (!route.steps.length) {
-      this.state = 'complete';
+      this.completeRoute();
       return true;
     }
     return this.beginStep();
@@ -71,7 +71,7 @@ export class AIConnectorTraversalSequencer {
       this.currentLevel = step.to;
       this.stepIndex++;
       this.activeAdapter = null;
-      if (this.stepIndex >= this.route.steps.length) this.state = 'complete';
+      if (this.stepIndex >= this.route.steps.length) this.completeRoute();
       else this.beginStep();
     } else if (result.status === 'blocked') {
       this.state = 'blocked';
@@ -79,6 +79,15 @@ export class AIConnectorTraversalSequencer {
       this.state = 'traversing';
     }
     return { ...this.snapshot(), adapterResult: result };
+  }
+
+  completeRoute() {
+    this.state = 'complete';
+    this.activeAdapter = null;
+    this.agent = null;
+    this.graph = null;
+    this.adapters.clear();
+    return true;
   }
 
   replan() {
@@ -94,8 +103,7 @@ export class AIConnectorTraversalSequencer {
     this.stepIndex = 0;
     this.graphRevision = this.graph.revision;
     if (!route.steps.length) {
-      this.state = 'complete';
-      this.activeAdapter = null;
+      this.completeRoute();
       return true;
     }
     return this.beginStep();
