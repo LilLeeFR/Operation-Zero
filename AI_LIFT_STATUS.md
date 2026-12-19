@@ -2,6 +2,10 @@
 
 ## Implemented
 
+- Stage 88 introduces a reusable multi-level connector graph for authored lifts, stairs, ramps and other level transitions. It supports multiple named connectors, directed or bidirectional travel, route selection by total travel time, level-aware staging selection, dynamic blocked/disabled state and graph revisions.
+- Blacksite's existing lift is registered as a graph connector. AI lift assignment checks that a valid route and reachable staging point exist before starting; the existing lift coordinator still owns physical boarding, riding and disembarking. Replay seeking synchronizes connector obstruction state with the recorded lift state.
+- Maps without a registered connector retain their existing flat-navigation path; the connector graph is empty and does not replace the shared A* grid.
+
 - On Blacksite matches, one eligible patrol AI is assigned a deterministic lift route using a dedicated navigation grid that excludes only the moving lift platform collider. The existing shared navigation grid remains authoritative for other AI.
 - The patrol approaches a safe lower staging point, waits for the correct landing, boards the platform without horizontal teleporting, and is carried by the same platform delta as its visual model.
 - At the rooftop level, the AI walks from the platform onto the upper landing edge, waits, returns to the platform only when it is at the upper landing, rides down, and walks off at the lower staging point. External movement goals are cleared and the AI's previous patrol state is restored at completion.
@@ -11,10 +15,10 @@
 
 ## Automated verification
 
-GitHub Actions [50536642929](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50536642929) passed Node.js 20 syntax validation and 513/513 automated tests.
+Stage 88 connector-graph tests and range integration passed GitHub Actions [50537885827](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50537885827) with Node.js syntax validation and 520/520 automated tests. Stage 87 baseline remains [50536642929](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50536642929), 513/513.
 
 Coverage includes coordinator startup, safe boarding, non-teleporting horizontal transitions, upper/lower landing waits, return trip, blocked shaft behavior, navigation refresh, external-goal reset and live range integration.
 
 ## Runtime verification still required
 
-Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchronization, combat-mode interaction, replay playback, physical controller input and performance remain Stage 22 checks. The coordinator is currently enabled only for the Blacksite service lift; maps without vertical connectors retain the existing flat-navigation behavior.
+Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchronization, combat-mode interaction, replay playback, physical controller input and performance remain Stage 22 checks. The physical connector execution path is currently enabled for the Blacksite service lift; the graph accepts multiple connector definitions and multi-hop route plans, but additional authored map connectors still require their own physical systems, geometry, collision and replay integration. Stage 88 remains in progress until the connector lifecycle and integration audit is complete.
