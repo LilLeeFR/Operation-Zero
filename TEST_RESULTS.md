@@ -1,3 +1,10 @@
+## Stage 22 — Verification infrastructure (not yet executed)
+- Added a Node.js 20 test suite for save initialization, last-known-good backup behavior, malformed and future-schema preservation, v2-to-v3 migration, graphics settings persistence/application, XP threshold/unlock behavior, map catalog shape, checkpoint manifest file existence, HTML ID uniqueness and relative JavaScript import resolution.
+- Added npm run check:syntax, npm test and npm run verify scripts; syntax command checks every repository JavaScript file with Node's parser.
+- Added an active GitHub Actions workflow for pushes to main, pull requests and manual dispatch.
+- GitHub API inspection confirms the workflow is registered and active, but the Actions run list currently reports zero runs. Therefore none of these tests are reported as passed yet.
+- Browser gameplay, accessibility/screen-reader behavior, physical controller hardware, cross-browser storage, Cloudflare deployment, GPU timing and real-device performance remain unverified. No user playtest has been requested.
+
 ## Stage 21 — Performance
 - Source inspection confirmed AI obstacle intersection no longer allocates a temporary vector per collider test; per-agent scratch vectors are reused for sight and movement calculations.
 - Source inspection confirmed target candidates are assembled once per combat update and reused for each AI target query; squared-distance filtering avoids unnecessary square roots for rejected candidates.
