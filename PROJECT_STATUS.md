@@ -702,3 +702,13 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Verification: GitHub Actions [50540196965](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540196965) passed syntax validation and **548/548 automated tests**.
 - Rendered collision behavior, replay scrubbing and physical-device traversal remain Stage 22 runtime checks.
 
+
+## Stage 99 — lift reset and invalid-state resilience (complete)
+
+- Lift update options are safely normalized: only an explicit boolean blocked: true pauses travel; malformed options do not throw or accidentally block the platform.
+- Invalid, non-finite, negative and non-numeric delta values do not move the platform or corrupt its finite position.
+- Added reset coverage from lower landing, mid-travel, upper landing, blocked travel and replay-restored blocked state for both Blacksite and Foundry.
+- Reset restores the canonical lower landing, clears target/blocked state and restores the expected navigation obstruction state.
+- Verification: GitHub Actions [50540334643](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540334643) passed syntax validation and **550/550 automated tests**.
+- Physical browser behavior remains Stage 22 runtime verification.
+
