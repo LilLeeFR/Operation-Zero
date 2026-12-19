@@ -61,7 +61,7 @@ test('gate close is refused while a player or AI agent occupies the canal thresh
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /function isMapAccessThresholdOccupied\(\)/);
   assert.match(range, /isAccessThresholdOccupied\(/);
-  assert.match(range, /mapAccessSystem\.mechanism\.threshold/);
+  assert.match(range, /mapAccessSystem\?\.mechanism\?\.threshold/);
   assert.match(range, /player\.position/);
   assert.match(range, /enemy\.agent\.position/);
   assert.match(range, /ACCESS CLOSURE BLOCKED/);
