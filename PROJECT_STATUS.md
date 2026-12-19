@@ -1,10 +1,10 @@
 # Operation Zero — Current project checkpoint
 
 - Latest implemented development stage: **Stage 142 — release evidence documentation and CI integration**.
-- Automated verification: **587/587 tests passed**, run [50546967066](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967066).
-- Browser QA: **32 local checks and 31 live Cloudflare Worker checks passed**, run [50546967080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967080).
+- Automated verification: **587/587 tests passed**, run [50547314800](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314800).
+- Browser QA: **32 local checks and 31 live Cloudflare Worker checks passed**, run [50547314845](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314845).
 - Release evidence audit: **207 tracked source files** hashed and validated.
-- Cloudflare inspection observed Worker version 670 at 100% traffic; its deployment metadata did not expose a source Git SHA. No deployment was changed by Stages 133–142.
+- Cloudflare inspection observed Worker version 681 at 100% traffic; its deployment metadata did not expose a source Git SHA. No deployment was changed by Stages 133–142.
 - Open release gates: physical GPU testing, physical Xbox/controller vibration, screen-reader review, representative-device performance, release-candidate archive execution, and source-to-deployment provenance.
 - Next development checkpoint: **Stage 143 — post-batch verification and deployment provenance reconciliation**.
 

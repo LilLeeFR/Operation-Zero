@@ -1,11 +1,11 @@
-Current development checkpoint: **Stage 142 complete in source**; **Stage 143 — post-batch verification and deployment provenance reconciliation** is next. Stages 133–142 added strict release evidence validation, Cloudflare deployment traffic/provenance inspection, browser QA report validation, source manifest hashing, checksum verification and release-candidate workflow integration. Current-batch CI is pending; external physical GPU, Xbox, assistive-technology and representative-device checks remain open. Cloudflare's latest observed deployment routed 100% to Worker version 670; its metadata did not expose a source Git SHA. No deployment was changed.
+Current development checkpoint: **Stage 142 complete in source**; **Stage 143 — post-batch verification and deployment provenance reconciliation** is next. Stages 133–142 added strict release evidence validation, Cloudflare deployment traffic/provenance inspection, browser QA report validation, source manifest hashing, checksum verification and release-candidate workflow integration. Current-batch CI is pending; external physical GPU, Xbox, assistive-technology and representative-device checks remain open. Cloudflare's latest observed deployment routed 100% to Worker version 681; its metadata did not expose a source Git SHA. No deployment was changed.
 
 # Operation Zero Roadmap
 
 
 ## Stages 133–142 — release evidence and source provenance (implemented; CI pending)
 
-- **Stage 133:** inspected the live Worker script, deployments and versions through the Cloudflare API. The latest observed deployment used Worker version 670 at 100% traffic; deployment annotations contained no source Git SHA. Production routing was not changed.
+- **Stage 133:** inspected the live Worker script, deployments and versions through the Cloudflare API. The latest observed deployment used Worker version 681 at 100% traffic; deployment annotations contained no source Git SHA. Production routing was not changed.
 - **Stage 134:** added full Git SHA normalization and Worker deployment traffic validation, including unique version IDs and exact 100% traffic totals.
 - **Stage 135:** added deployment-to-source provenance comparison; missing SHA metadata is explicitly unknown rather than inferred.
 - **Stage 136:** added strict browser QA report validation for target URL, complete checks, skipped/failed checks, runtime errors and failed same-origin requests.
@@ -15,7 +15,7 @@ Current development checkpoint: **Stage 142 complete in source**; **Stage 143 �
 - **Stage 140:** added a combined release evidence builder for traffic, provenance, QA, artifacts, checksums and manual gates.
 - **Stage 141:** added a CI audit script that hashes tracked source files, validates local/production QA and verifies the release ZIP checksum.
 - **Stage 142:** integrated the audit into release-candidate packaging and added source/evidence artifacts and documentation.
-- GitHub Actions [50546967066](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967066) passed 587/587 automated tests; browser QA [50546967080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967080) passed 32 local and 31 live Worker checks. The release evidence audit passed for 207 tracked files. The release-candidate archive workflow has not yet been dispatched.
+- GitHub Actions [50547314800](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314800) passed 587/587 automated tests; browser QA [50547314845](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314845) passed 32 local and 31 live Worker checks. The release evidence audit passed for 207 tracked files. The release-candidate archive workflow has not yet been dispatched.
 
 ## Stage 91 — cross-map connector regression and lifecycle coverage (complete)
 

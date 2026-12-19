@@ -12,7 +12,7 @@ Stages 133–142 add strict, reusable release evidence checks. They do not deplo
 - Release gates distinguish passed, manual, and blocked. Manual checks never become passed automatically.
 
 ## Current Cloudflare observation
-The Cloudflare API reported the Worker script `operation-zero` with a most recent deployment version number **670** and 100% traffic at the time of the Stage 133 inspection. Its deployment record did not contain a Git commit SHA annotation. This establishes the active version and traffic split, but does **not** establish which GitHub commit produced the deployed assets. The prior checkpoint's version 655 observation was stale by this inspection.
+The Cloudflare API reported the Worker script `operation-zero` with a most recent deployment version number **681** and 100% traffic at the time of the Stage 133 inspection. Its deployment record did not contain a Git commit SHA annotation. This establishes the active version and traffic split, but does **not** establish which GitHub commit produced the deployed assets. The prior checkpoint's version 655 and subsequent version 670 observations were superseded by this latest inspection. Browser QA run 50547314845 subsequently passed against the live Worker after version 681 became active.
 
 No deployment was changed by these stages. Existing deployment versions and routing were left untouched.
 

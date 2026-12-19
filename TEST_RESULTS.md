@@ -132,7 +132,7 @@
 
 
 ## Stages 133–142 release evidence verification
-- GitHub Actions verification run [50546967066](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967066) passed **587/587 automated tests** (0 failures).
-- Browser QA run [50546967080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50546967080) passed **32/32 local-source checks** and **31/31 live Cloudflare Worker checks**.
+- GitHub Actions verification run [50547314800](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314800) passed **587/587 automated tests** (0 failures).
+- Browser QA run [50547314845](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50547314845) passed **32/32 local-source checks** and **31/31 live Cloudflare Worker checks**.
 - The strict evidence audit passed and hashed **207 tracked source files**.
 - The audit explicitly leaves deployment source-SHA provenance and physical GPU, Xbox/controller vibration, screen-reader and representative-device gates open.

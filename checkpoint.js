@@ -281,8 +281,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50546967066 passed Node.js syntax validation and 587/587 tests. Browser QA run 50546967080 passed 32 local and 31 live Worker checks; strict source evidence audit passed for 207 tracked files.',
-  lastTestResults: '587/587 automated tests passed in run 50546967066; browser QA run 50546967080 passed 32 local and 31 live Worker checks; release evidence audit passed for 207 tracked source files. No archive package or physical-device certification was performed.',
+  lastVerifiedBuild: 'GitHub Actions run 50547314800 passed Node.js 20 syntax validation and 587/587 tests. Browser QA run 50547314845 passed 32 local and 31 live Worker checks; strict source evidence audit passed for 207 tracked files against the current Worker deployment.',
+  lastTestResults: '587/587 automated tests passed in run 50547314800; browser QA run 50547314845 passed 32 local and 31 live Worker checks. Strict release evidence audit passed for 207 tracked source files. Cloudflare Worker version 681 was active during the latest live browser QA run. No archive package or physical-device certification was performed.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -300,7 +300,7 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: 'Cloudflare API inspection observed operation-zero Worker version 670 receiving 100% traffic in the latest deployment record at the time of Stage 133 inspection. The deployment annotations did not expose a source Git SHA; source-to-deployment provenance remains unknown. No Worker deployment or traffic routing was changed by Stages 133–142.',
+  deploymentStatus: 'Cloudflare API inspection observed operation-zero Worker version 681 receiving 100% traffic in the latest deployment record. Browser QA run 50547314845 passed against the live Worker after this deployment. The deployment annotations did not expose a source Git SHA; source-to-deployment provenance remains unknown. No Worker deployment or traffic routing was changed by Stages 133–142.',
   finalReleaseStatus: 'Automated Stage 22 browser verification passed locally and against the live Cloudflare Worker. Physical GPU, real Xbox hardware, screen-reader and representative-device checks remain open. Stage 23 release-candidate packaging now requires local and production browser QA and creates SHA-256 checksummed artifacts; no final public release or source-SHA-proven deployment sign-off has been made.'
 };
 
