@@ -97,6 +97,6 @@ export const PROJECT_FILES = [
   'index.html', 'styles.css', 'main.js', 'scene.js', 'range.js', 'menu.js', 'ui-system.js', 'settings-system.js', 'visual-system.js', 'audio-system.js', 'objective-modes.js', 'round-modes.js', 'map-system.js', 'loadout-system.js', 'zombie-system.js', 'zombie-progression.js', 'zombie-specials.js', 'progression-system.js',
   'controller.js', 'weapon-system.js', 'gunsmith.js', 'ai-system.js', 'rosie/roseblox.js', 'checkpoint.js', 'saves.js',
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
-  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'SETTINGS_AND_SAVES.md', 'PERFORMANCE_REPORT.md', 'OBJECTIVE_MODES.md', 'package.json', 'tests/core-integrity.test.js', '.github/workflows/verify.yml', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'VISUAL_UPGRADES.md', 'GAME_MODE_STATUS.md',
+  'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'SETTINGS_AND_SAVES.md', 'PERFORMANCE_REPORT.md', 'OBJECTIVE_MODES.md', 'package.json', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'VISUAL_UPGRADES.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md', 'AUDIO_SYSTEM.md',
 ];
