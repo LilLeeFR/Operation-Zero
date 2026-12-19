@@ -380,3 +380,7 @@ body.playing #toast { display: none; }
 #zombies-surge-status{grid-column:1/-1;color:#ffc17b;font-size:10px;font-weight:800;letter-spacing:.7px;line-height:1.35}
 
 #zombies-adaptive-status{grid-column:1/-1;color:#a8d7ff;font-size:10px;font-weight:800;letter-spacing:.7px;line-height:1.35}
+
+#zombies-event-contract-status{grid-column:1/-1;color:#e3c7ff;font-size:10px;font-weight:800;letter-spacing:.7px;line-height:1.35}
+#zombies-event-contracts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+@media(max-width:560px){#zombies-event-contracts{grid-template-columns:1fr}}
