@@ -1,3 +1,9 @@
+## Stage 81 — interactive map control circuits (complete)
+- Added one original switch console to each of the ten multiplayer maps. Every console has its own authored identity and color and controls a local three-lamp environment circuit, visible lever, panel indicator and point-light output.
+- E/X interaction uses the shared proximity prompt and keyboard/controller input path. Switch events are written to match replay events, and all switch state and visual output reset when a new match starts.
+- Corrected two cover-clearance placements on Floodgate and Quarry. Corrected a shared-material side effect: activating a switch now changes only its own lamp circuit and cannot recolor unrelated environment lamps.
+- Verification: GitHub Actions [50532935143](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532935143) passed Node.js 20 syntax validation and 466/466 automated tests. Browser-rendered lighting, physical-device interaction and actual replay playback remain Stage 22 checks.
+
 ## Stage 80 — persistent multiplayer map intel discovery (complete)
 - Added one original, proximity-based intel terminal and narrative record to each of the ten multiplayer maps. Each console is positioned clear of authored cover and uses the existing map lifecycle/material cleanup.
 - Keyboard E and controller X/reload interaction collect the record. The contextual prompt appears only within range. Collection is committed to storage before the in-memory state changes; failed writes leave the terminal recoverable and announce the failure.
