@@ -99,7 +99,7 @@ test('replay cleanup requires explicit confirmation and restores focus when canc
   assert.match(menu, /This permanently deletes the unpinned replay record/);
   assert.match(menu, /data-replay-cleanup-confirm/);
   assert.match(menu, /data-replay-cleanup-cancel/);
-  assert.match(menu, /preview\.removeCount\) \{ \\$\('replay-cleanup-preview'\)/);
+  assert.match(menu, /if \(!preview\.removeCount\) \{ \$\('replay-cleanup-preview'\)/);
   assert.match(menu, /cleanupCancel/);
   assert.match(menu, /\(apply \|\| preview \|\| \\$\('replay-cleanup-preview'\)\)\?\.focus/);
 });
