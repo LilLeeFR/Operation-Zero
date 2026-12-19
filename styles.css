@@ -525,3 +525,5 @@ html.oz-reduced-camera-motion #game-container canvas { scroll-behavior: auto; }
 @media(max-width:640px) {
   #match-cinematic-subtitle { max-width: 92vw; font-size: calc(15px * var(--oz-subtitle-scale, 1)); }
 }
+
+html.oz-reduced-screen-shake .oz-screen-shake { animation:none !important; transform:none !important; transition:none !important; }
