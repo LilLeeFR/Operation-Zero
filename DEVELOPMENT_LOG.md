@@ -1,10 +1,18 @@
+## Stage 62 — accessible match results, replay and settings feedback
+
+- Replay event history remains available visually without a live-region announcement on every playback frame. A dedicated polite status announces newly reached recorded events once.
+- Replay timeline exposes a readable position value while paused/seeking and automatically pauses when focused, avoiding continuous screen-reader value changes during playback.
+- Match and Zombies result summaries use the existing polite status region. Replay viewer retains labelled modal semantics and the shared focus manager's focus restoration.
+- Audio, graphics, controller and accessibility settings provide concise confirmation after committed changes; range controls do not toast on every input event.
+- Added seven regression tests. GitHub Actions run `50518976184` passed Node.js 20 syntax validation and 280/280 automated tests.
+
 ## Stage 61 — accessible in-game objective and event feedback
 
 - CombatFeed now queues concurrent accessible announcements instead of replacing the current message, preventing objective/wave/boss events occurring close together from silently overwriting one another.
 - Identical current or queued announcements are deduplicated. The pending queue is bounded to four items; when full, lower-priority entries are evicted before higher-priority success/warning messages.
 - Announcement content continues to be inserted with `textContent`, and `clear()` cancels the current announcement and the queue.
-- Added five regression tests for ordering, deduplication, bounded priority-aware eviction, text safety and reset cleanup.
-- Verification: GitHub Actions run `50518532987` passed Node.js 20 syntax validation and 270/270 automated tests.
+- Added eight regression tests for ordering, deduplication, bounded priority-aware eviction, text safety, reset cleanup and mode-specific event/result announcements.
+- Verification: GitHub Actions run `50518532987` passed Node.js 20 syntax validation and 270/270 automated tests in the initial Stage 61 run; the expanded suite is included in the Stage 62 280/280 verification run.
 
 ## Stage 60 — gameplay accessibility and input consistency
 
