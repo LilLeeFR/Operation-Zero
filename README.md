@@ -81,3 +81,6 @@ Stage 57 adds accessible progress-bar semantics and live progress values to play
 
 
 Stage 58 adds reusable modal focus entry, containment, Escape handling and focus restoration for the game's major modal screens. Full screen-reader/device QA remains external.
+
+
+Stage 59 improves accessible menu selection semantics, panel focus order, dynamic control naming, keyboard/controller operation, range adjustments and reduced-motion-aware scrolling. Stage 60 will extend accessibility into gameplay and training.
