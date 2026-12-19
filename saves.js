@@ -1,6 +1,7 @@
 import { normalizeProgression } from './progression-system.js';
 import { normalizeReplayHistory, normalizeReplaySettings } from './replay-system.js';
 import { normalizeMatchHistory } from './match-history.js';
+import { normalizeMapDiscoveries } from './map-discovery-system.js';
 const KEY = 'operation-zero-save';
 const BACKUP_KEY = 'operation-zero-save-backup';
 const RECOVERY_KEY = 'operation-zero-save-recovery';
@@ -12,6 +13,7 @@ function defaultSave() {
   return {
     version: SAVE_VERSION,
     profile: {
+      mapIntelFound: [],
     trainingLessons: {}, trainingCompleted: false, level: 1, xp: 0, kills: 0, deaths: 0, matches: 0, incompleteMatches: 0, wins: 0, losses: 0, teamMatches: 0, teamWins: 0, teamLosses: 0, teamDraws: 0, objectiveMatches: 0, objectiveWins: 0, objectiveLosses: 0, objectiveDraws: 0, searchDestroyMatches: 0, searchDestroyWins: 0, searchDestroyLosses: 0, searchDestroyDraws: 0, gunGameMatches: 0, gunGameWins: 0, gunGameLosses: 0, gunGameDraws: 0, shots: 0, hits: 0, headshots: 0, zombieKills: 0, highestWave: 0, zombieMatches: 0, zombieDeaths: 0, zombiePointsEarned: 0, zombieWeaponsPurchased: 0, zombieDoorsUnlocked: 0, zombieBarricadesRepaired: 0, zombieSpecialKills: 0, zombieBossesDefeated: 0, zombieBestKills: 0, zombieBestSurvivalSeconds: 0, zombieBestPoints: 0, zombieCareerTotals: {}, zombieAnnexCampaignCosmetics: [], zombieAnnexCampaignChapters: [], zombieAnnexStoryIntel: [], zombieAnnexCampaignChapterXP: 0 },
     unlockedWeapons: ['arc-carbine','ion-sidearm','vanguard-burst','longwatch-dmr','closeout-blade'],
     unlockedAttachments: [],
@@ -113,6 +115,9 @@ export function loadSave() {
   recoveryStatus = 'none';
   // Migrate older profile shapes without discarding existing statistics or equipment.
   data.profile ||= {};
+  const normalizedMapIntel = normalizeMapDiscoveries(data.profile.mapIntelFound);
+  if (JSON.stringify(data.profile.mapIntelFound || []) !== JSON.stringify(normalizedMapIntel)) profileFieldsChanged = true;
+  data.profile.mapIntelFound = normalizedMapIntel;
   data.unlockedWeapons = Array.isArray(data.unlockedWeapons) ? data.unlockedWeapons : [];
   data.unlockedAttachments = Array.isArray(data.unlockedAttachments) ? data.unlockedAttachments : [];
   data.achievements = Array.isArray(data.achievements) ? data.achievements : [];
