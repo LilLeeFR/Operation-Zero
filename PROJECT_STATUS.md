@@ -683,3 +683,13 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Verification: GitHub Actions [50539776657](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539776657) passed syntax validation and **543/543 automated tests**.
 - Rendered collision and live player/AI lift traversal remain Stage 22 runtime checks.
 
+
+## Stage 97 — replay reconstruction and connector event isolation (complete)
+
+- Lift replay reconstruction now filters events by the active map lift's unique connector ID, valid event type, finite nonnegative timestamp and valid payload.
+- Relevant events are processed in chronological order with stable ordering for equal timestamps, so out-of-order replay arrays no longer cause later valid events to be skipped.
+- Malformed block flags and unrelated lift IDs are ignored rather than coerced into state changes.
+- Added deterministic Foundry replay tests for out-of-order target/block events, reverse seeking, malformed payloads and cross-lift event isolation.
+- Verification: implementation run [50539910628](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539910628) passed 543/543; full regression run [50539922650](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539922650) passed syntax validation and **545/545 automated tests**.
+- Rendered replay playback remains Stage 22 runtime verification.
+
