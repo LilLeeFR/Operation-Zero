@@ -88,12 +88,16 @@ test('audio settings clamp and persist volume preferences', () => {
     master: 1,
     effects: 0,
     ambience: 0.42,
+    music: 0.7,
+    dialogue: 1,
     muted: true,
   });
   const saved = JSON.parse(globalThis.localStorage.getItem('operation-zero-audio-settings'));
   assert.equal(saved.master, 1);
   assert.equal(saved.effects, 0);
   assert.equal(saved.ambience, 0.42);
+  assert.equal(saved.music, 0.7);
+  assert.equal(saved.dialogue, 1);
   assert.equal(saved.muted, true);
   audio.dispose();
 });
