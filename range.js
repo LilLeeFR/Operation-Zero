@@ -19,6 +19,7 @@ import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
 import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './replay-system.js';
+import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -100,6 +101,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   const mapObjects = [];
   const mapOwnedMaterials = [];
+  const trainingStations = new Map();
+  let trainingSystem = null;
   const zombieDoorMeshes = new Map();
   const zombieDoorColliders = new Map();
   const zombieBarricadeObjects = new Map();
@@ -135,6 +138,31 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     addMapObject(mesh);
     if (collision) world.addStaticMesh(mesh);
     return mesh;
+  }
+
+  function buildTrainingStations() {
+    trainingStations.clear();
+    const colors = [0x63d8c3, 0x6aa9e8, 0xe4bd65, 0xb78ce8, 0x79d28e];
+    TRAINING_LESSONS.forEach((lesson, index) => {
+      const color = colors[index % colors.length];
+      const baseMaterial = new THREE.MeshStandardMaterial({ color: 0x283638, roughness: .5, metalness: .65 });
+      const terminalMaterial = new THREE.MeshStandardMaterial({ color: 0x344448, roughness: .48, metalness: .62 });
+      const screenMaterial = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .75, roughness: .25 });
+      const beaconMaterial = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .5, roughness: .35 });
+      mapOwnedMaterials.push(baseMaterial, terminalMaterial, screenMaterial, beaconMaterial);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, .28, 20), baseMaterial); base.position.set(lesson.station.x, .14, lesson.station.z); addMapObject(base);
+      const terminal = new THREE.Mesh(new THREE.BoxGeometry(.85, 1.35, .42), terminalMaterial); terminal.position.set(lesson.station.x, .92, lesson.station.z); addMapObject(terminal);
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(.62, .42, .055), screenMaterial); screen.position.set(lesson.station.x, 1.13, lesson.station.z + .24); addMapObject(screen);
+      const beacon = new THREE.Mesh(new THREE.TorusGeometry(1.55, .065, 8, 32), beaconMaterial); beacon.rotation.x = -Math.PI / 2; beacon.position.set(lesson.station.x, .1, lesson.station.z); addMapObject(beacon);
+      const light = new THREE.PointLight(color, 1.1, 8, 2); light.position.set(lesson.station.x, 2.1, lesson.station.z); addMapObject(light);
+      trainingStations.set(lesson.id, { base, terminal, screen, beacon, light, lesson });
+    });
+    const targetMaterial = new THREE.MeshStandardMaterial({ color: 0x5be8d2, emissive: 0x2b9e8e, emissiveIntensity: 1.2 });
+    const objectiveMaterial = new THREE.MeshStandardMaterial({ color: 0xe4bd65, emissive: 0x8d6526, emissiveIntensity: .8 });
+    mapOwnedMaterials.push(targetMaterial, objectiveMaterial);
+    const movementBeacon = new THREE.Mesh(new THREE.TorusGeometry(2.1, .09, 10, 48), targetMaterial); movementBeacon.rotation.x = -Math.PI / 2; movementBeacon.position.set(-10, .12, -10); addMapObject(movementBeacon);
+    const objectiveZone = new THREE.Mesh(new THREE.TorusGeometry(3.2, .12, 10, 48), objectiveMaterial); objectiveZone.rotation.x = -Math.PI / 2; objectiveZone.position.set(10, .12, 10); addMapObject(objectiveZone);
+    const objectiveLight = new THREE.PointLight(0xe4bd65, 1.4, 10, 2); objectiveLight.position.set(10, 1.4, 10); addMapObject(objectiveLight);
   }
 
   function buildMapGeometry(mapId = 'training') {
@@ -234,6 +262,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     scene.fog=new THREE.FogExp2(activeMap.fogColor,activeMap.fogDensity);
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
+    if (activeMap.id === 'training') buildTrainingStations();
   }
   buildMapGeometry('training');
 
