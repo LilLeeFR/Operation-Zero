@@ -31,6 +31,7 @@ import { HarborCraneSystem } from './harbor-crane-system.js';
 import { MapMachinerySystem } from './map-machinery-system.js';
 import { RelayTerminalSystem } from './relay-terminal-system.js';
 import { MapLiftSystem } from './map-lift-system.js';
+import { AILiftCoordinator } from './ai-lift-coordinator.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
@@ -173,6 +174,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapMachineryVisual = null;
   let mapLiftSystem = null;
   let mapLiftVisual = null;
+  const aiLiftCoordinator = new AILiftCoordinator();
   let nearestMapLift = null;
   let relayTerminalSystem = null;
   let relayTerminalVisual = null;
@@ -648,12 +650,20 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const playerInside = playerAlive && isInsideMapLiftFootprint(player.position);
     const playerRiding = playerInside && player.grounded && Math.abs(player.position.y - previousTop) <= 0.16;
     const playerBlocking = playerInside && !playerRiding;
-    const aiBlocking = [...enemies.values()].some(enemy => isInsideMapLiftFootprint(enemy.agent.position));
+    const riderId = aiLiftCoordinator.riderId;
+    const aiBlocking = [...enemies.values()].some(enemy => enemy.agent.id !== riderId && isInsideMapLiftFootprint(enemy.agent.position));
     const state = mapLiftSystem.update(dt, { blocked: playerBlocking || aiBlocking });
     if (state.blockedChanged && matchActive) replayRecorder.event('map-lift-block', { id: lift.id, blocked: state.blocked });
     if (playerRiding && Math.abs(state.deltaY) > 1e-6) {
       player.position.y += state.deltaY;
       player.velocity.y = 0;
+    }
+    if (riderId && Math.abs(state.deltaY) > 1e-6) {
+      const rider = enemies.get(riderId);
+      if (rider) {
+        rider.agent.position.y += state.deltaY;
+        rider.group.position.y += state.deltaY;
+      }
     }
     if (state.blocked && !mapLiftVisual.blockedAnnounced) {
       mapLiftVisual.blockedAnnounced = true;
@@ -662,6 +672,29 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       mapLiftVisual.blockedAnnounced = false;
     }
     applyMapLiftVisualState(state.currentY);
+  }
+
+  function updateAILiftCoordinator(dt) {
+    if (!mapLiftSystem?.lift || !mapLiftVisual || replayPlayback || !matchActive) return;
+    let enemy = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId) : null;
+    if (aiLiftCoordinator.agentId && !enemy) {
+      aiLiftCoordinator.reset();
+      return;
+    }
+    if (!aiLiftCoordinator.agentId) {
+      const candidates = [...enemies.values()]
+        .filter(item => item.agent.state === AI_STATES.PATROL && !item.agent.lastKnownTarget && !item.agent.externalGoal)
+        .sort((a, b) => b.agent.position.distanceToSquared(player.position) - a.agent.position.distanceToSquared(player.position));
+      enemy = candidates[0];
+      if (!enemy) return;
+      const navigation = new AINavigationGrid(world.colliders.filter(collider => collider !== mapLiftVisual.collider));
+      if (!aiLiftCoordinator.start(enemy.agent, mapLiftSystem, navigation)) return;
+    }
+    if (!enemy) enemy = enemies.get(aiLiftCoordinator.agentId);
+    if (!enemy) return;
+    const result = aiLiftCoordinator.update(enemy.agent, mapLiftSystem, dt);
+    if (result.callRequested && matchActive) replayRecorder.event('map-lift', { id: mapLiftSystem.lift.id, targetY: result.targetY });
+    enemy.group.position.copy(enemy.agent.position);
   }
 
   function interactMapLift(id) {
@@ -766,6 +799,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateHarborCrane(0);
     mapMachinerySystem?.reset();
     applyMapMachineryVisualState(false, 0);
+    const liftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
+    aiLiftCoordinator.reset(liftAgent);
     mapLiftSystem?.reset();
     if (mapLiftSystem?.lift) applyMapLiftVisualState(mapLiftSystem.currentY, false);
     nearestMapLift = null;
@@ -3850,6 +3885,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     updateHarborCrane(dt);
     updateMapMachinery(dt);
     updateMapLift(dt);
+    updateAILiftCoordinator(dt);
     updateRelayTerminal(dt);
     updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting)) {
