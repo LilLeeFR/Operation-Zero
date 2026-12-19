@@ -2,7 +2,7 @@ import { loadSave, writeSave } from './saves.js';
 import { normalizeProgression, isWeaponUnlocked } from './progression-system.js';
 
 export const PRIMARY_WEAPON_IDS = Object.freeze([
-  'arc-carbine','vanguard-burst','vector-pulse','breaker-shot','longwatch-dmr','sentinel-rail'
+  'arc-carbine','vanguard-burst','vector-pulse','breaker-shot','longwatch-dmr','sentinel-rail','helix-repeater','prism-smg','nova-burst','ion-scatter','rift-dmr','eclipse-rail','solstice-carbine','vortex-smg','aegis-burst','comet-dmr','titan-cannon','lumen-beam','spectre-carbine','cascade-smg','quasar-burst','monarch-dmr','palisade-rail','ember-carbine','cyclone-smg','zenith-burst','atlas-dmr','aurora-cannon','pulse-lance','tempest-carbine','glacier-smg','solar-burst','oracle-dmr','bastion-rail','wildfire-carbine','mirage-smg','falcon-burst','horizon-dmr','nova-cannon','starlight-beam','nightfall-carbine','ranger-smg','apex-burst'
 ]);
 export const SECONDARY_WEAPON_IDS = Object.freeze(['ion-sidearm','closeout-blade']);
 
