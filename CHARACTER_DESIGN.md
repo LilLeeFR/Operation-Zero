@@ -2,7 +2,7 @@
 
 The shared animation controller now blends gait on movement start/stop, adds restrained idle breathing/head movement, and transitions between idle, moving, alert, engage and stunned poses. Pose blending drives torso lean, arm raise and head tilt. Live AI opponents, Zombies and replay actors pass state-derived pose names to the controller. The pure animation math lives in `character-animation.js`; `visual-system.js` re-exports it for existing callers.
 
-Automated verification: [GitHub Actions run 50531515020](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531515020) passed Node.js 20 syntax validation and 444/444 tests. Visual clipping, timing and GPU cost still require browser runtime review.
+Automated verification: [GitHub Actions run 50531530060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531530060) passed Node.js 20 syntax validation and 447/447 tests. Visual clipping, timing and GPU cost still require browser runtime review.
 # Character Design and Animation
 
 ## Operator roster
@@ -39,6 +39,6 @@ These are procedural in-engine models. They are not artist-authored photorealist
 
 ## Verification and limitations
 
-Automated coverage exercises gait easing, return to idle, opposing limb motion, breathing, pose blending, invalid input handling, and live/replay integration. GitHub Actions run **50531515020** is the current integration verification target; its final result is recorded in the project checkpoint after completion.
+Automated coverage exercises gait easing, return to idle, opposing limb motion, breathing, pose blending, invalid input handling, and live/replay integration. GitHub Actions run **50531530060** is the current integration verification target; its final result is recorded in the project checkpoint after completion.
 
 Outstanding release checks include browser-rendered pose quality, character-to-ground alignment, animation clipping, replay seek behavior, GPU cost, and physical-device performance. Additional bespoke operator meshes, facial expressions, detailed hand articulation, and recorded dialogue are not claimed as complete.
