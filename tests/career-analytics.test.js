@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildCareerAnalytics } from '../career-analytics.js';
+
+const record = (id, mode, outcome, overrides = {}) => ({
+  id, mode, mapId: mode === 'zombies' ? 'quarantine-yard' : 'harbor',
+  startedAt: '2026-12-19T10:00:00.000Z', endedAt: '2026-12-19T10:05:00.000Z',
+  outcome, scoreLabel: 'RECORDED SCORE', kills: 10, deaths: 2, xpEarned: 100,
+  replayId: null, ...overrides,
+});
+
+test('career analytics derives per-mode totals, rates and trends from validated completed records', () => {
+  const history = [
+    record('a', 'ffa', 'win', { kills: 12, deaths: 3, xpEarned: 120, replayId: 'r1' }),
+    record('b', 'ffa', 'loss', { kills: 4, deaths: 5, xpEarned: 80 }),
+    record('c', 'zombies', 'containment-lost', { wave: 14, survivalSeconds: 720, kills: 30, deaths: 1, xpEarned: 200 }),
+    record('d', 'tdm', 'draw', { kills: 6, deaths: 4, xpEarned: 90 }),
+  ];
+  const result = buildCareerAnalytics(history, [{ id: 'r1' }]);
+  assert.deepEqual(result.totals, { matches: 4, wins: 1, losses: 2, draws: 1, kills: 52, deaths: 13, xp: 490 });
+  assert.equal(result.ratios.winRate, 0.25);
+  assert.equal(result.ratios.killDeath, 4);
+  assert.equal(result.ratios.xpPerMatch, 122.5);
+  assert.equal(result.modes.find(item => item.mode === 'ffa').wins, 1);
+  assert.equal(result.zombies.bestWave, 14);
+  assert.equal(result.zombies.bestSurvivalSeconds, 720);
+  assert.equal(result.replayLinkedCount, 1);
+  assert.deepEqual(result.recent.map(item => item.id), ['a', 'b', 'c', 'd']);
+});
+
+test('career analytics handles empty, malformed, duplicate and retention-limited history without fabricated values', () => {
+  const empty = buildCareerAnalytics(null, []);
+  assert.equal(empty.totals.matches, 0);
+  assert.equal(empty.ratios.winRate, null);
+  assert.equal(empty.ratios.killDeath, null);
+  assert.equal(empty.ratios.xpPerMatch, null);
+  assert.equal(empty.zombies.bestWave, 0);
+  const mixed = buildCareerAnalytics([
+    record('valid', 'ffa', 'win'),
+    { id: 'broken', mode: 'unknown', outcome: 'win' },
+    record('valid', 'ffa', 'loss', { kills: 99 }),
+  ], []);
+  assert.equal(mixed.totals.matches, 1);
+  assert.equal(mixed.totals.kills, 99);
+  assert.equal(mixed.replayLinkedCount, 0);
+});
+
+test('career analytics limits recent trends to the five newest valid completed matches', () => {
+  const history = Array.from({ length: 8 }, (_, index) => record('m' + index, 'ffa', index % 2 ? 'loss' : 'win', {
+    startedAt: new Date(Date.UTC(2026, 11, 19, 10, index)).toISOString(),
+    endedAt: new Date(Date.UTC(2026, 11, 19, 10, index + 1)).toISOString(),
+    kills: index,
+  }));
+  const result = buildCareerAnalytics(history);
+  assert.equal(result.trends.length, 5);
+  assert.equal(result.trends[0].id, 'm3');
+  assert.equal(result.trends.at(-1).id, 'm7');
+});
