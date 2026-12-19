@@ -111,10 +111,10 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
 
 test('game information panel reports the current verification stage accurately', () => {
   const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
-  assert.match(menu, /STAGE:<\/b> 52 cinematic match endings and result presentation/);
-  assert.match(menu, /207 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding/);
+  assert.match(menu, /STAGE:<\/b> 53 guided training facility and lesson progression/);
+  assert.match(menu, /216 automated tests passed; live GPU, physical-controller and accessibility QA remain outstanding/);
   assert.match(menu, /Easy, Normal and Hard difficulty is selectable in Settings/);
-  assert.match(menu, /207 automated tests passed/);
+  assert.match(menu, /216 automated tests passed/);
   assert.doesNotMatch(menu, /STAGE:<\/b> 22 Verification/);
 });
 
