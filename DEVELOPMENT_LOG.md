@@ -1,3 +1,10 @@
+## Stage 76 — multi-event combat attribution
+
+- Added a bounded per-target damage ledger that retains actor, damage, hit/headshot counts, latest weapon and recency. Recent contributions expire after 12 seconds; each target is limited to eight contributors and elimination resolution consumes its ledger once.
+- Integrated player weapon damage, AI damage and player area-equipment damage. Elimination replay events now retain killer/assist attribution and contribution totals; qualifying assists (20+ damage) are announced in the live combat feed. Existing health, scoring, mode progression and elimination ownership remain unchanged.
+- Added regression coverage for aggregation, headshots, weapon identity, assist thresholds, expiry, malformed/self damage, bounded contributor state, reset and source integration. The new module and test are included in the project export manifest.
+- Automated verification: pending final Stage 76 GitHub Actions run; do not treat this entry as a release/runtime verification claim.
+
 ## Stage 72 — career archive analytics and performance trends
 
 - Added `career-analytics.js` to combine validated completed match history with saved lifetime profile counters. Lifetime dashboard values include matches, wins/losses/draws, K/D, accuracy, headshots and XP; mode breakdowns are explicitly limited to the latest 20 retained records.
