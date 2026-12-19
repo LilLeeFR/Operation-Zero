@@ -52,7 +52,13 @@ async function boot() {
   let viewport;
   let range;
   const steps = [
-    ['RENDERER', () => { viewport = createMenuScene(document.getElementById('game-container')); applyGraphicsSettings(viewport.renderer, getGraphicsSettings()); }],
+    ['RENDERER', () => {
+      viewport = createMenuScene(document.getElementById('game-container'));
+      applyGraphicsSettings(viewport.renderer, getGraphicsSettings());
+      window.operationZeroDiagnostics = Object.freeze({
+        getPerformanceSnapshot: () => viewport?.getPerformanceSnapshot?.() || null,
+      });
+    }],
     ['3D TEST RANGE', async () => {
       range = await createTestRange({ canvas: viewport.renderer.domElement, viewport, controller, onReturn: returnToMainMenu });
     }],
