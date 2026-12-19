@@ -1,3 +1,9 @@
+## Stage 22 — Notification UI regression verification
+- Added `tests/ui-integrity.test.js` with three focused tests for bounded notification feed retention, text-only insertion of untrusted strings, normalized tones, expiry, announcements and clear behavior.
+- Corrected the fake DOM assertions based on the first CI failure; this was a test-harness expectation issue, not a confirmed application defect.
+- GitHub Actions run 50423887737 passed on commit `43f434728ba17a26418dcd306ff64c28f1251b4d`: Node.js 20 syntax validation and all 34 automated tests passed (34 passed, 0 failed).
+- Browser runtime, actual screen-reader behavior, controller hardware, live Cloudflare deployment and real-device performance remain unverified. Stage 22 remains open.
+
 ## Stage 22 — Graphics settings regression coverage (CI pending)
 - Added `tests/graphics-settings.test.js` with five isolated tests covering invalid quality normalization, independent default snapshots, malformed/inaccessible storage fallback, listener notification and unsubscribe behavior, unknown-setting rejection, device-pixel-ratio caps, shadow toggling and a missing-renderer fallback.
 - Added the new test file to `PROJECT_FILES` so COPY ALL GAME CODE includes the expanded verification suite.
