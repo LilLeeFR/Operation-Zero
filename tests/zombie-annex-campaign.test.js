@@ -76,7 +76,7 @@ test('Annex campaign chapters unlock in order from lifetime cross-match objectiv
 });
 
 test('Annex chapter rewards and intel are one-time across repeated records and malformed legacy collections', () => {
-  const save = { profile: { zombieAnnexCampaignChapters: ['chapter-01-containment-breach', 'chapter-01-containment-breach'], zombieAnnexStoryIntel: ['intel-containment-breach', 'intel-containment-breach'], zombieAnnexCampaignChapterXP: 600, zombieCareerTotals: { secretsFound: 1, sectorsUnlocked: 1, bossesDefeated: 1 } } };
+  const save = { profile: { zombieAnnexCampaignChapters: ['chapter-01-containment-breach', 'chapter-01-containment-breach', 'unknown-chapter'], zombieAnnexStoryIntel: ['intel-containment-breach', 'intel-containment-breach', 'unrecognized-intel'], zombieAnnexCampaignChapterXP: 600, zombieCareerTotals: { secretsFound: 1, sectorsUnlocked: 1, bossesDefeated: 1 } } };
   const record = recordZombieMatch(save, { secretsFound: 0 });
   assert.deepEqual(record.newChapters, []);
   assert.deepEqual(save.profile.zombieAnnexCampaignChapters, ['chapter-01-containment-breach']);
