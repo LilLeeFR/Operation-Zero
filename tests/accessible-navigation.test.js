@@ -20,7 +20,7 @@ test('panel focus order excludes disabled, hidden, inert and non-rendered contro
 
 test('menu panel focus scrolling respects the reduced-motion accessibility preference', () => {
   const menu = read('menu.js');
-  assert.match(menu, /getAccessibilitySettings\(\)\.reducedMotion \? 'auto' : 'smooth'/);
+  assert.match(menu, /reducedMotionRequested\(\) \? 'auto' : 'smooth'/);
 });
 
 test('keyboard menu and panel navigation retains arrow, tab, enter and escape behavior', () => {
