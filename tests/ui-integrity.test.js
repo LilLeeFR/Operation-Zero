@@ -55,19 +55,21 @@ function withFakeDocument(run) {
 test('notification feed is bounded and inserts untrusted text as text only', () => {
   withFakeDocument(() => {
     const feedElement = new FakeElement('section');
-    const feed = new CombatFeed({ feed: feedElement, announcement: null, limit: 2 });
+    const feed = new CombatFeed({ feed: feedElement, announcement: null, limit: 3 });
+    feed.push('First');
     feed.push('<img src=x onerror=alert(1)>', '<script>unsafe</script>', 'hostile');
-    feed.push('Second');
     feed.push('Third');
+    feed.push('Fourth');
 
-    assert.equal(feed.entries.length, 2);
-    assert.equal(feedElement.children.length, 2);
-    assert.equal(feedElement.children[0].children[0].textContent, 'Third');
-    assert.equal(feedElement.children[1].children[0].textContent, 'Second');
-    assert.equal(feedElement.children[1].children[0].tagName, 'strong');
-    assert.equal(feedElement.children[1].children[0].children.length, 0);
-    assert.equal(feedElement.children[1].children[1].textContent, '<script>unsafe</script>');
-    assert.equal(feedElement.children[1].dataset.tone, 'neutral');
+    assert.equal(feed.entries.length, 3);
+    assert.equal(feedElement.children.length, 3);
+    assert.equal(feedElement.children[0].children[0].textContent, 'Fourth');
+    assert.equal(feedElement.children[1].children[0].textContent, 'Third');
+    assert.equal(feedElement.children[2].children[0].textContent, '<img src=x onerror=alert(1)>');
+    assert.equal(feedElement.children[2].children[0].tagName, 'strong');
+    assert.equal(feedElement.children[2].children[0].children.length, 0);
+    assert.equal(feedElement.children[2].children[1].textContent, '<script>unsafe</script>');
+    assert.equal(feedElement.children[2].dataset.tone, 'neutral');
   });
 });
 
