@@ -61,3 +61,6 @@ Stage 58 — Accessible modal navigation and focus management ✔. Added reusabl
 
 
 Stage 59 — Accessible menu and keyboard/controller navigation ✔. Added aria-current selection state, accessible names for dynamic controls, visible/eligible focus filtering, text-edit-safe keyboard navigation, bounded range controls, Xbox A activation for radio/checkbox/range controls and reduced-motion-aware scrolling. Verified with 260/260 automated tests and Node.js 20 syntax checks. Stage 60 — gameplay and training accessibility/input consistency.
+
+
+Stage 60 — Gameplay accessibility and input consistency ✔. Updated keyboard/Xbox prompts dynamically, added polite live status for controls/training/phase changes, announced controller disconnect/reconnect, verified input clearing/remap cancellation, and applied text scale/high contrast/reduced motion to gameplay overlays. Verified with 265/265 automated tests and Node.js 20 syntax checks. Stage 61 — accessible in-game objective and event feedback.
