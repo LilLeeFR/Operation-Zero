@@ -113,6 +113,10 @@ class FirstPersonPlayer {
     if (document.pointerLockElement === this.canvas && document.exitPointerLock) document.exitPointerLock();
   }
 
+  setKeyboardBindings(bindings) {
+    if (bindings && typeof bindings === 'object') this.keyboardBindings = { ...this.keyboardBindings, ...bindings };
+  }
+
   setControllerInput(input) {
     this.controller = input || { moveX: 0, moveY: 0, lookX: 0, lookY: 0, actions: {} };
   }

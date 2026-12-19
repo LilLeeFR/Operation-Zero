@@ -1691,6 +1691,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function enter(mode = 'training', mapId = 'training') {
+    player.setKeyboardBindings(getKeyboardBindings());
     const requestedMode = mode === 'zombies' ? 'zombies' : mode;
     const nextMap = getMapDefinition(mapId);
     if (requestedMode === 'zombies') {

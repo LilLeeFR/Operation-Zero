@@ -150,6 +150,8 @@ test('keyboard bindings are wired into movement, gameplay actions and settings r
   assert.match(range, /event\.code === keys\.reload/);
   assert.match(range, /event\.code === keys\.interact/);
   assert.match(range, /keyboardBindings: getKeyboardBindings\(\)/);
+  assert.match(range, /player\.setKeyboardBindings\(getKeyboardBindings\(\)\)/);
+  assert.match(player, /setKeyboardBindings\(bindings\)/);
   assert.match(menu, /data-key-remap/);
   assert.match(menu, /setKeyboardBinding\(action, event\.code\)/);
 });
