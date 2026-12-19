@@ -231,3 +231,23 @@ test('sequencer reports invalid adapter results and retries a failed adapter sta
   assert.equal(retrySequence.snapshot().blockedReason, '');
   assert.equal(attempts, 2);
 });
+
+test('sequencer clamps invalid and oversized frame deltas before physical adapter updates', () => {
+  const graph = new MultiLevelNavigationGraph([connector('delta-lift', 'lower', 'upper')]);
+  const received = [];
+  const physical = {
+    start() { return true; },
+    update(agent, dt) { received.push(dt); return { status: 'active' }; },
+    reset() {},
+    safeToReplan() { return false; },
+  };
+  const sequence = new AIConnectorTraversalSequencer();
+  assert.equal(sequence.start({ id: 'delta-agent' }, graph, new Map([['delta-lift', physical]]), 'lower', 'upper'), true);
+  sequence.update(0.8);
+  sequence.update(-1);
+  sequence.update(Number.NaN);
+  sequence.update('0.05');
+  sequence.update(0.05);
+  assert.deepEqual(received, [0.1, 0, 0, 0, 0.05]);
+  assert.equal(sequence.snapshot().state, 'traversing');
+});
