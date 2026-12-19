@@ -70,3 +70,29 @@ test('career analytics limits recent trends to the five newest valid completed m
   assert.equal(result.trends[0].id, 'm3');
   assert.equal(result.trends.at(-1).id, 'm7');
 });
+
+test('career analytics includes saved lifetime accuracy, K/D, win rate and Zombies bests', () => {
+  const profile = { matches: 10, wins: 6, losses: 3, kills: 200, deaths: 50, xp: 9000, shots: 1000, hits: 400, headshots: 100, zombieMatches: 7, zombieKills: 350, highestWave: 30, zombieBestKills: 120, zombieBestSurvivalSeconds: 1800, zombieBestPoints: 25000 };
+  const result = buildCareerAnalytics([], [], profile);
+  assert.equal(result.lifetime.matches, 10);
+  assert.equal(result.lifetime.draws, 1);
+  assert.equal(result.lifetime.winRate, 0.6);
+  assert.equal(result.lifetime.killDeath, 4);
+  assert.equal(result.lifetime.accuracy, 0.4);
+  assert.equal(result.lifetime.headshotRate, 0.25);
+  assert.equal(result.zombies.runs, 7);
+  assert.equal(result.zombies.bestWave, 30);
+  assert.equal(result.zombies.bestKills, 120);
+  assert.equal(result.zombies.bestSurvivalSeconds, 1800);
+  assert.equal(result.zombies.bestPoints, 25000);
+});
+
+test('career analytics uses N/A for undefined lifetime ratios and exposes recent form', () => {
+  const result = buildCareerAnalytics([
+    record('w', 'ffa', 'win'), record('d', 'ffa', 'draw'), record('l', 'ffa', 'loss'),
+  ], [], { matches: 0, wins: 0, losses: 0, kills: 0, deaths: 0, shots: 0, hits: 0 });
+  assert.equal(result.lifetime.winRate, null);
+  assert.equal(result.lifetime.killDeath, null);
+  assert.equal(result.lifetime.accuracy, null);
+  assert.equal(result.recentForm, 'W · D · L');
+});
