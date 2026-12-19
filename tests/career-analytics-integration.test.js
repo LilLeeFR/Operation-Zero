@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+
+test('career analytics is integrated into Match History using validated saved records', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /import \{ buildCareerAnalytics \} from '\.\/career-analytics\.js'/);
+  assert.match(menu, /const analytics = buildCareerAnalytics\(history, save\.replayHistory\)/);
+  assert.match(menu, /CAREER ANALYTICS/);
+  assert.match(menu, /RECENT FORM · LAST FIVE COMPLETED MATCHES/);
+  assert.match(menu, /ZOMBIES PERSONAL BESTS/);
+  assert.match(menu, /INCOMPLETE EXITS ARE EXCLUDED/);
+});
+
+test('career analytics uses responsive table scrolling and a small-screen summary layout', () => {
+  const css = read('styles.css');
+  assert.match(css, /\.career-analytics-table-wrap \{ overflow-x: auto/);
+  assert.match(css, /\.career-analytics-summary \{ display: grid/);
+  assert.match(css, /@media \(max-width: 680px\)/);
+});
