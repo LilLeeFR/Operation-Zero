@@ -37,5 +37,10 @@ All modes are solo local matches. The human player is BLUE, supported by two BLU
 - Match results provide rematch and return-to-menu controls.
 - Objective match/win/loss/draw totals persist in the player profile.
 
+## Runtime resilience
+- Objective evaluation continues from valid AI participants during temporary missing or invalid player-position frames.
+- Player and AI coordinates are snapshotted before evaluation; malformed state accessors and hostile participant collections are safely ignored.
+- Up to 64 unique AI participants are processed per update with bounded scanning and duplicate-ID filtering.
+
 ## Verification boundary
-Rules, source integration and save wiring were reviewed. Browser runtime, gameplay balance, physical controller, rendered markers, live hosting and performance remain deferred to Stage 22.
+Stages 173–182 passed 633/633 automated tests, 32 local browser checks and 31 live Worker browser checks. The 211-file source evidence audit passed. Physical GPU, controller hardware, screen-reader, representative-device performance and deployment-provenance gates remain open.
