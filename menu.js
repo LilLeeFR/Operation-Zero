@@ -950,7 +950,7 @@ function bindSettings() {
       audioSystem.setSetting(control.name, value);
       if (control.output) control.output.textContent = Math.round(value * 100) + '%';
     });
-    control.input?.addEventListener('change', () => { const value = Math.round(Number(control.input.value) * 100); const message = control.name.toUpperCase() + ' VOLUME ' + value + '% APPLIED · ' + (audioSystem.getSaveStatus() ? 'SAVED LOCALLY' : 'LOCAL SAVE UNAVAILABLE'); if (audioStatus) audioStatus.textContent = message; toast(message); });
+    control.input?.addEventListener('change', () => { const value = Math.round(Number(control.input.value) * 100); const message = control.name.toUpperCase() + ' VOLUME: ' + value + '% APPLIED · ' + (audioSystem.getSaveStatus() ? 'SAVED LOCALLY' : 'LOCAL SAVE UNAVAILABLE'); if (audioStatus) audioStatus.textContent = message; toast(message); });
   }
   for (const [name, id] of accessibilityControls) {
     const input = $(id);
