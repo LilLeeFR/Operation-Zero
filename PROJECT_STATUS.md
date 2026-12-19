@@ -1,7 +1,15 @@
+## Stage 73 — original soundtrack integration (implementation in progress)
+- Added three original 32-bar soundtrack compositions for the main menu, standard combat and Zombies; source MIDI, rendered MP3 loops, MIT attribution and a checksum/duration manifest are committed.
+- Integrated scene-aware looping playback with a separate music gain, pause attenuation, 1.6-second crossfades, muted/zero-volume handling, autoplay gesture unlock and player cleanup.
+- Updated Settings copy so it accurately describes the integrated music and the absence of recorded voice acting.
+- Added the soundtrack assets, source MIDI, renderer and asset register to the project export manifest so exported game packages include the music files.
+- Added automated tests for manifest/file checksums, MIDI sources, license/renderer presence, scene routing, looping/crossfade/teardown and independent music/dialogue preference persistence. CI verification is pending; this stage is not yet marked complete.
+- Remaining Stage 73 work: verify the full test suite, repair any integration failures, confirm weather/cinematic cue routing and document the successful CI run. Browser playback and physical-device audio QA remain separate external checks.
+
 ## Current project audit — 2026-12-19
 - Development stages 1–72 have committed game implementations recorded in `checkpoint.js`. Stage 72 adds career analytics and performance trends; Stage 71 adds persistent completed match history; Stage 70 improves accessible match results and cinematic flow. Stage 56 added persistent accessibility settings; Stage 57 added semantic, live-updating HUD progress; Stage 58 adds reusable modal focus management; Stage 59 improves keyboard/controller navigation; Stage 60 adds accessible gameplay/training status updates and safe controller disconnect handling; Stage 61 queues/deduplicates objective and event announcements; Stage 62 improves replay, result and settings feedback.
 - Added standard/protanopia/deuteranopia/tritanopia 3D-view filters, high-contrast interface/focus styling, scalable interface and subtitle text, subtitle background/contrast, reduced interface motion and reduced mouse/controller look sensitivity.
-- Added independent master, effects, environment ambience, music and dialogue channels. The music/dialogue routing controls are available, but this build has no authored music tracks or voiced dialogue content.
+- Added independent master, effects, environment ambience, music and dialogue channels. Stage 73 has now added three original looping soundtrack tracks for menu, standard combat and Zombies; recorded dialogue is not included.
 - The current game has no camera-shake effect; the reduced-shake setting disables explicitly marked interface shake effects if present.
 - Stage 56 verification: GitHub Actions run [50516908714](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50516908714), Node.js 20 syntax validation and 239/239 automated tests passed.
 - Stage 57 verification: GitHub Actions run [50517239259](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50517239259), Node.js 20 syntax validation and 244/244 automated tests passed.
