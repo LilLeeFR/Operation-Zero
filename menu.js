@@ -1,6 +1,7 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
 import { loadSave, resetSave, writeSave, getSaveRecoveryStatus, getSaveRecoveryData, getSavePersistenceStatus } from './saves.js';
 import { normalizeReplaySettings, getReplayStorageReport, previewReplayCleanup, applyReplayCleanup, setReplayPinned, deleteReplayRecord, clearReplayHistory } from './replay-system.js';
+import { normalizeMatchHistory } from './match-history.js';
 import { PROGRESSION_REWARDS, getProgressionSnapshot, getUpcomingRewards, normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
@@ -556,6 +557,61 @@ function applyReplayLibraryFilter() {
   if (status) status.textContent = !cards.length ? '' : visible ? 'Showing ' + visible + ' of ' + cards.length + ' saved replays.' : 'No saved replays match these filters.';
 }
 
+function applyMatchHistoryFilter() {
+  const records = $('match-history-records');
+  if (!records) return;
+  const cards = [...records.querySelectorAll('[data-match-history-card]')];
+  const query = ($('match-history-search')?.value || '').trim().toLowerCase();
+  const mode = $('match-history-mode-filter')?.value || 'all';
+  let visible = 0;
+  for (const card of cards) {
+    const matchesMode = mode === 'all' || card.dataset.matchHistoryMode === mode;
+    const matchesSearch = !query || (card.dataset.matchHistorySearch || '').includes(query);
+    card.hidden = !(matchesMode && matchesSearch);
+    if (!card.hidden) visible++;
+  }
+  const empty = $('match-history-filter-empty');
+  if (empty) empty.hidden = cards.length === 0 || visible > 0;
+  const status = $('match-history-filter-status');
+  if (status) status.textContent = !cards.length ? '' : visible ? 'Showing ' + visible + ' of ' + cards.length + ' completed matches.' : 'No completed matches match these filters.';
+}
+
+function matchHistoryHtml() {
+  const save = loadSave();
+  const history = normalizeMatchHistory(save.matchHistory);
+  const replayMap = new Map((Array.isArray(save.replayHistory) ? save.replayHistory : []).map(record => [record.id, record]));
+  const outcomeLabels = { win: 'VICTORY', loss: 'DEFEAT', draw: 'DRAW', 'containment-lost': 'CONTAINMENT LOST' };
+  const cards = [...history].reverse().map(record => {
+    const mode = escapeReplayText(record.mode.replaceAll('-', ' ').toUpperCase());
+    const modeId = escapeReplayText(record.mode);
+    const map = escapeReplayText(record.mapId.replaceAll('-', ' ').toUpperCase());
+    const date = escapeReplayText(new Date(record.endedAt).toLocaleString());
+    const outcome = outcomeLabels[record.outcome] || 'RECORDED';
+    const score = escapeReplayText(record.scoreLabel);
+    const replay = record.replayId ? replayMap.get(record.replayId) : null;
+    const search = escapeReplayText([mode, map, date, outcome, score, record.kills, record.deaths, record.xpEarned, record.modifierId || ''].join(' ').toLowerCase());
+    const replayAction = replay
+      ? '<button type="button" class="remap-btn" data-match-history-replay="' + escapeReplayText(replay.id) + '" aria-label="Open saved replay for ' + mode + ' on ' + map + '">OPEN SAVED REPLAY</button>'
+      : '<span class="match-history-no-replay">NO REPLAY SAVED OR RETAINED</span>';
+    return '<article class="match-history-card" role="listitem" data-match-history-card data-match-history-mode="' + modeId + '" data-match-history-search="' + search + '" aria-label="' + outcome + ', ' + mode + ', ' + map + ', ' + date + '">' +
+      '<header><div><span class="match-history-outcome">' + outcome + '</span><h3>' + mode + '</h3></div><time datetime="' + escapeReplayText(record.endedAt) + '">' + date + '</time></header>' +
+      '<p class="match-history-score">' + score + '</p>' +
+      '<dl><div><dt>ELIMINATIONS</dt><dd>' + record.kills + '</dd></div><div><dt>DEATHS</dt><dd>' + record.deaths + '</dd></div><div><dt>XP EARNED</dt><dd>' + record.xpEarned + '</dd></div>' +
+      (record.wave != null ? '<div><dt>WAVE</dt><dd>' + record.wave + '</dd></div><div><dt>SURVIVAL</dt><dd>' + record.survivalSeconds + ' SEC</dd></div>' : '') +
+      '</dl><div class="match-history-footer"><span>' + map + (record.modifierId ? ' · ' + escapeReplayText(record.modifierId.toUpperCase()) : '') + '</span>' + replayAction + '</div></article>';
+  }).join('');
+  const modes = [...new Set(history.map(record => record.mode))].sort();
+  const modeOptions = modes.map(mode => '<option value="' + escapeReplayText(mode) + '">' + escapeReplayText(mode.replaceAll('-', ' ').toUpperCase()) + '</option>').join('');
+  const filters = history.length ? '<div class="match-history-filters"><label for="match-history-search">SEARCH MATCH HISTORY<input id="match-history-search" type="search" data-match-history-search autocomplete="off" placeholder="Search mode, map, outcome or score"></label><label for="match-history-mode-filter">FILTER BY MODE<select id="match-history-mode-filter" data-match-history-mode-filter><option value="all">ALL MODES</option>' + modeOptions + '</select></label></div>' : '';
+  return '<section class="match-history" aria-labelledby="match-history-title"><h2 id="match-history-title">MATCH HISTORY</h2>' +
+    '<p id="match-history-summary" class="range-note" role="status" aria-live="polite" aria-atomic="true">' + history.length + ' / 20 COMPLETED MATCHES SAVED · ' + (save.profile.incompleteMatches || 0) + ' INCOMPLETE EXITS TRACKED SEPARATELY</p>' +
+    '<p class="match-history-note">Only completed match results appear here. Incomplete exits are tracked separately and never counted as wins or losses.</p>' +
+    filters + '<div id="match-history-records" role="list" aria-label="Completed match history">' +
+    (cards || '<p class="match-history-empty" role="status">NO COMPLETED MATCHES RECORDED YET. FINISH A MATCH TO CREATE A CAREER RECORD.</p>') +
+    '</div><p id="match-history-filter-empty" class="match-history-empty" role="status" hidden>NO MATCHES MATCH THE SELECTED FILTERS.</p>' +
+    '<p id="match-history-filter-status" role="status" aria-live="polite" aria-atomic="true">' + (history.length ? 'Showing ' + history.length + ' of ' + history.length + ' completed matches.' : '') + '</p></section>';
+}
+
 function replayLibraryHtml() {
   const save = loadSave();
   const replays = Array.isArray(save.replayHistory) ? save.replayHistory : [];
@@ -602,6 +658,7 @@ const ITEMS = [
   ['OPERATORS', operatorHtml],
   ['SETTINGS', settingsHtml],
   ['PLAYER PROFILE', profileHtml],
+  ['MATCH HISTORY', matchHistoryHtml],
   ['REPLAYS', replayLibraryHtml],
   ['ZOMBIES CAREER', zombiesCareerHtml],
   ['GAME INFORMATION', () => INFO],
@@ -1197,6 +1254,18 @@ export function initMenu(controller, options = {}) {
   });
   $('back-btn').onclick = back;
   $('panel-body').addEventListener('click', event => {
+    const historyReplayButton = event.target.closest('[data-match-history-replay]');
+    if (historyReplayButton) {
+      const replay = loadSave().replayHistory?.find(item => item.id === historyReplayButton.dataset.matchHistoryReplay);
+      if (!replay || typeof replayHandler !== 'function') {
+        const status = $('match-history-filter-status');
+        if (status) { status.textContent = 'THIS REPLAY IS NO LONGER AVAILABLE.'; status.tabIndex = -1; status.focus({ preventScroll: true }); }
+        toast('Saved replay is no longer available.');
+        return;
+      }
+      replayHandler(replay);
+      return;
+    }
     const play = event.target.closest('[data-replay-play]');
     if (play) {
       const replay = loadSave().replayHistory?.find(item => item.id === play.dataset.replayPlay);
@@ -1301,8 +1370,10 @@ export function initMenu(controller, options = {}) {
   });
     $('panel-body').addEventListener('input', event => {
     if (event.target.matches('[data-replay-search]')) applyReplayLibraryFilter();
+    if (event.target.matches('[data-match-history-search]')) applyMatchHistoryFilter();
   });
   $('panel-body').addEventListener('change', event => {
+    if (event.target.matches('[data-match-history-mode-filter]')) { applyMatchHistoryFilter(); return; }
     if (event.target.matches('[data-replay-mode-filter]')) { applyReplayLibraryFilter(); return; }
     if (!event.target.matches('[data-replay-retention], [data-replay-budget], [data-replay-auto-cleanup]')) return;
     const changedControl = event.target.matches('[data-replay-retention]') ? 'retention' : event.target.matches('[data-replay-budget]') ? 'budget' : 'auto-cleanup';
