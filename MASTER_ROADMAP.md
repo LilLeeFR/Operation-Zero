@@ -1,4 +1,4 @@
-Current development checkpoint: **Stage 86 complete** (502/502 automated tests passed in [run 50535723054](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535723054)); **Stage 87 — AI lift-aware navigation** is next. Blacksite has a collidable moving service lift, upper landing and roof clearance; grounded players ride it, occupied shafts pause safely, AI navigation updates with lift clearance, and replay preserves movement pauses. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
+Current development checkpoint: **Stage 86 complete** (504/504 automated tests passed in [run 50535938971](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535938971)); **Stage 87 — AI lift-aware navigation** is next. Blacksite has a collidable moving service lift, rooftop landing and roof clearance; grounded players ride it, occupied shafts pause safely, AI navigation updates with lift clearance, and replay preserves movement pauses. Browser-rendered traversal and physical-device checks remain Stage 22; Stage 23 release sign-off remains open.
 
 # Operation Zero Roadmap
 
