@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '76 — next gameplay and systems development',
-  lastCompletedStage: '75 — adaptive environmental ambience and audio input hardening',
-  nextStage: '76 — next gameplay and systems development',
+  currentStage: '77 — advanced AI coordination',
+  lastCompletedStage: '76 — multi-event combat attribution',
+  nextStage: '77 — advanced AI coordination',
   lastCompletedTask: 'Stage 73 adds three original 32-bar Operation Zero soundtrack compositions (menu, standard combat and Zombies) as committed MP3 loops and editable MIDI sources. MIT attribution and a manifest with exact duration, byte size and SHA-256 are included. AudioSystem routes tracks by scene with looping playback, separate music gain, pause attenuation, 1.6-second crossfades, mute/zero-volume handling, gesture-unlocked autoplay, blocked/unavailable status and teardown. Existing weather rain/wind/thunder ambience and match victory/defeat stingers remain wired. The GAME CODE export manifest includes all soundtrack assets, MIDI sources, license, manifest and reproducible renderer. GitHub Actions run 50526821376 passed Node.js 20 syntax validation and 418/418 tests.',
-  nextRequiredTask: 'Stage 76 — continue integrated gameplay and systems development against the master plan; identify the next incomplete player-facing system, implement it in the existing game, add regression coverage, and verify the full project before marking the stage complete.',
+  nextRequiredTask: 'Stage 77 — implement and integrate advanced, coordinated AI opponent behaviors that improve team/objective awareness while preserving readable game rules, bounded update cost and non-transferable fictional behavior; add regression coverage and verify before completion.',
   completed: [
+    'Stage 76: implemented bounded multi-event combat damage attribution for standard combat modes. Player weapon hits, AI damage and player area-equipment damage feed a per-target ledger recording actor, damage, hits, headshots, weapon and recency. Contributions expire after 12 seconds; each target is capped at eight contributors; resolving an elimination consumes its ledger once. Qualifying assists (20+ damage) are announced and killer/assist/contribution data is stored with replay elimination events. Replay payload normalization now preserves bounded nested attribution data. GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests. Browser-rendered combat and replay playback remain Stage 22 runtime QA.',
     'Stage 75: extended adaptive audio to environmental ambience. Weather and precipitation, match intensity, Zombies wave pressure and boss state now adjust the existing ambience bus through a bounded, smoothed target while preserving scene-specific levels, user ambience volume and mute behavior. Hardened wave normalization against Infinity, NaN-like input and extreme values by using a finite 0–100000 integer range. Added deterministic tests for calm/storm/wave/boss response, bounds, invalid wave values and ambience-bus routing. GitHub Actions run 50529892470 passed Node.js 20 syntax validation and 424/424 automated tests. Browser playback, speaker balance and physical-device listening remain external runtime QA.',
     'Stage 74: implemented adaptive soundtrack intensity driven by live weather, precipitation, Zombies active/pending hostile counts, wave and boss state. Adaptive target is bounded to 1.45 and routed through the existing smoothed music fade bus without changing independent volume/mute controls. Added safe browser playback fallback coverage and integrated a new original cinematic transition cue with accessible caption when replay-based match-ending cinematics begin. GitHub Actions run 50529608963 passed Node.js 20 syntax validation and 422/422 automated tests.',
     'Stage 73: added three original 32-bar menu, combat and Zombies soundtrack compositions as committed MP3 loops and editable MIDI sources, with MIT attribution and manifest SHA-256/duration/size metadata. Integrated scene-aware looping playback, separate music gain, pause attenuation, 1.6-second crossfades, gesture-unlocked autoplay, mute/zero-volume handling and player cleanup. Existing weather rain/wind/thunder ambience and victory/defeat stingers remain wired. Added all audio assets, source MIDI, license, manifest and renderer to the project export manifest; updated Settings copy and added asset integrity, routing, crossfade, teardown and preference tests. GitHub Actions run 50526821376 passed Node.js 20 syntax validation and 418/418 automated tests.',
@@ -138,7 +139,6 @@ export const CHECKPOINT = {
     'Stage 22: added persistent HUD size scaling (80–120%) with live application and automated normalization/persistence tests',
   ],
   incomplete: [
-    'Stage 75: extended adaptive audio to environmental ambience. Weather/precipitation, match intensity, Zombies wave pressure and boss state now adjust the ambience bus through bounded smoothing while preserving scene levels, user ambience volume and mute behavior. Added deterministic target and bus-routing tests. GitHub Actions run 50529763685 is pending; do not mark complete until CI passes.',
     'Accessibility external validation: full screen-reader/WCAG audit, color-vision user testing, keyboard-only end-to-end testing and representative mobile/tablet verification remain outstanding. Original menu, combat and Zombies music tracks are committed and scene-routed; recorded dialogue is not included. The current game has no camera-shake effect.',
 
 
@@ -146,7 +146,7 @@ export const CHECKPOINT = {
     'Stage 22: GPU-enabled 3D gameplay, physical Xbox controller connection/reconnection/vibration, full screen-reader audit, cross-browser storage and real-device performance remain outstanding; Cloudflare Worker HTTP/browser smoke checks and simulated Gamepad API navigation passed',
     'Stage 23: release and deployment verification',
     'Settings follow-up: keyboard remapping for 13 gameplay actions, Easy/Normal/Hard match AI difficulty, and 80–120% HUD scaling are implemented and persisted; display resolution remains browser/OS controlled.',
-    'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish. Detailed multi-event kill attribution and advanced bot tactics also remain future integration.',
+    'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish. Advanced bot tactics remain future integration.',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
@@ -156,7 +156,7 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 75: GitHub Actions run 50529892470 passed Node.js 20 syntax validation and 424/424 automated tests.'
+  tests: 'Stage 76: GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests.'
 };
 
 export const PROJECT_FILES = [
