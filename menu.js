@@ -7,7 +7,7 @@ import { MAP_SELECT_OPTIONS } from './map-system.js';
 import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, setEquippedWeapon, getBuildEffect } from './gunsmith.js';
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 import { audioSystem } from './audio-system.js';
-import { getGraphicsSettings, setGraphicsSetting, applyHudScale } from './settings-system.js';
+import { getGraphicsSettings, setGraphicsSetting, applyHudScale, getAccessibilitySettings, setAccessibilitySetting, applyAccessibilitySettings } from './settings-system.js';
 import { getAIDifficultySettings, setAIDifficulty } from './ai-settings.js';
 import { KEYBOARD_ACTIONS, getKeyboardBindings, setKeyboardBinding, resetKeyboardBindings, beginKeyboardRemap, cancelKeyboardRemap, getKeyboardRemapping, formatKeyCode } from './keyboard-settings.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
@@ -78,6 +78,7 @@ function settingsHtml() {
   const settings = controllerInput.getSettings();
   const audio = audioSystem.getSettings();
   const graphics = getGraphicsSettings();
+  const accessibility = getAccessibilitySettings();
   const aiSettings = getAIDifficultySettings();
   const keyboardBindings = getKeyboardBindings();
   const recoveryStatus = getSaveRecoveryStatus();
@@ -102,8 +103,22 @@ function settingsHtml() {
     <div class="setting-row"><label for="audio-master">MASTER VOLUME</label><input id="audio-master" type="range" min="0" max="1" step="0.05" value="${audio.master}"><output id="audio-master-value" class="setting-value">${Math.round(audio.master * 100)}%</output></div>
     <div class="setting-row"><label for="audio-effects">SOUND EFFECTS</label><input id="audio-effects" type="range" min="0" max="1" step="0.05" value="${audio.effects}"><output id="audio-effects-value" class="setting-value">${Math.round(audio.effects * 100)}%</output></div>
     <div class="setting-row"><label for="audio-ambience">ENVIRONMENT AMBIENCE</label><input id="audio-ambience" type="range" min="0" max="1" step="0.05" value="${audio.ambience}"><output id="audio-ambience-value" class="setting-value">${Math.round(audio.ambience * 100)}%</output></div>
+    <div class="setting-row"><label for="audio-music">MUSIC CHANNEL</label><input id="audio-music" type="range" min="0" max="1" step="0.05" value="${audio.music}"><output id="audio-music-value" class="setting-value">${Math.round(audio.music * 100)}%</output></div>
+    <div class="setting-row"><label for="audio-dialogue">DIALOGUE CHANNEL</label><input id="audio-dialogue" type="range" min="0" max="1" step="0.05" value="${audio.dialogue}"><output id="audio-dialogue-value" class="setting-value">${Math.round(audio.dialogue * 100)}%</output></div>
+    <p class="range-note">Music and dialogue channels are independently adjustable; no authored music tracks or voiced dialogue are currently included in this build.</p>
     <div class="setting-row"><label for="audio-muted">MUTE ALL AUDIO</label><input id="audio-muted" type="checkbox" ${audio.muted ? 'checked' : ''}><span class="setting-value">${audio.muted ? 'ON' : 'OFF'}</span></div>
     <button class="remap-btn" id="audio-preview" type="button">PREVIEW WEAPON SOUND</button>
+    <h3>ACCESSIBILITY</h3>
+    <p>These preferences are saved locally and applied across the menu, HUD, and cinematic interface.</p>
+    <div class="setting-row"><label for="access-color-vision">COLOR-VISION PALETTE</label><select id="access-color-vision"><option value="normal" ${accessibility.colorVision === 'normal' ? 'selected' : ''}>STANDARD</option><option value="protanopia" ${accessibility.colorVision === 'protanopia' ? 'selected' : ''}>PROTANOPIA SUPPORT</option><option value="deuteranopia" ${accessibility.colorVision === 'deuteranopia' ? 'selected' : ''}>DEUTERANOPIA SUPPORT</option><option value="tritanopia" ${accessibility.colorVision === 'tritanopia' ? 'selected' : ''}>TRITANOPIA SUPPORT</option></select></div>
+    <div class="setting-row"><label for="access-high-contrast">HIGH-CONTRAST INTERFACE</label><input id="access-high-contrast" type="checkbox" ${accessibility.highContrast ? 'checked' : ''}><span class="setting-value">${accessibility.highContrast ? 'ON' : 'OFF'}</span></div>
+    <div class="setting-row"><label for="access-text-scale">INTERFACE TEXT SIZE</label><input id="access-text-scale" type="range" min="0.85" max="1.5" step="0.05" value="${accessibility.textScale}"><output id="access-text-scale-value" class="setting-value">${Math.round(accessibility.textScale * 100)}%</output></div>
+    <div class="setting-row"><label for="access-subtitle-scale">SUBTITLE SIZE</label><input id="access-subtitle-scale" type="range" min="0.8" max="1.8" step="0.05" value="${accessibility.subtitleScale}"><output id="access-subtitle-scale-value" class="setting-value">${Math.round(accessibility.subtitleScale * 100)}%</output></div>
+    <div class="setting-row"><label for="access-subtitle-background">SUBTITLE BACKGROUND</label><input id="access-subtitle-background" type="checkbox" ${accessibility.subtitleBackground ? 'checked' : ''}><span class="setting-value">${accessibility.subtitleBackground ? 'ON' : 'OFF'}</span></div>
+    <div class="setting-row"><label for="access-subtitle-contrast">SUBTITLE CONTRAST</label><select id="access-subtitle-contrast"><option value="standard" ${accessibility.subtitleContrast === 'standard' ? 'selected' : ''}>STANDARD</option><option value="high" ${accessibility.subtitleContrast === 'high' ? 'selected' : ''}>HIGH</option></select></div>
+    <div class="setting-row"><label for="access-reduced-motion">REDUCE INTERFACE MOTION</label><input id="access-reduced-motion" type="checkbox" ${accessibility.reducedMotion ? 'checked' : ''}><span class="setting-value">${accessibility.reducedMotion ? 'ON' : 'OFF'}</span></div>
+    <div class="setting-row"><label for="access-reduced-camera">REDUCE CAMERA MOTION</label><input id="access-reduced-camera" type="checkbox" ${accessibility.reducedCameraMotion ? 'checked' : ''}><span class="setting-value">${accessibility.reducedCameraMotion ? 'ON' : 'OFF'}</span></div>
+    <div class="setting-row"><label for="access-reduced-shake">REDUCE SCREEN SHAKE</label><input id="access-reduced-shake" type="checkbox" ${accessibility.reducedScreenShake ? 'checked' : ''}><span class="setting-value">${accessibility.reducedScreenShake ? 'ON' : 'OFF'}</span></div>
     <h3>KEYBOARD CONFIGURATION</h3>
     <p>Choose REMAP, then press the key you want to use. Duplicate assignments are blocked. Press Escape to cancel a remap.</p>
     <div class="remap-list">${keyboardMappings}</div>
@@ -771,12 +786,18 @@ function bindSettings() {
   const aiDifficulty = $('ai-difficulty');
   const keyboardReset = $('keyboard-reset');
   const recoveryExport = $('save-recovery-export');
-  const audioControls = ['master', 'effects', 'ambience'].map(name => ({
+  const audioControls = ['master', 'effects', 'ambience', 'music', 'dialogue'].map(name => ({
     name,
     input: $('audio-' + name),
     output: $('audio-' + name + '-value'),
   }));
   const muted = $('audio-muted');
+  const accessibilityControls = [
+    ['colorVision', 'access-color-vision'], ['highContrast', 'access-high-contrast'], ['textScale', 'access-text-scale'],
+    ['subtitleScale', 'access-subtitle-scale'], ['subtitleBackground', 'access-subtitle-background'],
+    ['subtitleContrast', 'access-subtitle-contrast'], ['reducedMotion', 'access-reduced-motion'],
+    ['reducedCameraMotion', 'access-reduced-camera'], ['reducedScreenShake', 'access-reduced-shake'],
+  ];
   if (!sensitivity) return;
   recoveryExport?.addEventListener('click', () => {
     const raw = getSaveRecoveryData();
@@ -809,7 +830,21 @@ function bindSettings() {
       if (control.output) control.output.textContent = Math.round(value * 100) + '%';
     });
   }
-  muted?.addEventListener('change', () => {
+  for (const [name, id] of accessibilityControls) {
+    const input = $(id);
+    if (!input) continue;
+    const update = () => {
+      const value = input.type === 'checkbox' ? input.checked : input.type === 'range' ? Number(input.value) : input.value;
+      const settings = setAccessibilitySetting(name, value);
+      if (input.type === 'checkbox' && input.nextElementSibling) input.nextElementSibling.textContent = value ? 'ON' : 'OFF';
+      const output = $(id + '-value');
+      if (output) output.textContent = Math.round((name === 'textScale' || name === 'subtitleScale' ? settings[name] : 0) * 100) + '%';
+      if (name === 'colorVision' || name === 'subtitleContrast') toast(name === 'colorVision' ? 'COLOR-VISION PALETTE UPDATED' : 'SUBTITLE CONTRAST UPDATED');
+    };
+    input.addEventListener(input.type === 'range' ? 'input' : 'change', update);
+  }
+  applyAccessibilitySettings(getAccessibilitySettings());
+    muted?.addEventListener('change', () => {
     audioSystem.setSetting('muted', muted.checked);
     muted.nextElementSibling.textContent = muted.checked ? 'ON' : 'OFF';
   });
