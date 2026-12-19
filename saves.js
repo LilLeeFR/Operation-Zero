@@ -214,6 +214,15 @@ export function getSavePersistenceStatus() {
 
 export function resetSave() {
   const fresh = defaultSave();
-  writeSave(fresh);
+  if (!writeSave(fresh)) return fresh;
+  try {
+    const storage = globalThis.localStorage;
+    storage?.removeItem(BACKUP_KEY);
+    storage?.removeItem(RECOVERY_KEY);
+    recoveryStatus = 'none';
+  } catch (error) {
+    savePersistenceStatus = 'save-failed';
+    console.warn('The new profile was saved, but old recovery copies could not be cleared.', error);
+  }
   return fresh;
 }
