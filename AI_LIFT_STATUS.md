@@ -82,3 +82,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - Live lift movement and replay reconstruction now use one validated helper to update the platform transform before refreshing its dynamic collision bounds.
 - Navigation-clearance transitions are verified in both directions for Blacksite and Foundry.
 - GitHub Actions [50540196965](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540196965) passed syntax validation and 548/548 tests.
+
+## Stage 99 — lift state reset resilience
+
+- Invalid delta and occupancy option values no longer cause movement or unintended blocking; only explicit boolean blocked=true pauses a moving lift.
+- Both authored map lifts reset correctly from mid-travel, upper, blocked and replay-restored states, returning to the lower landing and restoring navigation clearance.
+- GitHub Actions [50540334643](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540334643) passed 550/550 tests.
