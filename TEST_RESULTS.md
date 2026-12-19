@@ -1,3 +1,8 @@
+## Stage 52 — cinematic match endings and result presentation
+- GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445981228) passed Node.js 20 syntax validation and all 207 automated tests (207 passed, 0 failed).
+- Coverage includes recorded replay timing, mode-specific titles/camera movement, save-before-cinematic ordering, skip controls, audio transitions and missing-replay fallback.
+- Browser/GPU cinematic rendering and physical-controller behavior remain external QA.
+
 ## Stage 51 — replay retention, cleanup and integrity controls
 - GitHub Actions run [50445605962](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445605962) passed Node.js 20 syntax validation and all 199 automated tests (199 passed, 0 failed).
 - Coverage includes replay settings normalization, retention count, storage budget, pinned-record protection, cleanup preview/apply, automatic/manual save behavior, and career-stat preservation.
