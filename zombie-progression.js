@@ -16,10 +16,16 @@ export const ZOMBIE_BARRICADES = Object.freeze([
   Object.freeze({ id: 'south-window', name: 'SOUTH WINDOW', costPerBoard: 100, maxBoards: 4, position: Object.freeze({ x: 0, z: 27 }) }),
 ]);
 
+export const ZOMBIE_MAP_SECRETS = Object.freeze([
+  Object.freeze({ id: 'sealed-research-cache', name: 'SEALED RESEARCH CACHE', clue: 'A sealed field cache beside the north-west perimeter.', position: Object.freeze({ x: -25, z: -23 }), reward: 500 }),
+  Object.freeze({ id: 'warden-blackbox', name: 'WARDEN BLACK BOX', clue: 'A recovered black box hidden along the north-east wall.', position: Object.freeze({ x: 25, z: -23 }), reward: 750 }),
+  Object.freeze({ id: 'evacuation-ledger', name: 'EVACUATION LEDGER', clue: 'An evacuation ledger abandoned near the south-east service lane.', position: Object.freeze({ x: 24, z: 24 }), reward: 1000 }),
+]);
+
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export class ZombieProgressionSystem {
-  constructor({ startingPoints = 750, wallBuys = ZOMBIE_WALL_BUYS, ammoStation = ZOMBIE_AMMO_STATION, routeGates = ZOMBIE_ROUTE_GATES, barricades = ZOMBIE_BARRICADES } = {}) {
+  constructor({ startingPoints = 750, wallBuys = ZOMBIE_WALL_BUYS, ammoStation = ZOMBIE_AMMO_STATION, routeGates = ZOMBIE_ROUTE_GATES, barricades = ZOMBIE_BARRICADES, mapSecrets = ZOMBIE_MAP_SECRETS } = {}) {
     this.points = Math.max(0, Math.floor(startingPoints));
     this.totalEarned = 0;
     this.totalSpent = 0;
@@ -29,6 +35,9 @@ export class ZombieProgressionSystem {
     this.ammoStation = ammoStation;
     this.routeGates = routeGates;
     this.barricadeDefinitions = barricades;
+    this.mapSecrets = mapSecrets;
+    this.collectedSecrets = new Set();
+    this.secretPointsEarned = 0;
     this.purchasedWeapons = new Set();
     this.unlockedDoors = new Set();
     this.barricadeBoards = new Map(barricades.map(item => [item.id, 2]));
@@ -106,6 +115,7 @@ export class ZombieProgressionSystem {
       { ...this.ammoStation, type: 'ammo' },
       ...this.routeGates.filter(item => !this.unlockedDoors.has(item.id)).map(item => ({ ...item, type: 'route', cost: item.cost })),
       ...this.barricadeDefinitions.filter(item => (this.barricadeBoards.get(item.id) || 0) < item.maxBoards).map(item => ({ ...item, type: 'barricade', cost: item.costPerBoard, boards: this.barricadeBoards.get(item.id) || 0, maxBoards: item.maxBoards })),
+      ...this.mapSecrets.filter(item => !this.collectedSecrets.has(item.id)).map(item => ({ ...item, type: 'secret', cost: 0 })),
     ];
     let nearest = null;
     for (const item of candidates) {
@@ -115,12 +125,22 @@ export class ZombieProgressionSystem {
     return nearest;
   }
 
+  collectSecret(id) {
+    const item = this.mapSecrets.find(entry => entry.id === id);
+    if (!item || this.collectedSecrets.has(id)) return false;
+    this.collectedSecrets.add(id);
+    const reward = this.award(item.reward, 'map-secret');
+    this.secretPointsEarned += reward.amount;
+    return { ...item, points: this.points, reward: reward.amount };
+  }
+
   snapshot() {
     return {
       points: this.points, totalEarned: this.totalEarned, totalSpent: this.totalSpent,
       kills: this.kills, headshots: this.headshots, waveBonuses: this.waveBonuses,
       purchasedWeapons: [...this.purchasedWeapons], unlockedDoors: [...this.unlockedDoors],
       barricades: Object.fromEntries(this.barricadeBoards), barricadeRepairs: this.barricadeRepairs,
+      collectedSecrets: [...this.collectedSecrets], secretsFound: this.collectedSecrets.size, secretPointsEarned: this.secretPointsEarned,
     };
   }
 }
@@ -239,6 +259,9 @@ export function recordZombieMatch(save, result = {}) {
     bossesDefeated: number(result.bossesDefeated),
     challengesCompleted: number(result.challengesCompleted),
     challengeXP: number(result.challengeXP),
+    secretsFound: number(result.secretsFound),
+    secretPointsEarned: number(result.secretPointsEarned),
+    secretIds: Array.isArray(result.secretIds) ? [...new Set(result.secretIds.map(id => String(id)))].slice(0, 12) : [],
     challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
   };
   save.zombieMatchHistory = Array.isArray(save.zombieMatchHistory) ? save.zombieMatchHistory : [];
@@ -255,6 +278,8 @@ export function recordZombieMatch(save, result = {}) {
   stats.totalXP = number(stats.totalXP) + record.xpEarned;
   stats.totalChallengeXP = number(stats.totalChallengeXP) + record.challengeXP;
   stats.bossesDefeated = number(stats.bossesDefeated) + record.bossesDefeated;
+  stats.secretsFound = number(stats.secretsFound) + record.secretsFound;
+  stats.secretPointsEarned = number(stats.secretPointsEarned) + record.secretPointsEarned;
   save.profile.zombieModifierStats[record.modifierId] = stats;
   save.zombieMatchHistory.push(record);
   if (save.zombieMatchHistory.length > 20) save.zombieMatchHistory.splice(0, save.zombieMatchHistory.length - 20);
