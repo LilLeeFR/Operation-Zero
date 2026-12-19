@@ -45,3 +45,11 @@ Stage 6 establishes reusable AI foundations only. It does not add live opponents
 - Standard player weapon hits, AI damage and player area-equipment damage feed the ledger. Assist announcements are shown in the combat feed and attribution metadata is attached to the recorded replay elimination event.
 - Replay payload normalization preserves nested attribution structures using bounded depth, key/array counts, string lengths and finite numeric values, so assists and contribution details survive replay storage normalization.
 - Automated tests cover multi-hit/headshot aggregation, assist threshold, expired contributions, malformed/self damage, contributor bounds, reset, live range wiring and nested replay persistence. Real rendered combat and replay playback remain part of Stage 22 runtime QA.
+
+
+## Stage 77 — coordinated objective assignment
+- Added dependency-free `ai-coordination.js` with deterministic, team-aware objective assignment. Agents are sorted deterministically and distributed across eligible objectives using distance plus a bounded occupancy penalty; a retention bonus reduces unnecessary reassignment.
+- Domination opponents are distributed across the map's control zones. Hardpoint and King of the Hill opponents receive the current active objective. Kill Confirmed opponents are assigned across opposing-team tags and do not target their own team's tags.
+- Each agent exposes an objective ID and lead/support role in its snapshot. Objective routes replace the active patrol route without destroying the saved base route; when no eligible objective remains, the agent restores its original patrol route.
+- The coordinator is separated from the Three.js runtime so deterministic assignment rules can be tested in Node without loading browser-only rendering dependencies. Automated coverage includes balanced deterministic assignment, team/tag filtering, retention hysteresis, invalid input, route integration and role state.
+- GitHub Actions [50530974468](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50530974468) passed Node.js 20 syntax validation and 437/437 tests. Actual rendered AI movement remains Stage 22 runtime QA.
