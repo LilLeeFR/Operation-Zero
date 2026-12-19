@@ -1,3 +1,13 @@
+## Stage 22 — Current verified development checkpoint
+- **45 original fictional weapon profiles** are integrated: 43 primary and 2 secondary. Five starter platforms plus 40 level-gated rewards unlock the complete catalog by Player Level 50.
+- **Six original operator identities** are selectable and saved in the browser profile. The selection appears in Player Profile and the in-game combat HUD; the menu cards expose accessible pressed state and keyboard/controller focus.
+- **GAME CODE** now includes a manifest-backed source browser, per-file preview/copy/download, complete text export and dependency-free ZIP export.
+- GitHub Actions run `50429101385` passed on commit `4b314f89f4dfb0507abac3c4ea971dab55a13903`: Node.js 20 syntax validation and **43/43 automated tests** passed.
+- Published Worker Playwright smoke check: HTTP 200, READY-to-menu flow, GAME CODE opened, preview populated, and all **59/59** manifest paths returned HTTP 200.
+- Simulated Xbox Gamepad API test: controller detected, A opened the menu, D-pad Down selected WEAPONS, A opened the panel, and B returned. No page-level JavaScript errors.
+- Cloudflare Browser Rendering disables WebGL. The 3D range could not initialize in that environment, so real GPU gameplay remains unverified. Physical controller, full screen-reader audit and real-device performance remain open.
+- Still incomplete: keyboard rebinding, AI difficulty selection, custom HUD scaling, bespoke first-person weapon meshes/animations, and Stage 23 release sign-off.
+
 ## Stage 22 — Simulated Xbox controller integration passed
 - A Playwright browser test injected a standard-layout simulated Xbox Wireless Controller through the Gamepad API before app startup.
 - The game detected the controller and displayed its connected status.
