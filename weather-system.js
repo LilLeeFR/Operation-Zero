@@ -23,13 +23,15 @@ export class DynamicWeatherSystem {
     this.transition = 1;
     this.transitionDuration = 1;
     this.elapsed = 0;
-    this.nextChangeAt = 48;
+    this.nextChangeAt = this.profile.length > 1 ? 48 : Infinity;
     this.sequence = 0;
     this.lightningClock = 0;
   }
 
   setEnabled(enabled) {
-    this.enabled = Boolean(enabled);
+    const next = Boolean(enabled);
+    if (next === this.enabled) return;
+    this.enabled = next;
     if (!this.enabled) this.setWeather('clear', 12);
   }
 
