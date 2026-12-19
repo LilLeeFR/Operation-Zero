@@ -135,3 +135,7 @@
 
 ## Stage 68 — audio, subtitles and sound cues
 Important gameplay audio cues have visual captions in a polite atomic status region. Captions remain available when muted or when Web Audio is unavailable, respect subtitle size/contrast/background settings and are throttled to avoid repetitive announcements. Audio and subtitle setting confirmations report actual local-storage outcomes. Objective-critical visual announcements remain independent of sound. No authored dialogue or music tracks are present. Verified with 347/347 automated tests in run 50522134936.
+
+
+## Stage 69 — save recovery and replay storage
+Save health/recovery and persistence outcomes are polite status messages. Preserved-save export distinguishes request from success. Replay storage usage/pinned counts are labelled; pin, retention, budget, cleanup, delete and clear-all actions expose consequences and confirmations. Profile reset is also confirmed. Focus is restored after actions, and storage failures are not reported as saved. Automated verification: 365/365 tests in run 50523042267.
