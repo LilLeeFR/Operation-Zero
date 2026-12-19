@@ -153,5 +153,5 @@ test('AI objective support agents receive stable flank approach points while lea
 test('AI collectible-tag objectives keep support agents on the exact tag position', () => {
   const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
   assert.match(source, /!objectiveId\.startsWith\('tag-'\)/);
-  assert.match(source, /const targetX = position\.x/);
+  assert.match(source, /let targetX = position\.x/);
 });
