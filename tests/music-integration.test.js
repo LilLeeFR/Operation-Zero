@@ -165,6 +165,12 @@ test('adaptive environmental ambience responds smoothly to precipitation, intens
   assert.ok(wave.ambienceTarget <= 1.35);
   const calm = audio.setAdaptiveState({ intensity: 0, weather: 'clear', precipitation: 0, wave: 0, boss: false });
   assert.equal(calm.ambienceTarget, 1);
+  const invalidWave = audio.setAdaptiveState({ intensity: 0, weather: 'clear', precipitation: 0, wave: Infinity, boss: false });
+  assert.equal(invalidWave.wave, 0);
+  assert.equal(Number.isFinite(invalidWave.wave), true);
+  const excessiveWave = audio.setAdaptiveState({ intensity: 0, weather: 'clear', precipitation: 0, wave: 1e30, boss: false });
+  assert.equal(excessiveWave.wave, 100000);
+  assert.equal(Number.isFinite(excessiveWave.ambienceTarget), true);
   audio.dispose();
 });
 
