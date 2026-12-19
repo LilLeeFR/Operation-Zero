@@ -131,7 +131,7 @@ export const ZOMBIE_RUN_CHALLENGES = Object.freeze([
   { id: 'clear-hostiles', title: 'HOSTILE SWEEP', description: 'Neutralize 12 hostiles', event: 'kill', target: 12, xp: 250 },
   { id: 'special-threats', title: 'SPECIALIST HUNTER', description: 'Neutralize 2 special hostiles', event: 'special', target: 2, xp: 350 },
   { id: 'secure-waves', title: 'HOLD THE PERIMETER', description: 'Clear 3 waves', event: 'wave', target: 3, xp: 400 },
-  { id: 'deep-deployment', title: 'DEEP DEPLOYMENT', description: 'Reach wave 5', event: 'wave', target: 5, xp: 650 },
+  { id: 'deep-deployment', title: 'DEEP DEPLOYMENT', description: 'Reach wave 5', event: 'wave-reach', target: 5, xp: 650 },
   { id: 'arm-up', title: 'ARMED AND READY', description: 'Purchase a wall weapon', event: 'weapon', target: 1, xp: 200 },
   { id: 'open-sector', title: 'EXPAND THE ZONE', description: 'Unlock a route', event: 'route', target: 1, xp: 250 },
   { id: 'fortify', title: 'FORTIFY POSITION', description: 'Repair 3 barricade boards', event: 'repair', target: 3, xp: 300 },
