@@ -53,7 +53,7 @@ test('main menu and match scenes select their intended original music tracks', (
   assert.match(range, /audioSystem\.setScene\('combat'\)/);
   assert.match(range, /audioSystem\.setScene\('zombies'\)/);
   assert.match(range, /audioSystem\.setScene\('paused'\)/);
-  assert.match(range, /audioSystem\.setScene\('off'\)/);
+  assert.match(range, /audioSystem\.setScene\('menu'\)/);
 });
 
 test('audio settings accurately disclose soundtrack availability and voice acting status', () => {
