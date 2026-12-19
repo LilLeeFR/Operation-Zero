@@ -1,3 +1,14 @@
+## Stage 21 — Performance (source integration complete; real-device benchmarks deferred)
+- Optimized AI perception by removing temporary vectors from segment/AABB obstacle tests and reusing per-agent scratch vectors for sight and movement calculations.
+- Changed AI target range filtering to squared-distance comparisons and build the candidate list once per combat update instead of once per agent.
+- Consolidated Zombies startup barricade restoration into a single navigation-grid rebuild after all colliders are restored.
+- Throttled Zombies HUD DOM refresh to 0.12-second intervals without throttling AI, combat, boss telegraphs or simulation updates.
+- Added a 180-sample rolling diagnostic API for frame/update/render-submission CPU timings and Three.js draw calls, triangles, geometry and texture counts. Browser access: `window.operationZeroDiagnostics.getPerformanceSnapshot()`.
+- Added `PERFORMANCE_REPORT.md` with measurement limits and Stage 22 benchmark protocol. No FPS, GPU timing or device-memory improvement is claimed because no browser/device runtime was available.
+
+## Next task
+Stage 22 — Full browser/controller/gameplay verification. Run the complete mode and regression matrix, capture real device performance and fix verified issues without asking the user to test before the final stage.
+
 ## Stage 20 — Saving and settings (source integration and isolated tests complete; browser QA deferred)
 - `saves.js` now retains a last-known-good supported save before replacement, preserves malformed/unsupported source data separately, restores a valid backup automatically when the primary save is damaged, and exposes preserved raw data for download in Settings.
 - Kept save schema v3 and the v1/v2 migration behavior. Nested unlock, attachment, achievement and loadout collections are normalized to safe shapes. Failed storage writes return false; backup writes are best-effort.
