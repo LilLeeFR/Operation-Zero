@@ -27,7 +27,7 @@ test('replay timeline exposes readable value text and pauses when it receives ke
   assert.match(html, /id="replay-timeline" type="range"[^>]*aria-label="Replay timeline seek"/);
   assert.match(range, /timeline\.setAttribute\('aria-valuetext', 'Replay position '/);
   assert.match(range, /replay-timeline'\)\.addEventListener\('focus', \(\) => \{ if \(replayPlayback && !replayPlayback\.paused\)/);
-  assert.match(range, /replay-timeline'\)\.addEventListener\('input', event => seekReplay\(Number\(event\.target\.value\), true\)/);
+  assert.match(range, /replay-timeline'\)\.addEventListener\('input', event => seekReplay\(Number\(event\.target\.value\), true, false\)/);
 });
 
 test('match result and settings toast summaries remain accessible status feedback', () => {
