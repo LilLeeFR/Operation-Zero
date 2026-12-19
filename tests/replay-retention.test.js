@@ -88,6 +88,30 @@ test('pin, delete and clear helpers update only replay history', () => {
   assert.equal(save.profile.matchesPlayed, 7);
 });
 
+function makeLargeReplay(id, pinned = false) {
+  const replay = makeReplay(id, pinned);
+  replay.durationMs = 149850;
+  replay.samples = Array.from({ length: 450 }, (_, frame) => [frame * 333, Array.from({ length: 12 }, (_, actor) => ['actor-' + actor, 'red', frame / 10, 0, actor, 0, 'active', 0])]);
+  return replay;
+}
+
+test('storage-budget preview removes oldest unpinned replay and reports freed space', () => {
+  const save = { replaySettings: { retentionCount: 4, maxStorageKB: 256, autoCleanup: true }, replayHistory: [makeLargeReplay('large-old'), makeLargeReplay('large-new')] };
+  const preview = previewReplayCleanup(save);
+  assert.deepEqual(preview.removeIds, ['large-old']);
+  assert.ok(preview.afterBytes <= 256 * 1024);
+  assert.equal(preview.remainingCount, 1);
+  assert.equal(save.replayHistory.length, 2);
+});
+
+test('storage-budget preview never deletes pinned records even when they exceed the budget', () => {
+  const save = { replaySettings: { retentionCount: 4, maxStorageKB: 256, autoCleanup: true }, replayHistory: [makeLargeReplay('pinned-a', true), makeLargeReplay('pinned-b', true)] };
+  const preview = previewReplayCleanup(save);
+  assert.deepEqual(preview.removeIds, []);
+  assert.equal(preview.overBudget, true);
+  assert.equal(preview.remainingCount, 2);
+});
+
 test('save migration and Replay Library expose persistent retention and cleanup controls', () => {
   const saves = fs.readFileSync(new URL('../saves.js', import.meta.url), 'utf8');
   const menu = fs.readFileSync(new URL('../menu.js', import.meta.url), 'utf8');
