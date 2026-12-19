@@ -654,7 +654,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const previousTop = mapLiftVisual.platform.position.y + lift.platformThickness / 2;
     const playerInside = playerAlive && isInsideMapLiftFootprint(player.position);
     const playerRiding = playerInside && player.grounded && Math.abs(player.position.y - previousTop) <= 0.16;
-    const playerBlocking = playerInside && !playerRiding;
+    const playerBlocking = playerInside && (!playerRiding || Boolean(aiLiftCoordinator.riderId));
     const riderId = aiLiftCoordinator.riderId;
     const aiBlocking = [...enemies.values()].some(enemy => enemy.agent.id !== riderId && isInsideMapLiftFootprint(enemy.agent.position));
     const state = mapLiftSystem.update(dt, { blocked: playerBlocking || aiBlocking });
@@ -697,6 +697,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     if (!enemy) enemy = enemies.get(aiLiftCoordinator.agentId);
     if (!enemy) return;
+    const playerInShaft = playerAlive && isInsideMapLiftFootprint(player.position);
+    const otherAIInShaft = [...enemies.values()].some(item =>
+      item.agent.id !== enemy.agent.id && isInsideMapLiftFootprint(item.agent.position));
+    if (aiLiftCoordinator.riderId !== enemy.agent.id && (playerInShaft || otherAIInShaft)) {
+      aiLiftCoordinator.waitForClearance(enemy.agent, mapLiftSystem);
+      enemy.group.position.copy(enemy.agent.position);
+      return;
+    }
     const result = aiLiftCoordinator.update(enemy.agent, mapLiftSystem, dt);
     if (result.callRequested && matchActive) replayRecorder.event('map-lift', { id: mapLiftSystem.lift.id, targetY: result.targetY });
     enemy.group.position.copy(enemy.agent.position);
