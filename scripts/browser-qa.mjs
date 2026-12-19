@@ -159,7 +159,13 @@ try {
     await page.keyboard.press('Escape');
     await page.locator('#range-pause.visible').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('#exit-range').click();
-    await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
+    if (mode === 'training') {
+      await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
+    } else {
+      await page.locator('#ffa-result.visible').waitFor({ state: 'visible', timeout: 15000 });
+      await page.locator('#ffa-menu').click();
+      await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
+    }
     record('Pause, resume and exit flow: ' + mode);
   };
   await launchMode('training', 'TRAINING RANGE');
