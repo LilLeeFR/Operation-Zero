@@ -113,3 +113,31 @@ export class AIObjectiveCoordinator {
     return assignments.sort((a, b) => a.agentId.localeCompare(b.agentId));
   }
 }
+
+
+export function buildObjectiveTargets(mode, objectiveSystem) {
+  try {
+    if (!objectiveSystem || typeof objectiveSystem !== 'object') return [];
+    if (mode === 'kill-confirmed') {
+      if (!Array.isArray(objectiveSystem.tags)) return [];
+      return objectiveSystem.tags.flatMap(tag => {
+        try {
+          if (!tag || !Number.isFinite(Number(tag.id)) || !tag.position ||
+            (tag.team !== 'blue' && tag.team !== 'red')) return [];
+          return [{ id: 'tag-' + tag.id, team: tag.team, position: tag.position }];
+        } catch { return []; }
+      });
+    }
+    if (mode === 'hardpoint' || mode === 'king-of-hill') {
+      const zone = objectiveSystem.activeZone;
+      return zone && typeof zone.id === 'string' ? [zone] : [];
+    }
+    if (mode === 'domination') {
+      const zones = objectiveSystem.definition?.zones;
+      return Array.isArray(zones) ? zones.filter(zone => zone && typeof zone.id === 'string') : [];
+    }
+    return [];
+  } catch {
+    return [];
+  }
+}
