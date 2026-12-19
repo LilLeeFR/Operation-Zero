@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '77 — advanced AI coordination',
-  lastCompletedStage: '76 — multi-event combat attribution',
-  nextStage: '77 — advanced AI coordination',
-  lastCompletedTask: 'Stage 76 implemented and integrated bounded multi-event damage attribution for standard combat: player weapon, AI and area-equipment damage are tracked; qualifying assists are announced; replay elimination events preserve nested killer/assist/contribution details. GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests.',
-  nextRequiredTask: 'Stage 77 — implement and integrate advanced, coordinated AI opponent behaviors that improve team/objective awareness while preserving readable game rules, bounded update cost and non-transferable fictional behavior; add regression coverage and verify before completion.',
+  currentStage: '78 — weapon-specific first-person presentation',
+  lastCompletedStage: '77 — coordinated AI objective behavior',
+  nextStage: '78 — weapon-specific first-person presentation',
+  lastCompletedTask: 'Stage 77 implemented deterministic team-aware AI objective coordination. Domination agents distribute across control zones; Hardpoint and King of the Hill agents follow the active point; Kill Confirmed agents pursue opposing-team tags and ignore friendly tags. Objective roles are exposed in snapshots, and base patrol routes are restored when objectives disappear. GitHub Actions run 50530974468 passed Node.js 20 syntax validation and 437/437 automated tests.',
+  nextRequiredTask: 'Stage 78 — improve first-person weapon presentation with distinct, correctly integrated per-weapon viewmodel geometry/material/animation profiles where assets and architecture support them; preserve the existing 45-weapon catalog, controls, attachment handling and performance budgets; add regression coverage and verify the complete integration.',
   completed: [
+    'Stage 77: added deterministic team-aware AI objective assignment with distance/load balancing and retention hysteresis. Domination agents distribute across control zones; Hardpoint/King of the Hill agents follow the active objective; Kill Confirmed agents pursue opposing-team tags and ignore friendly tags. Agent snapshots expose objective ID and lead/support role. Objective routes replace the active patrol path while preserving/restoring each agent\'s base patrol route. Extracted dependency-free ai-coordination.js and added regression coverage. GitHub Actions run 50530974468 passed Node.js 20 syntax validation and 437/437 tests. Browser-rendered AI movement remains Stage 22 runtime QA.',
     'Stage 76: implemented bounded multi-event combat damage attribution for standard combat modes. Player weapon hits, AI damage and player area-equipment damage feed a per-target ledger recording actor, damage, hits, headshots, weapon and recency. Contributions expire after 12 seconds; each target is capped at eight contributors; resolving an elimination consumes its ledger once. Qualifying assists (20+ damage) are announced and killer/assist/contribution data is stored with replay elimination events. Replay payload normalization now preserves bounded nested attribution data. GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests. Browser-rendered combat and replay playback remain Stage 22 runtime QA.',
     'Stage 75: extended adaptive audio to environmental ambience. Weather and precipitation, match intensity, Zombies wave pressure and boss state now adjust the existing ambience bus through a bounded, smoothed target while preserving scene-specific levels, user ambience volume and mute behavior. Hardened wave normalization against Infinity, NaN-like input and extreme values by using a finite 0–100000 integer range. Added deterministic tests for calm/storm/wave/boss response, bounds, invalid wave values and ambience-bus routing. GitHub Actions run 50529892470 passed Node.js 20 syntax validation and 424/424 automated tests. Browser playback, speaker balance and physical-device listening remain external runtime QA.',
     'Stage 74: implemented adaptive soundtrack intensity driven by live weather, precipitation, Zombies active/pending hostile counts, wave and boss state. Adaptive target is bounded to 1.45 and routed through the existing smoothed music fade bus without changing independent volume/mute controls. Added safe browser playback fallback coverage and integrated a new original cinematic transition cue with accessible caption when replay-based match-ending cinematics begin. GitHub Actions run 50529608963 passed Node.js 20 syntax validation and 422/422 automated tests.',
@@ -146,7 +147,7 @@ export const CHECKPOINT = {
     'Stage 22: GPU-enabled 3D gameplay, physical Xbox controller connection/reconnection/vibration, full screen-reader audit, cross-browser storage and real-device performance remain outstanding; Cloudflare Worker HTTP/browser smoke checks and simulated Gamepad API navigation passed',
     'Stage 23: release and deployment verification',
     'Settings follow-up: keyboard remapping for 13 gameplay actions, Easy/Normal/Hard match AI difficulty, and 80–120% HUD scaling are implemented and persisted; display resolution remains browser/OS controlled.',
-    'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish. Advanced bot tactics remain future integration.',
+    'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish.',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
@@ -156,14 +157,16 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'Stage 76: GitHub Actions run 50530559959 passed Node.js 20 syntax validation and 431/431 automated tests.',
+  tests: 'Stage 77: GitHub Actions run 50530974468 passed Node.js 20 syntax validation and 437/437 automated tests.',
   completedFeatures: [
     'Stage 76: multi-event combat damage attribution for player weapon, AI and area-equipment damage',
     'Stage 76: bounded killer/assist/contribution details in replay elimination events',
     'Stage 76: live assist announcements and regression coverage for expiry, caps and invalid input',
+    'Stage 77: coordinated team-aware objective assignments across Domination, Hardpoint, King of the Hill and Kill Confirmed',
+    'Stage 77: stable lead/support roles and restoration of original AI patrol routes',
   ],
   incompleteFeatures: [
-    'Advanced coordinated AI tactics remain future gameplay work.',
+    'Bespoke first-person weapon models, per-platform animations and additional weapon-specific effects remain future polish.',
     'Stage 22 browser/GPU/controller/accessibility/device verification remains outstanding.',
     'Recorded character dialogue and bespoke per-weapon first-person models/animations are not included.',
   ],
@@ -172,8 +175,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50530559959 — Node.js 20 syntax validation passed.',
-  lastTestResults: '431/431 automated tests passed; 0 failed in GitHub Actions run 50530559959.',
+  lastVerifiedBuild: 'GitHub Actions run 50530974468 — Node.js 20 syntax validation passed.',
+  lastTestResults: '437/437 automated tests passed; 0 failed in GitHub Actions run 50530974468.',
   unverifiedFeatures: [
     'Browser-rendered combat and replay playback for Stage 76.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
