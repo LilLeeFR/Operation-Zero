@@ -733,6 +733,6 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 
 ## Stage 81 — interactive map control circuits
 - Implemented ten map-specific physical switch consoles, one per multiplayer map, with distinct authored colors and local three-lamp circuits. Each switch changes the lever, indicator, lamp emissive state and point-light output.
-- Integrated the shared contextual E/X proximity prompt, keyboard/controller interaction path, replay event recording and match-reset behavior.
+- Integrated the shared contextual E/X proximity prompt, keyboard/controller interaction path, replay event recording, replay-seek restoration and match-reset behavior.
 - Corrected Floodgate and Quarry lamp placements to clear authored cover. Removed mutation of the shared environment-lamp material from switch activation/reset so unrelated map fixtures remain unchanged.
-- Automated verification: GitHub Actions [50532935143](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50532935143) passed Node.js 20 syntax validation and 466/466 tests. Rendered lighting and hardware interaction remain unverified until Stage 22.
+- Automated verification: GitHub Actions [50533120249](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533120249) passed Node.js 20 syntax validation and 466/466 tests. Rendered lighting and hardware interaction remain unverified until Stage 22.
