@@ -2602,7 +2602,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
   $('zombies-operation-close').onclick = closeAnnexOperationBoard;
   $('zombies-campaign-archive-close').onclick = closeAnnexCampaignArchive;
-  addEventListener('keydown', event => { if (zombieCampaignArchiveOpen && event.key === 'Escape') { event.preventDefault(); closeAnnexCampaignArchive(); } });
+  addEventListener('keydown', event => {
+    if (!zombieCampaignArchiveOpen) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeAnnexCampaignArchive(); return; }
+    if (event.key !== 'Tab') return;
+    const focusable = [...$('zombies-campaign-archive').querySelectorAll('button:not([disabled])')];
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
   controller.on('navigate', delta => { if (!zombieCampaignArchiveOpen) return; const buttons = [...$('zombies-campaign-archive-tabs').querySelectorAll('button')]; if (!buttons.length) return; const current = Math.max(0, buttons.indexOf(document.activeElement)); buttons[(current + delta + buttons.length) % buttons.length].focus({ preventScroll: true }); });
   controller.on('buttonpress', ({ action }) => { if (!zombieCampaignArchiveOpen) return; if (action === 'jump') document.activeElement?.click?.(); if (action === 'crouch') closeAnnexCampaignArchive(); });
   addEventListener('keydown', event => {
