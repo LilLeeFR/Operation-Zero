@@ -42,6 +42,6 @@ test('Xbox menu navigation remains wired to vertical and horizontal panel moveme
 
 test('navigation prompts report the current Stage 59 controls accurately', () => {
   const menu = read('menu.js');
-  assert.match(menu, /STAGE 59 · D-PAD \/ LEFT STICK NAVIGATE · A SELECT · B BACK/);
-  assert.match(menu, /STAGE 59 · ↑↓ \/ W S NAVIGATE · ENTER SELECT · ESC BACK/);
+  assert.match(menu, /STAGE 64 · D-PAD \/ LEFT STICK NAVIGATE · A SELECT · B BACK/);
+  assert.match(menu, /STAGE 64 · ↑↓ \/ W S NAVIGATE · ENTER SELECT · ESC BACK/);
 });
