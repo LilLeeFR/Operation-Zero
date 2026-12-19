@@ -42,13 +42,13 @@ jobs:
           exit 1
       - name: Verify WebGL, menus, settings, accessibility and live gameplay flows
         run: node scripts/browser-qa.mjs
-      - name: Validate local and production QA and generate source manifest
-        run: node scripts/release-evidence-audit.mjs
       - name: Verify the deployed Cloudflare Worker before packaging
         env:
           OPERATION_ZERO_URL: https://operation-zero.copsshow209.workers.dev
           OPERATION_ZERO_REPORT: browser-qa-production-report.json
         run: node scripts/browser-qa.mjs
+      - name: Validate local and production QA and generate source manifest
+        run: node scripts/release-evidence-audit.mjs
       - name: Build and integrity-check source archive
         shell: bash
         run: |
