@@ -183,3 +183,20 @@ test('accessible loading, navigation, announcements, dialogs and motion preferen
   assert.match(css, /:focus-visible|:focus/);
   assert.match(css, /prefers-reduced-motion/);
 });
+
+test('literal menu and gameplay DOM lookups have matching HTML or template declarations', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const menu = fs.readFileSync(path.join(root, 'menu.js'), 'utf8');
+  const range = fs.readFileSync(path.join(root, 'range.js'), 'utf8');
+  const declared = new Set([html, menu, range].flatMap(source =>
+    [...source.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1])
+  ));
+  const missing = [];
+  for (const [file, source] of [['menu.js', menu], ['range.js', range]]) {
+    for (const match of source.matchAll(/\\$\\(['"]([^'"]+)['"]\\)|getElementById\\(['"]([^'"]+)['"]\\)/g)) {
+      const id = match[1] || match[2];
+      if (!declared.has(id)) missing.push(file + ': ' + id);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
