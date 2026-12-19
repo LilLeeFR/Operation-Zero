@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MAP_LIFTS, MapLiftSystem, isInsideLiftFootprint, isOnLiftPlatform } from '../map-lift-system.js';
+import { MAP_LIFTS, MapLiftSystem, isInsideLiftFootprint, isOnLiftPlatform, syncLiftPlatformCollider } from '../map-lift-system.js';
 
 test('Blacksite and Foundry expose distinct authored lifts with aligned upper landings', () => {
   const lift = new MapLiftSystem('blacksite');
@@ -333,14 +333,16 @@ test('both lift maps clear navigation obstruction when rising and restore it whe
     lift.call();
     let changedToClear = false;
     for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) {
-      changedToClear ||= lift.update(0.1).navigationChanged;
+      const state = lift.update(0.1);
+      if (state.navigationChanged) changedToClear = true;
     }
     assert.equal(changedToClear, true, mapId);
     assert.equal(lift.snapshot().navigationBlocked, false, mapId);
     lift.call();
     let changedToBlocked = false;
     for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) {
-      changedToBlocked ||= lift.update(0.1).navigationChanged;
+      const state = lift.update(0.1);
+      if (state.navigationChanged) changedToBlocked = true;
     }
     assert.equal(changedToBlocked, true, mapId);
     assert.equal(lift.snapshot().navigationBlocked, true, mapId);
