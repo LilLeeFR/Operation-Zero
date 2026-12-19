@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 38 — Zombies Annex elite operations, repeatable mission rotations and mastery cosmetics. Stage 39 is next and has not started. GitHub Actions run [50440534910](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440534910) passed Node.js 20 syntax validation and all 123 automated tests (123 passed, 0 failed). The Stage 38 follow-up checkpoint audit also passed in run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 39 — Zombies Annex operation board and tactical mission variants. GitHub Actions run [50441220554](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50441220554) passed Node.js 20 syntax validation and all 128 automated tests (128 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -15,6 +15,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Browser Gamepad API detection, Xbox-compatible mappings, menu navigation, remapping and saved controller settings
 - Fictional weapon architecture with switching, firing state, magazine/reserve tracking, reload timing, aim state and HUD
 - Gunsmith workbench with per-weapon saved builds and fictional module effects
+- Unlockable Records Annex tactical operation board with four playable objective variants, live objective scaling, keyboard/Xbox selection and persistent variant career statistics
 - Three persistent Alpha/Bravo/Charlie loadouts with primary/secondary weapons, tactical and lethal equipment, and three perk slots
 - Tactical Recon Pulse and Signal Disruptor; lethal Arc Charge and proximity Pulse Mine; Mobility, Fortified, Quick Hands and Scavenger gameplay perks
 - Save schema v3 with migrations from v1/v2; active loadout selection and controller-compatible equipment actions
