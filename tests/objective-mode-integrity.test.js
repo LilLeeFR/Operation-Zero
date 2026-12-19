@@ -299,7 +299,7 @@ test('objective agent normalization enforces the participant limit and unique st
   const agents = [makeAgent('same'), makeAgent('same'), ...Array.from({ length: 80 }, (_, i) => makeAgent('bot-' + i))];
   const normalized = normalizeObjectiveAgents(agents);
   assert.equal(normalized.length, 63);
-  assert.equal(new Set(normalized.map(agent => agent.id)).size, 64);
+  assert.equal(new Set(normalized.map(agent => agent.id)).size, 63);
 });
 
 test('objective update safely contains throwing state accessors and hostile agent arrays', () => {
