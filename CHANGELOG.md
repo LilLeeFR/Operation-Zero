@@ -380,3 +380,9 @@
 ## Unreleased — Stage 60 gameplay accessibility
 - Added dynamic keyboard/Xbox gameplay and training control prompts, live status announcements and safer controller disconnect/reconnect handling.
 - Applied accessible text scaling, high contrast and reduced-motion preferences to gameplay/training/replay overlays.
+
+## Unreleased — Stage 92 AI connector traversal validation
+
+- Added full Foundry AI lift round-trip regression coverage and corrected upper landing geometry to align the platform exit.
+- Fixed AI lift coordinator completion cleanup to restore patrol state and release all traversal ownership/navigation references.
+- Verified with GitHub Actions: 534/534 automated tests passed.
