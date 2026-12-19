@@ -48,3 +48,12 @@ Actual GPU/browser playback quality, physical-controller behavior and measured p
 - New replay saves automatically remove oldest eligible unpinned records when automatic cleanup is enabled. With automatic cleanup disabled, over-limit additions are rejected until the player applies cleanup.
 
 GitHub Actions run [50445605962](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445605962) passed Node.js 20 syntax validation and 199/199 automated tests.
+
+## Stage 52 cinematic match endings
+
+- Standard modes and Zombies can use the final recorded match segment for a short skippable ending sequence.
+- Cinematics reconstruct saved actor transforms and existing character animations, with an orbiting camera treatment. Titles and camera distance/height vary by mode; Zombies has a distinct containment presentation.
+- Match results and progression are saved before the cinematic starts. Skip or natural completion reveals the existing results screen; missing replay samples fall back directly to results.
+- Keyboard and Xbox skip controls are connected. Audio scene transitions use the existing audio system.
+
+GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50445981228) passed Node.js 20 syntax validation and 207/207 automated tests.
