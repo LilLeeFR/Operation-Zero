@@ -161,3 +161,9 @@
 - Added regression coverage for release workflow CI gating, artifact retention, non-deployment behavior and documented release blockers. Stage 23 CI passed 63/63 tests.
 
 - Built and inspected the `2.1.0-rc.1` source candidate archive through GitHub Actions; both ZIP layers passed integrity checks and the source archive contains 75 files.
+
+## Unreleased — Stage 24 Zombies records
+
+- Added persistent per-run Zombies match records with wave, kills, survival time, points earned/spent, purchases, route unlocks, barricade repairs, special eliminations, and boss defeats.
+- Added personal-best tracking for kills, survival time, points earned, and highest wave; the match results screen now displays the best kill and survival records.
+- Bounded local match history to the latest 20 runs and added regression coverage.
