@@ -2674,7 +2674,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     timeline.value = String(Math.min(record.durationMs, replayPlayback.elapsedMs));
     const replayTimeText = replayTimeLabel(replayPlayback.elapsedMs) + ' / ' + replayTimeLabel(record.durationMs);
     if ($('replay-time').textContent !== replayTimeText) $('replay-time').textContent = replayTimeText;
-    if (replayPlayback.paused || document.activeElement === timeline) timeline.setAttribute('aria-valuetext', 'Replay position ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs));
+    if (replayPlayback.paused) timeline.setAttribute('aria-valuetext', 'Replay position ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs));
     $('replay-toggle').textContent = replayPlayback.paused ? 'RESUME' : 'PAUSE';
     $('replay-speed').value = String(replayPlayback.speed);
     $('replay-camera').value = replayPlayback.cameraMode;
@@ -3138,6 +3138,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   $('replay-toggle').onclick = toggleReplayPlayback;
   $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); };
   $('replay-exit').onclick = returnToMenu;
+  $('replay-timeline').addEventListener('focus', () => { if (replayPlayback && !replayPlayback.paused) { replayPlayback.paused = true; updateReplayViewerUi(); } });
   $('replay-timeline').addEventListener('input', event => seekReplay(Number(event.target.value), true));
   $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); } });
   $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = event.target.value; renderReplayFrame(replayPlayback.elapsedMs); } });
