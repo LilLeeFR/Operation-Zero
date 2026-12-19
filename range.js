@@ -317,7 +317,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const settings = getGraphicsSettings(); weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
     const weather = weatherSystem.update(dt);
     const waveState = activeMode === 'zombies' ? zombieWaves.snapshot() : null;
-    const nearbyThreats = activeMode === 'zombies' ? Math.min(1, (waveState?.remaining || 0) / 12) : 0;
+    const nearbyThreats = activeMode === 'zombies' ? Math.min(1, ((waveState?.active || 0) + (waveState?.pending || 0)) / 12) : 0;
     const weatherThreat = weather.type === 'thunderstorm' ? .28 : weather.type === 'heavy-rain' ? .18 : weather.type === 'rain' ? .1 : 0;
     audioSystem.setAdaptiveState({ intensity: Math.max(nearbyThreats, weatherThreat), weather: weather.type, precipitation: weather.precipitation, wave: waveState?.wave || 0, boss: Boolean(zombieSectorBossSpawned) });
     const rainTypes = ['rain', 'heavy-rain', 'thunderstorm'];
