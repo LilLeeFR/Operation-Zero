@@ -156,8 +156,8 @@ export class ObjectiveModeSystem {
       if (!collector) continue;
       this.tags.splice(index, 1);
       if (collector.team !== tag.team) {
-        this.addScore(collector.team, 1, 'confirmed-tag');
         this._emit({ type: 'tag-confirmed', collectorId: collector.id, team: collector.team });
+        this.addScore(collector.team, 1, 'confirmed-tag');
       } else {
         this._emit({ type: 'tag-denied', collectorId: collector.id, team: collector.team });
       }
@@ -214,7 +214,6 @@ export class ObjectiveModeSystem {
     const blue = present.some(item => item.team === 'blue');
     const red = present.some(item => item.team === 'red');
     if (blue !== red) this.addScore(blue ? 'blue' : 'red', dt * 2, this.mode);
-    if (this.finished) return;
     if (this.finished) return;
     if (this.mode === 'hardpoint') {
       this.rotationRemaining = Math.max(0, this.rotationRemaining - dt);

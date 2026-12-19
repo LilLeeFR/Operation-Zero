@@ -212,3 +212,27 @@ test('objective tag and zone normalization rejects throwing property accessors',
   assert.equal(normalizeEliminationTag('blue', badPosition), null);
   assert.equal(normalizeObjectiveZones([badZone]), null);
 });
+
+test('confirmed Kill Confirmed tag is announced before score-limit completion', () => {
+  const events = [];
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: event => events.push(event) });
+  mode.scores.blue = 29;
+  mode.addEliminationTag('red', { x: 0, y: 0, z: 0 });
+  const player = { x: 0, y: 0, z: 0, distanceTo(other) { return Math.hypot(this.x - other.x, this.y - other.y, this.z - other.z); } };
+  mode.update(0.01, { playerPosition: player });
+  assert.deepEqual(events.filter(event => ['tag-confirmed', 'score', 'match-finished'].includes(event.type)).map(event => event.type),
+    ['tag-confirmed', 'score', 'match-finished']);
+  assert.equal(mode.scores.blue, 30);
+});
+
+test('objective zone maximum and duration fallback remain bounded with hostile options', () => {
+  assert.equal(normalizeObjectiveZones(Array.from({ length: 17 }, (_, i) => ({ id: String(i), x: i, z: 0 })), { maxZones: Symbol('limit') }).length, 16);
+  assert.equal(normalizeObjectiveDuration(Symbol('bad'), Symbol('fallback'), 60), 240);
+});
+
+test('objective event reasons reject objects and use the safe default', () => {
+  let event;
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: value => { if (value.type === 'score') event = value; } });
+  mode.addScore('red', 1, { toString() { throw new Error('do not stringify'); } });
+  assert.equal(event.reason, 'objective');
+});
