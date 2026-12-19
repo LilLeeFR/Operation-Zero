@@ -1,3 +1,9 @@
+## Stage 22 — Notification UI regression verification
+- Added a small fake-DOM test harness for notification feed lifecycle and safe text rendering.
+- The first CI attempt exposed an incorrect test assumption about bounded feed eviction; corrected the assertion to match the implementation, then verified the latest run.
+- GitHub Actions run 50423887737 passed on commit `43f434728ba17a26418dcd306ff64c28f1251b4d`, with 34/34 tests passing and syntax validation successful.
+- No browser, screen-reader, physical controller, live-host or device performance result is claimed.
+
 ## Stage 22 — Graphics settings and source-export regression follow-up
 - Added five isolated graphics-settings tests for default normalization, malformed/inaccessible storage, listener snapshot isolation and unsubscribe behavior, unsupported setting rejection, renderer pixel-ratio caps and shadow toggling.
 - Added the new test to the COPY ALL GAME CODE manifest and strengthened the release audit so it fails if the graphics-settings test is omitted from the export.
