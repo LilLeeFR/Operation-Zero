@@ -4,6 +4,7 @@ import { initMenu, returnToMainMenu, setPlayHandler } from './menu.js';
 import { loadSave } from './saves.js';
 import { GamepadController } from './controller.js';
 import { audioSystem } from './audio-system.js';
+import { getGraphicsSettings, applyGraphicsSettings } from './settings-system.js';
 
 const controller = new GamepadController();
 controller.start();
@@ -51,7 +52,7 @@ async function boot() {
   let viewport;
   let range;
   const steps = [
-    ['RENDERER', () => { viewport = createMenuScene(document.getElementById('game-container')); }],
+    ['RENDERER', () => { viewport = createMenuScene(document.getElementById('game-container')); applyGraphicsSettings(viewport.renderer, getGraphicsSettings()); }],
     ['3D TEST RANGE', async () => {
       range = await createTestRange({ canvas: viewport.renderer.domElement, viewport, controller, onReturn: returnToMainMenu });
     }],
@@ -59,7 +60,7 @@ async function boot() {
     ['AUDIO ENGINE', () => audioSystem.setScene('menu')],
     ['INTERFACE', () => {
       setPlayHandler((mode, mapId) => range?.enter(mode, mapId));
-      initMenu(controller);
+      initMenu(controller, { applyGraphicsQuality: quality => viewport?.setGraphicsQuality(quality) });
     }],
   ];
 
