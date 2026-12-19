@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, recordZombieMatch } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -1089,8 +1089,19 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     save.profile.zombieBarricadesRepaired = (save.profile.zombieBarricadesRepaired || 0) + (runProgress?.barricadeRepairs || 0);
     save.profile.zombieSpecialKills = (save.profile.zombieSpecialKills || 0) + zombieSpecialKills;
     save.profile.zombieBossesDefeated = (save.profile.zombieBossesDefeated || 0) + zombieBossesDefeated;
-    save.profile.highestWave = Math.max(save.profile.highestWave || 0, state?.wave || 1);
     save.profile.zombieMatches = (save.profile.zombieMatches || 0) + 1;
+    const zombieRecord = recordZombieMatch(save, {
+      wave: state?.wave || 1,
+      kills: zombieMatchKills,
+      survivalSeconds: zombieElapsed,
+      pointsEarned: runProgress?.totalEarned || 0,
+      pointsSpent: runProgress?.totalSpent || 0,
+      weaponsPurchased: runProgress?.purchasedWeapons.length || 0,
+      routesUnlocked: runProgress?.unlockedDoors.length || 0,
+      barricadesRepaired: runProgress?.barricadeRepairs || 0,
+      specialKills: zombieSpecialKills,
+      bossesDefeated: zombieBossesDefeated,
+    });
     if (playerDeaths > 0) save.profile.zombieDeaths = (save.profile.zombieDeaths || 0) + 1;
     const xpEarned = zombieMatchKills * 20 + (state?.wave || 1) * 50 + zombieSpecialKills * 40 + zombieBossesDefeated * 300;
     const progression = awardProgressionXP(save, xpEarned);
@@ -1098,7 +1109,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const unlockText = progression.unlocked.length ? ' · UNLOCKED ' + progression.unlocked.map(item => item.name).join(', ') : '';
     const progressionText = ' · +' + progression.earned + ' XP · LEVEL ' + progression.level + ' ' + progression.rank + (progression.levelsGained ? ' · LEVEL UP' : '') + unlockText;
     $('ffa-result-title').textContent = 'CONTAINMENT LOST';
-    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + progressionText;
+    $('ffa-result-summary').textContent = 'ZOMBIES · WAVE ' + (state?.wave || 1) + ' · ' + zombieMatchKills + ' HOSTILES NEUTRALIZED · SURVIVED ' + Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0') + ' · BEST WAVE ' + save.profile.highestWave + ' · PERSONAL BEST KILLS ' + save.profile.zombieBestKills + ' · BEST SURVIVAL ' + Math.floor(save.profile.zombieBestSurvivalSeconds / 60) + ':' + String(save.profile.zombieBestSurvivalSeconds % 60).padStart(2, '0') + ' · POINTS EARNED ' + (runProgress?.totalEarned || 0) + ' · SPENT ' + (runProgress?.totalSpent || 0) + ' · WEAPONS ' + (runProgress?.purchasedWeapons.length || 0) + ' · ROUTES ' + (runProgress?.unlockedDoors.length || 0) + ' · REPAIRS ' + (runProgress?.barricadeRepairs || 0) + ' · SPECIALS ' + zombieSpecialKills + ' · WARDENS ' + zombieBossesDefeated + progressionText;
     $('zombies-hud').classList.remove('visible');
     $('ffa-result').classList.add('visible');
     $('ffa-rematch').focus({ preventScroll: true });
