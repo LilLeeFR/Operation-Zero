@@ -1,3 +1,8 @@
+## Stage 22 — Source browser and ZIP export (CI pending)
+- Added four tests covering ZIP local/central directory structure, UTF-8 paths and exact contents, CRC-32 checksums, unsafe/duplicate paths, sequential source loading and missing-file errors.
+- Added a release-audit test for GAME CODE menu wiring and manifest coverage of the export module and tests.
+- The new UI provides individual source preview/copy/download, full text export and a complete project ZIP download. Awaiting Node.js 20 CI; no pass is claimed yet.
+
 ## Stage 22 — Current-stage information regression passed
 - Added a regression test requiring the in-game Information panel to display Stage 22 Verification and disclose that browser/controller/gameplay QA remains outstanding.
 - Corrected a test-regex escaping error found by the first run; the application change itself was retained.
