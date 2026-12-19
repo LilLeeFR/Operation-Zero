@@ -1,8 +1,8 @@
-## Stage 22 — Verification infrastructure (not yet executed)
-- Added a Node.js 20 test suite for save initialization, last-known-good backup behavior, malformed and future-schema preservation, v2-to-v3 migration, graphics settings persistence/application, XP threshold/unlock behavior, map catalog shape, checkpoint manifest file existence, HTML ID uniqueness, literal menu/range DOM lookup declarations, static accessibility semantics and reduced-motion preference presence, and relative JavaScript import resolution.
+## Stage 22 — Automated source verification (passed; runtime QA outstanding)
+- Added a Node.js 20 test suite for save initialization, last-known-good backup behavior, malformed and future-schema preservation, v2-to-v3 migration, graphics settings persistence/application, XP threshold/unlock behavior, map catalog shape, checkpoint manifest file existence, HTML ID uniqueness, literal menu/range DOM lookup declarations, static accessibility semantics and reduced-motion preference presence, literal DOM lookup declaration checks, and relative JavaScript import resolution.
 - Added npm run check:syntax, npm test and npm run verify scripts; syntax command checks every repository JavaScript file with Node's parser.
 - Added an active GitHub Actions workflow for pushes to main, pull requests and manual dispatch.
-- GitHub API inspection confirms the workflow is registered and active, but the Actions run list currently reports zero runs. Therefore none of these tests are reported as passed yet.
+- GitHub Actions run 50420210238 completed successfully on commit ee26d410e7d6f1e8996e09434e37c7e1a809dd4f. The syntax/core-integrity job passed, including Node.js 20 setup, repository-wide JavaScript syntax parsing and the 14 core-integrity tests.
 - Browser gameplay, accessibility/screen-reader behavior, physical controller hardware, cross-browser storage, Cloudflare deployment, GPU timing and real-device performance remain unverified. No user playtest has been requested.
 
 ## Stage 21 — Performance
