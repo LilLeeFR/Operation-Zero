@@ -1,3 +1,11 @@
+## Stage 52 — cinematic match endings and result presentation
+- Added a short, skippable match-ending cinematic driven by the final recorded match samples rather than fabricated actor movement.
+- Reconstructs existing operator/Zombies models and animations, with orbiting camera movement and mode-specific titles/camera treatments.
+- Match results and progression are saved before the cinematic. Skip and natural completion reveal the existing results screen; no replay sample falls back directly to results.
+- Added keyboard/Xbox skip controls and audio scene transitions. Replay save failure is shown in the result summary while the in-memory recording can still drive the cinematic.
+- Added regression tests for mode-specific presentation, replay timing, camera movement, save ordering, skip controls, audio and fallback behavior.
+- GitHub Actions run `50445981228` passed Node.js 20 syntax validation and all 207 tests (207 passed, 0 failed).
+
 ## Stage 51 — replay retention, cleanup and integrity controls
 - Added persistent replay settings for 1 / 2 / 4 retained records, 256 / 512 / 850 KB storage budgets and automatic cleanup enable/disable.
 - Added pinned replay protection, oldest-first cleanup, cleanup preview with estimated bytes freed, explicit apply, storage reporting, delete-one and clear-all controls.
