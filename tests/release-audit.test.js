@@ -110,6 +110,7 @@ test('GAME CODE provides source browsing, per-file actions, text export and ZIP 
     'tests/profile-accessibility.test.js',
     'tests/operator-collection-accessibility.test.js',
     'tests/accessible-challenges.test.js',
+    'tests/training-map-accessibility.test.js',
     'tests/replay-retention.test.js',
     'tests/cinematic-endings.test.js',
     'training-system.js',
