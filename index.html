@@ -59,7 +59,7 @@
         <div class="training-hud-panel"><div class="tag">OPERATION ZERO // TRAINING FACILITY</div>
           <div class="training-hud-top"><h2 id="training-lesson-title">SELECT A TRAINING STATION</h2><span id="training-progress-label">0 / 5 COMPLETE</span></div>
           <p id="training-lesson-instruction">Approach a marked station and press E or X to begin a lesson. Completed lessons can be replayed.</p>
-          <div class="training-progress-track"><div id="training-progress-fill"></div></div>
+          <div class="training-progress-track" role="progressbar" aria-label="Training lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="training-progress-fill"></div></div>
           <p id="training-station-prompt" class="training-station-prompt">E / X · INTERACT WITH A STATION</p>
           <p id="training-control-guide">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
         </div>
@@ -95,7 +95,7 @@
         <div class="ffa-stat"><span>RIVAL LEAD</span><strong id="ffa-leader">00</strong></div>
         <div class="ffa-stat"><span>TIME</span><strong id="ffa-time">4:00</strong></div>
         <div class="ffa-stat"><span>LOSSES</span><strong id="ffa-deaths">00</strong></div>
-        <div class="ffa-health"><div><span>PLAYER CONDITION</span><strong id="ffa-health-value">100%</strong></div><div class="ffa-health-track"><i id="ffa-health-fill"></i></div></div>
+        <div class="ffa-health"><div><span>PLAYER CONDITION</span><strong id="ffa-health-value">100%</strong></div><div class="ffa-health-track" role="progressbar" aria-label="Player condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="ffa-health-fill"></i></div></div>
       </section>
       <section id="zombies-hud" aria-label="Zombies survival status">
         <div class="zombies-title"><span>OPERATION ZERO</span><strong>QUARANTINE PROTOCOL</strong></div>
@@ -104,13 +104,13 @@
         <div class="zombies-stat"><span>NEUTRALIZED</span><strong id="zombies-kills">000</strong></div>
         <div class="zombies-stat"><span>POINTS</span><strong id="zombies-points">00750</strong></div>
         <div class="zombies-stat"><span>ELAPSED</span><strong id="zombies-time">0:00</strong></div>
-        <div class="zombies-condition"><div><span>OPERATOR CONDITION</span><strong id="zombies-health">100%</strong></div><div class="zombies-health-track"><i id="zombies-health-fill"></i></div></div>
+        <div class="zombies-condition"><div><span>OPERATOR CONDITION</span><strong id="zombies-health">100%</strong></div><div class="zombies-health-track" role="progressbar" aria-label="Operator condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="zombies-health-fill"></i></div></div>
         <small id="zombies-phase">HOSTILE SIGNALS DETECTED</small>
         <div id="zombies-challenges" aria-label="Current run challenges"></div>
         <small id="zombies-warning" role="status" aria-live="polite"></small>
         <div id="zombies-boss-panel">
           <div><strong>THE WARDEN</strong><span id="zombies-boss-phase">PHASE I · PURSUIT</span></div>
-          <div class="zombies-boss-track"><i id="zombies-boss-health-fill"></i></div>
+          <div class="zombies-boss-track" role="progressbar" aria-label="Archive Warden condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="zombies-boss-health-fill"></i></div>
         </div>
         <small id="zombies-interaction">E / X · INTERACT WITH STATIONS, GATES OR BARRICADES</small>
         <small id="zombies-operation-chain-status">ANNEX OPERATION BOARD · AVAILABLE AFTER ARCHIVE WARDEN DEFEAT</small>
@@ -145,7 +145,7 @@
       </section>
       <section id="objective-hud" aria-label="Objective match status">
         <strong id="objective-title">OBJECTIVE MODE</strong>
-        <span id="objective-score">BLUE 0 — RED 0</span>
+        <span id="objective-score" aria-label="Blue team score and Red team score">BLUE 0 — RED 0</span>
         <small id="objective-state">CAPTURE THE OBJECTIVE</small>
         <b id="objective-time">4:00</b>
       </section>
