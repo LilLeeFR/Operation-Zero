@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MAP_ACCESS_MECHANISMS, MapAccessSystem } from '../map-access-system.js';
+import { MAP_ACCESS_MECHANISMS, MapAccessSystem, isAccessThresholdOccupied } from '../map-access-system.js';
 
 test('Floodgate has one authored access gate and unrelated maps have no access mechanism', () => {
   assert.equal(MAP_ACCESS_MECHANISMS.length, 1);
@@ -29,6 +29,14 @@ test('invalid access state requests are rejected without changing the gate', () 
   assert.equal(new MapAccessSystem(null).setOpen(true), null);
 });
 
+test('gate threshold occupancy detects players and AI agents without false positives', () => {
+  assert.equal(isAccessThresholdOccupied([{ x: 0, z: 0 }]), true);
+  assert.equal(isAccessThresholdOccupied([{ x: 6.2, z: 0 }, { x: 0, z: 0.8 }]), false);
+  assert.equal(isAccessThresholdOccupied([{ x: NaN, z: 0 }, null, { x: 7, z: 1 }]), false);
+  assert.equal(isAccessThresholdOccupied(null), false);
+  assert.equal(isAccessThresholdOccupied([{ x: 1, z: 1 }], { halfWidth: 0.5, halfDepth: 0.5 }), false);
+});
+
 test('Floodgate access gate is physically built, collision-aware and controlled by the map switch', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /new MapAccessSystem\(activeMap\.id\)/);
@@ -45,7 +53,8 @@ test('Floodgate access gate is physically built, collision-aware and controlled 
 test('gate close is refused while a player or AI agent occupies the canal threshold', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /function isFloodgateThresholdOccupied\(\)/);
-  assert.match(range, /player\.position\.x/);
-  assert.match(range, /enemy\.agent\.position\.x/);
+  assert.match(range, /isAccessThresholdOccupied\(/);
+  assert.match(range, /player\.position/);
+  assert.match(range, /enemy\.agent\.position/);
   assert.match(range, /GATE CLOSURE BLOCKED/);
 });
