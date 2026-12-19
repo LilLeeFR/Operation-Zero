@@ -41,3 +41,10 @@ Cloudflare Browser Rendering previously returned HTTP 429 and instructed waiting
 
 ## Latest source verification
 GitHub Actions run 50431563178 passed: 63/63 automated tests and Node.js 20 syntax validation. The release candidate packaging job itself has not yet been triggered; no downloadable ZIP artifact is claimed.
+
+
+## Candidate archive produced
+- Candidate branch `release-candidate/2.1.0-rc.1` at `f9f56dce9b24bc401daa9905c0a248a3996011cf` passed workflow run [50431767738](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50431767738).
+- Artifact `operation-zero-source-f9f56dce9b24bc401daa9905c0a248a3996011cf` was uploaded (222,997 bytes) and downloaded for inspection.
+- Both the GitHub Actions artifact ZIP and the nested source ZIP passed integrity checks; source archive contains 75 files.
+- The artifact is a release candidate only. All unchecked external gates above remain blockers to a final release.

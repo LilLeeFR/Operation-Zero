@@ -343,3 +343,12 @@
 - Automated tests: **63 passed, 0 failed**.
 - New test verifies release candidate workflow triggers, CI gate, artifact upload/retention, no production deploy or public release action, and documented external release gates.
 - Workflow artifact packaging itself has not yet been executed; the workflow awaits a manual dispatch or a version tag. No ZIP artifact is claimed as created.
+
+
+## Stage 23 release-candidate packaging — run 50431767738
+- Candidate branch: `release-candidate/2.1.0-rc.1`.
+- Candidate commit: `f9f56dce9b24bc401daa9905c0a248a3996011cf`.
+- Workflow: successful; Node.js 20 setup, `npm run verify`, ZIP packaging and artifact upload all completed.
+- Artifact ID: `17286855212`; size: 222,997 bytes.
+- Downloaded artifact and checked the outer Actions artifact ZIP and inner source ZIP with `unzip -t`; both reported no errors. Inner source archive contains 75 files.
+- No public GitHub Release or Cloudflare deployment was created.
