@@ -170,3 +170,16 @@ test('all relative JavaScript imports resolve to files in the repository', () =>
   }
   assert.deepEqual(missing, []);
 });
+
+test('accessible loading, navigation, announcements, dialogs and motion preferences are present', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
+  assert.match(html, /id="loading"[^>]*aria-live="polite"/);
+  assert.match(html, /<nav id="menu-list"[^>]*aria-label="Main menu options"/);
+  assert.match(html, /id="combat-announcement" role="status" aria-live="polite"/);
+  assert.match(html, /id="ffa-result" role="dialog" aria-modal="true" aria-labelledby=/);
+  assert.match(html, /id="range-pause" role="dialog" aria-modal="true" aria-labelledby=/);
+  assert.match(html, /id="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby=/);
+  assert.match(css, /:focus-visible|:focus/);
+  assert.match(css, /prefers-reduced-motion/);
+});
