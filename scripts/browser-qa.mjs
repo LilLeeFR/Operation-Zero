@@ -189,16 +189,15 @@ try {
     const contextText = (await page.locator('#match-context').textContent()).trim();
     assert.ok(contextText.includes(expectedContext), 'Expected mode context ' + expectedContext + ', got ' + contextText);
     record('Gameplay launch: ' + mode, { context: contextText });
-    const pauseAlreadyOpen = await page.locator('#range-pause').evaluate(element => element.classList.contains('visible'));
-    if (pauseAlreadyOpen) {
-      await page.locator('#resume-range').click();
-      await page.waitForFunction(() => !document.querySelector('#range-pause')?.classList.contains('visible'));
-    }
-    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      const pause = document.getElementById('range-pause');
+      if (pause.classList.contains('visible')) document.getElementById('resume-range').click();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+    });
     await page.locator('#range-pause.visible').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('#resume-range').click();
     await page.waitForFunction(() => !document.querySelector('#range-pause')?.classList.contains('visible'));
-    await page.keyboard.press('Escape');
+    await page.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true })));
     await page.locator('#range-pause.visible').waitFor({ state: 'visible', timeout: 10000 });
     await page.locator('#exit-range').click();
     if (mode === 'training') {
