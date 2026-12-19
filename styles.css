@@ -693,3 +693,11 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
 .replay-delete-confirmation p { flex-basis:100%; margin:0 0 4px; color:#e4ded1; font-size:12px; line-height:1.5; }
 .replay-delete-confirmation button:focus-visible { outline:3px solid #ffcf9c; outline-offset:3px; }
 #save-recovery-status, #replay-library-summary, #replay-filter-status { line-height:1.5; }
+
+
+/* Stage 70 — structured, readable post-match results */
+.result-details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; max-height:min(42vh,360px); overflow-y:auto; margin:12px 0 16px; padding:0 4px; text-align:left; }
+.result-details > div { min-width:0; padding:8px 10px; border-left:2px solid rgba(205,145,96,.65); background:rgba(15,19,20,.7); }
+.result-details dt { color:#b8a18a; font-size:10px; font-weight:700; letter-spacing:1px; }
+.result-details dd { margin:3px 0 0; color:#f2eee7; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+@media(max-width:560px) { .result-details { grid-template-columns:1fr; max-height:36vh; } }
