@@ -94,3 +94,9 @@ Match results display XP earned, resulting level/rank, level-up status and any n
 ## Verification boundary
 
 Isolated tests cover XP thresholds, level/rank derivation, crossing multiple levels in one award, milestone rewards, duplicate prevention, maximum level, preservation of legacy equipped/loadout/Gunsmith selections and locked-item rejection. Static checks cover standard-mode and Zombies XP awards, result summaries, profile display and progression-gated menus. Browser profile rendering, browser localStorage, actual gameplay reward cadence, controller navigation, balance and live-host deployment remain deferred to Stage 22.
+
+
+## Stage 72 — career analytics
+The Career Analytics section combines saved lifetime profile counters with the latest 20 validated completed-match records. It reports lifetime completed matches, W/L/D, K/D, accuracy, headshots and XP; mode-specific retained-history totals; recent form; elimination and XP trends; Zombies personal bests; and replay-linked recent match details. Incomplete exits are shown separately and never included as completed results. Undefined ratios and inconsistent legacy counters display N/A. Exact trend values are available in accessible tables alongside the visual charts.
+
+Verification: GitHub Actions run [50525195921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50525195921), 412/412 automated tests passed.
