@@ -139,6 +139,11 @@ export function getZombieMatchModifier(id = 'standard') {
   return ZOMBIE_MATCH_MODIFIERS.find(item => item.id === id) || ZOMBIE_MATCH_MODIFIERS[0];
 }
 
+export function calculateZombieModifierXP(baseXP, modifierId = 'standard') {
+  const amount = Math.max(0, Math.floor(Number(baseXP) || 0));
+  return Math.floor(amount * (getZombieMatchModifier(modifierId).xpMultiplier || 1));
+}
+
 export const ZOMBIE_RUN_CHALLENGES = Object.freeze([
   { id: 'clear-hostiles', title: 'HOSTILE SWEEP', description: 'Neutralize 12 hostiles', event: 'kill', target: 12, xp: 250 },
   { id: 'special-threats', title: 'SPECIALIST HUNTER', description: 'Neutralize 2 special hostiles', event: 'special', target: 2, xp: 350 },
@@ -237,6 +242,20 @@ export function recordZombieMatch(save, result = {}) {
     challenges: Array.isArray(result.challenges) ? result.challenges.slice(0, 3).map(item => ({ id: String(item.id || ''), title: String(item.title || ''), progress: number(item.progress), target: number(item.target), completed: Boolean(item.completed), xp: number(item.xp) })) : [],
   };
   save.zombieMatchHistory = Array.isArray(save.zombieMatchHistory) ? save.zombieMatchHistory : [];
+  record.xpEarned = number(result.xpEarned);
+  save.profile.zombieModifierStats = save.profile.zombieModifierStats && typeof save.profile.zombieModifierStats === 'object' && !Array.isArray(save.profile.zombieModifierStats) ? save.profile.zombieModifierStats : {};
+  const stats = save.profile.zombieModifierStats[record.modifierId] && typeof save.profile.zombieModifierStats[record.modifierId] === 'object' ? save.profile.zombieModifierStats[record.modifierId] : {};
+  stats.matches = number(stats.matches) + 1;
+  stats.highestWave = Math.max(number(stats.highestWave), record.wave);
+  stats.bestKills = Math.max(number(stats.bestKills), record.kills);
+  stats.bestSurvivalSeconds = Math.max(number(stats.bestSurvivalSeconds), record.survivalSeconds);
+  stats.totalKills = number(stats.totalKills) + record.kills;
+  stats.totalPointsEarned = number(stats.totalPointsEarned) + record.pointsEarned;
+  stats.totalPointsSpent = number(stats.totalPointsSpent) + record.pointsSpent;
+  stats.totalXP = number(stats.totalXP) + record.xpEarned;
+  stats.totalChallengeXP = number(stats.totalChallengeXP) + record.challengeXP;
+  stats.bossesDefeated = number(stats.bossesDefeated) + record.bossesDefeated;
+  save.profile.zombieModifierStats[record.modifierId] = stats;
   save.zombieMatchHistory.push(record);
   if (save.zombieMatchHistory.length > 20) save.zombieMatchHistory.splice(0, save.zombieMatchHistory.length - 20);
   save.profile.highestWave = Math.max(number(save.profile.highestWave), record.wave);
@@ -252,4 +271,16 @@ export function recordZombieMatch(save, result = {}) {
   save.profile.zombieCareerTotals = totals;
   record.newMilestones = awardZombieCareerMilestones(save);
   return record;
+}
+
+export function addZombieModifierXP(save, modifierId = 'standard', amount = 0, record = null) {
+  if (!save?.profile || typeof save.profile !== 'object') throw new TypeError('A valid player save is required to record modifier XP.');
+  const id = getZombieMatchModifier(modifierId).id;
+  const earned = Math.max(0, Math.floor(Number(amount) || 0));
+  save.profile.zombieModifierStats ||= {};
+  const stats = save.profile.zombieModifierStats[id] && typeof save.profile.zombieModifierStats[id] === 'object' ? save.profile.zombieModifierStats[id] : {};
+  stats.totalXP = Math.max(0, Math.floor(Number(stats.totalXP) || 0)) + earned;
+  save.profile.zombieModifierStats[id] = stats;
+  if (record && record.modifierId === id) record.xpEarned = earned;
+  return { modifierId: id, amount: earned, totalXP: stats.totalXP };
 }
