@@ -160,8 +160,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let mapDiscoverySystem = null;
   let mapControlSystem = null;
   let mapAccessSystem = null;
-  let floodgateGate = null;
-  let floodgateGateAnimation = null;
+  let mapAccessVisual = null;
+  let mapAccessAnimation = null;
   let nearestMapDiscovery = null;
   let nearestMapControl = null;
   let lastMapDiscoveryPrompt = '';
@@ -272,8 +272,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapDiscoveryObjects.set(discovery.id, { platform, terminal, screen, beacon, light, screenMaterial, beaconMaterial });
   }
 
-  function buildFloodgateAccessGate() {
-    if (!mapAccessSystem?.mechanism) return;
+  function buildMapAccessMechanism() {
+    const mechanism = mapAccessSystem?.mechanism;
+    if (!mechanism) return;
     const gateMaterial = new THREE.MeshStandardMaterial({
       color: 0x34464a, metalness: 0.78, roughness: 0.34,
       emissive: 0x16272a, emissiveIntensity: 0.24,
@@ -282,32 +283,42 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       color: 0xd18a36, metalness: 0.52, roughness: 0.42,
       emissive: 0x4a2508, emissiveIntensity: 0.42,
     });
-    mapOwnedMaterials.push(gateMaterial, warningMaterial);
+    const frameMaterial = new THREE.MeshStandardMaterial({ color: 0x27363a, metalness: 0.76, roughness: 0.4 });
+    mapOwnedMaterials.push(gateMaterial, warningMaterial, frameMaterial);
     const panel = new THREE.Group();
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(12, 2.7, 0.48), gateMaterial);
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(mechanism.width, mechanism.height, mechanism.depth), gateMaterial);
     leaf.castShadow = true; leaf.receiveShadow = true; panel.add(leaf);
-    for (const y of [-0.82, 0, 0.82]) {
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(11.75, 0.11, 0.5), warningMaterial);
-      stripe.position.set(0, y, 0.255);
-      panel.add(stripe);
-    }
-    panel.position.set(0, 1.35, 0);
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(mechanism.width * 0.92, 0.12, mechanism.depth + 0.035), warningMaterial);
+    stripe.position.set(0, mechanism.height * 0.3, 0);
+    panel.add(stripe);
+    panel.position.set(mechanism.position.x, mechanism.position.y, mechanism.position.z);
     addMapObject(panel);
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, mechanism.height + 0.32, mechanism.depth + 0.18), frameMaterial);
+      rail.position.set(mechanism.position.x + side * (mechanism.width / 2 + 0.1), mechanism.position.y, mechanism.position.z);
+      addMapObject(rail);
+    }
+    const header = new THREE.Mesh(new THREE.BoxGeometry(mechanism.width + 0.38, 0.2, mechanism.depth + 0.2), frameMaterial);
+    header.position.set(mechanism.position.x, mechanism.position.y + mechanism.height / 2 + 0.12, mechanism.position.z);
+    addMapObject(header);
     world.addStaticMesh(panel);
-    floodgateGate = {
+    mapAccessVisual = {
       panel,
       collider: world.colliders[world.colliders.length - 1],
-      closedY: 1.35,
-      openY: -2.5,
+      closedY: mechanism.position.y,
+      openY: mechanism.position.y + mechanism.openOffsetY,
     };
   }
 
-  function isFloodgateThresholdOccupied() {
+  function isMapAccessThresholdOccupied() {
+    const threshold = mapAccessSystem?.mechanism?.threshold;
+    if (!threshold) return false;
     return isAccessThresholdOccupied([
       player.position,
       ...[...enemies.values()].map(enemy => enemy.agent.position),
-    ]);
+    ], threshold);
   }
+
 
   function rebuildAINavigationForMapAccess() {
     if (!aiSystem) return;
@@ -315,51 +326,51 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const agent of aiSystem.agents.values()) agent.goalCell = null;
   }
 
-  function applyFloodgateGateState(open, animate = true, ignoreOccupancy = false) {
-    if (!mapAccessSystem?.mechanism || !floodgateGate || typeof open !== 'boolean') return false;
-    if (!open && !ignoreOccupancy && mapAccessSystem.open !== false && isFloodgateThresholdOccupied()) return false;
-    const currentY = floodgateGate.panel.position.y;
+  function applyMapAccessMechanismState(open, animate = true, ignoreOccupancy = false) {
+    if (!mapAccessSystem?.mechanism || !mapAccessVisual || typeof open !== 'boolean') return false;
+    if (!open && !ignoreOccupancy && mapAccessSystem.open !== false && isMapAccessThresholdOccupied()) return false;
+    const currentY = mapAccessVisual.panel.position.y;
     const result = mapAccessSystem.setOpen(open);
     if (!result) return false;
     if (result.changed) {
       if (open) {
-        const index = world.colliders.indexOf(floodgateGate.collider);
+        const index = world.colliders.indexOf(mapAccessVisual.collider);
         if (index >= 0) world.colliders.splice(index, 1);
-        floodgateGate.collider = null;
+        mapAccessVisual.collider = null;
       } else {
-        floodgateGate.panel.position.y = floodgateGate.closedY;
-        floodgateGate.panel.updateMatrixWorld(true);
-        world.addStaticMesh(floodgateGate.panel);
-        floodgateGate.collider = world.colliders[world.colliders.length - 1];
-        floodgateGate.panel.position.y = currentY;
-        floodgateGate.panel.updateMatrixWorld(true);
+        mapAccessVisual.panel.position.y = mapAccessVisual.closedY;
+        mapAccessVisual.panel.updateMatrixWorld(true);
+        world.addStaticMesh(mapAccessVisual.panel);
+        mapAccessVisual.collider = world.colliders[world.colliders.length - 1];
+        mapAccessVisual.panel.position.y = currentY;
+        mapAccessVisual.panel.updateMatrixWorld(true);
       }
       rebuildAINavigationForMapAccess();
     }
     if (animate && result.changed) {
       floodgateGateAnimation = {
         from: currentY,
-        to: open ? floodgateGate.openY : floodgateGate.closedY,
+        to: open ? mapAccessVisual.openY : mapAccessVisual.closedY,
         elapsed: 0,
         duration: 0.85,
       };
     } else {
       floodgateGateAnimation = null;
-      floodgateGate.panel.position.y = open ? floodgateGate.openY : floodgateGate.closedY;
-      floodgateGate.panel.updateMatrixWorld(true);
+      mapAccessVisual.panel.position.y = open ? mapAccessVisual.openY : mapAccessVisual.closedY;
+      mapAccessVisual.panel.updateMatrixWorld(true);
     }
     return true;
   }
 
-  function updateFloodgateGateAnimation(dt) {
-    if (!floodgateGate || !floodgateGateAnimation) return;
-    const animation = floodgateGateAnimation;
+  function updateMapAccessAnimation(dt) {
+    if (!mapAccessVisual || !mapAccessAnimation) return;
+    const animation = mapAccessAnimation;
     animation.elapsed = Math.min(animation.duration, animation.elapsed + Math.max(0, Math.min(0.1, Number(dt) || 0)));
     const progress = animation.duration > 0 ? animation.elapsed / animation.duration : 1;
     const eased = progress * progress * (3 - 2 * progress);
-    floodgateGate.panel.position.y = animation.from + (animation.to - animation.from) * eased;
-    floodgateGate.panel.updateMatrixWorld(true);
-    if (progress >= 1) floodgateGateAnimation = null;
+    mapAccessVisual.panel.position.y = animation.from + (animation.to - animation.from) * eased;
+    mapAccessVisual.panel.updateMatrixWorld(true);
+    if (progress >= 1) mapAccessAnimation = null;
   }
 
   function buildMapControlConsole() {
@@ -434,7 +445,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!mapControlSystem) return;
     mapControlSystem.reset();
     applyMapControlVisualState(false);
-    if (mapAccessSystem?.mechanism) applyFloodgateGateState(false, false, true);
+    if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(false, false, true);
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
   }
@@ -442,10 +453,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function interactMapControl(id) {
     const result = mapControlSystem?.toggle(id);
     if (!result) return false;
-    if (mapAccessSystem?.mechanism && !applyFloodgateGateState(result.active)) {
+    if (mapAccessSystem?.mechanism && !applyMapAccessMechanismState(result.active)) {
       mapControlSystem.toggle(id);
       applyMapControlVisualState(true, result.id, result.color);
-      combatFeed.announce('GATE CLOSURE BLOCKED', 'Clear the canal threshold before closing the floodgate.', 'warning', 4);
+      combatFeed.announce('ACCESS CLOSURE BLOCKED', 'Clear the doorway or canal threshold before closing the access mechanism.', 'warning', 4);
       audioSystem.play('ui-select', { intensity: .55 });
       return false;
     }
@@ -471,7 +482,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mapControlSystem.reset();
     if (active) mapControlSystem.toggle(control.id);
     applyMapControlVisualState(active, control.id, control.color);
-    if (mapAccessSystem?.mechanism) applyFloodgateGateState(active, false, true);
+    if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(active, false, true);
   }
 
   function updateMapDiscoveryPrompt() {
@@ -653,7 +664,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const object of mapObjects) { scene.remove(object); object.traverse?.(child => child.geometry?.dispose()); }
     for (const material of mapOwnedMaterials) material.dispose?.();
     zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear(); zombieObjectiveObjects.clear(); zombieCampaignArchiveObject = null;
-    mapDiscoveryObjects.clear(); mapControlObjects.clear(); floodgateGate = null; floodgateGateAnimation = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
+    mapDiscoveryObjects.clear(); mapControlObjects.clear(); mapAccessVisual = null; mapAccessAnimation = null; nearestMapDiscovery = null; nearestMapControl = null; lastMapDiscoveryPrompt = '';
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -695,7 +706,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       } else if(activeMap.id==='floodgate'){
         const water=new THREE.Mesh(new THREE.PlaneGeometry(12,56),new THREE.MeshStandardMaterial({color:0x245d68,roughness:.22,metalness:.28,transparent:true,opacity:.82}));
         mapOwnedMaterials.push(water.material); water.rotation.x=-Math.PI/2; water.position.y=.025; addMapObject(water);
-        for(const z of [-17,17]){landmark(-7,1.5,z,1.2,3,24);landmark(7,1.5,z,1.2,3,24);} landmark(0,3.1,0,16,.5,5,concrete,false); buildFloodgateAccessGate();
+        for(const z of [-17,17]){landmark(-7,1.5,z,1.2,3,24);landmark(7,1.5,z,1.2,3,24);} landmark(0,3.1,0,16,.5,5,concrete,false);
       } else if(activeMap.id==='blacksite'){
         landmark(0,2.2,0,12,4.4,10,darkConcrete,false); landmark(0,4.7,0,7,.6,6,orange,false);
         landmark(-27,2.5,0,2,5,16,steel,false); landmark(27,2.5,0,2,5,16,steel,false);
@@ -725,6 +736,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         landmark(0,3,0,10,6,4,darkConcrete,false); landmark(0,6.2,0,8,.3,3,orange,false);
       }
     }
+    buildMapAccessMechanism();
     // Repeated industrial structure and light fixtures give every arena a consistent scale and visual finish.
     for (const y of [0.42, 5.02]) {
       block([0,y,-30.86],[62,0.12,0.18],environmentTrim,{collision:false});
@@ -3469,7 +3481,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (playerAlive && (effectivePressed.lethal || keyboardLethal)) useLethalEquipment();
     if (activeMode === 'training') updateTrainingFacility(dt, gameplayInput);
     updateWeatherVisuals(dt);
-    updateFloodgateGateAnimation(dt);
+    updateMapAccessAnimation(dt);
     updateEnvironmentalDebris(dt);
     if (playerAlive && activeMode !== 'zombies' && activeMode !== 'training' && (keyboardInteract || controllerInteracting)) {
       if (nearestMapControl) interactMapControl(nearestMapControl.id);
