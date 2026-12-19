@@ -2027,6 +2027,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchActive = true;
     matchOver = false;
     matchRecorded = false;
+    matchStartedAt = new Date().toISOString();
     replayRecorder.start({ mode: activeMode, mapId: activeMap.id });
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     pendingPlayerShot = null;
