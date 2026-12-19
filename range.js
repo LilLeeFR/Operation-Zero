@@ -6,6 +6,7 @@ import { AIObjectiveCoordinator } from './ai-coordination.js';
 import { loadSave, writeSave } from './saves.js';
 import { recordMatchHistory } from './match-history.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
+import { formatObjectiveScore, formatObjectiveZoneStatus, formatObjectiveTimer, formatObjectiveResult } from './objective-feedback.js';
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
@@ -3103,6 +3104,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const modeLabel = activeMode.toUpperCase().replaceAll('-', ' ');
     const scoreLabel = searchDestroy ? 'BLUE ' + teamScores.blue + ' ROUNDS · RED ' + teamScores.red + ' ROUNDS'
       : gunGame ? 'YOUR TIER ' + (playerTier + 1) + '/' + gunGame.ladder.length + ' · LEAD TIER ' + (leader + 1) + '/' + gunGame.ladder.length
+      : objectiveSystem ? formatObjectiveResult(objectiveSystem.getResult())
       : teamMode ? 'BLUE ' + teamScores.blue.toFixed(0) + ' · RED ' + teamScores.red.toFixed(0)
       : 'ELIMINATIONS ' + playerKills + ' · RIVAL LEAD ' + leader;
     const replayStored = replay ? storeMatchReplay(save, replay) : { stored: false };
@@ -3123,7 +3125,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       ['ELIMINATIONS / DEATHS', playerKills + ' / ' + playerDeaths],
       ['HEADSHOTS', matchHeadshots],
       ['ACCURACY', Math.round(matchHits / Math.max(1, matchShots) * 100) + '% · ' + matchHits + '/' + matchShots],
-      ['OBJECTIVE RESULT', searchDestroy ? 'BLUE ' + teamScores.blue + ' ROUND WINS · RED ' + teamScores.red + ' ROUND WINS' : objectiveSystem ? 'BLUE ' + teamScores.blue + ' · RED ' + teamScores.red : 'NOT APPLICABLE'],
+      ['OBJECTIVE RESULT', searchDestroy ? 'BLUE ' + teamScores.blue + ' ROUND WINS · RED ' + teamScores.red + ' ROUND WINS' : objectiveSystem ? formatObjectiveResult(objectiveSystem.getResult()) : 'NOT APPLICABLE'],
       ['GUN GAME TIER', gunGame ? (playerTier + 1) + '/' + gunGame.ladder.length + ' · LEADER ' + (leader + 1) : 'NOT APPLICABLE'],
       ['PROGRESSION', progressionText],
       ['CAREER SAVE', saveSucceeded ? 'SAVED LOCALLY' : 'SAVE FAILED · CAREER UPDATE MAY NOT PERSIST'],
@@ -3354,13 +3356,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
       $('objective-hud').classList.add('visible');
       $('objective-title').textContent = objectiveState.title;
-      $('objective-score').textContent = `BLUE ${objectiveState.scores.blue.toFixed(0)}  —  RED ${objectiveState.scores.red.toFixed(0)}`;
+      $('objective-score').textContent = formatObjectiveScore(objectiveState.scores);
       $('objective-state').textContent = activeMode === 'domination'
-        ? OBJECTIVE_DEFINITIONS.domination.zones.map(zone => `${zone.id}:${objectiveState.zoneOwners[zone.id] ? objectiveState.zoneOwners[zone.id].toUpperCase() : 'NEUTRAL'}`).join('  ·  ')
+        ? formatObjectiveZoneStatus(objectiveSystem.definition.zones, objectiveState.zoneOwners)
         : activeMode === 'kill-confirmed' ? `TAGS ON FIELD: ${objectiveState.tags.length} · CONFIRM OPPONENT / DENY YOUR TEAM'S`
         : `${objectiveState.activeZone?.name || 'OBJECTIVE'}${activeMode === 'hardpoint' ? ` · ROTATES IN ${Math.ceil(objectiveState.rotationRemaining)}s` : ''}`;
-      const objectiveSeconds = Math.ceil(objectiveState.remaining);
-      $('objective-time').textContent = `${Math.floor(objectiveSeconds / 60)}:${String(objectiveSeconds % 60).padStart(2, '0')}`;
+      $('objective-time').textContent = formatObjectiveTimer(objectiveState.remaining);
       if (objectiveState.finished) finishMatch();
     } else if (!searchDestroy && ((activeMode === 'tdm' && (blueTeamScore >= 30 || redTeamScore >= 30)) ||
         (activeMode === 'ffa' && (playerKills >= 20 || Math.max(0, ...[...botRecords.values()].map(record => record.kills)) >= 20)) ||
