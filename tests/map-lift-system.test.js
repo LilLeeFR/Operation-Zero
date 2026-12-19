@@ -301,3 +301,48 @@ test('lift replay ignores malformed block flags and unrelated connector IDs', ()
   assert.equal(state.blocked, false);
   assert.ok(state.currentY > lift.lift.lowY);
 });
+
+test('lift collider synchronization updates platform transform before refreshing collision bounds', () => {
+  const order = [];
+  const platform = {
+    position: { y: -0.05 },
+    updateMatrixWorld(force) { order.push(['matrix', force, this.position.y]); },
+  };
+  const collider = {
+    setFromObject(object) { order.push(['bounds', object.position.y]); },
+  };
+  assert.equal(syncLiftPlatformCollider(platform, collider, 3.25), true);
+  assert.equal(platform.position.y, 3.25);
+  assert.deepEqual(order, [['matrix', true, 3.25], ['bounds', 3.25]]);
+  order.length = 0;
+  assert.equal(syncLiftPlatformCollider(platform, collider, Infinity), false);
+  assert.deepEqual(order, []);
+});
+
+test('live and replay lift updates share the validated dynamic collider synchronization path', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.ok(range.includes('syncLiftPlatformCollider(mapLiftVisual.platform, mapLiftVisual.collider, currentY)'));
+  assert.ok(range.includes('applyMapLiftVisualState(state.currentY, false)'));
+  assert.ok(range.includes('mapLiftSystem.reset()'));
+});
+
+test('both lift maps clear navigation obstruction when rising and restore it when descending', () => {
+  for (const mapId of ['blacksite', 'foundry']) {
+    const lift = new MapLiftSystem(mapId);
+    assert.equal(lift.snapshot().navigationBlocked, true);
+    lift.call();
+    let changedToClear = false;
+    for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) {
+      changedToClear ||= lift.update(0.1).navigationChanged;
+    }
+    assert.equal(changedToClear, true, mapId);
+    assert.equal(lift.snapshot().navigationBlocked, false, mapId);
+    lift.call();
+    let changedToBlocked = false;
+    for (let i = 0; i < Math.ceil(lift.lift.travelSeconds / 0.1) + 1; i++) {
+      changedToBlocked ||= lift.update(0.1).navigationChanged;
+    }
+    assert.equal(changedToBlocked, true, mapId);
+    assert.equal(lift.snapshot().navigationBlocked, true, mapId);
+  }
+});
