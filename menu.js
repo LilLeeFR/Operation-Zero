@@ -1,5 +1,5 @@
 import { CHECKPOINT, PROJECT_FILES } from './checkpoint.js';
-import { loadSave, resetSave, writeSave } from './saves.js';
+import { loadSave, resetSave, writeSave, getSaveRecoveryStatus, getSaveRecoveryData } from './saves.js';
 import { PROGRESSION_REWARDS, getProgressionSnapshot, getUpcomingRewards, normalizeProgression, isWeaponUnlocked, isAttachmentUnlocked } from './progression-system.js';
 import { WEAPON_CATALOG } from './weapon-system.js';
 import { MAP_SELECT_OPTIONS } from './map-system.js';
@@ -69,6 +69,9 @@ function settingsHtml() {
   const settings = controllerInput.getSettings();
   const audio = audioSystem.getSettings();
   const graphics = getGraphicsSettings();
+  const recoveryStatus = getSaveRecoveryStatus();
+  const recoveryText = recoveryStatus === 'backup-restored' ? 'LAST VALID BACKUP RESTORED · ORIGINAL SOURCE PRESERVED' : recoveryStatus === 'source-preserved-new-profile' ? 'UNRECOGNIZED SAVE PRESERVED · A NEW PROFILE WAS CREATED' : recoveryStatus === 'storage-unavailable' ? 'BROWSER STORAGE UNAVAILABLE · PROGRESS MAY NOT PERSIST' : 'SAVE SYSTEM READY · AUTOMATIC BACKUPS ENABLED';
+  const recoveryButton = getSaveRecoveryData() ? '<button class="remap-btn" id="save-recovery-export" type="button">DOWNLOAD PRESERVED ORIGINAL SAVE DATA</button>' : '';
   const mappings = Object.entries(REMAP_LABELS).map(([action, label]) => {
     const index = settings.mapping[action];
     return `<button class="remap-btn" type="button" data-remap="${action}">${label}: ${BUTTON_NAMES[index] || `BUTTON ${index}`} · REMAP</button>`;
@@ -77,6 +80,7 @@ function settingsHtml() {
     <p class="note">STAGE 20 · SAVING AND SETTINGS</p>
     <h3>GRAPHICS</h3>
     <div class="setting-row"><label for="graphics-quality">RENDER QUALITY</label><select id="graphics-quality"><option value="low" ${graphics.quality === "low" ? "selected" : ""}>LOW · PERFORMANCE</option><option value="balanced" ${graphics.quality === "balanced" ? "selected" : ""}>BALANCED</option><option value="high" ${graphics.quality === "high" ? "selected" : ""}>HIGH · VISUAL QUALITY</option></select></div>
+    <h3>PLAYER SAVE</h3><p id="save-recovery-status">${recoveryText}</p>${recoveryButton}
     <h3>AUDIO MIXER</h3>
     <p>Procedural gameplay sounds and low-level environmental ambience. Audio begins after your first click or key press.</p>
     <div class="setting-row"><label for="audio-master">MASTER VOLUME</label><input id="audio-master" type="range" min="0" max="1" step="0.05" value="${audio.master}"><output id="audio-master-value" class="setting-value">${Math.round(audio.master * 100)}%</output></div>
@@ -397,6 +401,7 @@ function bindSettings() {
   const vibration = $('controller-vibration');
   const invertY = $('controller-invert-y');
   const graphicsQuality = $('graphics-quality');
+  const recoveryExport = $('save-recovery-export');
   const audioControls = ['master', 'effects', 'ambience'].map(name => ({
     name,
     input: $('audio-' + name),
@@ -404,6 +409,14 @@ function bindSettings() {
   }));
   const muted = $('audio-muted');
   if (!sensitivity) return;
+  recoveryExport?.addEventListener('click', () => {
+    const raw = getSaveRecoveryData();
+    if (!raw) { toast('NO PRESERVED RECOVERY DATA FOUND'); return; }
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'operation-zero-original-save-recovery.json'; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('PRESERVED ORIGINAL SAVE DATA DOWNLOADED');
+  });
   graphicsQuality?.addEventListener('change', () => {
     const quality = setGraphicsSetting('quality', graphicsQuality.value).quality;
     applyGraphicsQuality?.(quality);
