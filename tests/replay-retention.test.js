@@ -5,6 +5,7 @@ import {
   MatchReplayRecorder,
   normalizeReplaySettings,
   normalizeReplayHistory,
+  getReplayStorageReport,
   previewReplayCleanup,
   applyReplayCleanup,
   setReplayPinned,
