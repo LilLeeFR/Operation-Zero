@@ -50,3 +50,9 @@
 - Regression tests confirm Blacksite and Foundry routes select their own connector IDs and adapters, even when both adapter definitions are supplied.
 - Maps without a physical connector return no route and leave the traversal sequencer idle.
 - Completed routes release live graph/adapter/agent references. GitHub Actions [50539267393](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539267393) passed syntax validation and 535/535 tests.
+
+## Stage 94 — connector graph input and revision validation
+
+- Connector definitions reject invalid IDs, costs, endpoint points and non-boolean state flags; invalid update patches are ignored without changing the graph revision.
+- Cost, direction and kind mutations now increment graph revision so traversal can re-evaluate routing choices.
+- GitHub Actions [50539432437](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539432437) passed syntax validation and 538/538 tests.
