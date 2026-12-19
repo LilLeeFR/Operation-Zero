@@ -133,3 +133,26 @@ test('keyboard and Xbox cinematic skips announce the action without changing the
   assert.match(range, /event\.preventDefault\(\); finishMatchEndCinematic\(true\); \} return/);
   assert.match(range, /\$\('match-result-announcement'\)\.textContent = ''/);
 });
+
+test('incomplete match exit never updates completed-match wins, losses, match count or XP', () => {
+  const range = read('range.js');
+  const start = range.indexOf('function exitActiveMatch()');
+  const end = range.indexOf('function finishMatch()', start);
+  const exit = range.slice(start, end);
+  assert.match(exit, /replayRecorder\.cancel\(\)/);
+  assert.doesNotMatch(exit, /profile\.(?:matches|wins|losses)\s*(?:\+\+|\+=)/);
+  assert.doesNotMatch(exit, /awardProgressionXP|recordZombieMatch|replayRecorder\.finish/);
+  assert.match(exit, /NO WIN\/LOSS OR MATCH XP AWARDED/);
+});
+
+test('completed match summaries are assigned once while detailed results remain outside the live region', () => {
+  const range = read('range.js');
+  const html = read('index.html');
+  const standard = range.slice(range.indexOf('function finishMatch()'), range.indexOf('function resolvePlayerShot()'));
+  const zombie = range.slice(range.indexOf('function finishZombiesMatch()'), range.indexOf('function exitActiveMatch()'));
+  assert.equal((standard.match(/\$\('ffa-result-summary'\)\.textContent =/g) || []).length, 1);
+  assert.equal((zombie.match(/\$\('ffa-result-summary'\)\.textContent =/g) || []).length, 1);
+  assert.doesNotMatch(standard + zombie, /ffa-result-summary'\)\.textContent \+=/);
+  assert.match(html, /id="ffa-result-details"[^>]*role="group"[^>]*aria-label="Detailed match results"/);
+  assert.doesNotMatch(html, /id="ffa-result-details"[^>]*aria-live/);
+});
