@@ -753,3 +753,21 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
 @media (prefers-reduced-motion: reduce) {
   .career-analytics * { scroll-behavior: auto !important; }
 }
+
+
+/* Stage 72 — accessible career performance charts */
+.career-mode-filter { display:grid; gap:6px; max-width:340px; margin:12px 0; color:#abb0a3; font-size:10px; letter-spacing:1px; }
+.career-mode-filter select { width:100%; min-width:0; padding:9px; border:1px solid #52635c; background:#101a1b; color:#edf0e7; }
+.career-chart-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:14px 0; }
+.career-chart-panel { min-width:0; padding:12px; border:1px solid #38413e; background:#111a1d; }
+.career-chart-panel > span { display:block; margin-bottom:8px; color:#ffb16e; font-size:10px; letter-spacing:1.2px; }
+.career-chart-bars { display:flex; align-items:flex-end; gap:6px; min-height:112px; padding:8px 6px 0; border-bottom:1px solid #718077; background:repeating-linear-gradient(to top,transparent 0,transparent 26px,rgba(155,174,164,.13) 27px); }
+.career-chart-column { display:block; flex:1 1 0; min-width:5px; max-width:28px; min-height:3px; border-radius:2px 2px 0 0; background:linear-gradient(180deg,#77ddc4,#276e65); }
+.career-chart-column.career-chart-xp { background:linear-gradient(180deg,#f4b36e,#98502c); }
+.career-trend-table { width:100%; min-width:680px; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.career-trend-table th,.career-trend-table td { padding:8px 9px; border-bottom:1px solid #38413e; text-align:left; white-space:nowrap; }
+.career-trend-table thead { color:#ffb16e; }
+.career-trend-table button { padding:6px 8px; font-size:9px; }
+.career-analytics [hidden] { display:none !important; }
+.career-mode-filter select:focus-visible,.career-trend-table button:focus-visible { outline:3px solid #9ae6d3; outline-offset:3px; }
+@media(max-width:680px) { .career-chart-grid { grid-template-columns:1fr; } .career-analytics-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
