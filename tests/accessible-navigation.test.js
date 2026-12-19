@@ -46,3 +46,11 @@ test('navigation prompts report the current Stage 72 controls accurately', () =>
   assert.match(menu, /D-PAD \/ LEFT STICK NAVIGATE · A SELECT · B BACK/);
   assert.match(menu, /↑↓ \/ W S NAVIGATE · ENTER SELECT · ESC BACK/);
 });
+
+test('keyboard Escape opens and resumes the gameplay pause menu', () => {
+  const range = read('range.js');
+  assert.match(range, /controller\.on\('pausepress'/);
+  assert.match(range, /addEventListener\('keydown', event => \{\s*if \(!running \|\| event\.key !== 'Escape'/);
+  assert.match(range, /if \(pauseShown\) resume\(\);\s*else showPause\(true\);/);
+  assert.match(range, /event\.preventDefault\(\);\s*if \(pauseShown\) resume\(\)/);
+});
