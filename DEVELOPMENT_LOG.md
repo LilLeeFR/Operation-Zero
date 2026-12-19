@@ -562,3 +562,10 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Keyboard arrow navigation preserves text editing, range adjustments clamp and dispatch input/change, and Xbox A activates radio/checkbox/range controls while B returns.
 - Focus scrolling respects both the in-game reduced-motion setting and the operating-system prefers-reduced-motion setting.
 - Added accessible menu navigation regression coverage. GitHub Actions run 50518027796 passed Node.js 20 syntax validation and 260/260 tests (0 failed).
+
+
+## Stage 60 — Gameplay accessibility and input consistency
+- Expanded gameplay prompts with keyboard/Xbox movement, sprint, jump, crouch, fire, aim, reload/interact, weapon switch, equipment and pause controls; training guide updates with the active input source.
+- Added polite live status for gameplay controls, training lesson/station changes and Zombies wave phase. Nearby Zombies interaction instructions are labelled but kept out of the live region to avoid repetitive announcements.
+- Verified controller disconnect/reconnect announcements, stale-input clearing and remap cancellation; retained polling recovery when the browser misses a disconnect event.
+- Applied accessibility text scaling and high-contrast styling to gameplay, training, results and replay overlays. GitHub Actions run 50518257219 passed Node.js 20 syntax validation and 265/265 tests (0 failed).
