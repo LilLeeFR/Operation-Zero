@@ -369,3 +369,11 @@
 - Automated tests: 128 passed, 0 failed.
 - Added coverage for variant catalog validation, live target/reward scaling, hold-duration scaling during elite rotations, career persistence, board-to-gameplay wiring and keyboard/controller interaction.
 - This is source and automated verification. GPU-enabled browser gameplay, physical Xbox hardware, screen-reader review, representative-device performance and production deployment correspondence remain unverified.
+
+
+## Stage 40 verification — 2026-12-19
+- GitHub Actions: [50441499657](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50441499657) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 132 passed, 0 failed.
+- Added coverage for operation phase ordering, repeat-run scaling, fixed permanent-upgrade prerequisites, points rewards, match/career persistence and live range/board wiring.
+- This is source and automated verification. GPU-enabled browser gameplay, physical Xbox hardware, screen-reader review, representative-device performance and production deployment correspondence remain unverified.
