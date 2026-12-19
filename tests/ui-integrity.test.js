@@ -57,7 +57,7 @@ test('notification feed is bounded and inserts untrusted text as text only', () 
     const feedElement = new FakeElement('section');
     const feed = new CombatFeed({ feed: feedElement, announcement: null, limit: 3 });
     feed.push('First');
-    feed.push('<img src=x onerror=alert(1)>', '<script>unsafe</script>', 'hostile');
+    feed.push('<img src=x onerror=alert(1)>', '<script>unsafe</script>', 'not-a-tone');
     feed.push('Third');
     feed.push('Fourth');
 
