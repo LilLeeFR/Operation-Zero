@@ -128,3 +128,7 @@ Stage 143 gameplay hardening and Stages 144–152 release-integrity changes pass
 
 ## Stages 153–162 — objective-mode changes
 Source changes and focused regression tests are committed. Do not treat this batch as verification-complete until the latest GitHub Actions syntax/test and browser QA runs pass. No production deployment was made. Existing hardware, accessibility and deployment provenance release gates remain open.
+
+
+### Stages 153–162 verification update
+Automated verification passed **607/607** in run 50550019444. Browser QA run 50550019415 remains queued behind an older in-progress browser job; production deployment was not attempted. Keep the browser QA gate open until that workflow passes.
