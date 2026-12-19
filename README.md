@@ -4,9 +4,9 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Latest completed development stage: Stage 102 — coordinator startup atomicity and final connector validation. GitHub Actions run [50540762067](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540762067) passed Node.js 20 syntax validation and 551/551 automated tests. The project is currently reopening Stage 22 for browser, WebGL, accessibility and gameplay verification before Stage 23 release sign-off.
+- Latest completed development stage: Stage 122 — renderer lifecycle, controller input resilience and expanded browser verification. GitHub Actions run 50544909126 passed Node.js 20 syntax validation and 570/570 automated tests. Browser QA run 50544909175 passed 31 local and 31 live Cloudflare Worker checks. Stage 123 remains open for physical-device certification and final release sign-off.
 - Stage 22 browser QA is being automated with Chromium/SwiftShader, Playwright and axe-core; this does not replace physical Xbox controller, real GPU/device performance or full assistive-technology testing.
-- Stage 23 release candidates are gated by browser QA and checksummed source packaging. The candidate workflow does not deploy or publish a public release. Cloudflare currently reports Worker version 612 at 100% traffic, but its metadata does not identify a source commit, so exact source/deployment correspondence is unverified.
+- Stage 23 release candidates are gated by browser QA and checksummed source packaging. The candidate workflow does not deploy or publish a public release. Cloudflare reported Worker version 654 at 100% traffic during the latest browser QA, but its metadata does not identify a source commit, so exact source/deployment correspondence is unverified.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 

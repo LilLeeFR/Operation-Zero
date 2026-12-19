@@ -445,3 +445,8 @@
 - AI lift startup now validates finite actor coordinates and successful external-goal assignment before acquiring coordinator ownership.
 - Failed startup leaves coordinator and actor movement state unchanged.
 - GitHub Actions passed syntax validation and 551/551 automated tests.
+
+## Stages 113–122 — Runtime and verification hardening
+- Hardened responsive renderer sizing, frame timing and pixel ratio; added WebGL recovery, hidden-tab suspension, reduced-motion handling and cleanup.
+- Hardened malformed Gamepad input and stale controller disconnect handling.
+- Expanded local and live production browser QA to 31 passing checks each; retained failure screenshots and audited project export coverage.

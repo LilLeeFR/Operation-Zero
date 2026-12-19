@@ -49,3 +49,9 @@ Implementation is complete to the current source-review level. End-to-end browse
 - A guarded Gamepad API reader tolerates temporary browser access exceptions and returns to polling, allowing later reconnects without reloading the game.
 - Added unit tests for sparse Gamepad arrays, temporary API exceptions, recovery and same-index device replacement. Browser QA simulates standard Xbox A, B and D-pad navigation and disconnect handling.
 - These are simulated standard Gamepad API checks, not a physical controller, Bluetooth, vibration or device-firmware certification.
+
+## Stages 117–118 — Gamepad resilience
+- Missing Gamepad button/axis arrays, null button slots, non-finite values and out-of-range axes now resolve to bounded neutral input instead of throwing in the animation-frame poller.
+- A stale disconnect event from an older device cannot disconnect a replacement controller that reused the same index with a different device ID.
+- Regression coverage validates malformed data and same-index replacement/disconnect event ordering.
+- Physical Xbox controller, remapping and vibration checks remain external release gates.

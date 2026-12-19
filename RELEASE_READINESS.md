@@ -2,11 +2,11 @@
 
 ## Current release state
 - Source version: 2.1.0 (no version bump or final release tag has been made).
-- Development checkpoint: Stage 72 is the latest completed development stage; Stage 73 is next. Stage 23 release preparation exists, but final release sign-off is still blocked by the external gates below.
-- Latest Stage 72 verification: GitHub Actions run [50525195921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50525195921), Node.js 20 syntax validation and 412/412 automated tests passed. Career analytics and accessible performance trends have source/test coverage; user validation, screen-reader and device QA remain external.
-- Latest checkpoint/documentation audit verification: GitHub Actions run [50440596076](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50440596076) passed.
+- Development checkpoint: Stage 122 is the latest completed source/automated-verification stage; Stage 123 is next. Stage 23 release preparation exists, but final release sign-off remains blocked by external gates.
+- Latest automated verification: GitHub Actions run [50544909126](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909126) passed Node.js 20 syntax validation and 570/570 automated tests.
+- Latest browser QA: run [50544909175](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50544909175) passed 31 checks against local source and 31 checks against the live Cloudflare Worker.
+- Cloudflare Worker version 654 received 100% traffic during the browser QA. Deployment metadata does not expose the source Git SHA, so exact source-to-production provenance remains unverified.
 - No public GitHub Release has been created by this work.
-- Cloudflare currently reports Worker version 218 at 100% traffic (latest deployment metadata observed 2026-12-19T02:30:26Z). Deployment metadata does not identify its source Git commit, so this is not proof that the deployed Worker matches the current repository.
 
 ## Release candidate packaging
 The `.github/workflows/release-candidate.yml` workflow is manually triggerable and runs when a `release-candidate/**` branch or `v*` tag is pushed. It first runs the same syntax and automated test suite as normal CI. Only after that succeeds does it create a ZIP of the repository source and upload it as a GitHub Actions artifact.
@@ -40,6 +40,8 @@ Cloudflare Browser Rendering previously returned HTTP 429 and instructed waiting
 
 
 ## Latest source verification
+GitHub Actions run 50544909126 passed: 570/570 automated tests and Node.js 20 syntax validation. Browser QA run 50544909175 passed 31 local and 31 live-Worker checks, including responsive viewports, reduced motion, WebGL recovery, menus/settings/gameplay and source export. Physical-device and provenance gates remain open.
+
 GitHub Actions run 50443020912 passed: 165/165 automated tests and Node.js 20 syntax validation for the Stage 46 gameplay changes. Earlier release-candidate archives are historical artifacts, not final releases; no public release or production deployment is claimed.
 
 
