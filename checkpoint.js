@@ -271,7 +271,7 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: 'GitHub Actions run 50545897928 passed Node.js 20 syntax validation and 578/578 automated tests for Stages 123–132 and the current source checkpoint.',
+  lastVerifiedBuild: 'GitHub Actions run 50546195601 passed Node.js 20 syntax validation and 578/578 automated tests for the current main checkpoint.',
   lastTestResults: '578/578 automated tests passed in GitHub Actions run 50545897928. Browser QA run 50545979325 passed 32 local-source checks and 31 live Cloudflare Worker checks. Physical-device, GPU, screen-reader and representative-device checks remain manual.',
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
