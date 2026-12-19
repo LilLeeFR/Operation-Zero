@@ -4,7 +4,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 
 ## Current build
 - Source version: 2.1.0
-- Current completed development stage: Stage 69 — accessible save recovery and replay storage. GitHub Actions run [50523042267](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523042267) passed Node.js 20 syntax validation and all 365 automated tests (365 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
+- Current completed development stage: Stage 70 — accessible match results and cinematic flow. GitHub Actions run [50523666450](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523666450) passed Node.js 20 syntax validation and all 379 automated tests (379 passed, 0 failed). Stage 22 external runtime/device verification and Stage 23 final release sign-off remain open; no final public release or verified production deployment is claimed.
 - Static website: no build step is configured; serve the repository root as a static site.
 - Three.js is loaded through the import map in `index.html`.
 
@@ -23,6 +23,7 @@ A solo first-person action game built with Three.js and browser-native JavaScrip
 - Bounded replay capture and persistence for standard modes and Zombies, with compact actor snapshots, event timelines, validated saves and automatic storage limits
 - Replay Library and 3D reconstruction viewer with actor interpolation, first-person/chase/tactical cameras, timeline seek, pause/resume, restart, speed controls and replay deletion
 - Configurable replay retention and storage budgets with UTF-8 byte estimates, pinned-record protection, previewed cleanup and explicit destructive confirmation; save recovery distinguishes loaded, saved, failed and unavailable states; reset removes stale backup/recovery copies only after a successful new-profile write.
+- Accessible structured match results for standard modes and Zombies, with concise outcome summaries, final score/statistics, career-save/replay status, clear win/defeat/draw labels, and separately recorded incomplete match exits. Cinematic skip feedback is keyboard/Xbox accessible and restores focus to results.
 - Configurable replay retention and storage budgets, pinned-record protection, automatic cleanup and safe cleanup previews
 - Skippable match-ending cinematics reconstructed from actual recorded match samples, with mode-specific titles, orbiting cameras, character animation, audio transitions and saved results
 - Interactive 3D training stations with movement, camera, controller, interface and objective lessons; saved completion and individual lesson replay
