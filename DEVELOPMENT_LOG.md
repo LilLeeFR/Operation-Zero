@@ -428,3 +428,11 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Added a marked vent zone with live warning/active visual states, seven exposure damage every 3.5 seconds while the player remains in the zone, and a temporary 15% hostile movement-speed increase during active surges.
 - Surviving a surge awards 1,000 points through the existing Zombies economy. Surge completions, exposure damage and points persist in match/modifier/lifetime career records and appear in Zombies Career.
 - GitHub Actions run 50441746367 passed Node.js 20 syntax validation and 137/137 tests (0 failed).
+
+
+## Stage 42 — Zombies Annex event-specific enemy formations and reward modifiers
+- Added Surge Response and Operation Sweep formation profiles triggered by active containment surges and operation-chain transitions into the hostile-sweep phase.
+- Added a 2.5-second warning telegraph before reinforcement spawns. The director prevents overlapping formations and tracks active formation members through elimination.
+- Applied bounded health, movement-speed and damage scaling plus formation-specific kill reward multipliers using existing Zombie archetypes and AI systems.
+- Persisted formations triggered/cleared, formation hostiles eliminated and bonus points in match history, modifier career records and lifetime Zombies career totals; displayed them in Zombies Career.
+- GitHub Actions run 50442029756 passed Node.js 20 syntax validation and 142/142 tests (0 failed).
