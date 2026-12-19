@@ -239,37 +239,58 @@ function weaponsHtml() {
 
 function operatorHtml() {
   const selected = getSelectedOperator();
+  const filters = ['ALL', 'COMMAND', 'RECON', 'SUPPORT', 'STEALTH', 'MOBILITY'];
+  const filterButtons = filters.map((filter, index) => '<button class="operator-filter' + (index === 0 ? ' selected' : '') + '" type="button" data-operator-filter="' + filter.toLowerCase() + '" aria-pressed="' + String(index === 0) + '">' + filter + '</button>').join('');
   const cards = OPERATORS.map(operator => {
     const active = operator.id === selected.id;
-    return '<button class="operator-card ' + (active ? 'selected' : '') + '" type="button" data-operator-id="' + operator.id + '" aria-pressed="' + String(active) + '" style="--operator-accent:' + operator.accent + '">' +
+    return '<button class="operator-card ' + (active ? 'selected' : '') + '" type="button" data-operator-id="' + operator.id + '" data-operator-role="' + operator.role.toLowerCase() + '" aria-pressed="' + String(active) + '" style="--operator-accent:' + operator.accent + '">' +
       '<span class="operator-sigil" aria-hidden="true">' + operator.name.slice(0, 1) + '</span>' +
-      '<span class="operator-card-copy"><strong>' + operator.name + '</strong><small>' + operator.callsign + '</small><em>' + operator.description + '</em></span>' +
+      '<span class="operator-card-copy"><strong>' + operator.name + '</strong><small>' + operator.callsign + ' · ' + operator.role + '</small><em>' + operator.description + '</em></span>' +
       '<span class="operator-selected-mark" aria-hidden="true">✓</span></button>';
   }).join('');
-  return '<section class="operator-customization"><p class="note">SELECT YOUR OPERATOR</p>' +
-    '<p>Choose an original Operation Zero operator identity. Selection is cosmetic and is saved to this browser profile.</p>' +
-    '<div class="operator-grid">' + cards + '</div>' +
-    '<p id="operator-selection-status" class="range-note" role="status" aria-live="polite"></p></section>';
+  return '<section class="operator-customization" aria-labelledby="operator-section-title"><p class="note">SELECT YOUR OPERATOR</p>' +
+    '<h2 id="operator-section-title">OPERATOR ROSTER</h2><p>Choose an original Operation Zero operator identity. Selection is cosmetic and is saved to this browser profile.</p>' +
+    '<div class="operator-filter-bar" role="group" aria-label="Filter operators by role">' + filterButtons + '</div>' +
+    '<div class="operator-grid" role="group" aria-label="Available operators">' + cards + '</div>' +
+    '<p id="operator-selection-status" class="range-note" role="status" aria-live="polite" aria-atomic="true"></p></section>';
 }
 
 function bindOperators() {
-  const cards = [...$('panel-body').querySelectorAll('[data-operator-id]')];
+  const root = $('panel-body');
+  const cards = [...root.querySelectorAll('[data-operator-id]')];
+  const filters = [...root.querySelectorAll('[data-operator-filter]')];
   const status = $('operator-selection-status');
-  const refresh = () => {
+  let activeFilter = 'all';
+  const refresh = (announce = true) => {
     const selected = getSelectedOperator();
     document.documentElement.style.setProperty('--operator-accent', selected.accent);
+    let visible = 0;
     for (const card of cards) {
       const active = card.dataset.operatorId === selected.id;
+      const shown = activeFilter === 'all' || card.dataset.operatorRole === activeFilter;
       card.classList.toggle('selected', active);
       card.setAttribute('aria-pressed', String(active));
+      card.hidden = !shown;
+      if (shown) visible++;
     }
-    if (status) status.textContent = 'SELECTED: ' + selected.name + ' · ' + selected.callsign;
+    for (const filter of filters) {
+      const active = filter.dataset.operatorFilter === activeFilter;
+      filter.classList.toggle('selected', active);
+      filter.setAttribute('aria-pressed', String(active));
+    }
+    if (status && announce) status.textContent = (activeFilter === 'all' ? 'ALL ROLES' : activeFilter.toUpperCase()) + ' · ' + visible + ' OPERATORS SHOWN · SELECTED: ' + selected.name + ' · ' + selected.callsign;
   };
   for (const card of cards) {
     card.addEventListener('click', () => {
       if (!setSelectedOperator(card.dataset.operatorId)) return;
       refresh();
       toast(getSelectedOperator().name + ' selected');
+    });
+  }
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      activeFilter = filter.dataset.operatorFilter;
+      refresh();
     });
   }
   refresh();
@@ -475,8 +496,9 @@ function zombiesCareerHtml() {
     <section class="zombie-career-runs" role="region" aria-label="Recent completed Zombies runs"><div class="zombie-career-history-heading"><h3>RECENT RUNS</h3><span>${history.length} / 20 SAVED</span></div>${runRows ? '<div class="zombie-career-run-list" role="list">' + runRows + '</div>' : '<p class="zombie-career-empty">NO COMPLETED ZOMBIES RUNS YET. DEPLOY INTO QUARANTINE YARD TO START YOUR CAREER RECORD.</p>'}</section>
     <section class="zombie-career-milestone-region" role="region" aria-label="Career milestones"><div class="zombie-career-history-heading"><h3>CAREER MILESTONES</h3><span>${unlockedMilestones.length} / ${milestones.length} UNLOCKED</span></div>
     <div class="zombie-career-milestones" role="list">${milestones.length ? '<div class="zombie-career-milestones" role="list">' + milestones.map(item => `<article class="zombie-career-milestone ${item.unlocked ? 'unlocked' : 'locked'}" role="listitem"><span>${item.unlocked ? 'UNLOCKED' : 'LOCKED'} · +${item.xp} XP</span><strong>${item.name}</strong><small>${item.description}${item.cosmeticId ? ' · COSMETIC REWARD: ' + annexCosmeticNames[item.cosmeticId] : ''}</small></article>`).join('') + '</div>' : '<p class="zombie-career-empty">NO CAREER MILESTONES AVAILABLE.</p>'}</div></section>
-    <section class="zombie-career-cosmetic-region" role="region" aria-label="Annex campaign cosmetic collection"><div class="zombie-career-history-heading"><h3>ANNEX CAMPAIGN COSMETICS</h3><span>${annexCosmetics.length} / ${Object.keys(annexCosmeticNames).length} UNLOCKED</span></div>
-    <div class="zombie-career-milestones" role="list">${annexCosmetics.length ? '<div class="zombie-career-milestones" role="list">' + annexCosmetics.map(id => `<article class="zombie-career-milestone unlocked" role="listitem"><span>UNLOCKED · COSMETIC ONLY</span><strong>${annexCosmeticNames[id]}</strong><small>Permanent Annex campaign collection reward.</small></article>`).join('') + '</div>' : '<p class="zombie-career-empty">NO ANNEX CAMPAIGN COSMETICS UNLOCKED YET.</p>'}</div></section>
+    <section class="zombie-career-cosmetic-region" role="region" aria-labelledby="annex-cosmetic-heading"><div class="zombie-career-history-heading"><h3 id="annex-cosmetic-heading">ANNEX CAMPAIGN COSMETICS</h3><span aria-label="${annexCosmetics.length} of ${Object.keys(annexCosmeticNames).length} cosmetics unlocked">${annexCosmetics.length} / ${Object.keys(annexCosmeticNames).length} UNLOCKED</span></div>
+    <p class="zombie-career-empty" role="status">${annexCosmetics.length === Object.keys(annexCosmeticNames).length ? 'COLLECTION COMPLETE · ALL COSMETICS UNLOCKED' : annexCosmetics.length ? 'COLLECTION PROGRESS · ' + annexCosmetics.length + ' OF ' + Object.keys(annexCosmeticNames).length + ' UNLOCKED' : 'NO ANNEX CAMPAIGN COSMETICS UNLOCKED YET · COMPLETE ANNEX CAREER MILESTONES TO EARN REWARDS'}</p>
+    <div class="zombie-career-milestones" role="list" aria-label="Unlocked and locked Annex cosmetic rewards">${Object.entries(annexCosmeticNames).map(([id, name]) => { const unlocked = annexCosmetics.includes(id); return `<article class="zombie-career-milestone ${unlocked ? 'unlocked' : 'locked'}" role="listitem" aria-label="${name}, ${unlocked ? 'unlocked cosmetic reward' : 'locked cosmetic reward'}"><span>${unlocked ? 'UNLOCKED · COSMETIC ONLY' : 'LOCKED · COSMETIC ONLY'}</span><strong>${name}</strong><small>${unlocked ? 'Permanent Annex campaign collection reward.' : 'Earn through Zombies Annex campaign progression and mastery.'}</small></article>`; }).join('')}</div></section>
     <section class="zombie-campaign-chapters-region" role="region" aria-label="Annex campaign story timeline"><div class="zombie-career-history-heading"><h3>ANNEX CAMPAIGN TIMELINE</h3><span>${annexChapters.filter(item => item.completed).length} / ${annexChapters.length} CHAPTERS COMPLETE</span></div>
     <div class="zombie-campaign-chapters" role="list">${chapterRows}</div></section>
   </section>`;
