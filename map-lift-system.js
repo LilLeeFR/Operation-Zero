@@ -61,6 +61,7 @@ export class MapLiftSystem {
     if (!this.lift) return { ...this.snapshot(), previousY: 0, deltaY: 0, completed: true, navigationChanged: false };
     const previousY = this.currentY;
     const previousNavigationBlocked = this.navigationBlocked;
+    const previousBlocked = this.blocked;
     this.blocked = Boolean(blocked && Math.abs(this.currentY - this.targetY) >= 1e-6);
     const delta = Number.isFinite(deltaSeconds) ? clamp(deltaSeconds, 0, 0.1) : 0;
     if (!this.blocked && delta > 0 && Math.abs(this.currentY - this.targetY) > 1e-6) {
@@ -75,6 +76,7 @@ export class MapLiftSystem {
       previousY,
       deltaY: this.currentY - previousY,
       completed: Math.abs(this.currentY - this.targetY) < 1e-6,
+      blockedChanged: previousBlocked !== this.blocked,
       navigationChanged: previousNavigationBlocked !== this.navigationBlocked,
     };
   }
@@ -82,22 +84,36 @@ export class MapLiftSystem {
   setReplayState(events, timeMs) {
     if (!this.lift || !Array.isArray(events) || !Number.isFinite(timeMs)) return false;
     const previousNavigationBlocked = this.navigationBlocked;
-    let startY = this.lift.lowY;
+    let currentY = this.lift.lowY;
     let targetY = this.lift.lowY;
-    let startTimeMs = 0;
-    const durationMs = this.lift.travelSeconds * 1000;
+    let cursor = 0;
+    let blocked = false;
+    const advanceTo = nextTime => {
+      const elapsedSeconds = Math.max(0, nextTime - cursor) / 1000;
+      if (!blocked && Math.abs(currentY - targetY) > 1e-6) {
+        const distance = targetY - currentY;
+        const step = Math.min(Math.abs(distance), this.speed * elapsedSeconds);
+        currentY += Math.sign(distance) * step;
+        if (Math.abs(currentY - targetY) < 1e-6) currentY = targetY;
+      }
+      cursor = nextTime;
+    };
     for (const event of events) {
       if (!Number.isFinite(event?.timeMs) || event.timeMs > timeMs) break;
-      if (event.type !== 'map-lift' || event.data?.id !== this.lift.id || !Number.isFinite(event.data.targetY)) continue;
-      const elapsed = clamp((event.timeMs - startTimeMs) / durationMs, 0, 1);
-      startY += (targetY - startY) * elapsed;
-      targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
-      startTimeMs = event.timeMs;
+      if (event.type !== 'map-lift' && event.type !== 'map-lift-block') continue;
+      if (event.type === 'map-lift' && (event.data?.id !== this.lift.id || !Number.isFinite(event.data.targetY))) continue;
+      if (event.type === 'map-lift-block' && event.data?.id !== this.lift.id) continue;
+      advanceTo(Math.max(cursor, event.timeMs));
+      if (event.type === 'map-lift') {
+        targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
+      } else {
+        blocked = Boolean(event.data.blocked);
+      }
     }
-    const progress = clamp((timeMs - startTimeMs) / durationMs, 0, 1);
-    this.currentY = startY + (targetY - startY) * progress;
+    advanceTo(Math.max(cursor, timeMs));
+    this.currentY = currentY;
     this.targetY = targetY;
-    this.blocked = false;
+    this.blocked = Boolean(blocked && Math.abs(currentY - targetY) >= 1e-6);
     this.navigationBlocked = this.computeNavigationBlocked();
     return { ...this.snapshot(), navigationChanged: previousNavigationBlocked !== this.navigationBlocked };
   }
