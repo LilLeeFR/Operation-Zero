@@ -35,6 +35,14 @@ export class MapLiftSystem {
     return this.currentY + half > 0.06 && this.currentY - half < 1.8;
   }
 
+  get atTop() {
+    return Boolean(this.lift && Math.abs(this.currentY - this.lift.highY) < 1e-6 && Math.abs(this.currentY - this.targetY) < 1e-6);
+  }
+
+  get atBottom() {
+    return Boolean(this.lift && Math.abs(this.currentY - this.lift.lowY) < 1e-6 && Math.abs(this.currentY - this.targetY) < 1e-6);
+  }
+
   nearest(position) {
     if (!this.lift || !position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return null;
     const distance = Math.hypot(position.x - this.lift.position.x, position.z - this.lift.position.z);
