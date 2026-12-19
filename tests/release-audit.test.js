@@ -112,7 +112,7 @@ test('complete GAME CODE manifest contains unique existing repository files', ()
   const manifest = checkpoint.match(/export const PROJECT_FILES = \[([\s\S]*?)\n\];/);
   assert.ok(manifest, 'Project export manifest is declared');
   const paths = [...manifest[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
-  assert.equal(paths.length, 65);
+  assert.equal(paths.length, 66);
   assert.equal(new Set(paths).size, paths.length, 'Manifest paths are unique');
   for (const file of paths) {
     assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
@@ -146,7 +146,7 @@ test('keyboard bindings are wired into movement, gameplay actions and settings r
   assert.match(settings, /DEFAULT_KEYBOARD_BINDINGS/);
   assert.match(player, /this\.keys\.has\(this\.keyboardBindings\.forward\)/);
   assert.match(player, /this\.keys\.has\(this\.keyboardBindings\.jump\)/);
-  assert.match(player, /this\.keys\.has\(this\.keyboardBindings\.pause\)/);
+  assert.match(player, /event\.code === this\.keyboardBindings\.pause/);
   assert.match(range, /event\.code === keys\.reload/);
   assert.match(range, /event\.code === keys\.interact/);
   assert.match(range, /keyboardBindings: getKeyboardBindings\(\)/);

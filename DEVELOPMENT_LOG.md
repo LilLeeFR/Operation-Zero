@@ -382,3 +382,5 @@ Stage 19 — UI polish.
 - Added Settings remap buttons and capture-phase key assignment so menu navigation does not also trigger while assigning.
 - Wired saved keys into first-person movement, jump, sprint/crouch, reload, weapon switch, interaction, tactical/lethal equipment and pause.
 - Added tests and updated the GAME CODE export manifest.
+
+- Follow-up correction: release audit now expects the actual 66-file manifest and checks the player's pause-key event against the saved pause binding. Initial CI found these two test expectation mismatches; rerun required.

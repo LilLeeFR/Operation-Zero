@@ -360,4 +360,6 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added a persistent keyboard layout editor for 13 gameplay actions: forward/back/left/right, jump, sprint, crouch, reload, switch weapon, interact, tactical, lethal and pause.
 - Each action can be rebound from Settings; duplicate assignments are rejected with a clear conflict message. Escape cancels a pending remap. A one-click reset restores the default WASD layout.
 - First-person movement, jump, sprint/crouch, weapon/equipment actions and pause now read the saved key map. Existing mouse and controller input paths remain in place.
-- Added five unit tests and source integration checks; export manifest now contains 65 unique files.
+- Added five unit tests and source integration checks; export manifest now contains 66 unique files.
+
+- The first keyboard-rebinding CI run exposed two audit expectations that were stale (manifest count and pause-key implementation form). Both assertions were corrected; no runtime feature failure was identified by those failures.
