@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { AIObjectiveCoordinator } from '../ai-coordination.js';
+import { AIObjectiveCoordinator, buildObjectiveTargets } from '../ai-coordination.js';
 
 test('AI objective coordinator distributes a team across objectives deterministically', () => {
   const coordinator = new AIObjectiveCoordinator({ loadPenalty: 24, retentionBonus: 0 });
@@ -154,4 +154,30 @@ test('AI collectible-tag objectives keep support agents on the exact tag positio
   const source = fs.readFileSync(new URL('../ai-system.js', import.meta.url), 'utf8');
   assert.match(source, /!objectiveId\.startsWith\('tag-'\)/);
   assert.match(source, /let targetX = position\.x/);
+});
+
+
+test('objective AI target snapshots follow the active hardpoint after every rotation', () => {
+  const first = { id: '01', name: 'WEST', x: -5, z: 0 };
+  const next = { id: '02', name: 'NORTH', x: 5, z: 0 };
+  const system = { activeZone: first };
+  assert.deepEqual(buildObjectiveTargets('hardpoint', system), [first]);
+  system.activeZone = next;
+  assert.deepEqual(buildObjectiveTargets('hardpoint', system), [next]);
+});
+
+test('objective AI target snapshots isolate friendly Kill Confirmed tags', () => {
+  const system = { tags: [
+    { id: 1, team: 'blue', position: { x: 1, y: 0, z: 1 } },
+    { id: 2, team: 'red', position: { x: 2, y: 0, z: 2 } },
+    { id: 3, team: 'neutral', position: { x: 3, y: 0, z: 3 } },
+  ] };
+  assert.deepEqual(buildObjectiveTargets('kill-confirmed', system).map(item => item.id), ['tag-1', 'tag-2']);
+});
+
+test('objective AI target snapshots safely handle malformed and unsupported modes', () => {
+  assert.deepEqual(buildObjectiveTargets('domination', { definition: { zones: [null, { id: 'A', x: 0, z: 0 }, { x: 1, z: 1 }] } }), [{ id: 'A', x: 0, z: 0 }]);
+  assert.deepEqual(buildObjectiveTargets('king-of-hill', { activeZone: null }), []);
+  assert.deepEqual(buildObjectiveTargets('unknown', { activeZone: { id: 'A' } }), []);
+  assert.deepEqual(buildObjectiveTargets('kill-confirmed', { tags: Symbol('bad') }), []);
 });
