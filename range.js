@@ -14,6 +14,7 @@ import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
 import { audioSystem } from './audio-system.js';
 import { CombatFeed } from './ui-system.js';
+import { getSelectedOperator } from './operator-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -1702,7 +1703,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     }
     activeMode = ['zombies', 'ffa', 'tdm', 'search-destroy', 'gun-game'].includes(requestedMode) || OBJECTIVE_DEFINITIONS[requestedMode] ? requestedMode : 'training';
     const modeLabels = { training:'TRAINING RANGE', ffa:'FREE-FOR-ALL', tdm:'TEAM DEATHMATCH', domination:'DOMINATION', hardpoint:'HARDPOINT', 'kill-confirmed':'KILL CONFIRMED', 'king-of-hill':'KING OF THE HILL', 'search-destroy':'SEARCH & DESTROY', 'gun-game':'GUN GAME', zombies:'ZOMBIES SURVIVAL' };
-    $('match-context').textContent = modeLabels[activeMode] || 'TRAINING RANGE';
+    const selectedOperator = getSelectedOperator();
+    $('match-context').textContent = (modeLabels[activeMode] || 'TRAINING RANGE') + ' · ' + selectedOperator.name;
     combatFeed.clear();
     combatFeed.announce(modeLabels[activeMode] || 'TRAINING RANGE', activeMode === 'zombies' ? 'SURVIVE THE QUARANTINE WAVES' : 'DEPLOYMENT READY', 'neutral', 2.5);
     audioSystem.setScene(activeMode === 'zombies' ? 'zombies' : 'combat');
