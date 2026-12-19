@@ -1,3 +1,10 @@
+## Stage 71 verification — 2026-12-19
+- GitHub Actions: [50524311642](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50524311642) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 395 passed, 0 failed.
+- Coverage includes match-history validation, supported outcomes, malformed/legacy records, 20-record retention, duplicate IDs, saved-replay reference validation, save migration, normal/Zombies match integration, incomplete exits, searchable/filterable accessible UI, empty states and replay links.
+- Actual browser storage quota and cross-device persistence remain runtime checks.
+
 ## Stage 70 verification — 2026-12-19
 - GitHub Actions: [50523666450](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50523666450) — success.
 - Node.js 20 syntax validation: passed.
