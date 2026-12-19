@@ -64,3 +64,6 @@ Stage 59 — Accessible menu and keyboard/controller navigation ✔. Added aria-
 
 
 Stage 60 — Gameplay accessibility and input consistency ✔. Updated keyboard/Xbox prompts dynamically, added polite live status for controls/training/phase changes, announced controller disconnect/reconnect, verified input clearing/remap cancellation, and applied text scale/high contrast/reduced motion to gameplay overlays. Verified with 265/265 automated tests and Node.js 20 syntax checks. Stage 61 — accessible in-game objective and event feedback.
+
+
+Stage 65 — Accessible challenges, achievements and unlock tracking ✔. Added readable player-level XP progress, locked upcoming reward prerequisites, achievement unlock states and level progress, semantic Zombies challenge progress bars with completion state and non-noisy live updates, detailed lifetime milestone requirement progress, and Annex campaign chapter prerequisite/auto-award/progress states. Added progression, milestone and challenge accessibility regression coverage. Verified with 311/311 automated tests and Node.js 20 syntax validation. Stage 66 — accessible mode and map selection feedback.
