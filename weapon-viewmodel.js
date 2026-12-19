@@ -166,18 +166,18 @@ export function createWeaponViewModel(camera) {
     muzzleFlash.visible = flashRemaining > 0;
     const moving = clamp(Number(movementSpeed) || 0, 0, 9) / 9;
     const bob = Math.sin(clock * (moving > 0.08 ? 10 : 2.2)) * 0.012 * moving * (activeProfile?.bobScale || 1);
-    const sway = Math.sin(clock * 2.4) * 0.004;
+    const sway = Math.sin(clock * 2.4) * 0.004 * (activeProfile?.swayScale || 1);
     const aim = snapshot.aiming ? 1 : 0;
     const reload = snapshot.reloading ? Math.sin(clamp(snapshot.reloadProgress, 0, 1) * Math.PI) : 0;
     group.position.set(
       0.34 - aim * 0.13 + sway,
-      -0.27 + bob - reload * 0.085 - recoil * 0.045 * (activeProfile?.recoilScale || 1) + switchKick * 0.025,
+      -0.27 + bob - reload * 0.085 * (activeProfile?.reloadScale || 1) - recoil * 0.045 * (activeProfile?.recoilScale || 1) + switchKick * 0.025,
       -0.58 + aim * 0.055 + recoil * 0.12 * (activeProfile?.recoilScale || 1) + switchKick * 0.16,
     );
     group.rotation.set(
-      0.015 - reload * 0.68 - recoil * 0.18 * (activeProfile?.recoilScale || 1),
+      0.015 - reload * 0.68 * (activeProfile?.reloadScale || 1) - recoil * 0.18 * (activeProfile?.recoilScale || 1),
       -0.08 + sway * 1.8,
-      -0.015 - bob * 1.4 - reload * 0.22,
+      -0.015 - bob * 1.4 - reload * 0.22 * (activeProfile?.reloadScale || 1),
     );
     return true;
   }
