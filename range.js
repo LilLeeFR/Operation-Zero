@@ -835,14 +835,14 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (missionResult?.completed) completeAnnexMission(missionResult);
       const contract = zombieAnnexRecovery.registerAnnexKill();
       if (contract && !contract.completed) combatFeed.push('ANNEX CONTRACT PROGRESS', contract.progress + ' / 8 ARCHIVE HOSTILES ELIMINATED', 'info');
+      const chainKillUpdate = zombieAnnexOperationChain.registerKill();
+      if (Array.isArray(chainKillUpdate)) applyAnnexOperationChainEvents(chainKillUpdate);
       if (contract?.completed) {
         zombieProgression?.award(contract.reward, 'annex-recovery-contract');
         combatFeed.announce('RECOVERY CONTRACT COMPLETE', '8 Annex hostiles eliminated · +' + contract.reward + ' points', 'success', 4);
         const chainUpdate = zombieAnnexOperationChain.registerContract();
         if (Array.isArray(chainUpdate)) applyAnnexOperationChainEvents(chainUpdate);
       }
-      const chainKillUpdate = zombieAnnexOperationChain.registerKill();
-      if (Array.isArray(chainKillUpdate)) applyAnnexOperationChainEvents(chainKillUpdate);
     }
     applyZombieChallengeEvent('kill');
     if (zombie.archetype !== 'regular') applyZombieChallengeEvent('special');
