@@ -238,3 +238,8 @@
 ## Unreleased — Stage 58 accessible dialogs
 - Added reusable modal focus entry, Tab/Shift+Tab containment, Escape close/cancel actions and focus restoration across major modal overlays.
 - Added regression tests for dialog focus behavior and modal semantics.
+
+
+## Unreleased — Stage 59 accessible navigation
+- Added accessible selected-menu state, fallback labels for dynamic controls and filtered panel focus order.
+- Improved keyboard/controller navigation, radio/checkbox/range activation and reduced-motion-aware scrolling.
