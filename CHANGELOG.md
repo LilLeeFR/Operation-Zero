@@ -219,3 +219,8 @@
 - Added persistent color-vision filters, high-contrast UI/focus, scalable interface and subtitle text, subtitle background/contrast controls, reduced UI motion and reduced first-person look sensitivity.
 - Added independent master, effects, environment, music and dialogue audio channels and corresponding settings.
 - Added accessibility regression coverage and `ACCESSIBILITY_STATUS.md`; documented color-filter approximation and missing authored music/dialogue content.
+
+
+## Unreleased — Stage 57 accessible HUD
+- Added semantic progress bars and live numeric progress values to player/boss health and training progress.
+- Made Blue/Red team identity explicit in objective score text and added automated accessibility regression checks.
