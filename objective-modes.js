@@ -66,6 +66,16 @@ export class ObjectiveModeSystem {
     this.nextTagId = 1;
     this.onEvent = onEvent;
     this.finished = false;
+    this.finishReason = null;
+  }
+
+  _finish(reason) {
+    if (this.finished) return false;
+    this.finished = true;
+    this.finishReason = reason;
+    const winner = this.scores.blue > this.scores.red ? 'blue' : this.scores.red > this.scores.blue ? 'red' : 'draw';
+    this.onEvent({ type: 'match-finished', reason, winner, scores: { ...this.scores } });
+    return true;
   }
 
   get activeZone() {
@@ -94,7 +104,7 @@ export class ObjectiveModeSystem {
     if (awarded <= 0) return false;
     this.scores[team] = nextScore;
     this.onEvent({ type: 'score', team, amount: awarded, reason, scores: { ...this.scores } });
-    if (this.scores[team] >= this.definition.scoreLimit) this.finished = true;
+    if (this.scores[team] >= this.definition.scoreLimit) this._finish('score-limit');
     return true;
   }
 
@@ -186,7 +196,7 @@ export class ObjectiveModeSystem {
     const dt = normalizeObjectiveDeltaSeconds(deltaSeconds, 0.1);
     this.remaining = Math.max(0, this.remaining - dt);
     if (this.remaining <= 0) {
-      this.finished = true;
+      this._finish('time-limit');
       return this.snapshot();
     }
     if (isFiniteObjectiveVector(playerPosition)) {
@@ -197,8 +207,8 @@ export class ObjectiveModeSystem {
     } else if (this.mode === 'hardpoint') {
       this._updateSinglePoint(dt, null, []);
     }
-    this.finished = this.scores.blue >= this.definition.scoreLimit ||
-      this.scores.red >= this.definition.scoreLimit || this.remaining <= 0;
+    if (this.scores.blue >= this.definition.scoreLimit || this.scores.red >= this.definition.scoreLimit) this._finish('score-limit');
+    else if (this.remaining <= 0) this._finish('time-limit');
     return this.snapshot();
   }
 
@@ -216,6 +226,7 @@ export class ObjectiveModeSystem {
       tags: this.tags.map(tag => ({ id: tag.id, team: tag.team, position: tag.position.clone() })),
       finished: this.finished,
       winner: this.finished ? (this.scores.blue > this.scores.red ? 'blue' : this.scores.red > this.scores.blue ? 'red' : 'draw') : null,
+      finishReason: this.finishReason,
     };
   }
 }

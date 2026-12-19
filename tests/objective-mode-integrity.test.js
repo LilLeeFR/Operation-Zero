@@ -85,3 +85,14 @@ test('Hardpoint rotation continues on schedule during temporary invalid player-p
   assert.equal(snapshot.activeZone.id, '02');
   assert.equal(snapshot.rotationRemaining, 45);
 });
+
+test('objective match completion emits one authoritative result event', () => {
+  const events = [];
+  const mode = new ObjectiveModeSystem({ mode: 'kill-confirmed', onEvent: event => events.push(event) });
+  mode.addScore('blue', 30);
+  mode.update(0.1, { playerPosition: null });
+  const finished = events.filter(event => event.type === 'match-finished');
+  assert.equal(finished.length, 1);
+  assert.deepEqual(finished[0], { type: 'match-finished', reason: 'score-limit', winner: 'blue', scores: { blue: 30, red: 0 } });
+  assert.equal(mode.snapshot().finishReason, 'score-limit');
+});
