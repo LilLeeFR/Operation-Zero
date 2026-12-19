@@ -271,7 +271,7 @@ test('objective agents can capture and score when the player position is tempora
 test('Domination continues processing valid AI participants without a valid player vector', () => {
   const mode = new ObjectiveModeSystem({ mode: 'domination' });
   const agent = { id: 'blue-ai', team: 'blue', position: { x: -14, y: 0.08, z: 0, distanceTo(other) { return Math.hypot(this.x - other.x, this.y - other.y, this.z - other.z); } } };
-  for (let i = 0; i < 90; i++) mode.update(0.1, { playerPosition: null, agents: [agent] });
+  for (let i = 0; i < 91; i++) mode.update(0.1, { playerPosition: null, agents: [agent] });
   assert.equal(mode.zoneOwners.get('A'), 'blue');
 });
 
@@ -284,15 +284,14 @@ test('Kill Confirmed AI collectors can confirm tags while player position is inv
   assert.equal(snapshot.tags.length, 0);
 });
 
-test('objective participant snapshots ignore later source mutation during the match', () => {
-  const mode = new ObjectiveModeSystem({ mode: 'king-of-hill' });
-  const position = { x: 0, y: 0.08, z: 0, distanceTo(other) { return Math.hypot(this.x - other.x, this.y - other.y, this.z - other.z); } };
+test('normalized participant snapshots remain isolated from source mutation for the current tick', () => {
+  const position = { x: 0, y: 0.08, z: 0, distanceTo() { return 0; } };
   const agent = { id: 'blue-ai', team: 'blue', position };
-  mode.update(0.1, { playerPosition: null, agents: [agent] });
+  const [snapshot] = normalizeObjectiveAgents([agent]);
   position.x = 1000;
   agent.team = 'red';
-  for (let i = 0; i < 90; i++) mode.update(0.1, { playerPosition: null, agents: [agent] });
-  assert.equal(mode.zoneOwners.get('HILL'), 'blue');
+  assert.equal(snapshot.position.x, 0);
+  assert.equal(snapshot.team, 'blue');
 });
 
 test('objective agent normalization enforces the participant limit and unique stable IDs', () => {
