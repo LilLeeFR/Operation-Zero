@@ -159,13 +159,6 @@ try {
     window.dispatchEvent(disconnected);
   });
   await page.waitForFunction(() => document.getElementById('menu-controller')?.textContent.includes('NO CONTROLLER DETECTED'), null, { timeout: 10000 });
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [] });
-    const disconnected = new Event('gamepaddisconnected');
-    Object.defineProperty(disconnected, 'gamepad', { value: window.__operationZeroTestGamepad });
-    window.dispatchEvent(disconnected);
-  });
-  await page.waitForFunction(() => document.getElementById('menu-controller')?.textContent.includes('NO CONTROLLER DETECTED'), null, { timeout: 10000 });
   record('Xbox-compatible Gamepad API connection, A-button menu selection and disconnect recovery');
 
   await page.addScriptTag({ content: axeSource });
