@@ -326,9 +326,9 @@ function zombiesCareerHtml() {
   ];
   const modifierStats = ZOMBIE_MATCH_MODIFIERS.map(modifier => {
     const stats = profile.zombieModifierStats?.[modifier.id] || {};
-    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked), sectorObjectivesCompleted: number(stats.sectorObjectivesCompleted), annexUpgradesPurchased: number(stats.annexUpgradesPurchased), annexContractsCompleted: number(stats.annexContractsCompleted), annexContractPoints: number(stats.annexContractPoints), annexMissionsCompleted: number(stats.annexMissionsCompleted), annexMissionVariants: stats.annexMissionVariants || {}, annexMissionPoints: number(stats.annexMissionPoints), annexMasteryRewards: number(stats.annexMasteryRewards), annexEliteCycles: number(stats.annexEliteCycles), annexElitePoints: number(stats.annexElitePoints), annexMasteryCosmetics: number(stats.annexMasteryCosmetics), sectorDefenseWins: number(stats.sectorDefenseWins), sectorsControlled: number(stats.sectorsControlled), sectorControlPoints: number(stats.sectorControlPoints) };
+    return { modifier, matches: number(stats.matches), highestWave: number(stats.highestWave), bestKills: number(stats.bestKills), bestSurvivalSeconds: number(stats.bestSurvivalSeconds), totalKills: number(stats.totalKills), totalXP: number(stats.totalXP), secretsFound: number(stats.secretsFound), secretPointsEarned: number(stats.secretPointsEarned), sectorsUnlocked: number(stats.sectorsUnlocked), sectorObjectivesCompleted: number(stats.sectorObjectivesCompleted), annexUpgradesPurchased: number(stats.annexUpgradesPurchased), annexContractsCompleted: number(stats.annexContractsCompleted), annexContractPoints: number(stats.annexContractPoints), annexMissionsCompleted: number(stats.annexMissionsCompleted), annexMissionVariants: stats.annexMissionVariants || {}, annexOperationsStarted: number(stats.annexOperationsStarted), annexOperationsCompleted: number(stats.annexOperationsCompleted), annexOperationPoints: number(stats.annexOperationPoints), annexOperationVariants: stats.annexOperationVariants || {}, annexMissionPoints: number(stats.annexMissionPoints), annexMasteryRewards: number(stats.annexMasteryRewards), annexEliteCycles: number(stats.annexEliteCycles), annexElitePoints: number(stats.annexElitePoints), annexMasteryCosmetics: number(stats.annexMasteryCosmetics), sectorDefenseWins: number(stats.sectorDefenseWins), sectorsControlled: number(stats.sectorsControlled), sectorControlPoints: number(stats.sectorControlPoints) };
   });
-  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked, sectorObjectivesCompleted, annexUpgradesPurchased, annexContractsCompleted, annexContractPoints, annexMissionsCompleted, annexMissionVariants, annexMissionPoints, annexMasteryRewards, annexEliteCycles, annexElitePoints, annexMasteryCosmetics, sectorDefenseWins, sectorsControlled, sectorControlPoints }) => `
+  const modifierRows = modifierStats.map(({ modifier, matches, highestWave, bestKills, bestSurvivalSeconds, totalKills, totalXP, secretsFound, secretPointsEarned, sectorsUnlocked, sectorObjectivesCompleted, annexUpgradesPurchased, annexContractsCompleted, annexContractPoints, annexMissionsCompleted, annexMissionVariants, annexOperationsStarted, annexOperationsCompleted, annexOperationPoints, annexOperationVariants, annexMissionPoints, annexMasteryRewards, annexEliteCycles, annexElitePoints, annexMasteryCosmetics, sectorDefenseWins, sectorsControlled, sectorControlPoints }) => `
     <article class="zombie-modifier-stat">
       <header><strong>${modifier.name}</strong><span>${matches} RUN${matches === 1 ? '' : 'S'}</span></header>
       <div><span>BEST WAVE</span><b>${highestWave}</b></div>
@@ -347,6 +347,9 @@ function zombiesCareerHtml() {
       <div><span>RECOVERY CONTRACTS</span><b>${annexContractsCompleted}</b></div>
       <div><span>ANNEX MISSIONS</span><b>${annexMissionsCompleted}</b></div>
       <div><span>VARIANT RUNS</span><b>${Object.values(annexMissionVariants || {}).reduce((total, count) => total + number(count), 0)}</b></div>
+      <div><span>OPERATION CHAINS</span><b>${annexOperationsCompleted} / ${annexOperationsStarted}</b></div>
+      <div><span>CHAIN POINTS</span><b>${annexOperationPoints.toLocaleString()}</b></div>
+      <div><span>CHAIN VARIANTS</span><b>${Object.values(annexOperationVariants || {}).reduce((total, count) => total + number(count), 0)}</b></div>
       <div><span>MISSION POINTS</span><b>${annexMissionPoints.toLocaleString()}</b></div>
       <div><span>MASTERY REWARDS</span><b>${annexMasteryRewards.toLocaleString()}</b></div>
       <div><span>ELITE ROTATIONS</span><b>${annexEliteCycles}</b></div>
@@ -384,6 +387,9 @@ function zombiesCareerHtml() {
           <div><dt>Recovery contract points</dt><dd>${number(record.annexContractPoints).toLocaleString()}</dd></div>
           <div><dt>Annex missions completed</dt><dd>${number(record.annexMissionsCompleted)}</dd></div>
           <div><dt>Operation variants</dt><dd>${Object.entries(record.annexMissionVariants || {}).map(([id, count]) => id.toUpperCase().replaceAll("-", " ") + ": " + number(count)).join(" · ") || "None"}</dd></div>
+          <div><dt>Annex operation chains started / completed</dt><dd>${number(record.annexOperationsStarted)} / ${number(record.annexOperationsCompleted)}</dd></div>
+          <div><dt>Annex operation chain points</dt><dd>${number(record.annexOperationPoints).toLocaleString()}</dd></div>
+          <div><dt>Chain variant</dt><dd>${String(record.annexOperationVariantId || "standard").replaceAll("-", " ").toUpperCase()}</dd></div>
           <div><dt>Annex mission points</dt><dd>${number(record.annexMissionPoints).toLocaleString()}</dd></div>
           <div><dt>Annex mastery rewards</dt><dd>${number(record.annexMasteryRewards).toLocaleString()}</dd></div>
           <div><dt>Elite rotations</dt><dd>${number(record.annexEliteCycles)}</dd></div>
