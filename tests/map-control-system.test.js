@@ -41,6 +41,8 @@ test('environment switch toggles on and off and rejects controls from another ma
   assert.equal(system.nearest(dustline.position).active, true);
   assert.equal(system.toggle(dustline.id).action, 'deactivated');
   assert.equal(system.snapshot().active, false);
+  system.toggle(dustline.id);
+  assert.equal(system.reset().active, false);
 });
 
 test('live range builds the control panel, applies its visual state and records replay events', () => {
