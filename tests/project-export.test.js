@@ -57,17 +57,23 @@ test('project ZIP rejects unsafe and duplicate paths', () => {
   assert.throws(() => createZipArchive([{ path: 'same.txt' }, { path: 'same.txt' }]), /unique/);
 });
 
-test('project source loader reads files sequentially and rejects missing files', async () => {
+test('project source loader fetches concurrently with a bounded pool and preserves manifest order', async () => {
+  const paths = Array.from({ length: 20 }, (_, index) => 'source-' + index + '.js');
   const seen = [];
-  const loaded = await loadProjectFiles(['a.js', 'docs/b.md'], async path => {
+  let active = 0;
+  let peak = 0;
+  const loaded = await loadProjectFiles(paths, async path => {
+    active++;
+    peak = Math.max(peak, active);
+    await new Promise(resolve => setImmediate(resolve));
     seen.push(path);
+    active--;
     return { ok: true, async text() { return 'source:' + path; } };
   });
-  assert.deepEqual(seen, ['a.js', 'docs/b.md']);
-  assert.deepEqual(loaded, [
-    { path: 'a.js', content: 'source:a.js' },
-    { path: 'docs/b.md', content: 'source:docs/b.md' },
-  ]);
+  assert.ok(peak > 1, 'Multiple source files should load concurrently.');
+  assert.ok(peak <= 8, 'Source loading must respect the eight-request concurrency limit.');
+  assert.equal(seen.length, paths.length);
+  assert.deepEqual(loaded, paths.map(path => ({ path, content: 'source:' + path })));
   await assert.rejects(
     loadProjectFiles(['missing.js'], async () => ({ ok: false, status: 404 })),
     /Could not read missing.js/
