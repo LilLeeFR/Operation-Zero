@@ -57,11 +57,11 @@
       </section>
       <section id="training-hud" aria-label="Training lesson guidance">
         <div class="training-hud-panel"><div class="tag">OPERATION ZERO // TRAINING FACILITY</div>
-          <div class="training-hud-top"><h2 id="training-lesson-title" aria-live="polite">SELECT A TRAINING STATION</h2><span id="training-progress-label" role="status" aria-live="polite" aria-atomic="true">0 / 5 COMPLETE</span></div>
-          <p id="training-lesson-instruction" aria-live="polite">Approach a marked station and press E or X to begin a lesson. Completed lessons can be replayed.</p>
-          <div class="training-progress-track" role="progressbar" aria-label="Training lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="training-progress-fill"></div></div>
+          <div class="training-hud-top"><h2 id="training-lesson-title" aria-live="polite" aria-atomic="true">SELECT A TRAINING STATION</h2><span id="training-progress-label" role="status" aria-live="polite" aria-atomic="true">0 / 5 COMPLETE</span></div>
+          <p id="training-lesson-instruction" aria-live="polite" aria-atomic="true">Approach a marked station and press E or X to begin a lesson. Completed lessons can be replayed.</p>
+          <div class="training-progress-track" role="progressbar" aria-label="Training lesson progress" aria-describedby="training-lesson-title training-lesson-instruction" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 percent lesson progress"><div id="training-progress-fill"></div></div>
           <p id="training-station-prompt" class="training-station-prompt" role="status" aria-live="polite" aria-atomic="true">E / X · INTERACT WITH A STATION</p>
-          <p id="training-control-guide" aria-label="Training keyboard and controller controls">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
+          <p id="training-control-guide" role="status" aria-live="polite" aria-atomic="true" aria-label="Training keyboard and controller controls">MOVE: WASD / LEFT STICK · LOOK: MOUSE / RIGHT STICK · JUMP: SPACE / A · CROUCH: C / B · INTERACT: E / X · PAUSE: ESC / MENU</p>
         </div>
       </section>
       <section id="training-complete" role="dialog" aria-modal="true" aria-labelledby="training-complete-title" tabindex="-1">
