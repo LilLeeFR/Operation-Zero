@@ -99,4 +99,5 @@ export const PROJECT_FILES = [
   'PROJECT_STATUS.md', 'MASTER_ROADMAP.md', 'CONTROLLER_STATUS.md', 'AI_ARCHITECTURE.md', 'FFA_MODE.md', 'TEAM_DEATHMATCH.md',
   'DEVELOPMENT_LOG.md', 'CHANGELOG.md', 'TEST_RESULTS.md', 'SETTINGS_AND_SAVES.md', 'PERFORMANCE_REPORT.md', 'OBJECTIVE_MODES.md', 'package.json', 'ROUND_MODES.md', 'MAP_DATABASE.md', 'LOADOUTS_AND_EQUIPMENT.md', 'ZOMBIES_BASE.md', 'ZOMBIE_PROGRESSION.md', 'ZOMBIE_SPECIALS.md', 'PLAYER_PROGRESSION.md', 'VISUAL_UPGRADES.md', 'GAME_MODE_STATUS.md',
   'art_direction.md', 'sound_direction.md', 'AUDIO_SYSTEM.md',
+  '.github/workflows/verify.yml', 'tests/core-integrity.test.js', 'tests/device-settings.test.js', 'tests/release-audit.test.js',
 ];
