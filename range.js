@@ -302,7 +302,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const effectLights = [];
     for (const offset of [-3.5, 0, 3.5]) {
       const x = control.position.x + offset;
-      const z = control.position.z + (control.position.z >= 0 ? 5.5 : -5.5);
+      const z = control.position.z >= 0 ? control.position.z + 5.5 : -26;
       const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.09, 2.5, 8), housingMaterial);
       post.position.set(x, 1.25, z);
       addMapObject(post);
