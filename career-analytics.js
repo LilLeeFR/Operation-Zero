@@ -44,28 +44,13 @@ export function buildCareerAnalytics(history, replayHistory = [], profile = {}) 
   lifetime.killDeath = ratio(lifetime.kills, lifetime.deaths);
   lifetime.accuracy = ratio(lifetime.hits, lifetime.shots);
   lifetime.headshotRate = ratio(lifetime.headshots, lifetime.hits);
-  const lifetime = {
-    matches: safeCount(safeProfile.matches),
-    wins: safeCount(safeProfile.wins),
-    losses: safeCount(safeProfile.losses),
-    kills: safeCount(safeProfile.kills),
-    deaths: safeCount(safeProfile.deaths),
-    xp: safeCount(safeProfile.xp),
-    shots: safeCount(safeProfile.shots),
-    hits: safeCount(safeProfile.hits),
-    headshots: safeCount(safeProfile.headshots),
-  };
-  lifetime.draws = Math.max(0, lifetime.matches - lifetime.wins - lifetime.losses);
-  lifetime.winRate = ratio(lifetime.wins, lifetime.matches);
-  lifetime.killDeath = ratio(lifetime.kills, lifetime.deaths);
-  lifetime.accuracy = ratio(lifetime.hits, lifetime.shots);
-  lifetime.headshotRate = ratio(lifetime.headshots, lifetime.hits);
   return {
     totals,
     lifetime,
     modes: [...modeMap.values()].map(item => ({ ...item, winRate: ratio(item.wins, item.matches), killDeath: ratio(item.kills, item.deaths), xpPerMatch: ratio(item.xp, item.matches) })).sort((a, b) => a.mode.localeCompare(b.mode)),
     recent: recent.map(record => ({ id: record.id, mode: record.mode, outcome: record.outcome, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned, endedAt: record.endedAt, replayId: record.replayId })),
-    trends: recent.map(record => ({ id: record.id, mode: record.mode, endedAt: record.endedAt, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned })),
+    trends: recent.map(record => ({ id: record.id, mode: record.mode, outcome: record.outcome, endedAt: record.endedAt, kills: record.kills, deaths: record.deaths, xpEarned: record.xpEarned, replayId: record.replayId })),
+    recentForm: recent.map(record => record.outcome === 'win' ? 'W' : record.outcome === 'draw' ? 'D' : 'L').join(' · '),
     zombies: {
       runs: Math.max(safeCount(safeProfile.zombieMatches), zombies.length),
       bestWave: Math.max(safeCount(safeProfile.highestWave), zombies.reduce((best, record) => Math.max(best, safeCount(record.wave)), 0)),
