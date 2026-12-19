@@ -1079,6 +1079,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
+    const previousLiftAgent = aiLiftCoordinator.agentId ? enemies.get(aiLiftCoordinator.agentId)?.agent : null;
+    aiConnectorSequencer.reset();
+    aiLiftCoordinator.reset(previousLiftAgent);
+    mapLiftSystem?.reset();
     clearWeatherVisuals();
     for (const object of mapObjects) { scene.remove(object); object.traverse?.(child => child.geometry?.dispose()); }
     for (const texture of mapOwnedTextures) texture.dispose?.();
