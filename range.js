@@ -485,7 +485,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function resetMapControl() {
     if (!mapControlSystem) return;
     mapControlSystem.reset();
+    mapGateSystem?.reset();
     applyMapControlVisualState(false);
+    const gateVisual = mapGateSystem?.gate ? mapGateObjects.get(mapGateSystem.gate.id) : null;
+    if (gateVisual) { gateVisual.mesh.position.y = gateVisual.closedY; gateVisual.warningBar.position.y = gateVisual.closedY + 0.82; syncMapGateCollider(true); }
     if (mapAccessSystem?.mechanism) applyFloodgateGateState(false, false, true);
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
@@ -502,6 +505,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       return false;
     }
     applyMapControlVisualState(result.active, result.id, result.color);
+    mapGateSystem?.setOpen(result.active);
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
     combatFeed.announce(result.title, result.effect + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY'), result.active ? 'success' : 'neutral', 4);
     audioSystem.play('ui-select', { intensity: .7 });
@@ -522,6 +526,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (mapControlSystem.active === active) return;
     mapControlSystem.reset();
     if (active) mapControlSystem.toggle(control.id);
+    mapGateSystem?.setOpen(active);
     applyMapControlVisualState(active, control.id, control.color);
     if (mapAccessSystem?.mechanism) applyFloodgateGateState(active, false, true);
   }
@@ -713,6 +718,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     activeMap = getMapDefinition(mapId);
     mapDiscoverySystem = includeMapIntel ? new MapDiscoverySystem(activeMap.id, loadSave().profile.mapIntelFound) : null;
     mapControlSystem = includeMapIntel ? new MapControlSystem(activeMap.id) : null;
+    mapGateSystem = includeMapIntel ? new MapGateSystem(activeMap.id) : null;
     mapAccessSystem = includeMapIntel ? new MapAccessSystem(activeMap.id) : null;
     activeFloorMaterial = floorMaterial.clone();
     activeFloorMaterial.color.setHex(activeMap.groundColor);
@@ -803,7 +809,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
     if (activeMap.id === 'training') buildTrainingStations();
-    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); }
+    else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); buildMapGate(); }
   }
   buildMapGeometry('training');
 
