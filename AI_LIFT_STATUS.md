@@ -64,3 +64,9 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - The sequencer exposes distinct blocked reasons for adapter availability, failed starts, blocked results, malformed results and missing routes.
 - Replanning remains gated by adapter safe-to-detach approval. A blocked route can retain its AI actor until graph changes make a valid route available again.
 - GitHub Actions [50539617990](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539617990) passed syntax validation and 540/540 tests.
+
+## Stage 96 — shaft clearance and rider support
+
+- AI/player shaft occupancy uses a safety margin around the platform footprint, so actors close to the lift edge still prevent unsafe motion.
+- Player carry now requires the player to be grounded and within the actual inset platform support surface; proximity to the shaft alone no longer counts as riding.
+- Blacksite and Foundry landing geometry checks confirm edge alignment and usable lateral overlap. GitHub Actions [50539776657](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539776657) passed 543/543 tests.
