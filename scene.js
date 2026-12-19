@@ -73,6 +73,13 @@ export function createMenuScene(container) {
 
   return {
     renderer,
+    setGraphicsQuality(quality) {
+      const presets = { low: { pixelRatio: 1, shadows: false }, balanced: { pixelRatio: 1.35, shadows: true }, high: { pixelRatio: 1.75, shadows: true } };
+      const preset = presets[quality] || presets.high;
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, preset.pixelRatio));
+      renderer.shadowMap.enabled = preset.shadows;
+      resize();
+    },
     setGameView(scene, camera, update) {
       activeScene = scene;
       activeCamera = camera;
