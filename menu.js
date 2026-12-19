@@ -7,6 +7,7 @@ import { GUNSMITH_OPTIONS, getWeaponBuild, saveWeaponBuild, getEquippedWeapon, s
 import { PRIMARY_WEAPON_IDS, SECONDARY_WEAPON_IDS, TACTICAL_EQUIPMENT, LETHAL_EQUIPMENT, PERKS, getLoadouts, getActiveLoadout, saveLoadout, setActiveLoadout } from './loadout-system.js';
 import { audioSystem } from './audio-system.js';
 import { getGraphicsSettings, setGraphicsSetting, applyHudScale } from './settings-system.js';
+import { getAIDifficultySettings, setAIDifficulty } from './ai-settings.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
 import { OPERATORS, getSelectedOperator, setSelectedOperator } from './operator-system.js';
 
@@ -73,6 +74,7 @@ function settingsHtml() {
   const settings = controllerInput.getSettings();
   const audio = audioSystem.getSettings();
   const graphics = getGraphicsSettings();
+  const aiSettings = getAIDifficultySettings();
   const recoveryStatus = getSaveRecoveryStatus();
   const recoveryText = recoveryStatus === 'backup-restored' ? 'LAST VALID BACKUP RESTORED · ORIGINAL SOURCE PRESERVED' : recoveryStatus === 'source-preserved-new-profile' ? 'UNRECOGNIZED SAVE PRESERVED · A NEW PROFILE WAS CREATED' : recoveryStatus === 'storage-unavailable' ? 'BROWSER STORAGE UNAVAILABLE · PROGRESS MAY NOT PERSIST' : getSaveRecoveryData() ? 'ORIGINAL SAVE SOURCE PRESERVED · CURRENT PROFILE ACTIVE' : 'SAVE SYSTEM READY · AUTOMATIC BACKUPS ENABLED';
   const recoveryButton = getSaveRecoveryData() ? '<button class="remap-btn" id="save-recovery-export" type="button">DOWNLOAD PRESERVED ORIGINAL SAVE DATA</button>' : '';
@@ -85,6 +87,7 @@ function settingsHtml() {
     <h3>GRAPHICS</h3>
     <div class="setting-row"><label for="graphics-quality">RENDER QUALITY</label><select id="graphics-quality"><option value="low" ${graphics.quality === "low" ? "selected" : ""}>LOW · PERFORMANCE</option><option value="balanced" ${graphics.quality === "balanced" ? "selected" : ""}>BALANCED</option><option value="high" ${graphics.quality === "high" ? "selected" : ""}>HIGH · VISUAL QUALITY</option></select></div>
     <div class="setting-row"><label for="hud-scale">HUD SIZE</label><input id="hud-scale" type="range" min="0.8" max="1.2" step="0.05" value="${graphics.hudScale}"><output id="hud-scale-value" class="setting-value">${Math.round(graphics.hudScale * 100)}%</output></div>
+    <div class="setting-row"><label for="ai-difficulty">AI DIFFICULTY</label><select id="ai-difficulty"><option value="easy" ${aiSettings.difficulty === "easy" ? "selected" : ""}>EASY</option><option value="normal" ${aiSettings.difficulty === "normal" ? "selected" : ""}>NORMAL</option><option value="hard" ${aiSettings.difficulty === "hard" ? "selected" : ""}>HARD</option></select></div><p class="range-note">Difficulty applies to computer-controlled match opponents in the next match. Zombies keep their wave-defined archetype stats.</p>
     <h3>PLAYER SAVE</h3><p id="save-recovery-status">${recoveryText}</p>${recoveryButton}
     <h3>AUDIO MIXER</h3>
     <p>Procedural gameplay sounds and low-level environmental ambience. Audio begins after your first click or key press.</p>
@@ -551,6 +554,7 @@ function bindSettings() {
   const invertY = $('controller-invert-y');
   const graphicsQuality = $('graphics-quality');
   const hudScale = $('hud-scale');
+  const aiDifficulty = $('ai-difficulty');
   const recoveryExport = $('save-recovery-export');
   const audioControls = ['master', 'effects', 'ambience'].map(name => ({
     name,
@@ -566,6 +570,10 @@ function bindSettings() {
     const link = document.createElement('a'); link.href = url; link.download = 'operation-zero-original-save-recovery.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast('PRESERVED ORIGINAL SAVE DATA DOWNLOADED');
+  });
+  aiDifficulty?.addEventListener('change', () => {
+    const value = setAIDifficulty(aiDifficulty.value).difficulty;
+    toast('AI DIFFICULTY: ' + value.toUpperCase() + ' · APPLIES NEXT MATCH');
   });
   hudScale?.addEventListener('input', () => {
     const value = setGraphicsSetting('hudScale', Number(hudScale.value)).hudScale;

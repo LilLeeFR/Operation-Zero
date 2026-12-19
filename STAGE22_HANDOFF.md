@@ -66,3 +66,9 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Latest GitHub Actions run 50429844787 passed on 11607b206da769e4f440718005524b211e148bb1: 45/45 automated tests and Node.js 20 syntax validation.
 - The first manifest-audit run failed because an older test expected the previous Information-panel wording; the assertion was corrected and the follow-up run passed.
 - Browser Rendering returned HTTP 429 and instructed a 78,594-second wait before retry. No retry was attempted; current live deployment asset checks remain open.
+
+## AI difficulty customization
+- Added Easy / Normal / Hard selection in Settings with persistent storage.
+- Match opponents receive difficulty-specific movement speed, sight distance and AI reaction intervals when the next match is created.
+- Zombies are excluded so their existing wave/archetype progression remains intact.
+- Added five focused tests for defaults, validation, storage recovery and persistence.

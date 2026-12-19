@@ -331,3 +331,9 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - The first run of the new audit (run 50429800769) found one stale Information-panel test expectation; the assertion was updated.
 - GitHub Actions run [50429844787](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50429844787) passed on commit `11607b206da769e4f440718005524b211e148bb1`: Node.js 20 syntax validation and **45/45 automated tests**.
 - A fresh Cloudflare Browser Rendering smoke request was rate-limited (HTTP 429). Cloudflare instructed waiting 78,594 seconds before retry; no retry was made. Therefore current live HTML/assets were not re-verified in this pass.
+
+
+## Stage 22 — AI difficulty setting
+- Added persistent Easy / Normal / Hard AI difficulty in Settings. It applies on the next match to computer-controlled match opponents through speed, sight-distance and reaction-interval scaling.
+- Zombies retain their wave/archetype-defined AI stats and are explicitly excluded from match difficulty scaling.
+- Added storage normalization, malformed-storage recovery and persistence tests. Export manifest now contains 64 unique entries, including the AI settings module and its test.

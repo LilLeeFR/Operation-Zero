@@ -15,6 +15,7 @@ import { createOperatorModel, createZombieModel, animateCharacter, createSurface
 import { audioSystem } from './audio-system.js';
 import { CombatFeed } from './ui-system.js';
 import { getSelectedOperator } from './operator-system.js';
+import { getAIDifficultySettings } from './ai-settings.js';
 
 const $ = id => document.getElementById(id);
 
@@ -742,7 +743,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear();
     pendingPlayerShot = null; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
-    aiSystem = new AISystem({ colliders: world.colliders });
+    aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
     zombieWaves = new ZombieWaveSystem();
     zombieProgression = new ZombieProgressionSystem();
     zombieWaves.start();

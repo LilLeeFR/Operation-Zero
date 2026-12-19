@@ -11,3 +11,5 @@ GitHub Actions run 50429615423 passed on e14899211fc18b20019be0d0d511a0767d0ef07
 The current 62-entry export manifest has been checked against GitHub's recursive tree: all paths exist and are unique. A live HTTP fetch smoke check of all 62 paths remains a separate outstanding item.
 
 Latest source audit commit `11607b206da769e4f440718005524b211e148bb1` passed GitHub Actions run 50429844787: 45/45 automated tests and Node.js 20 syntax validation. The new release-audit test checks that all 62 export manifest paths are unique and exist. Live Browser Rendering was rate-limited with a 78,594-second retry wait; no second request was made. Stage 22 remains open for live deployment/browser, GPU, physical controller, accessibility and real-device checks.
+
+AI difficulty selection is now implemented in Settings (Easy/Normal/Hard), persisted across sessions and applied to computer-controlled match opponents on the next match. Zombie AI remains governed by wave/archetype settings. Keyboard rebinding remains a known incomplete customization item.

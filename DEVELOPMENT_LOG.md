@@ -365,3 +365,8 @@ Stage 19 — UI polish.
 
 - Manifest-audit regression run initially caught one stale test assertion for the Information panel. Updated the expected text; follow-up CI run 50429844787 passed all 45 tests and Node.js 20 syntax validation.
 - Attempted a fresh live Worker HTML smoke check through Browser Rendering. Cloudflare returned HTTP 429 and explicitly requested a 78,594-second wait before another attempt; no retry was made.
+
+## Stage 22 — AI difficulty selection
+- Added a persisted Easy/Normal/Hard selector in Settings.
+- Wired the saved setting into AISystem creation for match opponents. Difficulty changes movement speed, sight distance and decision interval; Zombies remain at Normal base settings so their designed wave/special scaling is preserved.
+- Added a dedicated AI settings module and five Node tests. Updated GAME CODE manifest and release audit to expect 64 unique existing files.

@@ -9,6 +9,16 @@ export const AI_STATES = Object.freeze({
 });
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+export const AI_DIFFICULTY_PROFILES = Object.freeze({
+  easy: Object.freeze({ speedMultiplier: 0.85, viewDistanceMultiplier: 0.85, thinkInterval: 0.36 }),
+  normal: Object.freeze({ speedMultiplier: 1, viewDistanceMultiplier: 1, thinkInterval: 0.25 }),
+  hard: Object.freeze({ speedMultiplier: 1.12, viewDistanceMultiplier: 1.15, thinkInterval: 0.16 }),
+});
+
+export function normalizeAIDifficulty(value) {
+  return Object.hasOwn(AI_DIFFICULTY_PROFILES, value) ? value : 'normal';
+}
 const cellKey = (x, z) => x + ',' + z;
 
 class MinHeap {
@@ -159,7 +169,7 @@ export class AINavigationGrid {
 }
 
 export class AIAgent {
-  constructor({ id, team = 'opposing', position, patrolPoints = [], speed = 2.8, viewDistance = 24, viewAngle = Math.PI * 0.62 } = {}) {
+  constructor({ id, team = 'opposing', position, patrolPoints = [], speed = 2.8, viewDistance = 24, viewAngle = Math.PI * 0.62, difficulty = 'normal' } = {}) {
     if (!id || !position) throw new Error('AIAgent requires an id and starting position.');
     this.id = id;
     this.team = team;
@@ -168,8 +178,11 @@ export class AIAgent {
     this.forward = new THREE.Vector3(0, 0, 1);
     this.patrolPoints = patrolPoints.map(point => new THREE.Vector3(point.x, point.y ?? 0.08, point.z));
     this.patrolIndex = 0;
-    this.speed = clamp(speed, 0.5, 5);
-    this.viewDistance = clamp(viewDistance, 4, 40);
+    this.difficulty = normalizeAIDifficulty(difficulty);
+    const difficultyProfile = AI_DIFFICULTY_PROFILES[this.difficulty];
+    this.speed = clamp(speed * difficultyProfile.speedMultiplier, 0.5, 5);
+    this.viewDistance = clamp(viewDistance * difficultyProfile.viewDistanceMultiplier, 4, 40);
+    this.thinkInterval = difficultyProfile.thinkInterval;
     this.viewAngle = clamp(viewAngle, Math.PI * 0.2, Math.PI * 0.9);
     this.state = this.patrolPoints.length ? AI_STATES.PATROL : AI_STATES.IDLE;
     this.lastKnownTarget = null;
@@ -212,7 +225,7 @@ export class AIAgent {
   think(dt, target, navigation, colliders) {
     this.thinkRemaining -= dt;
     if (this.thinkRemaining > 0) return;
-    this.thinkRemaining = 0.22 + (this.id.length % 4) * 0.025;
+    this.thinkRemaining = this.thinkInterval + (this.id.length % 4) * 0.025;
     if (target && this.canSee(target, colliders)) {
       this.lastKnownTarget = target.clone();
       this.investigationRemaining = 4.5;
@@ -286,8 +299,9 @@ export function selectEnemyTarget(agent, candidates, canSee, maxDistance = 26) {
 }
 
 export class AISystem {
-  constructor({ colliders = [], navigation = null, onEvent = () => {} } = {}) {
+  constructor({ colliders = [], navigation = null, onEvent = () => {}, difficulty = 'normal' } = {}) {
     this.colliders = colliders;
+    this.difficulty = normalizeAIDifficulty(difficulty);
     this.navigation = navigation || new AINavigationGrid(colliders);
     this.agents = new Map();
     this.onEvent = onEvent;
@@ -296,7 +310,7 @@ export class AISystem {
   addAgent(config) {
     if (this.disposed) throw new Error('AISystem has been disposed.');
     if (this.agents.has(config.id)) throw new Error('AI agent id must be unique.');
-    const agent = new AIAgent(config);
+    const agent = new AIAgent({ ...config, difficulty: config.team === 'zombies' ? 'normal' : this.difficulty });
     this.agents.set(agent.id, agent);
     this.onEvent({ type: 'agent-added', agent: agent.snapshot() });
     return agent;

@@ -268,3 +268,7 @@
 - Automated tests: **45 passed, 0 failed**.
 - New coverage: complete 62-entry GAME CODE manifest uniqueness and repository file existence, alongside corrected Information-panel verification wording.
 - Live Browser Rendering was rate-limited and was not re-attempted; automated CI does not establish live deployment or physical-device behavior.
+
+## AI difficulty settings tests
+- Added coverage for default Normal difficulty, accepted Easy/Normal/Hard values, invalid-value normalization, persisted loading, malformed/unavailable storage recovery and isolated snapshots after changes.
+- Integration wiring is source-reviewed; full live match balance and behavior still require browser gameplay QA.
