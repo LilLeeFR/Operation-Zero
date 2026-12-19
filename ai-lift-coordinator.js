@@ -14,7 +14,7 @@ export const AI_LIFT_STATES = Object.freeze({
 });
 
 export class AILiftCoordinator {
-  constructor({ arrivalRadius = 0.62, dwellSeconds = 1.2 } = {}) {
+  constructor({ arrivalRadius = 1, dwellSeconds = 1.2 } = {}) {
     this.arrivalRadius = Math.max(0.25, Math.min(2, Number(arrivalRadius) || 0.62));
     this.dwellSeconds = Math.max(0, Math.min(10, Number(dwellSeconds) || 1.2));
     this.agentId = null;
