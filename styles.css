@@ -77,6 +77,8 @@ body.playing #scan { opacity: .12; }
 .reticle i, .reticle b { position: absolute; display: block; background: rgba(241,238,220,.85); box-shadow: 0 0 3px #151a18; }
 .reticle i { width: 2px; height: 18px; left: 8px; }
 .reticle b { height: 2px; width: 18px; top: 8px; }
+.map-intel-interaction { display: none; position: absolute; z-index: 3; top: calc(50% + 30px); left: 50%; transform: translateX(-50%); max-width: min(88vw, 420px); padding: 8px 13px; color: #e9f7f2; background: rgba(7,17,18,.88); border: 1px solid rgba(91,205,190,.72); box-shadow: 0 4px 18px #0008; font: 700 13px 'Rajdhani', sans-serif; letter-spacing: 1.5px; text-align: center; pointer-events: none; }
+.map-intel-interaction.visible { display: block; }
 .hud-bottom { position: absolute; bottom: 0; left: 0; right: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 25px; padding: 18px 12px 22px; background: linear-gradient(0deg, rgba(5,9,10,.78), transparent); font-size: 13px; font-weight: 700; letter-spacing: 1.5px; }
 .hud-bottom em { font-style: normal; color: #ff9850; margin-left: 5px; }
 #range-pause { display: none; position: absolute; inset: 0; z-index: 6; align-items: center; justify-content: center; background: rgba(5,8,9,.78); backdrop-filter: blur(6px); pointer-events: auto; }
