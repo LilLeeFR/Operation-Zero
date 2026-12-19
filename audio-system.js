@@ -84,6 +84,7 @@ export class AudioSystem {
     this.unlocked = false;
     this.disposed = false;
     this.cueListeners = new Set();
+    this.lastSaveSucceeded = false;
   }
 
   readSettings() {
@@ -107,11 +108,20 @@ export class AudioSystem {
   }
 
   saveSettings() {
+    this.lastSaveSucceeded = false;
     try {
-      globalThis.localStorage?.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+      const storage = globalThis.localStorage;
+      if (storage?.setItem) {
+        storage.setItem(STORAGE_KEY, JSON.stringify(this.settings));
+        this.lastSaveSucceeded = true;
+      }
     } catch {}
     this.applyVolumes();
     return this.getSettings();
+  }
+
+  getSaveStatus() {
+    return this.lastSaveSucceeded;
   }
 
   setSetting(name, value) {
