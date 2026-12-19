@@ -2460,12 +2460,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
     enemies.clear(); respawnTimers.clear(); botRecords.clear();
     clearZombies();
-    objectiveMarkerGroup.visible = false;
-    for (const child of [...objectiveMarkerGroup.children]) {
-      objectiveMarkerGroup.remove(child);
-      child.traverse(object => { object.geometry?.dispose(); if (object.material && !Array.isArray(object.material)) object.material.dispose(); });
-    }
-    objectiveMarkers.clear();
+    clearObjectiveMarkers();
     clearObjectiveTagMeshes();
     pendingPlayerShot = null; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     aiSystem = new AISystem({ colliders: world.colliders, difficulty: getAIDifficultySettings().difficulty });
@@ -2497,6 +2492,23 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('aim-status').textContent = 'QUARANTINE YARD · ' + zombieMatchModifier.name + ' · WAVE 01';
     combatFeed.announce(zombieMatchModifier.name, zombieMatchModifier.description, 'warning', 4);
     renderZombiesHud();
+  }
+
+  function clearObjectiveMarkers() {
+    for (const child of [...objectiveMarkerGroup.children]) {
+      objectiveMarkerGroup.remove(child);
+      child.traverse(object => {
+        object.geometry?.dispose?.();
+        if (Array.isArray(object.material)) {
+          for (const material of object.material) material?.dispose?.();
+        } else {
+          object.material?.dispose?.();
+        }
+      });
+    }
+    objectiveMarkers.clear();
+    lastObjectiveTargetId = null;
+    objectiveMarkerGroup.visible = false;
   }
 
   function clearObjectiveTagMeshes() {
@@ -2778,11 +2790,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         } }) : null;
     objectiveMarkerGroup.visible = Boolean(objectiveSystem || searchDestroy);
     lastObjectiveTargetId = null;
-    for (const child of [...objectiveMarkerGroup.children]) {
-      objectiveMarkerGroup.remove(child);
-      child.traverse(object => { object.geometry?.dispose(); if (object.material && !Array.isArray(object.material)) object.material.dispose(); });
-    }
-    objectiveMarkers.clear();
+    clearObjectiveMarkers();
     if (objectiveSystem) {
       for (const zone of objectiveSystem.definition.zones) {
         const group = new THREE.Group();
@@ -3030,7 +3038,20 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     player.enabled = false;
     player.active = false;
     replayRecorder.cancel();
+    const wave = zombieWaves?.snapshot?.().wave || 1;
     zombieWaves?.end();
+    respawnTimers.clear();
+    pendingPlayerShot = null;
+    mouseFire = false; mouseAim = false;
+    keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
+    aiSystem?.dispose();
+    aiSystem = null;
+    for (const enemy of enemies.values()) disposeEnemyModel(enemy.group);
+    enemies.clear();
+    clearZombies();
+    clearObjectiveTagMeshes();
+    clearObjectiveMarkers();
+    objectiveSystem = null; searchDestroy = null; gunGame = null;
     const save = loadSave();
     save.profile.incompleteMatches = Math.max(0, Number(save.profile.incompleteMatches) || 0) + 1;
     const saved = writeSave(save);
