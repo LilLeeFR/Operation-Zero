@@ -18,7 +18,8 @@ test('weapon view model attaches a camera-following first-person group', () => {
 test('weapon visual profile system supports every intended silhouette class', () => {
   assert.deepEqual(WEAPON_VISUAL_KINDS, ['melee', 'pistol', 'scatter', 'precision', 'heavy', 'compact', 'carbine']);
   for (const kind of WEAPON_VISUAL_KINDS) {
-    const profile = getWeaponVisualProfile({ id: 'sample-' + kind, className: kind === 'melee' ? 'MELEE' : kind.toUpperCase() });
+    const className = ({ melee: 'MELEE', pistol: 'PISTOL', scatter: 'ENERGY SCATTERGUN', precision: 'PRECISION RIFLE', heavy: 'SUPPORT ENERGY CANNON', compact: 'PULSE SMG', carbine: 'ENERGY RIFLE' })[kind];
+    const profile = getWeaponVisualProfile({ id: 'sample-' + kind, className });
     assert.equal(profile.kind, kind);
     assert.ok(profile.width > 0 && profile.height > 0 && profile.length > 0 && profile.barrel > 0);
   }
