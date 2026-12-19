@@ -93,7 +93,7 @@
       <section id="ffa-hud" aria-label="Free for All match status">
         <div class="ffa-stat"><span>ELIMINATIONS</span><strong id="ffa-kills">00</strong></div>
         <div class="ffa-stat"><span>RIVAL LEAD</span><strong id="ffa-leader">00</strong></div>
-        <div class="ffa-stat"><span>TIME</span><strong id="ffa-time">4:00</strong></div>
+        <div class="ffa-stat"><span>TIME</span><strong id="ffa-time" aria-label="Free for All time remaining" aria-live="off">4:00</strong></div>
         <div class="ffa-stat"><span>LOSSES</span><strong id="ffa-deaths">00</strong></div>
         <div class="ffa-health"><div><span>PLAYER CONDITION</span><strong id="ffa-health-value">100%</strong></div><div class="ffa-health-track" role="progressbar" aria-label="Player condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="ffa-health-fill"></i></div></div>
       </section>
@@ -105,11 +105,11 @@
         <div class="zombies-stat"><span>POINTS</span><strong id="zombies-points">00750</strong></div>
         <div class="zombies-stat"><span>ELAPSED</span><strong id="zombies-time">0:00</strong></div>
         <div class="zombies-condition"><div><span>OPERATOR CONDITION</span><strong id="zombies-health">100%</strong></div><div class="zombies-health-track" role="progressbar" aria-label="Operator condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="zombies-health-fill"></i></div></div>
-        <small id="zombies-phase" role="status" aria-live="polite">HOSTILE SIGNALS DETECTED</small>
+        <small id="zombies-phase" aria-label="Current Zombies wave phase" aria-live="off">HOSTILE SIGNALS DETECTED</small>
         <div id="zombies-challenges" role="list" aria-label="Current run challenges" aria-live="off"></div>
         <small id="zombies-warning" role="status" aria-live="polite"></small>
         <div id="zombies-boss-panel">
-          <div><strong>THE WARDEN</strong><span id="zombies-boss-phase">PHASE I · PURSUIT</span></div>
+          <div><strong>THE WARDEN</strong><span id="zombies-boss-phase" role="status" aria-live="polite" aria-atomic="true">PHASE I · PURSUIT</span></div>
           <div class="zombies-boss-track" role="progressbar" aria-label="Archive Warden condition" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><i id="zombies-boss-health-fill"></i></div>
         </div>
         <small id="zombies-interaction" aria-label="Nearby interaction instructions" aria-live="off">E / X · INTERACT WITH STATIONS, GATES OR BARRICADES</small>
@@ -143,11 +143,11 @@
           </div>
         </section>
       </section>
-      <section id="objective-hud" aria-label="Objective match status">
+      <section id="objective-hud" role="region" aria-labelledby="objective-title" aria-describedby="objective-state">
         <strong id="objective-title">OBJECTIVE MODE</strong>
-        <span id="objective-score" aria-label="Blue team score and Red team score">BLUE 0 — RED 0</span>
-        <small id="objective-state">CAPTURE THE OBJECTIVE</small>
-        <b id="objective-time">4:00</b>
+        <span id="objective-score" aria-label="Blue team score and Red team score" aria-live="off">BLUE 0 — RED 0</span>
+        <small id="objective-state" aria-label="Current objective state" aria-live="off">CAPTURE THE OBJECTIVE</small>
+        <b id="objective-time" aria-label="Objective match time remaining" aria-live="off">4:00</b>
       </section>
       <section id="ffa-result" role="dialog" aria-modal="true" aria-labelledby="ffa-result-title" aria-describedby="ffa-result-summary" tabindex="-1">
         <div class="pause-card">
