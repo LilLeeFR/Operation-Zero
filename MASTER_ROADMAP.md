@@ -256,3 +256,12 @@ Stage 71 — Persistent match history and career archive ✔. Completed matches 
 - Verification: implementation run [50539910628](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539910628) passed 543/543; full regression run [50539922650](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50539922650) passed syntax validation and **545/545 automated tests**.
 - Rendered replay playback remains Stage 22 runtime verification.
 
+
+## Stage 98 — lift navigation and dynamic collider synchronization (complete)
+
+- Centralized lift platform/collider synchronization in a validated helper that updates the platform transform before refreshing its dynamic world collider and rejects invalid vertical positions.
+- Live lift motion and replay reconstruction now share the same synchronization path, preventing replay or normal updates from leaving stale collision bounds.
+- Added tests for transform-before-bounds update ordering, invalid position rejection, shared live/replay integration and navigation-clearance transitions in both Blacksite and Foundry.
+- Verification: GitHub Actions [50540196965](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540196965) passed syntax validation and **548/548 automated tests**.
+- Rendered collision behavior, replay scrubbing and physical-device traversal remain Stage 22 runtime checks.
+
