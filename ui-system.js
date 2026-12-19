@@ -6,9 +6,12 @@ export class CombatFeed {
     this.limit = Math.max(1, Math.min(6, Number(limit) || 4));
     this.entries = [];
     this.announcementRemaining = 0;
+    this.announcementQueue = [];
+    this.currentAnnouncement = null;
+    this.maxAnnouncementQueue = 4;
   }
 
-  push(title, detail = '', tone = 'neutral', duration = 4.2) {
+  push(title, detail = '', tone = 'neutral', duration = 4.2)
     if (!this.feed || !title) return;
     const item = document.createElement('div');
     item.className = 'combat-feed-entry';
@@ -26,20 +29,70 @@ export class CombatFeed {
     while (this.entries.length > this.limit) this.entries.pop().element.remove();
   }
 
-  announce(title, detail = '', tone = 'neutral', duration = 2.8) {
-    if (!this.announcement || !title) return;
+  announcementPriority(tone) {
+    return tone === 'success' ? 3 : tone === 'warning' || tone === 'hostile' ? 2 : tone === 'friendly' ? 1 : 0;
+  }
+
+  renderAnnouncement(item) {
+    if (!this.announcement || !item) return;
     this.announcement.replaceChildren();
-    this.announcement.dataset.tone = ['friendly', 'hostile', 'warning', 'success'].includes(tone) ? tone : 'neutral';
+    this.announcement.dataset.tone = item.tone;
     const heading = document.createElement('strong');
-    heading.textContent = String(title).slice(0, 72);
+    heading.textContent = item.title;
     this.announcement.append(heading);
-    if (detail) {
+    if (item.detail) {
       const copy = document.createElement('span');
-      copy.textContent = String(detail).slice(0, 110);
+      copy.textContent = item.detail;
       this.announcement.append(copy);
     }
     this.announcement.classList.add('visible');
-    this.announcementRemaining = Math.max(1, Math.min(8, Number(duration) || 2.8));
+    this.currentAnnouncement = item;
+    this.announcementRemaining = item.duration;
+  }
+
+  showNextAnnouncement() {
+    if (!this.announcement) {
+      this.announcementQueue.length = 0;
+      this.currentAnnouncement = null;
+      this.announcementRemaining = 0;
+      return;
+    }
+    const next = this.announcementQueue.shift();
+    if (next) {
+      this.renderAnnouncement(next);
+      return;
+    }
+    this.currentAnnouncement = null;
+    this.announcementRemaining = 0;
+    this.announcement.classList.remove('visible');
+    this.announcement.replaceChildren();
+  }
+
+  announce(title, detail = '', tone = 'neutral', duration = 2.8) {
+    if (!this.announcement || !title) return false;
+    const safeTone = ['friendly', 'hostile', 'warning', 'success'].includes(tone) ? tone : 'neutral';
+    const item = {
+      title: String(title).slice(0, 72),
+      detail: String(detail || '').slice(0, 110),
+      tone: safeTone,
+      priority: this.announcementPriority(safeTone),
+      duration: Math.max(1, Math.min(8, Number(duration) || 2.8)),
+    };
+    const key = item.title + '|' + item.detail;
+    if (this.currentAnnouncement?.key === key || this.announcementQueue.some(queued => queued.key === key)) return false;
+    item.key = key;
+    if (!this.currentAnnouncement) {
+      this.renderAnnouncement(item);
+      return true;
+    }
+    if (this.announcementQueue.length >= this.maxAnnouncementQueue) {
+      const lowestPriority = Math.min(...this.announcementQueue.map(queued => queued.priority));
+      if (item.priority < lowestPriority) return false;
+      const discardIndex = this.announcementQueue.findIndex(queued => queued.priority === lowestPriority);
+      if (discardIndex >= 0) this.announcementQueue.splice(discardIndex, 1);
+    }
+    this.announcementQueue.push(item);
+    return true;
   }
 
   update(dt) {
@@ -52,18 +105,17 @@ export class CombatFeed {
         this.entries.splice(i, 1);
       }
     }
-    if (this.announcementRemaining > 0) {
+    if (this.currentAnnouncement && this.announcementRemaining > 0) {
       this.announcementRemaining -= delta;
-      if (this.announcementRemaining <= 0) {
-        this.announcement?.classList.remove('visible');
-        this.announcement?.replaceChildren();
-      }
+      if (this.announcementRemaining <= 0) this.showNextAnnouncement();
     }
   }
 
   clear() {
     for (const entry of this.entries) entry.element.remove();
     this.entries.length = 0;
+    this.announcementQueue.length = 0;
+    this.currentAnnouncement = null;
     this.announcement?.classList.remove('visible');
     this.announcement?.replaceChildren();
     this.announcementRemaining = 0;
