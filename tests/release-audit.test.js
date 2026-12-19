@@ -100,3 +100,15 @@ test('game information panel reports the current verification stage accurately',
   assert.match(menu, /automated checks passed; browser, controller and gameplay QA remain outstanding/);
   assert.doesNotMatch(menu, /STAGE:<\/b> 21 Performance/);
 });
+
+test('complete GAME CODE manifest contains unique existing repository files', () => {
+  const checkpoint = fs.readFileSync(path.join(root, 'checkpoint.js'), 'utf8');
+  const manifest = checkpoint.match(/export const PROJECT_FILES = \[([\s\S]*?)\n\];/);
+  assert.ok(manifest, 'Project export manifest is declared');
+  const paths = [...manifest[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  assert.equal(paths.length, 62);
+  assert.equal(new Set(paths).size, paths.length, 'Manifest paths are unique');
+  for (const file of paths) {
+    assert.ok(fs.existsSync(path.join(root, file)), 'Manifest file exists: ' + file);
+  }
+});

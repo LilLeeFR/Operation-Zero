@@ -360,3 +360,5 @@ Stage 19 — UI polish.
 - Expanded graphics-settings regression coverage. An initial test run exposed stale expectations and a duplicate import; these were corrected in follow-up commits.
 - Final CI run 50429615423 passed on e14899211fc18b20019be0d0d511a0767d0ef07e: 44 tests passed, zero failed; Node.js 20 syntax validation passed.
 - Cloudflare deployment API reports version c2c75843-15c8-4c59-ba13-42f8668880a1 at 100% traffic. This is deployment metadata, not proof that the current latest source commit is the exact deployed bundle.
+
+- Added a release-audit regression test that validates all 62 manifest paths are unique and exist in the repository. Updated the Information panel's verification wording to distinguish automated/source checks from live-browser and hardware QA.

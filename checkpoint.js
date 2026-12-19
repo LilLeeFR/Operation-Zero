@@ -78,6 +78,7 @@ export const CHECKPOINT = {
     'Stage 22: expanded the fictional weapon catalog to 45 unique profiles across 43 primary and 2 secondary slots, with five starter weapons and 40 level-based unlock rewards available by Level 50',
     'Stage 22: six original operator identities with persistent selection, accessible menu cards, Player Profile identity summary and combat HUD identity',
     'Stage 22: persistent 80–120% HUD size setting with live CSS scaling and range validation',
+    'Stage 22: repository export manifest contains 62 unique existing paths',
     'Stage 22: GAME CODE source browser, per-file preview/copy/download, complete text export and dependency-free ZIP export; all 59 manifest paths returned HTTP 200 in the published Worker browser smoke test',
     'Stage 22: simulated Xbox-layout Gamepad API browser test passed controller detection, A menu activation, D-pad navigation, A panel selection and B back navigation',
     'Stage 22: GitHub Actions run 50429101385 passed Node.js 20 syntax validation and all 43 automated tests',

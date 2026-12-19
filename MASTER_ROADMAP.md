@@ -7,3 +7,5 @@ Current stage: Stage 22 — Full browser/controller/gameplay verification. Lates
 
 ## Stage 22 — Latest checkpoint
 GitHub Actions run 50429615423 passed on e14899211fc18b20019be0d0d511a0767d0ef07e with 44/44 tests and Node.js 20 syntax validation. Persistent HUD scaling (80–120%) is now implemented. Cloudflare reports version c2c75843-15c8-4c59-ba13-42f8668880a1 at 100% traffic, but the exact source-to-deployment correspondence and all 62 current manifest paths still require a fresh smoke test. Physical GPU gameplay, hardware controller, full screen-reader and real-device performance checks remain unavailable. Stage 22 remains open; Stage 23 release sign-off is pending.
+
+The current 62-entry export manifest has been checked against GitHub's recursive tree: all paths exist and are unique. A live HTTP fetch smoke check of all 62 paths remains a separate outstanding item.

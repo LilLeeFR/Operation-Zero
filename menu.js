@@ -60,7 +60,7 @@ const INFO = `<b>CONTROLS:</b> WASD move · Mouse look · Shift sprint · Space 
 <b>WEAPON CATEGORIES:</b> Assault rifles, SMGs, Shotguns, LMGs, Marksman rifles, Snipers, Pistols, Launchers, Melee.<br><br>
 <b>AI:</b> All match opponents are computer-controlled. Difficulty selection and advanced tactics remain unfinished.<br><br>
 <b>PROGRESSION:</b> Earn XP in every match and in Zombies. Reach up to Level 50, earn operator ranks, unlock weapon platforms and Gunsmith options, and collect milestone achievements.<br><br>
-<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 22 Verification · <b>VERIFICATION:</b> automated checks passed; browser, controller and gameplay QA remain outstanding`;
+<b>VERSION:</b> ${CHECKPOINT.version} · <b>STAGE:</b> 22 Verification · <b>VERIFICATION:</b> 44 automated tests passed; manifest integrity checked; live-browser, physical-controller and gameplay QA remain outstanding`;
 
 const REMAP_LABELS = {
   fire: 'FIRE / RT', aim: 'AIM / LT', jump: 'JUMP / A', crouch: 'CROUCH / B',

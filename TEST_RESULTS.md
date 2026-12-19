@@ -258,3 +258,5 @@
 - Automated tests: **44 passed, 0 failed**.
 - New coverage: HUD scale defaults, range clamping, persistence, live CSS variable application and no-renderer safety.
 - This run validates the repository source and automated tests; it does not replace physical GPU, hardware controller, accessibility or real-device verification.
+
+- Added release-audit coverage for all 62 unique export-manifest paths and repository file existence. The corresponding GitHub recursive-tree check found 62/62 present and zero duplicates.

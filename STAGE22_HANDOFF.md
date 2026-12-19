@@ -60,3 +60,5 @@ Stage 22 is **not marked complete** because GPU-enabled gameplay, physical contr
 - Latest GitHub Actions run 50429615423 passed: 44/44 automated tests and Node.js 20 syntax validation on e14899211fc18b20019be0d0d511a0767d0ef07e.
 - Cloudflare deployment metadata currently reports version c2c75843-15c8-4c59-ba13-42f8668880a1 at 100% traffic. Exact bundle/source correspondence still needs verification.
 - A fresh smoke check across the 62 current manifest files remains outstanding, as do physical-device and WebGL checks.
+
+- Manifest integrity: all 62 unique manifest paths were confirmed present in GitHub's recursive repository tree. This does not yet prove all 62 paths are served by the deployed Worker.

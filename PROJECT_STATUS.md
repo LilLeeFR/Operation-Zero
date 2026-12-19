@@ -321,3 +321,5 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Previously completed browser smoke test and simulated Gamepad API navigation remain valid for the tested build. Current 62-file manifest still needs a fresh complete fetch smoke test.
 - Physical GPU gameplay, physical controller, complete screen-reader behavior and real-device performance are not verified in the available remote environment.
 - Stage 22 remains open; Stage 23 has not begun.
+
+- Additional source-integrity check: the 62-entry GAME CODE manifest was compared with GitHub's recursive repository tree; all 62 paths exist and are unique. This is a repository-tree check, not a live HTTP fetch of all deployed assets.
