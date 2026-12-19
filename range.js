@@ -2751,7 +2751,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('objective-hud').classList.remove('visible');
     $('zombies-hud').classList.remove('visible');
     $('zombies-operation-board').classList.remove('visible'); zombieAnnexOperationBoardOpen = false;
-    $('ffa-result').classList.remove('visible');
+    $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.remove('visible');
     for (const mesh of objectiveTagMeshes.values()) { scene.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); }
     objectiveTagMeshes.clear(); objectiveSystem = null; searchDestroy = null; gunGame = null; objectiveMarkerGroup.visible = false;
     player.stop();
