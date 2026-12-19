@@ -19,8 +19,7 @@ export const GUNSMITH_OPTIONS = Object.freeze({
 
 const DEFAULT_BUILD = Object.freeze({ optic: 'standard', cell: 'standard', module: 'standard' });
 
-export function getWeaponBuild(weaponId) {
-  const save = loadSave();
+export function getWeaponBuild(weaponId, save = loadSave()) {
   const stored = save.weaponLoadouts?.[weaponId] || {};
   return { ...DEFAULT_BUILD, ...stored };
 }
