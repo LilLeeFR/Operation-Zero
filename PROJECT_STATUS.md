@@ -1,5 +1,5 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–69 have committed game implementations recorded in `checkpoint.js`. Stage 69 hardens save recovery and replay storage accessibility; Stage 70 is focused on accessible match results and cinematic flow. Stage 56 added persistent accessibility settings; Stage 57 added semantic, live-updating HUD progress; Stage 58 adds reusable modal focus management; Stage 59 improves keyboard/controller navigation; Stage 60 adds accessible gameplay/training status updates and safe controller disconnect handling; Stage 61 queues/deduplicates objective and event announcements; Stage 62 improves replay, result and settings feedback.
+- Development stages 1–72 have committed game implementations recorded in `checkpoint.js`. Stage 72 adds career analytics and performance trends; Stage 71 adds persistent completed match history; Stage 70 improves accessible match results and cinematic flow. Stage 56 added persistent accessibility settings; Stage 57 added semantic, live-updating HUD progress; Stage 58 adds reusable modal focus management; Stage 59 improves keyboard/controller navigation; Stage 60 adds accessible gameplay/training status updates and safe controller disconnect handling; Stage 61 queues/deduplicates objective and event announcements; Stage 62 improves replay, result and settings feedback.
 - Added standard/protanopia/deuteranopia/tritanopia 3D-view filters, high-contrast interface/focus styling, scalable interface and subtitle text, subtitle background/contrast, reduced interface motion and reduced mouse/controller look sensitivity.
 - Added independent master, effects, environment ambience, music and dialogue channels. The music/dialogue routing controls are available, but this build has no authored music tracks or voiced dialogue content.
 - The current game has no camera-shake effect; the reduced-shake setting disables explicitly marked interface shake effects if present.
@@ -507,3 +507,10 @@ Continue Stage 22 with safe source-level release-readiness checks. The latest CI
 - Added a validated 20-record completed-match history for all standard modes and Zombies. Records include real mode/map/date/outcome/score/eliminations/deaths/XP; Zombies adds modifier, wave and survival time.
 - Replay links are preserved only while the referenced replay remains in the saved replay library. Match History is searchable and filterable, exposes detailed accessible record cards and empty states, and opens retained replays through the existing replay handler.
 - Incomplete exits remain separately counted and are not added to completed history. Stage 72 is planned for career archive analytics and historical performance trends.
+
+
+## Stage 72 verification — 2026-12-19
+- GitHub Actions run [50525195921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50525195921) passed Node.js 20 syntax validation and 412/412 automated tests.
+- Added lifetime career metrics from saved profile counters and mode-specific breakdowns from the latest 20 validated completed matches. Includes win/loss/draw, K/D, accuracy, headshots, XP, recent form, per-mode win rate/K/D/average XP and Zombies career bests.
+- Added five-match eliminations and XP charts with exact accessible table alternatives, mode filtering and replay-linked drilldowns. Incomplete exits are excluded from completed statistics; invalid legacy ratios display N/A.
+- Stage 73 is planned for real licensed music and ambience integration. Voiced dialogue remains unimplemented until authorized recorded assets are available.
