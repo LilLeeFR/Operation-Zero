@@ -108,3 +108,24 @@ test('settings explicitly disclose the absence of authored music tracks and voic
   assert.match(menu, /no authored music tracks or voiced dialogue are currently included in this build/);
   assert.match(menu, /DIALOGUE CHANNEL/);
 });
+
+test('audio volume and mute changes report actual local persistence success or failure', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  try {
+    const writes = [];
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null, setItem: (key, value) => writes.push([key, value]) } });
+    const audio = new AudioSystem();
+    audio.setSetting('master', 0.45);
+    assert.equal(audio.getSaveStatus(), true);
+    audio.setSetting('muted', true);
+    assert.equal(audio.getSaveStatus(), true);
+    assert.equal(writes.length, 2);
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null, setItem() { throw new Error('blocked'); } } });
+    audio.setSetting('master', 0.3);
+    assert.equal(audio.getSaveStatus(), false);
+    audio.dispose();
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
