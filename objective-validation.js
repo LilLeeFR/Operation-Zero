@@ -24,3 +24,21 @@ export function normalizeObjectiveScore(current, amount, limit) {
       !Number.isFinite(limit) || limit <= 0) return null;
   return Math.max(0, Math.min(limit, current + points));
 }
+
+export function normalizeObjectiveZones(zones, { maxZones = 16 } = {}) {
+  if (!Array.isArray(zones) || zones.length === 0 || zones.length > maxZones) return null;
+  const ids = new Set();
+  const normalized = [];
+  for (const zone of zones) {
+    if (!zone || typeof zone !== 'object' || Array.isArray(zone)) return null;
+    const id = typeof zone.id === 'string' ? zone.id.trim().slice(0, 24) : '';
+    const x = Number(zone.x);
+    const z = Number(zone.z);
+    if (!id || ids.has(id) || !Number.isFinite(x) || !Number.isFinite(z)) return null;
+    ids.add(id);
+    const name = typeof zone.name === 'string' && zone.name.trim()
+      ? zone.name.trim().slice(0, 48) : id;
+    normalized.push({ id, name, x, z });
+  }
+  return normalized;
+}

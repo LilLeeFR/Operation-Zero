@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { isFiniteObjectiveVector, normalizeEliminationTag, normalizeObjectiveAgents, normalizeObjectiveScore } from './objective-validation.js';
+import { isFiniteObjectiveVector, normalizeEliminationTag, normalizeObjectiveAgents, normalizeObjectiveScore, normalizeObjectiveZones } from './objective-validation.js';
 
 export const OBJECTIVE_MODES = Object.freeze({
   DOMINATION: 'domination',
@@ -47,7 +47,11 @@ export class ObjectiveModeSystem {
   constructor({ mode, duration = 240, zoneOverrides = null, onEvent = () => {} } = {}) {
     if (!OBJECTIVE_DEFINITIONS[mode]) throw new Error('Unsupported objective mode: ' + mode);
     this.mode = mode;
-    this.definition = zoneOverrides?.length ? { ...OBJECTIVE_DEFINITIONS[mode], zones: zoneOverrides.map(zone => ({ ...zone })) } : OBJECTIVE_DEFINITIONS[mode];
+    const normalizedZones = zoneOverrides === null || zoneOverrides === undefined
+      ? null : normalizeObjectiveZones(zoneOverrides);
+    this.definition = normalizedZones
+      ? { ...OBJECTIVE_DEFINITIONS[mode], zones: normalizedZones }
+      : OBJECTIVE_DEFINITIONS[mode];
     this.duration = duration;
     this.remaining = duration;
     this.scores = { blue: 0, red: 0 };

@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeObjectiveZones } from '../objective-validation.js';
+import { ObjectiveModeSystem } from '../objective-modes.js';
+
+test('objective zone overrides require unique IDs and finite coordinates', () => {
+  assert.deepEqual(normalizeObjectiveZones([{ id: 'A', x: 1, z: 2 }]), [{ id: 'A', name: 'A', x: 1, z: 2 }]);
+  assert.equal(normalizeObjectiveZones([{ id: 'A', x: 1, z: 2 }, { id: 'A', x: 3, z: 4 }]), null);
+  assert.equal(normalizeObjectiveZones([{ id: 'A', x: NaN, z: 2 }]), null);
+  assert.equal(normalizeObjectiveZones([{ id: 'A', x: 1, z: Infinity }]), null);
+  assert.equal(normalizeObjectiveZones([]), null);
+  assert.equal(normalizeObjectiveZones(Array.from({ length: 17 }, (_, i) => ({ id: String(i), x: i, z: 0 }))), null);
+});
+
+test('malformed map objective zones safely fall back to built-in mode geometry', () => {
+  const mode = new ObjectiveModeSystem({ mode: 'domination', zoneOverrides: [{ id: 'A', x: NaN, z: 0 }] });
+  assert.equal(mode.definition.zones.length, 3);
+  assert.equal(mode.definition.zones[0].id, 'A');
+});
+
+test('valid map objective zones are normalized and isolated from caller mutation', () => {
+  const zones = [{ id: 'X', name: 'Custom West', x: 4, z: -2 }];
+  const mode = new ObjectiveModeSystem({ mode: 'domination', zoneOverrides: zones });
+  zones[0].x = 900;
+  assert.equal(mode.definition.zones[0].x, 4);
+  assert.equal(mode.definition.zones[0].name, 'Custom West');
+});
