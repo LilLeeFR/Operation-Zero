@@ -23,6 +23,7 @@ import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
+import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
 
 const $ = id => document.getElementById(id);
@@ -693,6 +694,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let playerHealth = 100;
   let playerKills = 0;
   let playerDeaths = 0;
+  const combatAttribution = new DamageAttributionLedger();
   let blueTeamScore = 0;
   let redTeamScore = 0;
   let playerInvulnerable = 0;
@@ -1892,7 +1894,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const enemy = enemies.get(id);
     if (!enemy) return;
     const defeatedTeam = enemy.team;
-    replayRecorder.event('elimination', { actorId: attackerId, targetId: id, team: defeatedTeam });
+    const attribution = combatAttribution.resolveElimination(id, attackerId);
+    replayRecorder.event('elimination', { actorId: attackerId, targetId: id, team: defeatedTeam, attribution });
+    if (attribution.assists.length) {
+      const names = attribution.assists.map(item => item.actorId.toUpperCase()).join(', ');
+      combatFeed.announce('ASSIST' + (attribution.assists.length > 1 ? 'S' : ''), names + ' · ' + id.toUpperCase() + ' · ' + attribution.assists.reduce((sum, item) => sum + item.damage, 0) + ' CONTRIBUTION DAMAGE', 'info', 2.8);
+    }
     if (objectiveSystem?.mode === 'kill-confirmed') objectiveSystem.addEliminationTag(defeatedTeam, enemy.agent.position);
     if (attackerId === 'player') {
       audioSystem.play('elimination');
@@ -1940,6 +1947,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function startCombatMatch() {
     resetEquipmentCharges();
     clearZombies();
+    combatAttribution.reset();
     searchDestroy = activeMode === 'search-destroy' ? new SearchDestroyMatch() : null;
     if (searchDestroy) combatFeed.announce('ROUND START', 'Round 1 · ' + searchDestroy.attackerTeam.toUpperCase() + ' attack · ' + searchDestroy.defenderTeam.toUpperCase() + ' defend.', 'info', 2.6);
     gunGame = activeMode === 'gun-game' ? new GunGameProgression({ players: ['player', ...enemySpawns.map(item => item.id)] }) : null;
@@ -2399,6 +2407,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const baseDamage = ({ 'ion-sidearm': 44, 'vanguard-burst': 38, 'vector-pulse': 27, 'breaker-shot': 52, 'longwatch-dmr': 58, 'sentinel-rail': 76, 'closeout-blade': 100 })[shot.id] || 34;
     if (shot.id === 'closeout-blade' && hit.distance > 3.5) return;
     const damage = headshot ? Math.min(100, baseDamage + 20) : baseDamage;
+    combatAttribution.recordDamage(hit.object.userData.enemyId, 'player', damage, { weaponId: shot.id, headshot });
     audioSystem.play('enemy-hit', { intensity: .72 });
     enemy.health = Math.max(0, enemy.health - damage);
     enemy.healthBack.visible = true;
@@ -2529,8 +2538,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       } else {
         const targetEnemy = enemies.get(target.id);
         if (targetEnemy) {
+          const botDamage = gunGame ? 16 + gunGame.tier(id) * 2 : 18;
+          combatAttribution.recordDamage(target.id, id, botDamage, { weaponId: 'ai-standard' });
           audioSystem.play('enemy-hit', { pan: soundPan, intensity: .5 });
-          targetEnemy.health = Math.max(0, targetEnemy.health - (gunGame ? 16 + gunGame.tier(id) * 2 : 18));
+          targetEnemy.health = Math.max(0, targetEnemy.health - botDamage);
           targetEnemy.healthBack.visible = true;
           targetEnemy.healthBar.visible = true;
           targetEnemy.healthBar.scale.x = Math.max(0.02, targetEnemy.health / 100);
@@ -2676,6 +2687,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const [id, enemy] of [...enemies]) {
       if (enemy.team === playerTeam) continue;
       if (enemy.agent.position.distanceTo(position) > radius) continue;
+      combatAttribution.recordDamage(id, 'player', damage, { weaponId: 'equipment-area' });
       enemy.health = Math.max(0, enemy.health - damage);
       enemy.healthBack.visible = true;
       enemy.healthBar.visible = true;
