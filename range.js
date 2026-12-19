@@ -8,7 +8,7 @@ import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
 import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem } from './zombie-system.js';
-import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
+import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP } from './zombie-progression.js';
 import { getZombieSpawnProfile, getZombieBossPhase, ZombieBossController } from './zombie-specials.js';
 import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
@@ -105,6 +105,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const zombieBarricadeColliders = new Map();
   const zombieStationObjects = [];
   const zombieSecretObjects = new Map();
+  const zombieSectorObjects = new Map();
   let activeMap = getMapDefinition('training');
   let zombieArenaBuilt = false;
   let activeFloorMaterial = null;
@@ -123,7 +124,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function buildMapGeometry(mapId = 'training') {
     for (const object of mapObjects) { scene.remove(object); object.geometry?.dispose(); }
     for (const material of mapOwnedMaterials) material.dispose?.();
-    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear();
+    zombieDoorMeshes.clear(); zombieDoorColliders.clear(); zombieBarricadeObjects.clear(); zombieBarricadeColliders.clear(); zombieStationObjects.length = 0; zombieSecretObjects.clear(); zombieSectorObjects.clear();
     mapOwnedMaterials.length = 0;
     mapObjects.length = 0;
     world.colliders.length = 0;
@@ -275,7 +276,31 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       beacon.rotation.x = Math.PI / 2; beacon.position.set(secret.position.x, .08, secret.position.z); addMapObject(beacon);
       const light = new THREE.PointLight(0x58e69a, 1.15, 5, 2);
       light.position.set(secret.position.x, 1.1, secret.position.z); addMapObject(light);
+      const isLockedSectorSecret = Boolean(secret.routeId);
+      cache.visible = !isLockedSectorSecret; beacon.visible = !isLockedSectorSecret; light.visible = !isLockedSectorSecret;
       zombieSecretObjects.set(secret.id, { cache, beacon, light });
+    }
+    for (const sector of ZOMBIE_MAP_SECTORS) {
+      const sectorMaterial = new THREE.MeshStandardMaterial({ color: 0x4a5350, roughness: .78, metalness: .42 });
+      const archiveGlow = new THREE.MeshBasicMaterial({ color: 0x78c9b7, transparent: true, opacity: .7 });
+      mapOwnedMaterials.push(sectorMaterial, archiveGlow);
+      const props = [];
+      for (const x of [-9.5, 9.5]) {
+        const cabinet = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.5, 1.4), sectorMaterial);
+        cabinet.position.set(x, 1.25, -27.7); cabinet.castShadow = true; addMapObject(cabinet); world.addStaticMesh(cabinet); props.push(cabinet);
+        for (let y = .55; y <= 2.05; y += .75) {
+          const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.35, .09, 1.55), steel);
+          shelf.position.set(x, y, -27.7); addMapObject(shelf); world.addStaticMesh(shelf); props.push(shelf);
+        }
+      }
+      const terminal = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.25, .7), steel);
+      terminal.position.set(0, .65, -29.1); terminal.castShadow = true; addMapObject(terminal); world.addStaticMesh(terminal); props.push(terminal);
+      const screen = new THREE.Mesh(new THREE.BoxGeometry(1.55, .68, .08), archiveGlow);
+      screen.position.set(0, 1.45, -29.48); addMapObject(screen); props.push(screen);
+      const lamp = new THREE.PointLight(0x62c9b5, 1.35, 13, 2);
+      lamp.position.set(0, 3.8, -26.7); addMapObject(lamp); props.push(lamp);
+      for (const object of props) object.visible = false;
+      zombieSectorObjects.set(sector.id, { props, name: sector.name });
     }
     for (const barricade of ZOMBIE_BARRICADES) refreshZombieBarricadeVisual(barricade.id, 2, false);
     activeMap.name = 'QUARANTINE YARD';
@@ -444,6 +469,15 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     mesh.geometry.dispose();
     const colliderIndex = world.colliders.indexOf(collider); if (colliderIndex >= 0) world.colliders.splice(colliderIndex, 1);
     zombieDoorMeshes.delete(id); zombieDoorColliders.delete(id);
+    for (const sector of ZOMBIE_MAP_SECTORS.filter(entry => entry.routeId === id)) {
+      const visual = zombieSectorObjects.get(sector.id);
+      if (visual) for (const object of visual.props) object.visible = true;
+      for (const secret of ZOMBIE_MAP_SECRETS.filter(entry => entry.routeId === id)) {
+        const cache = zombieSecretObjects.get(secret.id);
+        if (cache) { cache.cache.visible = true; cache.beacon.visible = true; cache.light.visible = true; }
+      }
+      combatFeed.announce('NEW SECTOR OPEN', sector.name + ' · ' + sector.description, 'success', 4);
+    }
     if (aiSystem) {
       aiSystem.navigation = new AINavigationGrid(world.colliders);
       for (const agent of aiSystem.agents.values()) agent.goalCell = null;
