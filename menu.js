@@ -339,6 +339,9 @@ function zombiesCareerHtml() {
           <div><dt>Barricades repaired</dt><dd>${number(record.barricadesRepaired)}</dd></div>
           <div><dt>Special kills</dt><dd>${number(record.specialKills)}</dd></div>
           <div><dt>Warden bosses defeated</dt><dd>${number(record.bossesDefeated)}</dd></div>
+          <div><dt>Challenges completed</dt><dd>${number(record.challengesCompleted)}</dd></div>
+          <div><dt>Challenge XP earned</dt><dd>${number(record.challengeXP)}</dd></div>
+          ${Array.isArray(record.challenges) ? record.challenges.map(item => `<div><dt>${item.title || 'Challenge'}</dt><dd>${item.completed ? 'COMPLETE' : number(item.progress) + ' / ' + number(item.target)}</dd></div>`).join('') : ''}
         </dl>
       </details>
     </article>`;
