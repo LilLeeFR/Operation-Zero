@@ -1,3 +1,10 @@
+## Stage 82 verification — 2026-12-19
+- GitHub Actions: [50533516048](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533516048) — success.
+- Node.js 20 syntax validation: passed.
+- Automated tests: 472 passed, 0 failed.
+- New coverage verifies Floodgate-only access-gate availability, explicit open/closed state, idempotent toggles, invalid inputs, reset behavior, player/AI threshold occupancy checks, physical panel construction, collision insertion/removal, eased movement, switch integration, replay restoration and occupied-threshold close refusal.
+- Verification is source and automated-test level; rendered movement, real player/AI traversal and physical-device interaction remain Stage 22 checks.
+
 ## Stage 81 verification — 2026-12-19
 - GitHub Actions: [50533120249](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50533120249) — success.
 - Node.js 20 syntax validation: passed.
