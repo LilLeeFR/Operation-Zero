@@ -1,3 +1,10 @@
+## Stage 78 — weapon-specific first-person presentation
+- Added `weapon-visual-profiles.js`, a deterministic profile generator for the complete 45-weapon catalog. Seven family silhouettes have bounded dimensions, while stable per-ID seeds create individual dimensions, barrel scales, shell/accent colors and detail variations.
+- Integrated profile-specific recoil and movement bob into the existing first-person viewmodel. Existing firing, aiming, reload, switching, visibility and cleanup paths remain in place.
+- Wired saved Gunsmith build state into the viewmodel. Flux optic, expanded cell and pulse/quick-cycle modules add corresponding visual details; profile signatures prevent unnecessary rebuilds and trigger rebuilds when the weapon or attachment configuration changes.
+- Added regression tests covering all 45 unique signatures/material identities, all seven classes, attachment-driven profile changes and existing viewmodel lifecycle/animation hooks. Added the profile module to the project export manifest.
+- Verification: GitHub Actions [50531224878](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50531224878) passed Node.js 20 syntax validation and 439/439 automated tests. Browser/GPU visual quality and device performance remain unverified under Stage 22.
+
 ## Stage 77 — coordinated AI objective behavior
 
 - Added a dependency-free, deterministic AI objective coordinator with team-aware assignment, bounded objective/agent counts, distance scoring, load balancing and retention hysteresis.
