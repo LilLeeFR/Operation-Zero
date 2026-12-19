@@ -29,12 +29,9 @@ for (const path of tracked) {
   const bytes = await readFile(path);
   files.push({ path, sha256: createHash('sha256').update(bytes).digest('hex'), size: bytes.byteLength });
 }
-const sourceManifest = {
-  schemaVersion: 1,
-  sourceCommit: process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
-  files,
-};
-const manifestCheck = inspectArtifactManifest(sourceManifest, requiredPaths);
+const sourceCommit = process.env.GITHUB_SHA || execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+const sourceManifest = { schemaVersion: 1, sourceCommit, files };
+const manifestCheck = inspectSourceManifest(sourceManifest, sourceCommit, requiredPaths);
 assert.equal(manifestCheck.status, 'passed', 'Tracked source manifest failed: ' + manifestCheck.detail);
 
 let archive = null;
@@ -46,9 +43,9 @@ if (archivePath) {
   const checksum = inspectChecksumRecord(checksumRecord, basename(archivePath));
   assert.equal(checksum.status, 'passed', 'Archive checksum record is invalid.');
   assert.equal(checksum.digest, digest, 'Archive SHA-256 does not match the checksum file.');
-  const entryNames = execFileSync('unzip', ['-Z', '-1', archivePath], { encoding: 'utf8' }).split(/\\r?\\n/).filter(Boolean);
+  const entryNames = execFileSync('unzip', ['-Z', '-1', archivePath], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean);
   const listing = execFileSync('zipinfo', ['-l', archivePath], { encoding: 'utf8' });
-  const symlinkNames = new Set(listing.split(/\\r?\\n/).filter(line => /^\\s*l[rwxst-]{9}\\s/.test(line)).map(line => line.trim().split(/\\s+/).at(-1)));
+  const symlinkNames = new Set(listing.split(/\r?\n/).filter(line => /^\s*l[rwxst-]{9}\s/.test(line)).map(line => line.replace(/\s+->\s+.*$/, '').trim().split(/\s+/).at(-1)));
   const archiveEntries = entryNames.map(path => ({ path, type: symlinkNames.has(path) ? 'symlink' : 'file' }));
   const archiveCheck = inspectArchiveEntries(archiveEntries, files.map(file => file.path));
   assert.equal(archiveCheck.status, 'passed', 'Archive entry validation failed: ' + archiveCheck.detail);
