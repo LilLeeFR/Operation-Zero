@@ -1,12 +1,13 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  currentStage: '52 — cinematic match endings and result presentation',
-  lastCompletedStage: '51 — replay retention, cleanup and integrity controls',
-  nextStage: '52 — cinematic match endings and result presentation',
-  lastCompletedTask: 'Stage 51 adds persistent replay retention settings (1 / 2 / 4 records), storage budgets (256 / 512 / 850 KB), automatic cleanup toggle, pinned replay protection, storage reporting, cleanup preview/apply, delete-one and clear-all. Automatic cleanup removes oldest eligible unpinned records; protected records are never silently removed, and over-limit additions are rejected when cleanup is disabled or pins block space. GitHub Actions run 50445605962 passed Node.js 20 syntax validation and 199/199 automated tests.',
-  nextRequiredTask: 'Stage 52 — cinematic match endings and result presentation. Use actual recorded match replay data for a short, skippable match-ending cinematic with mode-specific presentation, camera movement and existing character animations. Preserve the final results, statistics and saving flow; cinematic playback must not mutate gameplay or career records. Add skip/return controls, audio transitions and fallback behavior when no replay samples are available. Test match completion ordering, result persistence, skip behavior, replay cleanup, controller/keyboard access and regression across standard modes and Zombies. External Stage 22 runtime/device and Stage 23 release gates remain open.',
+  currentStage: '53 — guided training facility and lesson progression',
+  lastCompletedStage: '52 — cinematic match endings and result presentation',
+  nextStage: '53 — guided training facility and lesson progression',
+  lastCompletedTask: 'Stage 52 adds skippable match-ending cinematics driven by the final recorded replay segment. Standard modes use mode-specific titles and orbiting camera treatments; Zombies has a distinct containment-loss presentation. Existing operator/Zombies models and animations are reconstructed from actual saved transforms. Match statistics and progression are saved before the cinematic; keyboard/Xbox skip and natural completion reveal the existing result screen. Missing replay samples fall back to results. GitHub Actions run 50445981228 passed Node.js 20 syntax validation and 207/207 automated tests.',
+  nextRequiredTask: 'Stage 53 — guided training facility and lesson progression. Replace the current static training range with a guided facility containing physical interactive stations, movement and camera lessons, keyboard/Xbox control tutorial, HUD/interface lesson, objective-control lesson, individual lesson replay and a completion screen. Persist per-lesson completion and overall training completion in the player save; keep lessons non-transferable to real-world weapon or tactical training. Test lesson state transitions, station interaction, controller/keyboard inputs, replaying completed lessons, save migration and completion rewards.',
   completed: [
+    'Stage 52: added replay-driven skippable match-ending cinematics, mode-specific titles/camera treatments, character animation, keyboard/Xbox skip, audio transitions and saved-result handoff. GitHub Actions run 50445981228 passed Node.js 20 syntax validation and 207/207 automated tests.',
     'Stage 51: added configurable replay retention, storage budgets, pinned-record protection, cleanup previews, explicit apply, automatic/manual cleanup behavior and deletion management. GitHub Actions run 50445605962 passed Node.js 20 syntax validation and 199/199 automated tests.',
     'Stage 50: added Replay Library, 3D replay reconstruction with interpolated actor transforms, three camera perspectives, pause/resume, restart, seeking, playback speed, event timeline, match summary, keyboard/Xbox controls and replay deletion/cleanup. GitHub Actions run 50445085803 passed Node.js 20 syntax validation and 188/188 automated tests.',
     'Stage 49: added bounded replay capture across supported match modes, actor transform/state sampling, match event capture, validated replayHistory persistence and storage limits. GitHub Actions run 50444399746 passed Node.js 20 syntax validation and 182/182 automated tests.',
@@ -113,6 +114,7 @@ export const CHECKPOINT = {
     'Stage 22: added persistent HUD size scaling (80–120%) with live application and automated normalization/persistence tests',
   ],
   incomplete: [
+    'Training facility: current training is a static range; guided interactive lesson stations, controller/interface/objective tutorials and persistent lesson completion remain unfinished.',
     'Stage 22: GPU-enabled 3D gameplay, physical Xbox controller connection/reconnection/vibration, full screen-reader audit, cross-browser storage and real-device performance remain outstanding; Cloudflare Worker HTTP/browser smoke checks and simulated Gamepad API navigation passed',
     'Stage 23: release and deployment verification',
     'Settings follow-up: keyboard remapping for 13 gameplay actions, Easy/Normal/Hard match AI difficulty, and 80–120% HUD scaling are implemented and persisted; display resolution remains browser/OS controlled.',
@@ -126,7 +128,7 @@ export const CHECKPOINT = {
     'The original rosie/roseblox.js implementation was not present; its lightweight Three.js AABB replacement still needs runtime verification in a WebGL-capable browser.',
     'The authoring environment cannot execute the browser preview or connect a physical gamepad. Stage 19 combat notifications still require rendered timing and screen-reader verification. Stage 20 save recovery and graphics/controller preferences passed isolated tests but still require real browser storage, GPU and physical controller verification. Stage 21 added instrumentation but has not produced real-device frame-time or GPU benchmarks.',
   ],
-  tests: 'GitHub Actions run 50445605962 passed Node.js 20 syntax validation and all 199 automated tests (199 passed, 0 failed), including Stage 51 replay settings normalization, retention count, storage budget, pinned-record protection, cleanup preview/apply, automatic/manual save behavior, and career-stat preservation. Stage 50 Replay Library, playback reconstruction, camera controls, seek/speed and replay deletion remain covered.'
+  tests: 'GitHub Actions run 50445981228 passed Node.js 20 syntax validation and all 207 automated tests (207 passed, 0 failed), including Stage 52 replay-driven cinematic timing, mode-specific presentation, camera movement, save ordering, skip controls, audio transitions and missing-replay fallback. Stage 51 retention, storage budget, pinned protection and cleanup tests remain covered.'
 };
 
 export const PROJECT_FILES = [
