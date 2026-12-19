@@ -94,3 +94,8 @@ Browser-rendered AI approach, lift riding, rooftop disembarkation, model synchro
 - A shared cleanup path now resets the sequencer and coordinator for map rebuild, match reset and AI actor removal.
 - Map/match reset returns the physical lift to its lower landing and synchronizes the collider. Actor removal releases the missing AI's traversal state without forcibly moving a potentially occupied lift.
 - GitHub Actions [50540484685](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540484685) passed 550/550 tests.
+
+## Stage 101 — upper landing clearance staging
+
+- When shaft occupancy interrupts an AI after ascending, all upper-level approach/dwell/wait states retain the upper landing as their safe staging point. The AI is no longer redirected to the lower call point while on the upper level.
+- GitHub Actions [50540617440](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50540617440) passed syntax validation and 550/550 tests.
