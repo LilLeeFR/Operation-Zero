@@ -514,3 +514,12 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Connected milestone XP to existing match-finish progression; added duplicate-unlock protection and career milestone/cosmetic collection UI.
 - Added save defaults and migration validation for lifetime Zombies career totals, milestone records and the Annex campaign cosmetic collection.
 - GitHub Actions run 50443020912 passed Node.js 20 syntax validation and 165/165 tests (0 failed).
+
+
+## Stage 56 — Advanced accessibility settings and application
+- Added persistent standard/protanopia/deuteranopia/tritanopia color-vision filters for the 3D canvas and high-contrast interface/focus styling.
+- Added scalable interface text, subtitle scale/background/contrast controls, reduced UI motion, reduced camera-look sensitivity for mouse and controller, and a reduced-screen-shake preference.
+- Added independent master/effects/environment/music/dialogue audio channel preferences and routing support; no authored music tracks or voiced dialogue are included in this build.
+- Connected settings to the menu, cinematic subtitle presentation, first-person player controls and audio system. Added `ACCESSIBILITY_STATUS.md` and regression coverage for normalization, persistence, application and routing.
+- Color-vision filters are visual approximations. No camera-shake effect currently exists; screen-reader, WCAG, color-vision user and device QA remain external.
+- GitHub Actions run 50516908714 passed Node.js 20 syntax validation and 239/239 tests (0 failed).
