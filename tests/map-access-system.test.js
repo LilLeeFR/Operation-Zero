@@ -47,7 +47,7 @@ test('Floodgate access gate is physically built, collision-aware and controlled 
   assert.match(range, /updateFloodgateGateAnimation\(dt\)/);
   assert.match(range, /floodgateGate\.panel\.position\.y/);
   assert.match(range, /applyReplayMapControlState\(timeMs\)/);
-  assert.match(range, /applyFloodgateGateState\(active, false\)/);
+  assert.match(range, /applyFloodgateGateState\(active, false(?:, true)?\)/);
 });
 
 test('gate close is refused while a player or AI agent occupies the canal threshold', () => {
