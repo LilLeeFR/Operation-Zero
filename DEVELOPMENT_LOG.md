@@ -1052,3 +1052,20 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Browser QA run 50551733001 passed 32 local checks and 31 live Worker checks; zero skipped/failed checks, zero page errors and zero failed same-origin requests.
 - Source manifest audit validated 211 tracked files. QA artifact 17334469962 (18,602 bytes).
 - No Cloudflare deployment was performed. Source-to-Worker provenance remains unknown; manual physical-device and assistive-technology checks remain open.
+
+
+## 2026-12-19 — Stages 203–212 objective AI and round-state integration
+- Stage 203: safely normalized AI objective coordinator configuration, including Symbol/invalid numeric inputs and out-of-range settings.
+- Stage 204: isolated hostile getters and malformed objective/agent records so one invalid participant cannot interrupt assignment.
+- Stage 205: deduplicated objective IDs and AI participant IDs before calculating assignments.
+- Stage 206: excluded same-team Kill Confirmed tags and applied objective-retention bonuses only to eligible targets.
+- Stage 207: bounded objective and agent processing and retained deterministic assignment ordering.
+- Stage 208: rejected non-finite vertical target coordinates and reset stale AI navigation paths when objective assignments change.
+- Stage 209: gave objective-support agents stable flank approach positions around control points instead of stacking at the lead position.
+- Stage 210: kept support agents on exact Kill Confirmed tag positions so the approach offset cannot prevent collection.
+- Stage 211: centralized objective target construction in `buildObjectiveTargets` and connected the shared builder to the live `range.js` update loop. Hardpoint and King of the Hill assignments now use the current active zone; Kill Confirmed assignments are built from valid live tags.
+- Stage 212: added regression coverage for hostile accessors, duplicate IDs, eligible-target retention, bounded scans, vertical-coordinate validation, support positioning and active-zone refresh.
+- GitHub Actions verification [50554318353](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318353): syntax validation passed; **658/658 automated tests passed**, zero failures or skips.
+- Browser QA [50554318336](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336): **32/32 local checks** and **31/31 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **213 tracked source files**. Browser QA artifact: [17336552223](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50554318336/artifacts/17336552223).
+- No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
