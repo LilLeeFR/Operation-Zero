@@ -1,7 +1,7 @@
-## Stage 85 verification — 2026-12-19
-- GitHub Actions: [50535008809](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535008809) — success.
+## Stage 86 verification — 2026-12-19
+- GitHub Actions: [50535723054](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50535723054) — success.
 - Node.js 20 syntax validation: passed.
-- Automated tests: 493 passed, 0 failed.
-- Coverage includes Relay-only availability, terminal placement and clearance, proximity, invalid input, one-time start, bounded progress, completion, reset, replay seeking, accessible E/X interaction, CanvasTexture cleanup, pedestal collision and save-free lifecycle integration.
-- Verification is source and automated-test level; rendered screen legibility, physical-device input and actual replay playback remain Stage 22 checks.
+- Automated tests: 502 passed, 0 failed.
+- Coverage includes lift availability, proximity/call states, upper/lower travel, bounded/invalid deltas, player/AI occupancy pauses, navigation-clearance transitions, replay reconstruction including pause/resume and direction reversal, reset, dynamic collider synchronization, grounded-player ride support and Blacksite roof clearance.
+- Verification is source and automated-test level; browser-rendered boarding/riding, actual player/AI traversal and physical-device interaction remain Stage 22 checks.
 
