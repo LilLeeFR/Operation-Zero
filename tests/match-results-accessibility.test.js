@@ -60,7 +60,7 @@ test('cinematic dialog has a clear skip action and predictable focus return to r
   assert.match(html, /id="match-cinematic-skip"[^>]*aria-label="Skip the match ending cinematic and review final results"/);
   assert.match(range, /\$\('match-cinematic-skip'\)\.focus\(\{ preventScroll: true \}\)/);
   assert.match(range, /function finishMatchEndCinematic\(skipped = false\)/);
-  assert.match(range, /if \(skipped\) \$\('ffa-result-summary'\)\.textContent \+= ' · CINEMATIC SKIPPED'/);
+  assert.match(range, /if \(skipped\) \$\('match-result-announcement'\)\.textContent = 'Cinematic skipped\. Final match results are ready\.'/);
   assert.match(range, /\$\('match-cinematic-skip'\)\.onclick = \(\) => finishMatchEndCinematic\(true\)/);
   assert.match(range, /\$\('ffa-rematch'\)\.focus\(\{ preventScroll: true \}\)/);
 });
