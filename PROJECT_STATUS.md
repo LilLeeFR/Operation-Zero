@@ -1,7 +1,8 @@
 ## Current project audit — 2026-12-19
-- Development stages 1–38 have committed implementations recorded in `checkpoint.js`; Stage 38's repeatable Annex mission terminal, elite rotation accounting, cumulative mission totals and one-time persistent Containment Crest unlock were specifically corrected during the current audit.
-- Latest Stage 38 gameplay verification: GitHub Actions run `50440534910`, Node.js 20 syntax validation and 123/123 tests passed. The subsequent checkpoint/documentation audit passed in run `50440596076`.
-- Stage 39 has not started. Do not label it complete or treat documentation/release packaging as gameplay implementation.
+- Development stages 1–39 have committed game implementations recorded in `checkpoint.js`. Stage 39 adds an in-world Records Annex tactical operation board with Standard Containment, Rapid Response, High Pressure and Containment Hold variants. The variants alter actual objective targets and reward payouts, launch the existing mission rotation, and record variant totals in match history and Zombies Career.
+- Stage 39 regression work also corrected elite-rotation accounting so a completed elite rotation is counted at completion, not again when the next rotation is accepted.
+- Latest Stage 39 verification: GitHub Actions run [50441220554](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50441220554), Node.js 20 syntax validation and 128/128 automated tests passed.
+- Stage 40 is next. Do not label it complete or treat documentation/release packaging as gameplay implementation.
 - Historical sections below preserve earlier verification records. Their browser/device limitations still apply unless a newer explicit result supersedes them.
 - Remaining external release gates: GPU-enabled 3D gameplay, physical Xbox controller/reconnection/vibration, full screen-reader and keyboard-only review, representative-device performance, cross-browser storage/recovery, current production-host manifest fetch, and exact source-to-deployment correspondence. These cannot be honestly closed by Node tests or a simulated Gamepad API.
 - Feature polish still open: bespoke weapon-specific first-person meshes/animations and extended balance review. Existing procedural first-person view models are implemented; the earlier blanket claim that weapon view models are unavailable is stale.
