@@ -11,6 +11,7 @@ import { getAIDifficultySettings, setAIDifficulty } from './ai-settings.js';
 import { KEYBOARD_ACTIONS, getKeyboardBindings, setKeyboardBinding, resetKeyboardBindings, beginKeyboardRemap, cancelKeyboardRemap, getKeyboardRemapping, formatKeyCode } from './keyboard-settings.js';
 import { createZipArchive, loadProjectFiles } from './project-export.js';
 import { OPERATORS, getSelectedOperator, setSelectedOperator } from './operator-system.js';
+import { getZombieCareerMilestones } from './zombie-progression.js';
 
 const $ = id => document.getElementById(id);
 let playHandler = null;
@@ -315,6 +316,8 @@ function zombiesCareerHtml() {
     try { return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(timestamp); }
     catch { return new Date(timestamp).toISOString(); }
   };
+  const milestones = getZombieCareerMilestones(save);
+  const unlockedMilestones = milestones.filter(item => item.unlocked);
   const bests = [
     ['HIGHEST WAVE', number(profile.highestWave)],
     ['MOST KILLS', number(profile.zombieBestKills)],
@@ -344,6 +347,8 @@ function zombiesCareerHtml() {
     <header class="zombie-career-header"><span>QUARANTINE PROTOCOL</span><h3>ZOMBIES CAREER RECORD</h3><p>Review your personal bests and the latest completed survival runs saved on this device.</p></header>
     <div class="zombie-career-bests">${bests.map(([label, value]) => `<div><span>${label}</span><strong>${value}</strong></div>`).join('')}</div>
     <div class="zombie-career-history-heading"><h3>RECENT RUNS</h3><span>${history.length} / 20 SAVED</span></div>
+    <div class="zombie-career-history-heading"><h3>CAREER MILESTONES</h3><span>${unlockedMilestones.length} / ${milestones.length} UNLOCKED</span></div>
+    <div class="zombie-career-milestones">${milestones.map(item => `<article class="zombie-career-milestone ${item.unlocked ? 'unlocked' : 'locked'}"><span>${item.unlocked ? 'UNLOCKED' : 'LOCKED'} · +${item.xp} XP</span><strong>${item.name}</strong><small>${item.description}</small></article>`).join('')}</div>
     ${runRows || '<p class="zombie-career-empty">NO COMPLETED ZOMBIES RUNS YET. DEPLOY INTO QUARANTINE YARD TO START YOUR CAREER RECORD.</p>'}
   </section>`;
 }
