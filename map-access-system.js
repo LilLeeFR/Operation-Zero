@@ -16,12 +16,12 @@ export const MAP_ACCESS_MECHANISMS = Object.freeze([
     mapId: 'blacksite',
     name: 'BLACKSITE SECURITY DOOR',
     description: 'A powered vertical security shutter sealing the laboratory south entrance.',
-    position: Object.freeze({ x: 0, y: 1.35, z: 5.2 }),
+    position: Object.freeze({ x: 0, y: 1.35, z: 5.3 }),
     width: 4.8,
     height: 2.7,
     depth: 0.48,
     openOffsetY: 3.5,
-    threshold: Object.freeze({ centerX: 0, centerZ: 5.2, halfWidth: 2.55, halfDepth: 0.72 }),
+    threshold: Object.freeze({ centerX: 0, centerZ: 5.3, halfWidth: 2.55, halfDepth: 0.72 }),
   }),
 ]);
 
