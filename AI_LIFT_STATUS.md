@@ -1,3 +1,8 @@
+## Stage 89 — traversal sequencer integration
+- Blacksite's physical lift route now runs through `AIConnectorTraversalSequencer`. The sequencer owns route-step ordering and adapter lifecycle; `AILiftCoordinator` continues to own lift-specific staging, boarding, rider carry, landing transitions and occupied-shaft safety.
+- Replanning is restricted to safe lower staging states and does not detach a rider or reset an active upper-level traversal. Match reset and missing-agent cleanup reset both sequencer and lift coordinator.
+- GitHub Actions [50538207946](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50538207946) passed syntax validation and 528/528 automated tests. Only Blacksite currently has a physical lift adapter; additional map connectors remain unimplemented.
+
 # AI Lift-Aware Navigation Status
 
 ## Implemented
