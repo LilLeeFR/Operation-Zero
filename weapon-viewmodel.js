@@ -15,6 +15,7 @@ export function createWeaponViewModel(camera) {
   const armsGroup = new THREE.Group();
   armsGroup.name = 'operation-zero-first-person-arms';
   armsGroup.userData.visualStyle = 'original-premium-block-proportions';
+  armsGroup.scale.setScalar(0.62);
   group.add(armsGroup);
 
   const flashMaterial = new THREE.MeshBasicMaterial({ color: 0xffd48a, transparent: true, opacity: 0.95 });
