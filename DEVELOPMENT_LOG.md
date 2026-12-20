@@ -1,3 +1,20 @@
+## 2026-12-20 — Stages 363–372 replay exit reconciliation and actor lifecycle safety
+- Stage 363: introduced normalized exit plans for user exits, cinematic completion, cinematic skip and replacement.
+- Stage 364: added a shared replay-session validity guard for render/update entry points.
+- Stage 365: centralized render-time delta validation to avoid invalid movement estimates after seeks, reverse time and frame stalls.
+- Stage 366: added immutable, clamped playback progress snapshots and connected the timeline UI to them.
+- Stage 367: added single-actor removal that deletes ownership before invoking disposal.
+- Stage 368: added batch disposal that empties actor ownership first and continues after individual disposal failures.
+- Stage 369: integrated batch actor disposal into replay teardown and single actor removal into timeline reconciliation.
+- Stage 370: cleaned weather visuals and environmental destruction after match-ending cinematics.
+- Stage 371: guarded playback rendering and update loops against invalid state.
+- Stage 372: expanded replay unit and viewer integration regression coverage and aligned existing assertions with the shared disposal lifecycle.
+- Implementation/test commit: [5ecabbcbe6d2571610223d217f3c90633897b877](https://github.com/LilLeeFR/Operation-Zero/commit/5ecabbcbe6d2571610223d217f3c90633897b877).
+- Verification [50567123463](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567123463): **788 passed, 0 failed, 0 skipped**.
+- Browser QA [50567123491](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567123491): **32 local and 31 live Worker checks passed**; no uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for 218 tracked source files. No production deployment was performed; live Worker browser checks do not prove deployment provenance.
+- Physical controller/vibration, representative-device performance and full assistive-technology validation remain open release gates.
+
 ## 2026-12-20 — Stages 353–362 replay playback lifecycle and teardown hardening
 - Stage 353: added a shared validated replay playback-session constructor for both the Replay Library viewer and match-ending cinematics.
 - Stage 354: normalized camera perspective selection and safe fallbacks for first-person, chase, tactical and cinematic modes.

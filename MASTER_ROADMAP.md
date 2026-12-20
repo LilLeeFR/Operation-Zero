@@ -1,3 +1,20 @@
+## Stages 363–372 — replay exit reconciliation and actor lifecycle safety
+
+- **363:** introduced a normalized replay exit plan that distinguishes user exit, cinematic completion, cinematic skip and session replacement.
+- **364:** added a single playback-validity guard requiring a usable replay record, non-empty samples, finite playback time and an owned actor map.
+- **365:** centralized render-delta validation, rejecting duplicate, backward, non-finite and excessively large intervals before movement estimation.
+- **366:** added a bounded, immutable playback-progress snapshot for timeline UI, including clamped elapsed time, start/end bounds, normalized fraction and completion state.
+- **367:** added single-actor removal that relinquishes map ownership before attempting model disposal and reports disposal failure without retaining stale ownership.
+- **368:** added batch actor disposal that drains the actor map first and continues disposing remaining models when one disposal callback throws.
+- **369:** integrated batch disposal into replay teardown and single-actor removal into timeline actor reconciliation.
+- **370:** completed match-ending cinematic cleanup by releasing weather visuals and environmental destruction state before presenting final results.
+- **371:** guarded replay rendering and playback updates against invalid session state and routed movement estimation through the shared render-delta resolver.
+- **372:** synchronized timeline rendering with the validated progress snapshot and added unit, source-integration and regression coverage for exit paths, disposal failure, progress bounds and frame validity.
+
+Implementation and test commit: [5ecabbcbe6d2571610223d217f3c90633897b877](https://github.com/LilLeeFR/Operation-Zero/commit/5ecabbcbe6d2571610223d217f3c90633897b877).
+
+Verification: [GitHub Actions 50567123463](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567123463) — **788 passed, 0 failed, 0 skipped**. Browser QA: [50567123491](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567123491) — **32 local and 31 live Worker checks passed**, with no uncaught browser exceptions or failed local asset requests. Release evidence audit passed for 218 tracked source files.
+
 ## Stages 353–362 — replay playback lifecycle and teardown hardening
 
 - **353:** introduced one validated playback-session constructor shared by normal replay viewing and match-ending cinematics.

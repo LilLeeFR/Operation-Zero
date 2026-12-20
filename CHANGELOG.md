@@ -1,3 +1,13 @@
+## Stages 363–372 — replay exit reconciliation and actor lifecycle safety
+- Centralized replay exit reasons and transient cleanup plans for user exit and cinematic completion/skip.
+- Added playback-session validity checks and bounded frame-time delta validation.
+- Added immutable, clamped timeline progress snapshots and integrated them with replay UI.
+- Added ownership-safe single-actor and batch actor disposal that continues after individual disposal errors.
+- Completed weather and environmental destruction cleanup when match-ending cinematics finish.
+- Added regression tests for exit plans, actor disposal failures, timeline bounds and invalid playback state.
+- Verification: 788 automated tests passed; 32 local and 31 live Worker browser checks passed; release evidence audit passed for 218 tracked source files.
+- Source/test commit: [5ecabbcbe6d2571610223d217f3c90633897b877](https://github.com/LilLeeFR/Operation-Zero/commit/5ecabbcbe6d2571610223d217f3c90633897b877).
+
 ## Stages 353–362 — replay playback lifecycle and teardown
 - Unified playback-session creation across replay viewer and match-ending cinematic flows.
 - Added safe camera-mode and playback-speed normalization, validated timeline bounds, and consistent seek/restart interpolation resets.
