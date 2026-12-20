@@ -652,3 +652,19 @@ Source commits: [7a7ae77](https://github.com/LilLeeFR/Operation-Zero/commit/7a7a
 Source implementation and regression commits culminate in [9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500](https://github.com/LilLeeFR/Operation-Zero/commit/9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500).
 
 **Acceptance:** automated verification [50569812950](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812950) passed **813 tests, 0 failures, 0 skipped**. Browser QA [50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851) passed **33 local checks** and **32 live Worker checks**. No uncaught browser exceptions or failed local asset requests; release evidence audit passed for **218 tracked source files**. Browser artifact: [17342508833](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851/artifacts/17342508833).
+
+## Stages 403–412 — accessible modal focus and replay-viewer correction (completed and verified)
+- **403:** corrected replay review overlay presentation by explicitly hiding the modal by default and displaying it only while its visible state is active; added responsive, scroll-safe panel styling.
+- **404:** expanded sequentially focusable element coverage to include linked areas, embedded content, editable content, controlled audio/video, summary elements and explicit tabindex controls.
+- **405:** excluded disabled controls and descendants of hidden, inert or aria-hidden containers from modal focus navigation.
+- **406:** rejected negative-tabindex elements and invalid preferred initial-focus targets; selected the first valid visible focusable control or the dialog fallback.
+- **407:** added a focusin containment guard so script-driven focus cannot escape the active modal or land inside an inaccessible descendant.
+- **408:** added nested-modal focus handoff and restoration to the exact parent control that opened the nested dialog, with a safe fallback if that target is no longer available.
+- **409:** made focus-in listener lifecycle symmetric with keyboard listener installation and disposal; preserved idempotent manager installation.
+- **410:** added regression coverage for hidden/inert/aria-hidden/disabled descendants, negative tabindex, invalid initial focus, programmatic focus escape, nested dialog restoration, listener cleanup and replay-viewer default visibility.
+- **411:** completed syntax, core-integrity and full automated verification.
+- **412:** completed local and live Worker browser acceptance and updated accessibility, project status, roadmap, development, test and changelog records.
+
+Source implementation culminates in [7dc6067b8969ed53e541b8f9369e3069da492f62](https://github.com/LilLeeFR/Operation-Zero/commit/7dc6067b8969ed53e541b8f9369e3069da492f62).
+
+**Acceptance:** automated verification [50570500586](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500586) passed **823 tests, 0 failures, 0 skipped**. Browser QA [50570500566](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566) passed **33 local checks** and **32 live Worker checks**. No uncaught browser exceptions or failed local asset requests; release evidence audit passed for **218 tracked source files**. Browser artifact: [17343167741](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566/artifacts/17343167741).

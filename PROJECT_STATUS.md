@@ -1,13 +1,13 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 402
-- **Last completed stage:** 402 — indexed replay performance, deterministic seek caches and final browser acceptance
-- **Next stage:** 403 — continue remaining replay, gameplay and project-wide release acceptance work
+- **Current stage:** 412
+- **Last completed stage:** 412 — accessible modal focus, replay-viewer visibility and final browser acceptance
+- **Next stage:** 413 — continue representative-device, accessibility and remaining project-wide release acceptance work
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest verified source commit:** 9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500
-- **Documentation checkpoint:** Stages 393–402 implementation and acceptance synchronized in the latest main-branch documentation commit
+- **Latest verified source commit:** 7dc6067b8969ed53e541b8f9369e3069da492f62
+- **Documentation checkpoint:** Stages 403–412 accessibility implementation and acceptance synchronized in the latest main-branch documentation commit
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -24,14 +24,15 @@
 - Stages 373–382: restored deterministic weather and lighting baselines on backward seeks; stabilized equal-time environment event ordering; isolated and validated map-specific lightning; removed live weather simulation fallback from replay; froze replay weather snapshots; and added regression coverage.
 - Stages 383–392: split weather, lighting and lightning replay streams; used binary-search timeline lookups for weather and lighting state and bounded lightning windows; froze resolved lighting frames; added large-timeline regression tests; fixed Escape navigation from focused menu controls; exposed explicit boot readiness; and fixed a startup temporal-dead-zone bug in lighting baseline capture.
 - Stages 393–402: added immutable per-entity indexes for control, environment, lift and relay replay events; routed lift, destructible props, Relay terminal, Harbor crane and map controls through indexed streams; added binary-search event bounds; cached lift and crane motion checkpoints for repeatable reverse seeks; resolved per-prop and terminal state from the latest relevant event; and completed automated and browser acceptance.
+- Stages 403–412: hardened accessible modal focus management, expanded native focusable element coverage, excluded hidden/inert/aria-hidden/disabled and negative-tabindex controls, validated preferred initial focus, contained programmatic focus, restored focus through nested modal transitions, fixed the replay viewer's missing hidden-by-default overlay styling, and completed automated and local/live browser acceptance.
 
 ## Latest verification
-- Latest verified source commit: [9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500](https://github.com/LilLeeFR/Operation-Zero/commit/9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500).
-- Automated verification: **813 passed, 0 failed, 0 skipped** — [run 50569812950](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812950).
-- Browser QA: **33 local checks passed** and **32 live Cloudflare Worker checks passed** — [run 50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851).
+- Latest verified source commit: [7dc6067b8969ed53e541b8f9369e3069da492f62](https://github.com/LilLeeFR/Operation-Zero/commit/7dc6067b8969ed53e541b8f9369e3069da492f62).
+- Automated verification: **823 passed, 0 failed, 0 skipped** — [run 50570500586](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500586).
+- Browser QA: **33 local checks passed** and **32 live Cloudflare Worker checks passed** — [run 50570500566](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566).
 - Browser checks covered Chromium/WebGL startup and restoration, desktop/tablet/phone viewport sizes, keyboard menu navigation, simulated Xbox controller connect/disconnect, all menu sections, settings persistence, and gameplay launch/pause/resume/exit for Training, FFA and Zombies.
 - No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**.
-- Browser QA evidence artifact: [17342508833](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851/artifacts/17342508833).
+- Browser QA evidence artifact: [17343167741](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566/artifacts/17343167741).
 - No production deployment was performed. Live Worker compatibility checks do not prove that this source commit is deployed there.
 
 ## Remaining project-wide release gates
@@ -42,10 +43,10 @@
 - Complete remaining end-to-end acceptance and release checks.
 
 ## Stage-count transparency
-The roadmap is milestone-driven and has no fixed terminal stage. Additional work is added when release gates or verified defects require it, so an exact remaining-stage count cannot currently be calculated. The next tracked stage is **403**.
+The roadmap is milestone-driven and has no fixed terminal stage. Additional work is added when release gates or verified defects require it, so an exact remaining-stage count cannot currently be calculated. The next tracked stage is **413**.
 
 ## Deployment status
-No new production deployment was performed for stages 393–402. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
+No new production deployment was performed for stages 403–412. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
 
 ## Release status
-**Not released.** Stages 393–402 are implemented and passed automated and browser acceptance. The project-wide release gates above remain open, and the latest source commit has not been confirmed as deployed to production.
+**Not released.** Stages 403–412 are implemented and passed automated and browser acceptance. The project-wide release gates above remain open, and the latest source commit has not been confirmed as deployed to production.

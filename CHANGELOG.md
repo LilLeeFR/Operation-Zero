@@ -520,3 +520,15 @@
 - Source commit: [9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500](https://github.com/LilLeeFR/Operation-Zero/commit/9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500).
 - Automated run: [50569812950](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812950). Browser run: [50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851).
 - No production deployment was performed.
+
+
+## Stages 403–412 — accessible modal focus and replay-viewer correction
+- Fixed replay viewer visibility: hidden by default, shown only when explicitly opened, with responsive scroll-safe panel styling.
+- Expanded accessible modal focus candidates and excluded disabled, hidden, inert, aria-hidden and negative-tabindex controls.
+- Validated preferred initial focus and added programmatic focus containment.
+- Added nested modal focus handoff and restoration, plus symmetric focusin listener cleanup.
+- Added regression tests for hidden descendants, invalid initial focus, focus escape, nested dialog restoration and modal visibility.
+- Verification: **823 automated tests passed**, **33 local browser checks** and **32 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests; evidence audit passed for **218 tracked source files**.
+- Source commit: [7dc6067b8969ed53e541b8f9369e3069da492f62](https://github.com/LilLeeFR/Operation-Zero/commit/7dc6067b8969ed53e541b8f9369e3069da492f62).
+- Automated run: [50570500586](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500586). Browser run: [50570500566](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566).
+- No production deployment was performed.

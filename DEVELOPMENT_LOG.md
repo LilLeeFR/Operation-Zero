@@ -1375,3 +1375,18 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - Browser QA [50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851): **33 local** and **32 live Worker** checks passed; no uncaught browser exceptions or failed local asset requests; release evidence audit passed for 218 tracked source files.
 - Browser QA artifact: [17342508833](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851/artifacts/17342508833).
 - No production deployment was performed; latest source deployment provenance remains unverified.
+
+
+## 2026-12-20 — Stages 403–412 accessible modal focus and replay-viewer correction
+- Stage 403: fixed the replay review overlay's missing hidden-by-default CSS and added a visible-only modal presentation with responsive, scroll-safe panel styling. Browser QA caught this existing issue when the focus guard correctly prevented focus from escaping the modal.
+- Stage 404: expanded the focusable selector to cover links, embedded content, contenteditable controls, media controls, summary elements and explicit tabindex controls.
+- Stage 405: filtered disabled elements and descendants of hidden, inert or aria-hidden containers from dialog focus candidates.
+- Stage 406: excluded negative-tabindex controls and rejected invalid or inaccessible preferred initial-focus targets.
+- Stage 407: added a focusin containment guard for programmatic focus changes, including attempts to focus inaccessible descendants.
+- Stage 408: added nested-modal focus restoration to the exact opener in the parent dialog, with fallback when the saved target is no longer usable.
+- Stage 409: added symmetrical focusin listener installation and cleanup while preserving idempotent setup/disposal.
+- Stage 410: added regression tests for all new focus filtering, focus containment, nested restoration and replay-viewer visibility cases.
+- Stage 411: automated verification [50570500586](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500586) passed **823 tests, 0 failures, 0 skipped**.
+- Stage 412: browser QA [50570500566](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566) passed **33 local** and **32 live Worker** checks; no uncaught browser exceptions or failed local asset requests; evidence audit passed for **218 tracked source files**.
+- Source commit: [7dc6067b8969ed53e541b8f9369e3069da492f62](https://github.com/LilLeeFR/Operation-Zero/commit/7dc6067b8969ed53e541b8f9369e3069da492f62). Browser artifact: [17343167741](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566/artifacts/17343167741).
+- No production deployment was performed; production deployment provenance remains unverified.
