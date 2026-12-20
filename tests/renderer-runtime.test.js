@@ -112,6 +112,7 @@ test('renderer follows live reduced-motion changes and releases owned resources 
   assert.match(source, /emberGeometry\.dispose\(\)/);
   assert.match(source, /menuScene\.clear\(\)/);
   assert.match(source, /renderer\.domElement\.parentNode\?\.removeChild/);
+  assert.match(source, /function resize\(\) \{\s*if \(disposed\) return;/);
   assert.match(source, /if \(disposed\) return false/);
   assert.match(source, /reducedMotion: Boolean\(reducedMotion\)/);
   assert.match(source, /shouldAnimateMenu\(reducedMotion\)/);
