@@ -1,28 +1,37 @@
+function finiteNumber(value) {
+  try {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  } catch {
+    return null;
+  }
+}
+
 export function normalizeViewportSize(width, height, fallbackWidth = 1, fallbackHeight = 1) {
-  const safeWidth = Number(width);
-  const safeHeight = Number(height);
-  const safeFallbackWidth = Number(fallbackWidth);
-  const safeFallbackHeight = Number(fallbackHeight);
+  const safeWidth = finiteNumber(width);
+  const safeHeight = finiteNumber(height);
+  const safeFallbackWidth = finiteNumber(fallbackWidth);
+  const safeFallbackHeight = finiteNumber(fallbackHeight);
   return {
-    width: Number.isFinite(safeWidth) && safeWidth > 0
+    width: safeWidth !== null && safeWidth > 0
       ? safeWidth
-      : Number.isFinite(safeFallbackWidth) && safeFallbackWidth > 0 ? safeFallbackWidth : 1,
-    height: Number.isFinite(safeHeight) && safeHeight > 0
+      : safeFallbackWidth !== null && safeFallbackWidth > 0 ? safeFallbackWidth : 1,
+    height: safeHeight !== null && safeHeight > 0
       ? safeHeight
-      : Number.isFinite(safeFallbackHeight) && safeFallbackHeight > 0 ? safeFallbackHeight : 1,
+      : safeFallbackHeight !== null && safeFallbackHeight > 0 ? safeFallbackHeight : 1,
   };
 }
 
 export function normalizeFrameDelta(delta, maximum = 0.1) {
   const limit = Number.isFinite(maximum) && maximum > 0 ? maximum : 0.1;
-  const value = Number(delta);
-  return Number.isFinite(value) && value > 0 ? Math.min(value, limit) : 0;
+  const value = finiteNumber(delta);
+  return value !== null && value > 0 ? Math.min(value, limit) : 0;
 }
 
 export function normalizePixelRatio(deviceRatio, maximum = 1.75) {
   const limit = Number.isFinite(maximum) && maximum >= 1 ? maximum : 1.75;
-  const value = Number(deviceRatio);
-  return Number.isFinite(value) && value > 0 ? Math.min(Math.max(1, value), limit) : 1;
+  const value = finiteNumber(deviceRatio);
+  return value !== null && value > 0 ? Math.min(Math.max(1, value), limit) : 1;
 }
 
 export function shouldRenderFrame({ visible = true, contextLost = false } = {}) {
@@ -74,27 +83,32 @@ export function runFrameUpdate(update, delta, onError) {
 }
 
 export function normalizePerformanceSample(value) {
-  const sample = Number(value);
-  return Number.isFinite(sample) && sample >= 0 ? sample : 0;
+  const sample = finiteNumber(value);
+  return sample !== null && sample >= 0 ? sample : 0;
 }
 
 export function summarizePerformanceSamples(values, count = values?.length ?? 0) {
   const source = Array.isArray(values) ? values : [];
   const requested = Number.isFinite(count) ? Math.max(0, Math.min(source.length, Math.floor(count))) : source.length;
-  const samples = source.slice(0, requested).map(normalizePerformanceSample).sort((a, b) => a - b);
+  const samples = Array.from(source).slice(0, requested).map(normalizePerformanceSample).sort((a, b) => a - b);
   if (!samples.length) return { sampleCount: 0, average: 0, minimum: 0, p50: 0, p95: 0, maximum: 0 };
-  const total = samples.reduce((sum, value) => sum + value, 0);
+  // Incremental averaging avoids overflowing a finite sum for very large samples.
+  const average = samples.reduce((mean, value, index) => mean + (value - mean) / (index + 1), 0);
+  const middle = Math.floor(samples.length / 2);
+  const p50 = samples.length % 2
+    ? samples[middle]
+    : samples[middle - 1] / 2 + samples[middle] / 2;
   return {
     sampleCount: samples.length,
-    average: total / samples.length,
+    average,
     minimum: samples[0],
-    p50: samples[Math.floor((samples.length - 1) * 0.5)],
+    p50,
     p95: samples[Math.min(samples.length - 1, Math.ceil(samples.length * 0.95) - 1)],
     maximum: samples[samples.length - 1],
   };
 }
 
 export function normalizeRendererCounter(value) {
-  const counter = Number(value);
-  return Number.isFinite(counter) && counter > 0 ? Math.floor(counter) : 0;
+  const counter = finiteNumber(value);
+  return counter !== null && counter > 0 ? Math.floor(counter) : 0;
 }
