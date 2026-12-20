@@ -46,3 +46,9 @@
 - Browser failures save a screenshot beside the JSON report; both local and production failure screenshots are retained as workflow artifacts.
 - Renderer guard source and tests are included in the in-game source export manifest and release audit.
 - Automated Chromium/SwiftShader checks do not replace physical GPU/browser, real Xbox controller/vibration, screen-reader or representative-device testing.
+
+## Stage 481 — accepted
+- Replaced incremental mean accumulation with scaled summation to avoid overflow for large finite samples while preserving expected arithmetic for normal samples.
+- Sparse sample materialization and conventional even-sized median remain covered.
+- Regression coverage includes `[Number.MAX_VALUE, , Number.MAX_VALUE, 0]`.
+- Automated verification [50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101) passed 869/869 tests; browser QA [50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128) passed 37 local and 36 live checks.

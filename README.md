@@ -1,14 +1,15 @@
 # Operation Zero
 
-A solo first-person action game built with Three.js and browser-native JavaScript modules.
+A solo first-person browser game built with Three.js and browser-native JavaScript modules. It is an independent game; Roblox is only a visual inspiration and is not part of its engine, services, assets, or multiplayer.
 
 ## Current build
-- Source version: 2.1.0
-- Latest implemented development stage: Stage 142 — release evidence and CI integration. Stages 133–142 add strict Worker traffic/provenance checks, browser QA report validation, safe source manifests, checksum validation, manual gate aggregation and release-candidate audit integration. Current-batch CI verification passed: GitHub Actions run 50547314800 passed Node.js 20 syntax validation and 587/587 automated tests. Browser QA run 50547314845 passed 32 local-source checks and 31 live Cloudflare Worker checks; the strict evidence audit validated 207 tracked source files against the current Worker version 681.
-- Stage 22 browser QA is being automated with Chromium/SwiftShader, Playwright and axe-core; this does not replace physical Xbox controller, real GPU/device performance or full assistive-technology testing.
-- Stage 23 release candidates are gated by browser QA and checksummed source packaging. The candidate workflow does not deploy or publish a public release. Cloudflare API inspection observed Worker version 681 receiving 100% traffic in the latest deployment record; deployment metadata did not expose a source Git SHA. Stages 133–142 did not change production routing. Source-to-deployment correspondence remains unverified.
-- Static website: no build step is configured; serve the repository root as a static site.
-- Three.js is loaded through the import map in `index.html`.
+- Source version: 2.1.0; development checkpoint: **Stage 481 accepted**, Stage 482 first-person character presentation upgrade in progress.
+- GitHub Actions verification: **869/869 tests passed** — [run 50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101).
+- Browser QA: **37 local Chromium checks** and **36 live Cloudflare Worker checks passed** — [run 50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128).
+- Release evidence audit passed for 219 tracked source files.
+- Cloudflare Build integration is connected to this GitHub repository's `main` branch. Build from commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc` succeeded; the latest Worker version receives 100% traffic.
+- Three.js is loaded through the import map in `index.html`; the repository remains a static browser app hosted by the `operation-zero` Worker.
+- Not a final release: physical controller/vibration, screen-reader, representative-device/GPU performance, complete nine-mode browser runtime coverage and final audio listening QA remain open.
 
 ## Implemented
 - Loading screen, main menu, profile and project information

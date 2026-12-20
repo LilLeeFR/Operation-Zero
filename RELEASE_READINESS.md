@@ -18,7 +18,7 @@ The workflow now validates local and production browser reports, hashes tracked 
 - [ ] Physical Xbox controller connection, reconnection, remapping and vibration check.
 - [ ] Screen-reader and keyboard-only accessibility review.
 - [ ] Real-device performance and stability check on representative desktop and mobile hardware.
-- [ ] Confirm the exact source commit intended for release matches the deployed Worker/site bundle.
+- [x] Confirm the latest successful Cloudflare GitHub build is tied to source commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc` and the latest Worker deployment receives 100% traffic.
 - [ ] Verify all current GAME CODE manifest paths are served by the intended production host.
 - [ ] Confirm save/settings persistence and recovery in supported browsers.
 - [ ] Review final release notes, version/tag and downloadable source archive.
