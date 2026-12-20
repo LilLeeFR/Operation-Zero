@@ -252,7 +252,7 @@ test('replay viewer timeline exposes bounded and current accessible slider value
 
 test('replay lifecycle builds typed event indexes once and routes subsystem reconstruction through them', () => {
   const range = read('range.js');
-  assert.match(range, /eventIndex: createReplayEventIndex\(record\.events\)/);
+  assert.match(range, /eventIndex: createReplayEventIndex\(record\.events, \{ mapId: record\.mapId, durationMs: record\.durationMs \}\)/);
   assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
   assert.match(range, /mapLiftSystem\.setReplayState\(replayPlayback\.eventIndex\.lift, timeMs\)/);
   assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\)/);
