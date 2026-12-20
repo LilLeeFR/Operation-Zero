@@ -772,14 +772,14 @@ Source implementation: [12392f924608dc2d667e69b608bb6a756fa896ac](https://github
 
 Implementation and regression-test changes are committed on `main`; latest commit: [fcdfa75cb019c2e2279bd632931e44e4cf324113](https://github.com/LilLeeFR/Operation-Zero/commit/fcdfa75cb019c2e2279bd632931e44e4cf324113).
 
-**Verification limitation:** GitHub Actions runs have not appeared for the new commits. The local environment cannot resolve GitHub to clone the repository, and the available GitHub connection exposes workflow-run reads but no workflow-dispatch action. Therefore the newly added tests and syntax checks have not been executed in this session. The prior 853-test / 37-local / 36-live baseline belongs to the previous commit and must not be presented as verification of these changes. No Cloudflare deployment was performed.
+**Acceptance completed:** stages 453–461 passed automated verification [50661488357](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488357) with **858/858 tests** and browser QA [50661488506](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488506) with **37 local and 36 live checks**. The release evidence audit passed for 219 tracked source files.
 
-## Stage 462 — acceptance and checkpoint reconciliation (blocked)
+## Stage 462 — acceptance and checkpoint reconciliation (complete)
 
-- Source and test changes were reviewed through GitHub file reads and commit diffs.
-- Automated verification [50661488357](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488357) passed **858/858 tests, 0 failed, 0 skipped** on the latest implementation commit. Browser QA [50661488506](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488506) is queued for rerun after an initial cancellation caused by concurrent commits.
-- Physical Xbox controller/vibration, screen-reader, representative-device performance and exact Cloudflare source provenance remain external release gates.
-- **Stage 462 is not complete.** Current next action: run the verification and browser QA workflows for commit `fcdfa75cb019c2e2279bd632931e44e4cf324113`, repair any failures, then update the verified test totals and checkpoint.
+- Verified the source and regression-test changes on the main branch.
+- Confirmed 858/858 automated tests, 37 local Chromium checks, 36 live Cloudflare Worker checks and a successful 219-file release evidence audit.
+- External physical Xbox controller/vibration, screen-reader, representative-device/GPU performance and exact Cloudflare source provenance remain external release gates.
+- **Stage 462 is complete.**
 
 
 ## Stages 462–471 — renderer diagnostics and controller input hardening
