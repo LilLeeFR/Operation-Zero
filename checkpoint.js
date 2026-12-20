@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  CURRENT_STAGE: "482 — first-person operator presentation upgrade in progress",
-  LAST_COMPLETED_STAGE: "481 — renderer/controller acceptance; 869 tests and local/live browser QA passed",
-  LAST_COMPLETED_TASK: "Stage 481 accepted: renderer average precision fixed; checkpoint integrity assertions aligned; sparse/extreme regression added; 869/869 automated tests, 37 local and 36 live browser checks, and 219-file release evidence audit passed.",
-  NEXT_UNFINISHED_TASK: "Stage 482 — add and verify detailed first-person operator arms and hands in the existing Three.js weapon view model, preserving weapon profiles and lifecycle cleanup.",
-  NEXT_STAGE: "482 — first-person operator presentation upgrade",
+  CURRENT_STAGE: "483 — operator-specific first-person appearance integration planned",
+  LAST_COMPLETED_STAGE: "482 — articulated first-person operator rig; 881 tests and 53/52 local/live browser checks passed",
+  LAST_COMPLETED_TASK: "Stage 482 accepted: layered operator sleeves and armor, articulated glove fingers/thumbs, reload/recoil/movement joint animation, wrist pivot alignment and cleanup; 881/881 tests, 53 local and 52 live browser checks, 225-file evidence audit, and Cloudflare version 926 deployment verified.",
+  NEXT_UNFINISHED_TASK: "Stage 483 — connect saved selected-operator identity and accent/cosmetic choices to first-person sleeve, glove and insignia materials; verify all six operators and save persistence.",
+  NEXT_STAGE: "483 — operator-specific first-person appearance integration",
   COMPLETED_FEATURES: ['AI-only objective processing across four objective modes', 'Immutable player and AI coordinate snapshots', '64 unique participant cap with bounded scanning', 'Duplicate participant filtering', 'Hostile state and proxy containment', 'Independent player/AI state accessor failure isolation', 'Single-read immutable AI team snapshots', 'Bounded elapsed-time catch-up with 100 ms objective substeps', 'Hardpoint rotation overshoot preservation', 'Hardened objective AI constructor and accessor normalization', 'Deduplicated objective participants and targets with bounded deterministic scans', 'Eligible-target retention and friendly-tag exclusion', 'Finite objective target coordinates and stale path reset', 'Role-aware objective support flank positioning', 'Shared live objective target snapshots across objective modes', 'Reusable safe objective-tag mesh disposal', 'Terminal match cleanup cancels pending respawns and queued shots', 'Guarded bounded enemy respawn scheduling', 'Duplicate respawn timer rejection', 'Gun Game progression registration only after accepted respawn', 'Terminal objective marker visibility cleanup', 'Reusable objective marker disposal with single/array material handling', 'Shared combat actor teardown across startup, finish and incomplete exit', 'Zombies startup reuses shared combat actor teardown', 'Incomplete exits preserve incomplete-match records while releasing live actors', 'Terminal replay actor snapshots for combat and Zombies', 'Bounded and sanitized replay terminal frames', 'Short-match replay final frame capture', 'Same-timestamp replay frame replacement', 'Replay sample timestamp sorting and duplicate-time resolution', 'Chronological and duration-bounded replay events', 'Bounded actor scan and per-frame actor ID deduplication', 'Binary-search replay frame lookup', 'Shortest-angle actor interpolation and frame-boundary spawn/despawn', 'Replay-only actor model disposal when actors leave the current frame',
     "Stage 413: reset held Gamepad axes/actions and navigation edges on page hide and resume; prevent synthetic button presses.",
     "Stage 414: keep hidden-page controller state neutral without repeatedly emitting reset events.",
@@ -56,20 +56,21 @@ export const CHECKPOINT = {
     'Stage 478: isolated controller subscribers even when console error reporting throws.',
     'Stage 479: guarded vibration actuator access and rumble request normalization.',
     'Stage 480: added regression coverage for renderer and controller malformed-input edges.'
+    'Stage 482: added layered operator sleeves/armor, articulated fingers and thumbs, reload/recoil/movement hand animation, wrist alignment and resource-cleanup regression coverage.'
 ],
-  INCOMPLETE_FEATURES: ['First-person arms/hands and premium Roblox-inspired character presentation', 'Browser runtime coverage for all nine modes (current suite launches Training, FFA and Zombies)', 'Physical-device/GPU certification', 'Screen-reader and assistive-technology review', 'Full audio listening QA'],
+  INCOMPLETE_FEATURES: ["Operator-specific first-person materials and cosmetic integration","Full visual-quality pass across all operator/NPC models and maps","Full match-completion, progression and balance playthrough across all nine modes","Physical-device/GPU certification","Screen-reader and assistive-technology review","Full audio listening QA"],
   KNOWN_BUGS: [],
-  LAST_VERIFIED_BUILD: "Stage 481: 869/869 automated tests; 37 local Chromium checks; 36 live Worker checks; 219-file release evidence audit. GitHub Actions run 50664522101; browser QA run 50664522128.",
-  LAST_TEST_RESULTS: "Stage 481 accepted: 869/869 tests, 37/37 local Chromium checks and 36/36 live Worker checks; no failures or skips.",
-  UNVERIFIED_FEATURES: ['Physical GPU performance', 'Xbox hardware and vibration', 'Screen-reader behavior', 'Representative-device performance', 'Full audio listening QA', 'Browser runtime coverage for all nine modes'],
-  DEPLOYMENT_STATUS: "Cloudflare GitHub Build integration is connected to LilLeeFR/Operation-Zero main. Build 37803987-28ba-4c16-88c6-24274a12a1c8 succeeded from commit 18ce2f4288f4ffa8e5b25a5052a193e45bf37abc; latest Worker version bf31e423-7f8c-4f3a-8047-bf7867d88a0f receives 100% traffic.",
-  FINAL_RELEASE_STATUS: "Not released. Stage 481 is accepted. Physical Xbox/vibration, screen-reader/assistive-technology review, representative-device/GPU performance, all-nine-mode browser runtime coverage and full audio listening QA remain open.",
+  LAST_VERIFIED_BUILD: "Stage 482: 881/881 automated tests; 53 local Chromium checks; 52 live Worker checks; all nine modes launched/paused/resumed/exited; 225-file release evidence audit. GitHub verification 50668514489; browser QA 50668514503; Cloudflare build 9a4dd0fe-660d-4e60-b411-ca7ddf9562f0 from main commit 068619c7a99a22610b20b6cf2f060b0c8ca2b6f5; Worker version 926 at 100% traffic.",
+  LAST_TEST_RESULTS: "Stage 482 accepted: 881/881 tests; 53/53 local Chromium checks and 52/52 live Worker checks; no failures, skips, uncaught browser exceptions or failed same-origin requests.",
+  UNVERIFIED_FEATURES: ["Physical GPU performance","Xbox hardware and vibration","Screen-reader behavior","Representative-device performance","Full audio listening QA","Full match-completion and progression-balance playthrough across all nine modes"],
+  DEPLOYMENT_STATUS: "Cloudflare GitHub Build integration is connected to LilLeeFR/Operation-Zero main. Build 9a4dd0fe-660d-4e60-b411-ca7ddf9562f0 succeeded from exact commit 068619c7a99a22610b20b6cf2f060b0c8ca2b6f5; deployment e76f808c-7e0b-47e5-b2e0-a1493f36cc13 routes 100% traffic to Worker version 926 (2a04adfb-6515-4f93-ba02-83fe02452b04).",
+  FINAL_RELEASE_STATUS: "Not released. Stage 482 is accepted. Physical Xbox/vibration, screen-reader/assistive-technology review, representative-device/GPU performance, full audio listening, and complete match/progression/balance playthrough remain open.",
 
-  currentStage: "482 — first-person operator presentation upgrade in progress",
-  lastCompletedStage: "481 — renderer/controller acceptance; 869 tests and local/live browser QA passed",
-  nextStage: "482 — first-person operator presentation upgrade",
-  lastCompletedTask: "Stage 481 accepted: renderer average precision fixed; checkpoint regression aligned; sparse/extreme regression added; 869/869 automated tests, 37 local and 36 live browser checks, 219-file audit passed.",
-  nextRequiredTask: "Stage 482 — add first-person operator arms/hands with animation, preserve weapon lifecycle and verify all 45 weapon profiles.",
+  currentStage: "483 — operator-specific first-person appearance integration planned",
+  lastCompletedStage: "482 — articulated first-person operator rig; 881 tests and 53/52 local/live browser checks passed",
+  nextStage: "483 — operator-specific first-person appearance integration",
+  lastCompletedTask: "Stage 482 accepted: layered operator sleeves/armor and articulated hands; movement/reload/recoil animation; 881/881 tests, 53 local/52 live browser checks, 225-file audit and Worker version 926 deployment passed.",
+  nextRequiredTask: "Stage 483 — apply saved operator-specific accents and cosmetic identity to the first-person kit; verify all six operators and saved selection behavior.",
   completed: [
     "Stage 193: changed Domination HUD ownership labels to use the active map's normalized objective-zone definitions instead of the built-in default zone list.",
     "Stage 194: centralized objective score and timer formatting in reusable, finite-safe HUD helpers.",
@@ -387,6 +388,7 @@ export const CHECKPOINT = {
     'Stage 450: restricted controller button remapping to the supported standard Gamepad button range of indexes 0–31.',
     'Stage 451: ignored malformed Gamepad connection events and duplicate or stale disconnect notifications.',
     'Stage 452: rejected unknown controller setting keys without writing storage or emitting false settings updates.'
+    "Stage 482: added layered operator sleeves and armor, articulated glove hands, joint animation and lifecycle cleanup; verified 881 automated tests, 53 local and 52 live browser checks, 225-file evidence audit and Cloudflare Worker version 926 deployment."
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',

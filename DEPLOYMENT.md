@@ -10,12 +10,14 @@
 - Automatic builds: enabled for pushes to `main`; preview builds are enabled.
 
 ## Latest verified deployment
-- GitHub commit: `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc`
-- Cloudflare build: `37803987-28ba-4c16-88c6-24274a12a1c8` — outcome `success`.
-- Latest Worker deployment: `547f9104-ae4c-4964-9985-7ffab42e2736`.
-- Active version: `bf31e423-7f8c-4f3a-8047-bf7867d88a0f` — 100% traffic.
-- Live browser QA: [run 50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128) passed 36 checks.
-- GitHub build metadata identifies the repository, branch and commit hash. This is the current source-to-build provenance evidence.
+- GitHub commit: `068619c7a99a22610b20b6cf2f060b0c8ca2b6f5`.
+- Cloudflare GitHub Build: `9a4dd0fe-660d-4e60-b411-ca7ddf9562f0` — outcome `success`; trigger metadata identifies repository `LilLeeFR/Operation-Zero`, branch `main`, and the exact commit SHA above.
+- Latest Worker deployment: `e76f808c-7e0b-47e5-b2e0-a1493f36cc13`.
+- Active Worker version: `926` (`2a04adfb-6515-4f93-ba02-83fe02452b04`) — **100% traffic**.
+- Browser QA: [run 50668514503](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503) passed **53 local** and **52 live Worker** checks; all nine planned modes launched, paused, resumed and exited.
+- Release evidence audit passed for **225 tracked source files**; artifact [17382294159](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503/artifacts/17382294159).
+- Build logs confirm that the deployment uploaded the updated `weapon-viewmodel.js` and `tests/weapon-viewmodel.test.js` assets.
+
 
 ## Architecture and resource policy
 The current game is a solo-player static browser application with AI opponents. No D1 database, R2 bucket, Durable Object or multiplayer service is currently required by the implemented architecture. Do not provision backend services without a concrete feature requirement. Browser-local save data remains on the player's device.

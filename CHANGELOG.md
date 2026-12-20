@@ -1,3 +1,15 @@
+## Stage 482 — articulated first-person operator presentation
+
+- Replaced the basic static first-person arms with layered sleeve and forearm geometry, fabric panels, seam piping, an original unit patch, armor reinforcement and wrist cuffs.
+- Added articulated glove hands with four two-segment fingers and an independently moving thumb on both hands.
+- Added subtle forearm/hand/finger/thumb motion tied to movement sway, reload and recoil.
+- Corrected the hand pivot to align with the forearm wrist; preserved the existing weapon view model, weapon profiles, aiming, recoil, reload, switching and cleanup lifecycle.
+- Main implementation commit: [068619c7a99a22610b20b6cf2f060b0c8ca2b6f5](https://github.com/LilLeeFR/Operation-Zero/commit/068619c7a99a22610b20b6cf2f060b0c8ca2b6f5).
+- Automated verification [50668514489](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514489): **881/881 tests passed**.
+- Browser QA [50668514503](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503): **53 local / 52 live checks passed**, including all nine planned modes; zero uncaught page errors and zero failed same-origin requests.
+- Cloudflare Build `9a4dd0fe-660d-4e60-b411-ca7ddf9562f0` succeeded from the same main commit; Worker version 926 now receives 100% traffic.
+- Remaining art gap: this is an original procedural stylized rig, not an artist-authored photorealistic human mesh or motion-captured character asset.
+
 ## Stages 443–452 — live renderer and controller lifecycle hardening
 
 - **443:** made the renderer follow live operating-system reduced-motion preference changes while the game remains open; menu camera and ember animation now react without a reload.

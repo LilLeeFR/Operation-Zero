@@ -24,7 +24,7 @@ The selected operator is validated and persisted through the existing save syste
 
 `visual-system.js` constructs operator and Zombies models from Three.js geometry and materials. Operator rigs include torso, head, helmet/visor, armor and team-color elements, articulated arm and leg pivots, and a carried visual prop. Zombies use a shared rig with archetype-specific proportions and details for Runner, Brute, Screamer and boss variants.
 
-These are procedural in-engine models. They are not artist-authored photorealistic human meshes, scanned faces, detailed hand rigs or motion-captured animation assets. Their visual quality must be inspected in a WebGL browser before release.
+These are procedural in-engine models. The first-person view now includes a procedural articulated glove rig with independently moving fingers and thumbs, but the roster models are not artist-authored photorealistic human meshes, scanned faces, facial-expression rigs or motion-captured animation assets. Their visual quality must be inspected in a WebGL browser before release.
 
 ## Shared animation rig
 
@@ -42,3 +42,11 @@ These are procedural in-engine models. They are not artist-authored photorealist
 Automated coverage exercises gait easing, return to idle, opposing limb motion, breathing, pose blending, invalid input handling, and live/replay integration. GitHub Actions run **50531530060** passed Node.js 20 syntax validation and 447/447 automated tests.
 
 Outstanding release checks include browser-rendered pose quality, character-to-ground alignment, animation clipping, replay seek behavior, GPU cost, and physical-device performance. Additional bespoke operator meshes, facial expressions, detailed hand articulation, and recorded dialogue are not claimed as complete.
+
+
+## Stage 482 — first-person operator arm and hand rig
+- The first-person view model now builds layered shoulder and sleeve silhouettes, fabric panels, stitched seams, an original unit patch, forearm reinforcement and wrist cuffs.
+- Each hand has a palm, four independently articulated two-segment fingers and a separate thumb pivot.
+- The forearm, hand, finger and thumb joints react to movement sway, reload and recoil.
+- The selected operator is not yet reflected in these materials; Stage 483 will connect saved operator identity/accent to the first-person kit.
+- Automated acceptance: 881/881 tests; 53 local and 52 live browser checks passed. Physical-device and final visual-quality review remain open.

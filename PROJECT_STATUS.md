@@ -1,16 +1,39 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 482 — first-person character presentation upgrade in progress
-- **Last fully accepted stage:** 481 — renderer/controller hardening and acceptance complete
-- **Last implementation commit:** [18ce2f4288f4ffa8e5b25a5052a193e45bf37abc](https://github.com/LilLeeFR/Operation-Zero/commit/18ce2f4288f4ffa8e5b25a5052a193e45bf37abc)
-- **Automated verification:** **869/869 passed, 0 failed, 0 skipped** — [run 50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101)
-- **Browser QA:** **37 local Chromium checks** and **36 live Cloudflare Worker checks passed** — [run 50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128)
-- **Release evidence:** source audit passed for **219 tracked files**; artifact [17381147866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128/artifacts/17381147866)
-- **Cloudflare:** GitHub-connected Worker build succeeded for commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc`; latest deployment version `bf31e423-7f8c-4f3a-8047-bf7867d88a0f` receives 100% traffic.
+- **Current stage:** 483 — operator-specific first-person appearance integration (next planned stage)
+- **Last fully accepted stage:** 482 — articulated first-person operator arm/hand rig
+- **Last implementation commit:** [068619c7a99a22610b20b6cf2f060b0c8ca2b6f5](https://github.com/LilLeeFR/Operation-Zero/commit/068619c7a99a22610b20b6cf2f060b0c8ca2b6f5)
+- **Automated verification:** **881/881 passed, 0 failed, 0 skipped** — [run 50668514489](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514489)
+- **Browser QA:** **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50668514503](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503)
+- **Release evidence:** source audit passed for **225 tracked files**; artifact [17382294159](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503/artifacts/17382294159)
+- **Cloudflare:** GitHub Build `9a4dd0fe-660d-4e60-b411-ca7ddf9562f0` succeeded from this exact main commit. Deployment `e76f808c-7e0b-47e5-b2e0-a1493f36cc13` routes **100%** to Worker version **926** (`2a04adfb-6515-4f93-ba02-83fe02452b04`).
 - **Repository:** [LilLeeFR/Operation-Zero](https://github.com/LilLeeFR/Operation-Zero), branch `main`
-- **Next unfinished task:** Stage 482 — add a detailed, animated first-person operator arm/hand rig to the existing weapon view model, preserve weapon/build behavior, and verify cleanup and all weapon classes.
-- **Release status:** not released. Physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance, full all-mode browser runtime coverage, and final listening QA remain open.
+- **Next unfinished task:** Stage 483 — connect saved operator identity and accent/cosmetic choices to first-person sleeve, glove and insignia materials; verify all six operators and save persistence.
+- **Release status:** not released. Physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance, full audio listening, and full match-completion/balance QA remain open.
+
+## Stage 482 — accepted
+- Replaced the simple static first-person arm appearance with a layered original operator rig: shoulder cap, fabric panels, seam piping, unit patch, elbow/forearm armor and wrist cuff.
+- Added articulated glove hands with four two-segment fingers and an independently moving thumb on each hand.
+- Animated forearm, hand, finger and thumb joints from movement sway, reload and recoil while retaining the existing weapon view model, 45 weapon profiles, aiming, recoil, reload, switching and build-signature behavior.
+- Corrected the wrist pivot offset so articulated hands align with the forearm and weapon grip.
+- Kept geometry/material ownership within the existing disposal path.
+- Automated verification: **881/881 tests passed**. Browser QA: **53 local / 52 live** checks passed, including launch/pause/resume/exit for all nine planned modes and zero uncaught browser errors or failed same-origin requests.
+- Cloudflare GitHub Build succeeded from the exact main commit and deployed Worker version 926 to 100% traffic.
+
+## Project scope
+Operation Zero remains an independent solo first-person browser game built with Three.js and browser-native JavaScript modules. Roblox is a visual reference only; the project does not use Roblox Studio, Roblox services, Luau, or Roblox multiplayer. The game currently includes nine combat/survival modes plus Training, ten original multiplayer maps, Zombies systems, player progression, replay, weather, environmental destruction, controller support, accessibility preferences, source viewer, and ZIP export.
+
+## Remaining release gates
+- Physical Xbox controller connection/reconnection, remapping and vibration.
+- Screen-reader and assistive-technology review.
+- Representative desktop/mobile GPU performance and cross-browser persistence.
+- Full match-completion, progression and balance playthrough across all nine modes (automated browser QA now launches, pauses, resumes and exits every mode).
+- Full audio listening / device-mix QA and any missing authored voice content.
+- Final release tag, release archive validation and sign-off.
+
+## Stage-count transparency
+There is no fixed terminal stage number. New stages are opened only for real defects, incomplete acceptance requirements, or verified quality gaps; the project is not finished until the final release checklist is satisfied.
 
 ## Stage 481 — accepted
 - Hardened renderer average calculation to avoid overflow while retaining conventional arithmetic for ordinary samples.
@@ -198,3 +221,11 @@ Implementation and regression-test changes are committed on `main`; latest commi
 - **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; both workflows passed: 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks, and the 219-file release evidence audit. Browser QA artifact: [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383).
 
 The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 passed automated and local/live browser acceptance. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
+
+
+## Stage 482 verification record
+- Main commit: 068619c7a99a22610b20b6cf2f060b0c8ca2b6f5.
+- GitHub Actions verification: 881/881 passed (run 50668514489).
+- Browser QA: 53 local and 52 live checks passed (run 50668514503); all nine modes launched, paused, resumed and exited.
+- Release evidence: 225 tracked source files validated (artifact 17382294159).
+- Cloudflare build 9a4dd0fe-660d-4e60-b411-ca7ddf9562f0 succeeded from the same commit; deployment e76f808c-7e0b-47e5-b2e0-a1493f36cc13 sends 100% traffic to Worker version 926.

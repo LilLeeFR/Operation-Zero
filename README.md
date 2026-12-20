@@ -3,14 +3,14 @@
 A solo first-person browser game built with Three.js and browser-native JavaScript modules. It is an independent game; Roblox is only a visual inspiration and is not part of its engine, services, assets, or multiplayer.
 
 ## Current build
-- Source version: 2.1.0; development checkpoint: **Stage 481 accepted**, Stage 482 first-person character presentation upgrade in progress.
-- GitHub Actions verification: **869/869 tests passed** — [run 50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101).
-- Browser QA: **37 local Chromium checks** and **36 live Cloudflare Worker checks passed** — [run 50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128).
-- Release evidence audit passed for 219 tracked source files.
-- Cloudflare Build integration is connected to this GitHub repository's `main` branch. Build from commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc` succeeded; the latest Worker version receives 100% traffic.
+- Source version: 2.1.0; development checkpoint: **Stage 482 accepted**; Stage 483 is the next planned operator-identity visual integration.
+- GitHub Actions verification: **881/881 tests passed** — [run 50668514489](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101).
+- Browser QA: **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50668514503](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128).
+- Release evidence audit passed for 225 tracked source files.
+- Cloudflare Build integration is connected to this GitHub repository's `main` branch. Build from commit `068619c7a99a22610b20b6cf2f060b0c8ca2b6f5` succeeded; Worker version 926 receives 100% traffic.
 - Three.js is loaded through the import map in `index.html`; the repository remains a static browser app hosted by the `operation-zero` Worker.
 - Stage 23 release candidates are gated by browser QA and checksummed source packaging; no final release has been published.
-- Not a final release: physical controller/vibration, screen-reader, representative-device/GPU performance, complete nine-mode browser runtime coverage and final audio listening QA remain open.
+- Not a final release: physical controller/vibration, screen-reader, representative-device/GPU performance, full match-completion and progression-balance playthrough across all nine modes and final audio listening QA remain open.
 
 ## Implemented
 - Loading screen, main menu, profile and project information

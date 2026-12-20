@@ -29,6 +29,12 @@ Preserve the existing restrained gunmetal/olive/sand/orange identity while incre
 - No browser rendering, GPU frame-time, visual quality, collision playthrough, physical controller or live-host verification was run. Those remain deferred to Stage 22.
 
 
+## Stage 482 — articulated first-person operator rig
+- Added layered sleeves, shoulder/forearm armor, fabric panels, seam detail, a unit patch and wrist cuffs.
+- Added articulated hands with eight two-segment fingers and two independently moving thumbs across the pair.
+- Connected joint motion to movement sway, reload and recoil; preserved the existing weapon view model and resource cleanup.
+- Verified with 881 automated tests and 53 local / 52 live browser checks. This remains a procedural stylized rig, not a photorealistic authored character asset.
+
 ## Stage 484 — first-person visual correction
 - Captured local and production FFA screenshots as part of browser QA.
 - Visual review found the first-person arms were outside the visible camera frame; the rig was repositioned upward and toward the center.

@@ -8,13 +8,25 @@
 - Cloudflare GitHub Build integration confirmed a successful `main` build for commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc`; deployment version `bf31e423-7f8c-4f3a-8047-bf7867d88a0f` is receiving 100% traffic.
 - Remaining external gates: physical Xbox/vibration, screen-reader/assistive technology, representative-device/GPU performance and full audio listening QA.
 
-## Stage 482 — first-person operator presentation (in progress)
+## Stage 482 — first-person operator presentation (complete)
 
-- Add a first-person arm and hand rig to the existing Three.js weapon view model.
-- Use original, stylized premium-Roblox-inspired proportions and detailed materials without using Roblox assets or services.
-- Preserve all 45 weapon profiles, aiming, recoil, reload, switching, equipment, and camera behavior.
-- Ensure view-model disposal releases every owned geometry and material.
-- Add source/integration regression tests and verify the full browser suite.
+- Added layered original operator sleeves, shoulder/forearm armor, fabric panels, stitching, insignia and wrist cuffs to the existing Three.js first-person view model.
+- Added two articulated glove hands, each with four two-segment fingers and an independently moving thumb.
+- Connected forearm, palm, finger and thumb motion to movement sway, reload and recoil.
+- Corrected wrist pivot alignment and retained the existing weapon catalogue/build signatures and cleanup ownership.
+- GitHub Actions verification [50668514489](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514489): **881/881 passed**, zero failures and zero skips.
+- Browser QA [50668514503](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503): **53 local Chromium checks** and **52 live Worker checks passed**; all nine modes launched, paused, resumed and exited. No uncaught browser exceptions or failed same-origin requests.
+- Release evidence audit passed for **225 tracked source files**; artifact [17382294159](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503/artifacts/17382294159).
+- Cloudflare GitHub Build `9a4dd0fe-660d-4e60-b411-ca7ddf9562f0` succeeded from main commit `068619c7a99a22610b20b6cf2f060b0c8ca2b6f5`; deployment `e76f808c-7e0b-47e5-b2e0-a1493f36cc13` routes 100% traffic to Worker version 926.
+- Physical-device, assistive-technology and representative-GPU gates remain open.
+
+## Stage 483 — operator-specific first-person appearance (planned)
+
+- Connect the persisted selected operator to first-person sleeve, glove and insignia accents.
+- Preserve the base kit silhouette while giving all six roster operators a distinct, readable visual identity.
+- Verify operator changes are reflected when a match starts and remain consistent with the saved profile.
+- Add regression coverage for every roster entry and invalid/legacy save fallback.
+
 
 ## Stages 363–372 — replay exit reconciliation and actor lifecycle safety
 
