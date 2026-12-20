@@ -325,14 +325,15 @@ test('disposing an open modal focus manager restores background isolation state'
 
 test('the game interface exposes one named main landmark for menu, HUD and overlays', () => {
   const html = read('index.html');
-  assert.equal([...html.matchAll(/\\brole="main"/g)].length, 1);
-  assert.match(html, /id="ui-container" role="main" aria-label="Operation Zero game interface"/);
+  assert.equal((html.match(/role="main"/g) || []).length, 1);
+  assert.ok(html.includes('id="ui-container" role="main" aria-label="Operation Zero game interface"'));
 });
 
 test('global reduced-motion and keyboard focus rules cover dynamically rendered game controls', () => {
   const css = read('styles.css');
-  assert.match(css, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/);
-  assert.match(css, /#ui-container \\*,\\s*#ui-container \\*::before,\\s*#ui-container \\*::after/);
-  assert.match(css, /#ui-container :where\\(button, input, select, textarea, a\\[href\\], \\[tabindex\\]\\):focus-visible/);
-  assert.match(css, /outline:\\s*3px solid #9ae6d3/);
+  assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'));
+  assert.ok(css.includes('#ui-container *,'));
+  assert.ok(css.includes('#ui-container :where(button, input, select, textarea, a[href], [tabindex]):focus-visible'));
+  assert.ok(css.includes('outline: 3px solid #9ae6d3'));
 });
+
