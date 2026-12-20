@@ -338,16 +338,6 @@ export const CHECKPOINT = {
     "Stage 430: added consistent high-visibility focus rings to keyboard-operable controls, including dynamically rendered settings and menu controls.",
     "Stage 431: normalized controller rumble intensity and duration, clamped supported ranges and skipped zero-intensity or zero-duration no-op requests.",
     "Stage 432: made Axe's region-landmark audit a blocking browser acceptance check and verified main/game-world landmarks and live modal isolation on both local Chromium and the live Cloudflare Worker.",
-],
-  incomplete: [
-    'Accessibility external validation: full screen-reader/WCAG audit, color-vision user testing, keyboard-only end-to-end testing and representative mobile/tablet verification remain outstanding. Original menu, combat and Zombies music tracks are committed and scene-routed; recorded dialogue is not included. The current game has no camera-shake effect.',
-
-
-
-    'Stage 22: Playwright Chromium/SwiftShader, axe-core accessibility, all-menu, settings-persistence, project-manifest/ZIP and representative gameplay tests are being added; they must pass before sign-off. Physical GPU gameplay, physical Xbox controller connection/reconnection/vibration, full screen-reader/assistive-technology review, WebKit/iPad Safari and real-device performance remain outstanding. Cloudflare Browser Rendering was rate-limited for 9,571 seconds on 2026-12-19, so no retry was made.',
-    'Stage 23: release and deployment verification remains open. The release-candidate workflow now gates packaging on npm verification and browser QA, validates the ZIP, generates SHA-256 checksums and records source metadata; it does not deploy or publish a public release.',
-    'Settings follow-up: keyboard remapping for 13 gameplay actions, Easy/Normal/Hard match AI difficulty, and 80–120% HUD scaling are implemented and persisted; display resolution remains browser/OS controlled.',
-    'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish.',
     'Stage 433: introduced shared finite-safe gameplay HUD formatters for progress, time and ammunition.',
     'Stage 434: normalized progress percentages and synchronized visual widths with bounded ARIA progress values.',
     'Stage 435: connected the FFA player-condition bar to shared accessible progress rendering.',
@@ -358,6 +348,16 @@ export const CHECKPOINT = {
     'Stage 440: centralized Zombies elapsed-time formatting while preserving round-down semantics.',
     'Stage 441: added safe ammunition formatting and explicit accessible weapon, ammo and reload labels.',
     'Stage 442: added unit and integration regression coverage for all shared HUD formatting and accessibility behavior.',
+],
+  incomplete: [
+    'Accessibility external validation: full screen-reader/WCAG audit, color-vision user testing, keyboard-only end-to-end testing and representative mobile/tablet verification remain outstanding. Original menu, combat and Zombies music tracks are committed and scene-routed; recorded dialogue is not included. The current game has no camera-shake effect.',
+
+
+
+    'Stage 22: Playwright Chromium/SwiftShader, axe-core accessibility, all-menu, settings-persistence, project-manifest/ZIP and representative gameplay tests are being added; they must pass before sign-off. Physical GPU gameplay, physical Xbox controller connection/reconnection/vibration, full screen-reader/assistive-technology review, WebKit/iPad Safari and real-device performance remain outstanding. Cloudflare Browser Rendering was rate-limited for 9,571 seconds on 2026-12-19, so no retry was made.',
+    'Stage 23: release and deployment verification remains open. The release-candidate workflow now gates packaging on npm verification and browser QA, validates the ZIP, generates SHA-256 checksums and records source metadata; it does not deploy or publish a public release.',
+    'Settings follow-up: keyboard remapping for 13 gameplay actions, Easy/Normal/Hard match AI difficulty, and 80–120% HUD scaling are implemented and persisted; display resolution remains browser/OS controlled.',
+    'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish.',
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
