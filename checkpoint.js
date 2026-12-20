@@ -57,11 +57,11 @@ export const CHECKPOINT = {
     'Stage 479: guarded vibration actuator access and rumble request normalization.',
     'Stage 480: added regression coverage for renderer and controller malformed-input edges.'
 ],
-  INCOMPLETE_FEATURES: ['Physical-device/GPU certification', 'Screen-reader and assistive-technology review', 'Cloudflare source-to-deployment provenance'],
+  INCOMPLETE_FEATURES: ['Stages 472–480 automated and local/live browser acceptance (Stage 481)', 'Physical-device/GPU certification', 'Screen-reader and assistive-technology review', 'Cloudflare source-to-deployment provenance'],
   KNOWN_BUGS: [],
   LAST_VERIFIED_BUILD: "Stage 471 remains the latest accepted baseline: 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks and 219-file release evidence audit. Stages 472–480 are committed but await Stage 481 verification.",
   LAST_TEST_RESULTS: "Latest accepted run is Stage 471: 864/864 automated tests, 37/37 local Chromium checks and 36/36 live Worker checks. Stage 472–480 tests are not yet verified.",
-  UNVERIFIED_FEATURES: ['Physical GPU performance', 'Xbox hardware and vibration', 'Screen-reader behavior', 'Representative-device performance', 'Exact source SHA of the active Worker deployment'],
+  UNVERIFIED_FEATURES: ['Stage 472–480 runtime and browser acceptance', 'Physical GPU performance', 'Xbox hardware and vibration', 'Screen-reader behavior', 'Representative-device performance', 'Exact source SHA of the active Worker deployment'],
   DEPLOYMENT_STATUS: "Cloudflare Worker version 882 receives 100% traffic and passed the live 36-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.",
   FINAL_RELEASE_STATUS: "Not released. Stage 472–480 acceptance is pending; full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates.",
 
