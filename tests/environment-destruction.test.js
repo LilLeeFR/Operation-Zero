@@ -68,3 +68,48 @@ test('destruction resets on new match and is cleared when returning to the menu'
   assert.match(range, /function clearEnvironmentalDestruction/);
   assert.match(range, /clearEnvironmentalDestruction\(\);/);
 });
+
+
+test('environment replay restores exact damage stages and destruction at a requested timestamp', () => {
+  const system = new EnvironmentalDamageSystem();
+  system.register('crate-a', 'crate'); system.register('glass-a', 'glass');
+  const events = [
+    { timeMs: 100, type: 'environment-damage', data: { id: 'crate-a', health: 46, damageStage: 1, destroyed: false } },
+    { timeMs: 200, type: 'environment-damage', data: { id: 'glass-a', health: 0, damageStage: 3, destroyed: true } },
+    { timeMs: 300, type: 'environment-damage', data: { id: 'crate-a', health: 12, damageStage: 2, destroyed: false } },
+    { timeMs: 400, type: 'environment-destroyed', data: { id: 'crate-a' } },
+  ];
+  let state = system.setReplayState(events, 250);
+  assert.equal(state.find(item => item.id === 'crate-a').health, 80);
+  assert.equal(state.find(item => item.id === 'glass-a').destroyed, true);
+  state = system.setReplayState(events, 350);
+  assert.equal(state.find(item => item.id === 'crate-a').health, 12);
+  assert.equal(state.find(item => item.id === 'crate-a').damageStage, 2);
+  assert.equal(state.find(item => item.id === 'crate-a').destroyed, false);
+  state = system.setReplayState(events, 500);
+  assert.equal(state.find(item => item.id === 'crate-a').destroyed, true);
+});
+
+test('environment replay seeking backwards resets prior damage and ignores malformed or unknown events', () => {
+  const system = new EnvironmentalDamageSystem(); system.register('barrier-a', 'barrier');
+  const events = [
+    { timeMs: 0, type: 'environment-damage', data: { id: 'barrier-a', health: 90, damageStage: 1 } },
+    { timeMs: 100, type: 'environment-damage', data: { id: 'barrier-a', health: 0, damageStage: 3, destroyed: true } },
+    { timeMs: 200, type: 'environment-damage', data: { id: 'unknown', health: 1 } },
+    { timeMs: 250, type: 'environment-damage', data: { id: 'barrier-a', health: 'invalid' } },
+  ];
+  assert.equal(system.setReplayState(events, 150).find(item => item.id === 'barrier-a').destroyed, true);
+  const rewound = system.setReplayState(events, 50).find(item => item.id === 'barrier-a');
+  assert.equal(rewound.health, 90); assert.equal(rewound.damageStage, 1); assert.equal(rewound.destroyed, false);
+  assert.equal(system.setReplayState(events, -1), false);
+  assert.equal(system.get('barrier-a').health, 90);
+});
+
+test('environment replay orders same-time events stably and clamps recorded health to registered bounds', () => {
+  const system = new EnvironmentalDamageSystem(); system.register('crate-a', 'crate');
+  const state = system.setReplayState([
+    { timeMs: 10, type: 'environment-damage', data: { id: 'crate-a', health: 1000, damageStage: 0 } },
+    { timeMs: 10, type: 'environment-damage', data: { id: 'crate-a', health: -10, damageStage: 8 } },
+  ], 10)[0];
+  assert.equal(state.health, 0); assert.equal(state.damageStage, 3); assert.equal(state.destroyed, true);
+});

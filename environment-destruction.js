@@ -34,5 +34,32 @@ export class EnvironmentalDamageSystem {
     return this.snapshot();
   }
 
+  setReplayState(events, timeMs) {
+    if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
+    this.reset();
+    const ordered = events.map((event, index) => ({ event, index }))
+      .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 && event.timeMs <= timeMs &&
+        ((event.type === 'environment-damage' && typeof event.data?.id === 'string') ||
+          (event.type === 'environment-destroyed' && typeof event.data?.id === 'string')))
+      .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index);
+    for (const { event } of ordered) {
+      const state = this.props.get(event.data.id);
+      if (!state) continue;
+      if (event.type === 'environment-destroyed') {
+        state.health = 0; state.damageStage = 3; state.destroyed = true;
+        continue;
+      }
+      const health = Number(event.data.health);
+      if (!Number.isFinite(health)) continue;
+      state.health = Math.max(0, Math.min(state.maxHealth, health));
+      const stage = Number(event.data.damageStage);
+      state.damageStage = Number.isInteger(stage) ? Math.max(0, Math.min(3, stage)) :
+        state.health <= 0 ? 3 : state.health <= state.maxHealth * .33 ? 2 : state.health <= state.maxHealth * .66 ? 1 : 0;
+      state.destroyed = event.data.destroyed === true || state.health <= 0;
+      if (state.destroyed) { state.health = 0; state.damageStage = 3; }
+    }
+    return this.snapshot();
+  }
+
   snapshot() { return [...this.props.values()].map(state => ({ ...state })); }
 }

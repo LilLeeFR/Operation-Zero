@@ -994,11 +994,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const damage = ({ 'ion-sidearm': 34, 'vanguard-burst': 31, 'vector-pulse': 24, 'breaker-shot': 48, 'longwatch-dmr': 56, 'sentinel-rail': 70, 'closeout-blade': 55 })[shot.id] || 28;
     const result = environmentDamageSystem.applyDamage(id, damage); if (!result.applied) return true;
     const state = result.state;
+    if (!result.destroyed && matchActive) replayRecorder.event('environment-damage', { id, type: prop.type, health: state.health, damageStage: state.damageStage, destroyed: false });
     if (result.destroyed) {
       prop.mesh.visible = false; const index = world.colliders.indexOf(prop.collider); if (index >= 0) world.colliders.splice(index, 1);
       if (aiSystem) aiSystem.navigation = new AINavigationGrid(world.colliders);
       const debrisCount = ({ crate: 9, glass: 14, light: 7, barrier: 12 })[prop.type] || 8; spawnEnvironmentalDebris(prop, debrisCount);
       audioSystem.play(prop.type === 'glass' ? 'glass-break' : prop.type === 'light' ? 'metal-break' : 'prop-break', { intensity: .9 });
+      replayRecorder.event('environment-damage', { id, type: prop.type, health: state.health, damageStage: state.damageStage, destroyed: true });
       replayRecorder.event('environment-destroyed', { id, type: prop.type });
       combatFeed.announce('ENVIRONMENTAL PROP DESTROYED', prop.type.toUpperCase().replaceAll('-', ' '), 'info', 2.5);
     } else {
@@ -1009,6 +1011,43 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (prop.type === 'glass') prop.material.opacity = Math.max(.12, .62 - damageRatio * .35);
       audioSystem.play('prop-damaged', { intensity: .45 });
     }
+    return true;
+  }
+
+  function applyReplayEnvironmentalState(timeMs) {
+    if (!replayPlayback || !environmentDamageSystem) return false;
+    const states = environmentDamageSystem.setReplayState(replayPlayback.record.events || [], timeMs);
+    if (!Array.isArray(states)) return false;
+    let collisionChanged = false;
+    for (const state of states) {
+      const prop = destructibleProps.get(state.id);
+      if (!prop) continue;
+      if (state.destroyed) {
+        if (prop.mesh.visible) { prop.mesh.visible = false; collisionChanged = true; }
+        const index = world.colliders.indexOf(prop.collider);
+        if (index >= 0) { world.colliders.splice(index, 1); collisionChanged = true; }
+      } else {
+        if (!prop.mesh.visible) { prop.mesh.visible = true; collisionChanged = true; }
+        if (!world.colliders.includes(prop.collider)) {
+          world.addStaticMesh(prop.mesh);
+          prop.collider = world.colliders[world.colliders.length - 1];
+          collisionChanged = true;
+        }
+        const damageRatio = 1 - state.health / state.maxHealth;
+        const tint = state.damageStage === 2 ? 0x4c3530 : state.damageStage === 1 ? 0x77624a : 0x9a9a8a;
+        prop.material.color.copy(prop.originalColor).lerp(new THREE.Color(tint), state.damageStage ? Math.min(.58, .12 + damageRatio * .46) : 0);
+        if (prop.material.emissive) {
+          prop.material.emissive.setHex(state.damageStage ? 0x351c15 : 0x000000);
+          prop.material.emissiveIntensity = damageRatio * .22;
+        }
+        if (prop.type === 'glass') prop.material.opacity = Math.max(.12, .62 - damageRatio * .35);
+      }
+    }
+    for (const debris of environmentalDebris) {
+      scene.remove(debris.mesh); debris.mesh.geometry.dispose(); debris.mesh.material.dispose();
+    }
+    environmentalDebris.length = 0;
+    if (collisionChanged && aiSystem) aiSystem.navigation = new AINavigationGrid(world.colliders);
     return true;
   }
 
@@ -3721,6 +3760,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!replayPlayback || !replayPlayback.record.samples.length) return;
     applyReplayMapControlState(timeMs);
     applyReplayMapLiftState(timeMs);
+    applyReplayEnvironmentalState(timeMs);
     const actors = interpolateReplayActors(replayPlayback.record, timeMs);
     const visible = new Set();
     let playerActor = null;
@@ -3845,6 +3885,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (zombieOperationBoardObject) for (const object of Object.values(zombieOperationBoardObject)) if (object?.isObject3D) object.visible = true;
       if (zombieCampaignArchiveObject) for (const object of Object.values(zombieCampaignArchiveObject)) if (object?.isObject3D) object.visible = true;
     } else buildMapGeometry(replayScene.mapId);
+    createDestructibleProps();
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
     replayPlayback = { record, sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };

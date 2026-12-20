@@ -113,3 +113,24 @@ test('replay scene resolution is wired to the canonical map registry', () => {
   assert.match(range, /import \{ getMapDefinition, MAP_SELECT_OPTIONS, MAPS \}/);
   assert.match(maps, /export const MAPS = Object\.freeze\(/);
 });
+
+
+test('replay timeline reconstructs destructible prop damage, destruction and collision changes from recorded events', () => {
+  const range = read('range.js'); const damage = read('environment-destruction.js');
+  assert.match(range, /applyReplayEnvironmentalState\(timeMs\)/);
+  assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.record\.events \|\| \[\], timeMs\)/);
+  assert.match(range, /replayRecorder\.event\('environment-damage'/);
+  assert.match(range, /createDestructibleProps\(\);[\s\S]*replayPlayback = \{/);
+  assert.match(damage, /setReplayState\(events, timeMs\)/);
+});
+
+test('replay environmental reconstruction clears transient debris and refreshes AI collision navigation only on changes', () => {
+  const range = read('range.js');
+  const start = range.indexOf('  function applyReplayEnvironmentalState(timeMs)');
+  const end = range.indexOf('  function updateEnvironmentalDebris', start);
+  const apply = range.slice(start, end);
+  assert.match(apply, /environmentalDebris\.length = 0/);
+  assert.match(apply, /collisionChanged && aiSystem/);
+  assert.match(apply, /world\.addStaticMesh\(prop\.mesh\)/);
+  assert.match(apply, /world\.colliders\.splice\(index, 1\)/);
+});
