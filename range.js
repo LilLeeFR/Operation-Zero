@@ -136,7 +136,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const weatherMaterialBaselines = new Map();
   const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.08, 120);
   scene.add(camera);
-  const weaponViewModel = createWeaponViewModel(camera);
+  const weaponViewModel = createWeaponViewModel(camera, getSelectedOperator());
   weaponViewModel.setVisible(false);
 
   const hemisphereLight = new THREE.HemisphereLight(0xcbd9d2, 0x34372e, 1.5); scene.add(hemisphereLight);

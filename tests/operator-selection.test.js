@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-import { OPERATORS, getSelectedOperator, setSelectedOperator } from '../operator-system.js';
+import { OPERATORS, getSelectedOperator, getOperatorVisualPalette, setSelectedOperator } from '../operator-system.js';
 
 test('operator roster has unique identities and persists a valid selection', () => {
   const store = new Map();
@@ -22,6 +22,10 @@ test('operator roster has unique identities and persists a valid selection', () 
     assert.equal(getSelectedOperator().id, 'sentinel');
     assert.equal(setSelectedOperator('wraith'), true);
     assert.equal(getSelectedOperator().id, 'wraith');
+    const selectedPalette = getOperatorVisualPalette(getSelectedOperator());
+    assert.equal(selectedPalette.id, 'wraith');
+    assert.equal(selectedPalette.role, 'STEALTH');
+    assert.equal(selectedPalette.accent, '#b79aff');
     assert.equal(setSelectedOperator('unknown-operator'), false);
     assert.equal(getSelectedOperator().id, 'wraith');
   } finally {
@@ -42,4 +46,14 @@ test('operator selection is connected to menu, profile and combat identity', () 
   assert.ok(range.includes("selectedOperator.name"));
   assert.ok(checkpoint.includes("'operator-system.js'"));
   assert.ok(checkpoint.includes("'tests/operator-selection.test.js'"));
+});
+
+
+test('all six operators resolve distinct saved identity accents and role-based kit palettes', () => {
+  const palettes = OPERATORS.map(getOperatorVisualPalette);
+  assert.equal(palettes.length, 6);
+  assert.equal(new Set(palettes.map(palette => palette.id)).size, 6);
+  assert.equal(new Set(palettes.map(palette => palette.accent)).size, 6);
+  assert.ok(palettes.every(palette => palette.sleeve.startsWith('#') && palette.panel.startsWith('#') && palette.armor.startsWith('#')));
+  assert.equal(getOperatorVisualPalette({ id: 'unknown-operator' }).id, 'sentinel');
 });

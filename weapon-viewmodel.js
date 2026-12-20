@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { getWeaponVisualProfile } from './weapon-visual-profiles.js';
+import { getOperatorVisualPalette } from './operator-system.js';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-export function createWeaponViewModel(camera) {
+export function createWeaponViewModel(camera, selectedOperator = null) {
   if (!camera?.add) throw new TypeError('Weapon view model requires a Three.js camera.');
+  const operatorPalette = getOperatorVisualPalette(selectedOperator);
   const group = new THREE.Group();
   group.name = 'operation-zero-first-person-weapon';
   group.position.set(0.34, -0.27, -0.58);
@@ -15,6 +17,9 @@ export function createWeaponViewModel(camera) {
   const armsGroup = new THREE.Group();
   armsGroup.name = 'operation-zero-first-person-arms';
   armsGroup.userData.visualStyle = 'original-premium-block-proportions';
+  armsGroup.userData.operatorId = operatorPalette.id;
+  armsGroup.userData.operatorRole = operatorPalette.role;
+  armsGroup.userData.operatorAccent = operatorPalette.accent;
   armsGroup.scale.setScalar(0.62);
   group.add(armsGroup);
 
@@ -66,15 +71,15 @@ export function createWeaponViewModel(camera) {
   const armRigs = [];
 
   function buildFirstPersonArms() {
-    const sleeve = new THREE.MeshStandardMaterial({ color: 0x46543a, roughness: 0.92, metalness: 0.04 });
+    const sleeve = new THREE.MeshStandardMaterial({ color: operatorPalette.sleeve, roughness: 0.92, metalness: 0.04 });
     const sleeveDark = new THREE.MeshStandardMaterial({ color: 0x303a2e, roughness: 0.88, metalness: 0.08 });
-    const fabricPanel = new THREE.MeshStandardMaterial({ color: 0x566347, roughness: 0.96, metalness: 0.01 });
+    const fabricPanel = new THREE.MeshStandardMaterial({ color: operatorPalette.panel, roughness: 0.96, metalness: 0.01 });
     const glove = new THREE.MeshStandardMaterial({ color: 0x171d1c, roughness: 0.94, metalness: 0.02 });
     const glovePanel = new THREE.MeshStandardMaterial({ color: 0x2a3430, roughness: 0.82, metalness: 0.08 });
-    const seam = new THREE.MeshStandardMaterial({ color: 0x78805a, roughness: 0.9, metalness: 0.04 });
-    const armor = new THREE.MeshStandardMaterial({ color: 0x252e2c, roughness: 0.68, metalness: 0.18 });
-    const insignia = new THREE.MeshStandardMaterial({ color: 0xc27a35, roughness: 0.72, metalness: 0.12 });
-    const stitch = new THREE.MeshStandardMaterial({ color: 0x9a9b78, roughness: 0.94, metalness: 0.01 });
+    const seam = new THREE.MeshStandardMaterial({ color: operatorPalette.accent, roughness: 0.9, metalness: 0.04 });
+    const armor = new THREE.MeshStandardMaterial({ color: operatorPalette.armor, roughness: 0.68, metalness: 0.18 });
+    const insignia = new THREE.MeshStandardMaterial({ color: operatorPalette.accent, roughness: 0.72, metalness: 0.12 });
+    const stitch = new THREE.MeshStandardMaterial({ color: operatorPalette.accent, roughness: 0.94, metalness: 0.01 });
 
     const createArm = (name, x, y, z, angle, handDirection, role) => {
       const arm = new THREE.Group();

@@ -5,12 +5,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getWeaponVisualProfile, WEAPON_VISUAL_KINDS } from '../weapon-visual-profiles.js';
 import { WEAPON_CATALOG } from '../weapon-system.js';
+import { OPERATORS, getOperatorVisualPalette } from '../operator-system.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root, 'weapon-viewmodel.js'), 'utf8');
 
 test('weapon view model attaches a camera-following first-person group', () => {
-  assert.match(source, /export function createWeaponViewModel\(camera\)/);
+  assert.match(source, /export function createWeaponViewModel\(camera, selectedOperator = null\)/);
   assert.match(source, /camera\.add\(group\)/);
   assert.match(source, /group\.name = 'operation-zero-first-person-weapon'/);
 });
@@ -116,8 +117,8 @@ test('first-person operator rig has layered fabric, armor, glove detail and arti
   assert.match(source, /forearm\.name = name \+ '-forearm-joint'/);
   assert.match(source, /hand\.name = name \+ '-articulated-hand'/);
   assert.match(source, /articulatedFingerCount = 8/);
-  assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: 0x252e2c/);
-  assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: 0xc27a35/);
+  assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: operatorPalette\.armor/);
+  assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: operatorPalette\.accent/);
   assert.match(source, /name \+ '-finger-'/);
   assert.match(source, /name \+ '-articulated-thumb'/);
 });
@@ -142,4 +143,18 @@ test('operator rig resources remain owned by the existing idempotent disposal pa
 test('articulated hand pivot is aligned to the forearm wrist instead of being double-offset', () => {
   assert.match(source, /forearm\.position\.set\(0, -0\.16, 0\)/);
   assert.match(source, /hand\.position\.set\(handDirection \* 0\.025, -0\.12, 0\.05\)/);
+});
+
+
+test('first-person view model uses the saved operator palette on sleeves, armor, seams and insignia', () => {
+  const range = fs.readFileSync(path.join(root, 'range.js'), 'utf8');
+  assert.match(range, /createWeaponViewModel\(camera, getSelectedOperator\(\)\)/);
+  assert.match(source, /getOperatorVisualPalette\(selectedOperator\)/);
+  assert.match(source, /armsGroup\.userData\.operatorId = operatorPalette\.id/);
+  assert.match(source, /armsGroup\.userData\.operatorAccent = operatorPalette\.accent/);
+  assert.match(source, /color: operatorPalette\.sleeve/);
+  assert.match(source, /color: operatorPalette\.panel/);
+  assert.match(source, /color: operatorPalette\.armor/);
+  assert.match(source, /color: operatorPalette\.accent/);
+  assert.equal(new Set(OPERATORS.map(operator => getOperatorVisualPalette(operator).accent)).size, 6);
 });
