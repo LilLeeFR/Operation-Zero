@@ -30,12 +30,16 @@ export function resolveReplayLighting(events, timeMs, mapId) {
         event.timeMs < 0 || event.timeMs > timeMs || event.data?.mapId !== mapId) continue;
     const state = createLightingSnapshot(event.data);
     if (!state) continue;
-    if (!selected || event.timeMs >= selected.timeMs) selected = { timeMs: event.timeMs, index, state };
+    const sequence = Number.isSafeInteger(event.sequence) && event.sequence >= 0 ? event.sequence : index;
+    if (!selected || event.timeMs > selected.timeMs ||
+        (event.timeMs === selected.timeMs && sequence >= selected.sequence)) {
+      selected = { timeMs: event.timeMs, sequence, state };
+    }
   }
   if (!selected) return null;
   const lightning = events.some(event => event?.type === 'weather-lightning' &&
     event.data?.mapId === mapId && Number.isFinite(event.timeMs) &&
-    event.timeMs <= timeMs && timeMs - event.timeMs < 120);
+    event.timeMs >= 0 && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
   return { ...selected.state, lightning };
 }
 

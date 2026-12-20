@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { createLightingSnapshot, resolveReplayLighting, applyLightingSnapshot } from '../lighting-system.js';
 
 const valid = Object.freeze({
@@ -60,4 +61,23 @@ test('replay lighting restores the map baseline when seeking before its first li
   assert.match(range, /let mapLightingBaseline = null/);
   assert.match(range, /mapLightingBaseline = captureLightingReplayState\(\)/);
   assert.match(range, /recordedState \|\| \(mapLightingBaseline\?\.mapId === mapId \? mapLightingBaseline : null\)/);
+});
+
+test('replay lighting resolves equal-time snapshots by stable sequence and rejects invalid lightning timestamps', () => {
+  const events = [
+    { timeMs: 200, sequence: 8, type: 'lighting-state', data: { ...valid, sunIntensity: 1.2 } },
+    { timeMs: 200, sequence: 2, type: 'lighting-state', data: { ...valid, sunIntensity: 3.2 } },
+    { timeMs: -10, type: 'weather-lightning', data: { mapId: 'quarry' } },
+  ];
+  const state = resolveReplayLighting(events, 250, 'quarry');
+  assert.equal(state.sunIntensity, 1.2);
+  assert.equal(state.lightning, false);
+});
+
+test('replay lighting does not apply lightning events from another map', () => {
+  const events = [
+    { timeMs: 0, type: 'lighting-state', data: valid },
+    { timeMs: 100, type: 'weather-lightning', data: { mapId: 'dustline' } },
+  ];
+  assert.equal(resolveReplayLighting(events, 150, 'quarry').lightning, false);
 });
