@@ -72,7 +72,7 @@ export const MAPS = Object.freeze({
   }),
   harbor:Object.freeze({
     id:'harbor',name:'GREY HARBOR',theme:'CONTAINER TERMINAL',groundColor:0x59636a,fogColor:0x33414b,fogDensity:0.011,
-    blueSpawn:{x:-20,y:0.08,z:-10},redSpawn:{x:20,y:0.08,z:10},
+    blueSpawn:{x:-10,y:0.08,z:10},redSpawn:{x:10,y:0.08,z:-10},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST CRANE',x:-18,z:0},{id:'B',name:'CONTAINER ROW',x:0,z:0},{id:'C',name:'EAST PIER',x:18,z:0}],hardpoint:[{id:'01',name:'WEST PIER',x:-18,z:-16},{id:'02',name:'NORTH CRANE',x:0,z:-18},{id:'03',name:'EAST PIER',x:18,z:16},{id:'04',name:'SOUTH STACK',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'CONTAINER ROW',x:0,z:0}]},
     rivals:[rival('RIVAL-01','blue',-25,-24,[[-20,-18],[-10,-10]]),rival('RIVAL-02','red',25,-24,[[20,-18],[10,-10]]),rival('RIVAL-03','blue',-14,25,[[-18,18],[-8,10]]),rival('RIVAL-04','red',14,25,[[18,18],[8,10]]),rival('RIVAL-05','red',0,-27,[[-8,-22],[8,-22]]),rival('RIVAL-06','blue',0,27,[[-8,22],[8,22]])],
