@@ -1,16 +1,18 @@
 # Release Checklist
 
-## Current acceptance snapshot — Stage 482
+## Current acceptance snapshot — Stage 483
 - [x] Existing repository preserved; current source is on `main`.
-- [x] 881/881 automated tests passed; zero failures and zero skips.
+- [x] 886/886 automated tests passed; zero failures and zero skips.
+- [x] All six operators resolve distinct first-person accents and role-based material palettes.
+- [x] Saved operator selection is passed into the first-person view model.
 - [x] 53 local Chromium browser checks passed.
-- [x] 52 live Cloudflare Worker browser checks passed.
+- [x] 52 live Cloudflare Worker browser checks passed against Worker version 930.
 - [x] Automated browser QA launched, paused, resumed and exited all nine planned modes.
 - [x] No uncaught browser exceptions or failed same-origin asset requests.
-- [x] Release evidence audit passed for 225 tracked source files.
-- [x] Cloudflare GitHub Build succeeded from exact source commit `068619c7a99a22610b20b6cf2f060b0c8ca2b6f5`.
-- [x] Worker deployment version 926 receives 100% traffic.
-- [x] Game Code viewer and complete ZIP export remain covered by the browser suite.
+- [x] Source-export manifest contains unique paths; release evidence audit passed for 226 tracked files.
+- [x] Cloudflare GitHub Build succeeded from exact source commit `53787e4423ff82213234f34b9cf179a4f80557e8`.
+- [x] Worker deployment version 930 receives 100% traffic.
+- [ ] Full operator/NPC model visual-quality pass across maps and modes.
 - [ ] Full match-completion, progression and balance playthrough across every mode.
 - [ ] Physical Xbox controller, reconnect, remapping and vibration.
 - [ ] Screen-reader and assistive-technology review.

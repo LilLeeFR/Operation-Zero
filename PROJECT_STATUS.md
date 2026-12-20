@@ -1,16 +1,39 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 483 — operator-specific first-person appearance integration (next planned stage)
-- **Last fully accepted stage:** 482 — articulated first-person operator arm/hand rig
-- **Last implementation commit:** [068619c7a99a22610b20b6cf2f060b0c8ca2b6f5](https://github.com/LilLeeFR/Operation-Zero/commit/068619c7a99a22610b20b6cf2f060b0c8ca2b6f5)
-- **Automated verification:** **881/881 passed, 0 failed, 0 skipped** — [run 50668514489](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514489)
-- **Browser QA:** **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50668514503](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503)
-- **Release evidence:** source audit passed for **225 tracked files**; artifact [17382294159](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503/artifacts/17382294159)
-- **Cloudflare:** GitHub Build `9a4dd0fe-660d-4e60-b411-ca7ddf9562f0` succeeded from this exact main commit. Deployment `e76f808c-7e0b-47e5-b2e0-a1493f36cc13` routes **100%** to Worker version **926** (`2a04adfb-6515-4f93-ba02-83fe02452b04`).
+- **Current stage:** 484 — operator/NPC character visual quality pass (next planned stage)
+- **Last fully accepted stage:** 483 — operator-specific first-person kit
+- **Last implementation commit:** [53787e4423ff82213234f34b9cf179a4f80557e8](https://github.com/LilLeeFR/Operation-Zero/commit/53787e4423ff82213234f34b9cf179a4f80557e8)
+- **Automated verification:** **886/886 passed, 0 failed, 0 skipped** — [run 50670417297](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417297)
+- **Browser QA:** **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50670417265](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265)
+- **Release evidence:** source audit passed for **226 tracked files**; artifact [17384101587](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265/artifacts/17384101587)
+- **Cloudflare:** GitHub Build `cf746459-461e-4d64-8def-9aa6f565fe62` succeeded from this exact main commit. Deployment `719eef74-9309-4194-a997-628704a2dda0` routes **100%** to Worker version **930** (`07ada946-2984-4907-b2dc-ac627c51f6fd`).
 - **Repository:** [LilLeeFR/Operation-Zero](https://github.com/LilLeeFR/Operation-Zero), branch `main`
-- **Next unfinished task:** Stage 483 — connect saved operator identity and accent/cosmetic choices to first-person sleeve, glove and insignia materials; verify all six operators and save persistence.
+- **Next unfinished task:** Stage 484 — upgrade the existing operator/NPC models to a cohesive, detailed Roblox-inspired visual standard while preserving their distinct identities, AI behavior, collision and animation.
 - **Release status:** not released. Physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance, full audio listening, and full match-completion/balance QA remain open.
+
+## Stage 483 — accepted
+- Added a pure, safe visual-palette resolver for all six existing operator roster entries.
+- Passed the persisted selected operator from the existing range startup path into the first-person Three.js view model.
+- Applied role-based sleeve, fabric-panel and armor colors plus the operator's unique accent to seams and insignia; exposed resolved operator identity/role/accent on the arm rig for diagnostics.
+- Preserved the saved profile schema, operator selection flow, weapon profiles, aiming/recoil/reload/switching, and resource cleanup.
+- Fixed duplicate `PROJECT_FILES` entries in the source-export manifest discovered during acceptance.
+- Automated verification: **886/886 tests passed**. Browser QA: **53 local / 52 live** checks passed, including launch/pause/resume/exit for all nine planned modes; no uncaught browser exceptions or failed same-origin asset requests.
+- Cloudflare GitHub Build succeeded from the exact main commit and deployed Worker version 930 to 100% traffic.
+
+## Project scope
+Operation Zero remains an independent solo first-person browser game built with Three.js and browser-native JavaScript modules. Roblox is a visual reference only; the project does not use Roblox Studio, Roblox services, Luau, or Roblox multiplayer. The game currently includes nine combat/survival modes plus Training, ten original multiplayer maps, Zombies systems, player progression, replay, weather, environmental destruction, controller support, accessibility preferences, source viewer, and ZIP export.
+
+## Remaining release gates
+- Physical Xbox controller connection/reconnection, remapping and vibration.
+- Screen-reader and assistive-technology review.
+- Representative desktop/mobile GPU performance and cross-browser persistence.
+- Full match-completion, progression and balance playthrough across all nine modes (automated browser QA now launches, pauses, resumes and exits every mode).
+- Full audio listening / device-mix QA and any missing authored voice content.
+- Final release tag, release archive validation and sign-off.
+
+## Stage-count transparency
+There is no fixed terminal stage number. New stages are opened only for real defects, incomplete acceptance requirements, or verified quality gaps; the project is not finished until the final release checklist is satisfied.
 
 ## Stage 482 — accepted
 - Replaced the simple static first-person arm appearance with a layered original operator rig: shoulder cap, fabric panels, seam piping, unit patch, elbow/forearm armor and wrist cuff.
@@ -229,3 +252,11 @@ The implementation and regression tests are committed on main. Stage 462 is comp
 - Browser QA: 53 local and 52 live checks passed (run 50668514503); all nine modes launched, paused, resumed and exited.
 - Release evidence: 225 tracked source files validated (artifact 17382294159).
 - Cloudflare build 9a4dd0fe-660d-4e60-b411-ca7ddf9562f0 succeeded from the same commit; deployment e76f808c-7e0b-47e5-b2e0-a1493f36cc13 sends 100% traffic to Worker version 926.
+
+
+## Stage 483 verification record
+- Main commit: 53787e4423ff82213234f34b9cf179a4f80557e8.
+- GitHub Actions verification: 886/886 passed (run 50670417297).
+- Browser QA: 53 local and 52 live checks passed (run 50670417265); all nine modes launched, paused, resumed and exited.
+- Release evidence: 226 tracked source files validated (artifact 17384101587).
+- Cloudflare build cf746459-461e-4d64-8def-9aa6f565fe62 succeeded from the same commit; deployment 719eef74-9309-4194-a997-628704a2dda0 sends 100% traffic to Worker version 930.

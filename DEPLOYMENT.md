@@ -10,13 +10,13 @@
 - Automatic builds: enabled for pushes to `main`; preview builds are enabled.
 
 ## Latest verified deployment
-- GitHub commit: `068619c7a99a22610b20b6cf2f060b0c8ca2b6f5`.
-- Cloudflare GitHub Build: `9a4dd0fe-660d-4e60-b411-ca7ddf9562f0` — outcome `success`; trigger metadata identifies repository `LilLeeFR/Operation-Zero`, branch `main`, and the exact commit SHA above.
-- Latest Worker deployment: `e76f808c-7e0b-47e5-b2e0-a1493f36cc13`.
-- Active Worker version: `926` (`2a04adfb-6515-4f93-ba02-83fe02452b04`) — **100% traffic**.
-- Browser QA: [run 50668514503](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503) passed **53 local** and **52 live Worker** checks; all nine planned modes launched, paused, resumed and exited.
-- Release evidence audit passed for **225 tracked source files**; artifact [17382294159](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50668514503/artifacts/17382294159).
-- Build logs confirm that the deployment uploaded the updated `weapon-viewmodel.js` and `tests/weapon-viewmodel.test.js` assets.
+- GitHub commit: `53787e4423ff82213234f34b9cf179a4f80557e8`.
+- Cloudflare GitHub Build: `cf746459-461e-4d64-8def-9aa6f565fe62` — outcome `success`; trigger metadata identifies repository `LilLeeFR/Operation-Zero`, branch `main`, and the exact commit SHA above.
+- Latest Worker deployment: `719eef74-9309-4194-a997-628704a2dda0`.
+- Active Worker version: `930` (`07ada946-2984-4907-b2dc-ac627c51f6fd`) — **100% traffic**.
+- Browser QA: [run 50670417265](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265) passed **53 local** and **52 live Worker** checks; all nine planned modes launched, paused, resumed and exited.
+- Release evidence audit passed for **226 tracked source files**; artifact [17384101587](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265/artifacts/17384101587).
+- Build logs confirm that the deployment uploaded the updated `operator-system.js`, `weapon-viewmodel.js`, `range.js`, `checkpoint.js` and regression-test assets.
 
 
 ## Architecture and resource policy

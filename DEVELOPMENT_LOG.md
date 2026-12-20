@@ -1,3 +1,16 @@
+## Stage 483 — operator-specific first-person kit
+
+- Added a pure, safe visual-palette resolver for all six existing operator roster entries.
+- Passed the persisted selected operator from the existing range startup path into the first-person Three.js view model.
+- Applied role-based sleeve, fabric-panel and armor colors plus the operator's unique accent to seams and insignia.
+- Recorded operator identity, role and accent on the arm rig for diagnostics without changing the save schema.
+- Removed duplicate `PROJECT_FILES` entries from the source-export manifest discovered by the acceptance audit.
+- Main implementation commit: [53787e4423ff82213234f34b9cf179a4f80557e8](https://github.com/LilLeeFR/Operation-Zero/commit/53787e4423ff82213234f34b9cf179a4f80557e8).
+- Automated verification [50670417297](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417297): **886/886 tests passed**.
+- Browser QA [50670417265](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265): **53 local / 52 live checks passed**, including all nine planned modes; zero uncaught page errors and zero failed same-origin requests.
+- Cloudflare Build `cf746459-461e-4d64-8def-9aa6f565fe62` succeeded from the same main commit; Worker version 930 now receives 100% traffic.
+- Remaining art gap: palette integration does not by itself complete the high-detail operator/NPC model pass; Stage 484 covers that work.
+
 ## Stage 482 — articulated first-person operator presentation
 
 - Replaced the basic static first-person arms with layered sleeve and forearm geometry, fabric panels, seam piping, an original unit patch, armor reinforcement and wrist cuffs.

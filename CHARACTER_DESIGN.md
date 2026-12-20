@@ -50,3 +50,13 @@ Outstanding release checks include browser-rendered pose quality, character-to-g
 - The forearm, hand, finger and thumb joints react to movement sway, reload and recoil.
 - The selected operator is not yet reflected in these materials; Stage 483 will connect saved operator identity/accent to the first-person kit.
 - Automated acceptance: 881/881 tests; 53 local and 52 live browser checks passed. Physical-device and final visual-quality review remain open.
+
+
+## Stage 483 — operator-specific first-person kit
+- Added a pure visual-palette resolver for all six operator roster entries.
+- The saved selected operator is passed into the first-person view model when a match range is created.
+- Role controls sleeve, panel and armor colors; each operator contributes a distinct accent used on seams and insignia.
+- The arm group records the resolved operator id, role and accent for debugging and visual inspection.
+- The save schema is unchanged; selection continues to use the existing persisted operator profile.
+- Stage 484 will address the larger operator/NPC model quality gap; this stage only differentiates the first-person kit.
+

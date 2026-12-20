@@ -35,8 +35,16 @@ Preserve the existing restrained gunmetal/olive/sand/orange identity while incre
 - Connected joint motion to movement sway, reload and recoil; preserved the existing weapon view model and resource cleanup.
 - Verified with 881 automated tests and 53 local / 52 live browser checks. This remains a procedural stylized rig, not a photorealistic authored character asset.
 
-## Stage 484 — first-person visual correction
+## Previous visual correction — first-person visibility (accepted)
 - Captured local and production FFA screenshots as part of browser QA.
 - Visual review found the first-person arms were outside the visible camera frame; the rig was repositioned upward and toward the center.
 - Changed the default combat map from the empty Training Compound to Harbor; Training deployments still force the dedicated Training map.
 - The operator NPC models still need the block-forward Roblox-inspired proportion/material pass; no finished art-quality claim is made yet.
+
+
+## Stage 484 — operator and NPC character visual quality (planned)
+- Upgrade the existing six operator models and AI participant models to a cohesive, detailed Roblox-inspired block-forward art direction.
+- Improve silhouette, head/body/limb proportions, face readability, layered clothing, materials, accessories and lighting response.
+- Preserve each operator's identity, team/role readability, animation rig, collision, navigation and AI behavior.
+- Verify appearances in first-person/lobby previews and live matches across supported modes.
+- Do not present placeholder primitives as finished character art; document remaining asset-quality limitations.
