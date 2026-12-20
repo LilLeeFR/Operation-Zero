@@ -29,14 +29,15 @@
 
 ## Latest verification
 
-- Latest verified source/test commit: [6b7dc45ebd44f37e016c2f08d37a1c1188900f72](https://github.com/LilLeeFR/Operation-Zero/commit/6b7dc45ebd44f37e016c2f08d37a1c1188900f72).
-- Documentation/checkpoint commit: [8444ea60ae63523c3878bcf4ba0e2e0cefdf84a3](https://github.com/LilLeeFR/Operation-Zero/commit/8444ea60ae63523c3878bcf4ba0e2e0cefdf84a3).
-- Automated verification: **845 passed, 0 failed, 0 skipped** — [run 50579963320](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963320).
-- Browser QA: **35 local Chromium checks** and **34 live Worker checks passed** — [run 50579963313](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313).
-- Browser coverage included WebGL startup/restoration, responsive viewports, forced-colors, keyboard and simulated controller navigation, all menu sections, settings persistence, and Training/FFA/Zombies gameplay flows.
+- Latest source implementation commit: [f3a448a4854eef0150d65824962d98115074a7c0](https://github.com/LilLeeFR/Operation-Zero/commit/f3a448a4854eef0150d65824962d98115074a7c0).
+- Latest main-branch documentation/checkpoint commit: [de22601a1c541027fc016a8ddecf2e76856bbb41](https://github.com/LilLeeFR/Operation-Zero/commit/de22601a1c541027fc016a8ddecf2e76856bbb41).
+- Automated verification: **853 passed, 0 failed, 0 skipped** — [run 50580864642](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580864642).
+- Browser QA: **37 local Chromium checks** and **36 live Cloudflare Worker checks passed** — [run 50580864616](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580864616).
+- Live reduced-motion preference activation and removal both passed on local and live Worker targets.
+- Browser coverage also included WebGL startup/restoration, desktop/tablet/phone viewports, forced-colors, Axe menu/settings audits, keyboard and simulated Xbox navigation, settings persistence, and Training/FFA/Zombies launch, pause, resume and exit.
 - No uncaught browser exceptions or failed same-origin asset requests. Release evidence audit passed for **219 tracked source files**.
-- Browser QA evidence artifact: [17346733308](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313/artifacts/17346733308).
-- Cloudflare Worker version **879** receives **100%** traffic and passed live browser QA. Its metadata does not expose the exact source Git SHA; source-to-deployment provenance remains an open release gate.
+- Browser QA artifact: [17347980005](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580864616/artifacts/17347980005).
+- Cloudflare Worker version **884** receives **100%** traffic and passed the live browser suite. Its metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains an open release gate.
 
 ## Remaining project-wide release gates
 - Representative-device performance and compatibility coverage.

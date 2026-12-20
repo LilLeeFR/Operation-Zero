@@ -1,3 +1,12 @@
+## Final checkpoint re-verification — 2026-12-20
+
+- Documentation/checkpoint commit: [de22601a1c541027fc016a8ddecf2e76856bbb41](https://github.com/LilLeeFR/Operation-Zero/commit/de22601a1c541027fc016a8ddecf2e76856bbb41).
+- Verification [50580864642](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580864642): **853 passed, 0 failed, 0 skipped**.
+- Browser QA [50580864616](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580864616): **37 local and 36 live Worker checks passed**.
+- Evidence artifact: [17347980005](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580864616/artifacts/17347980005).
+- Cloudflare Worker version 884 receives 100% traffic; exact source Git SHA provenance remains unverified.
+
+
 ## Stages 443–452 — live renderer and controller lifecycle hardening
 
 - **443:** made the renderer follow live operating-system reduced-motion preference changes while the game remains open; menu camera and ember animation now react without a reload.
