@@ -121,6 +121,8 @@ export class DynamicWeatherSystem {
     this.intensity = this.initialIntensity;
     this.enabled = this.initialEnabled;
     this.lightningClock = 0;
+    this.sequence = 0;
+    this.nextChangeAt = this.profile.length > 1 ? 48 : Infinity;
     return this;
   }
 
@@ -130,9 +132,9 @@ export class DynamicWeatherSystem {
     const from = WEATHER_METRICS[this.current] || WEATHER_METRICS.clear;
     const to = WEATHER_METRICS[this.target] || WEATHER_METRICS.clear;
     const mix = key => ((from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * blend) * (this.enabled ? this.intensity : 0);
-    return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity,
+    return Object.freeze({ mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity,
       wetness: mix('wetness'), precipitation: mix('precipitation'), fog: mix('fog'), cloudiness: mix('cloudiness'),
-      lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
+      lightning, enabled: this.enabled, indoor: this.profile.length === 1 });
   }
 
   setReplayState(events, timeMs) {
