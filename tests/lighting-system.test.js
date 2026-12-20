@@ -94,3 +94,13 @@ test('indexed replay lighting resolves the latest snapshot and lightning without
   assert.equal(state.lightning, true);
   assert.equal(Object.isFrozen(state), true);
 });
+
+test('initial map lighting baseline capture does not access the later-initialized active mode', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const start = range.indexOf('function captureLightingReplayState()');
+  const end = range.indexOf('function recordLightingReplayState()', start);
+  assert.ok(start >= 0 && end > start);
+  const capture = range.slice(start, end);
+  assert.match(capture, /mapId: activeMap\.id/);
+  assert.doesNotMatch(capture, /activeMode/);
+});

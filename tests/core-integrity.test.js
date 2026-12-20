@@ -247,7 +247,7 @@ test('literal menu and gameplay DOM lookups have matching HTML or template decla
 });
 
 test('application boot exposes explicit range readiness and records degraded initialization failures', () => {
-  const main = read('main.js');
+  const main = fs.readFileSync(new URL('../main.js', import.meta.url), 'utf8');
   assert.match(main, /const bootFailures = \[\]/);
   assert.match(main, /bootFailures\.push\(\{ step: name, message: String\(error\?\.message \|\| error\) \}\)/);
   assert.match(main, /window\.operationZeroBootStatus = Object\.freeze\(\{/);

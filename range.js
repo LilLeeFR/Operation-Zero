@@ -1133,7 +1133,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function captureLightingReplayState() {
     return createLightingSnapshot({
-      mapId: activeMode === 'zombies' ? 'blacksite' : activeMap.id,
+      mapId: activeMap.id,
       backgroundColor: scene.background.getHex(),
       fogColor: weatherBaseFog.color.getHex(), fogDensity: weatherBaseFog.density,
       sunColor: sun.color.getHex(), sunIntensity: weatherBaseSunIntensity,
