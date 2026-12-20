@@ -154,10 +154,16 @@ export function normalizeReplayEvents(rawEvents, durationMs = REPLAY_LIMITS.maxD
     }))
     .sort((a, b) => a.timeMs - b.timeMs || a.sequence - b.sequence || a.index - b.index);
   const capped = ordered.slice(-REPLAY_LIMITS.maxEvents);
+  const usedIds = new Set();
+  const events = capped.map(({ timeMs, type, data, sequence, eventId }) => {
+    let uniqueId = eventId;
+    let suffix = 1;
+    while (usedIds.has(uniqueId)) uniqueId = eventId + '-' + suffix++;
+    usedIds.add(uniqueId);
+    return { timeMs, type, data, sequence, eventId: uniqueId };
+  });
   return {
-    events: capped.map(({ timeMs, type, data, sequence, eventId }) => ({
-      timeMs, type, data, sequence, eventId,
-    })),
+    events,
     truncated: truncated || ordered.length > REPLAY_LIMITS.maxEvents,
   };
 }
@@ -217,6 +223,15 @@ export function normalizeReplayRecord(value) {
   const integrity = computeReplayIntegrity(normalized);
   if (value.integrity != null && (typeof value.integrity !== 'string' || value.integrity !== integrity)) return null;
   return { ...normalized, integrity };
+}
+
+export function resolveReplayTime(record, requestedTimeMs, fallbackTimeMs = null) {
+  if (!record || !Array.isArray(record.samples) || !record.samples.length) return null;
+  const start = Number.isFinite(record.timelineOffsetMs) ? record.timelineOffsetMs : record.samples[0][0];
+  const end = Math.max(start, Number.isFinite(record.durationMs) ? record.durationMs : record.samples[record.samples.length - 1][0]);
+  const fallback = Number.isFinite(fallbackTimeMs) ? fallbackTimeMs : start;
+  const requested = Number.isFinite(requestedTimeMs) ? requestedTimeMs : fallback;
+  return Math.max(start, Math.min(end, requested));
 }
 
 export function getReplayFrameAtTime(record, requestedTimeMs) {
@@ -304,7 +319,14 @@ export function normalizeReplaySettings(value = {}) {
 }
 
 function cleanReplayCandidates(value) {
-  return Array.isArray(value) ? value.slice(-(REPLAY_LIMITS.maxRecords + 1)).map(normalizeReplayRecord).filter(Boolean) : [];
+  if (!Array.isArray(value)) return [];
+  const normalized = value.slice(-(REPLAY_LIMITS.maxRecords * 4)).map(normalizeReplayRecord).filter(Boolean);
+  const latestById = new Map();
+  for (const record of normalized) {
+    if (latestById.has(record.id)) latestById.delete(record.id);
+    latestById.set(record.id, record);
+  }
+  return [...latestById.values()].slice(-REPLAY_LIMITS.maxRecords - 1);
 }
 
 export function normalizeReplayHistory(value) {
