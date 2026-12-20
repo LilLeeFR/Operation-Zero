@@ -28,48 +28,81 @@ function makePivot(group, x, y, z) {
 
 export function createOperatorModel({ id, team, palette, steel, accent }) {
   const group = new THREE.Group();
-  const animation = { legs: [], arms: [], torso: null };
+  const animation = { legs: [], arms: [], forearms: [], hands: [], torso: null, head: null };
   const dark = new THREE.MeshStandardMaterial({ color: 0x182126, roughness: 0.82, metalness: 0.18 });
   const fabric = new THREE.MeshStandardMaterial({ color: 0x343d3a, roughness: 0.96, metalness: 0.02 });
+  const webbing = new THREE.MeshStandardMaterial({ color: 0x242f2d, roughness: 0.9, metalness: 0.08 });
+  const glove = new THREE.MeshStandardMaterial({ color: 0x111819, roughness: 0.94, metalness: 0.02 });
   const armor = new THREE.MeshStandardMaterial({ color: 0x59635e, roughness: 0.72, metalness: 0.28 });
-  const visor = new THREE.MeshStandardMaterial({ color: team === 'blue' ? 0x4d9ec0 : 0xb66b4f, roughness: 0.25, metalness: 0.72, emissive: team === 'blue' ? 0x123d58 : 0x48190e, emissiveIntensity: 0.35 });
+  const visor = new THREE.MeshStandardMaterial({
+    color: team === 'blue' ? 0x4d9ec0 : 0xb66b4f,
+    roughness: 0.25,
+    metalness: 0.72,
+    emissive: team === 'blue' ? 0x123d58 : 0x48190e,
+    emissiveIntensity: 0.28,
+  });
   const teamMaterial = team === 'blue'
-    ? new THREE.MeshStandardMaterial({ color: 0x4b9bd0, roughness: 0.42, metalness: 0.35, emissive: 0x123e78, emissiveIntensity: 0.65 })
-    : new THREE.MeshStandardMaterial({ color: 0xd65c48, roughness: 0.42, metalness: 0.35, emissive: 0x641a16, emissiveIntensity: 0.65 });
+    ? new THREE.MeshStandardMaterial({ color: 0x4b9bd0, roughness: 0.42, metalness: 0.35, emissive: 0x123e78, emissiveIntensity: 0.45 })
+    : new THREE.MeshStandardMaterial({ color: 0xd65c48, roughness: 0.42, metalness: 0.35, emissive: 0x641a16, emissiveIntensity: 0.45 });
+  const accentColor = accent?.color?.isColor ? accent.color : accent;
+  const accentMaterial = new THREE.MeshStandardMaterial({ color: accentColor ?? 0xd17632, roughness: 0.58, metalness: 0.3 });
 
-  const torso = addPart(group, new THREE.CapsuleGeometry(0.31, 0.55, 5, 10), palette, [0, 1.03, 0], id);
+  group.userData.characterStyle = 'block-forward-premium-operator-v2';
+  group.userData.characterModelVersion = 2;
+  group.userData.operatorId = id;
+  group.userData.team = team;
+
+  // Squared-off torso and helmet establish a readable Roblox-inspired silhouette.
+  const torso = addPart(group, new THREE.BoxGeometry(0.62, 0.72, 0.34), palette, [0, 1.04, 0], id);
   animation.torso = torso;
-  addPart(group, new THREE.BoxGeometry(0.61, 0.58, 0.31), armor, [0, 1.1, 0.12], id);
-  addPart(group, new THREE.BoxGeometry(0.48, 0.13, 0.34), dark, [0, 0.82, 0.12], id);
-  addPart(group, new THREE.BoxGeometry(0.18, 0.23, 0.12), fabric, [-0.17, 1.02, 0.3], id);
-  addPart(group, new THREE.BoxGeometry(0.18, 0.23, 0.12), fabric, [0.17, 1.02, 0.3], id);
-  addPart(group, new THREE.BoxGeometry(0.19, 0.22, 0.16), teamMaterial, [-0.37, 1.32, 0.02], id);
-  addPart(group, new THREE.BoxGeometry(0.19, 0.22, 0.16), teamMaterial, [0.37, 1.32, 0.02], id);
-  addPart(group, new THREE.BoxGeometry(0.46, 0.46, 0.2), steel, [0, 1.1, -0.27], id);
-  addPart(group, new THREE.BoxGeometry(0.3, 0.08, 0.08), teamMaterial, [0, 1.42, -0.38], id);
+  addPart(group, new THREE.BoxGeometry(0.54, 0.52, 0.12), armor, [0, 1.1, 0.2], id);
+  addPart(group, new THREE.BoxGeometry(0.68, 0.15, 0.36), armor, [0, 1.43, 0], id);
+  addPart(group, new THREE.BoxGeometry(0.3, 0.12, 0.27), dark, [0, 1.49, 0.02], id);
+  addPart(group, new THREE.BoxGeometry(0.58, 0.13, 0.35), webbing, [0, 0.7, 0], id);
+  addPart(group, new THREE.BoxGeometry(0.18, 0.19, 0.09), fabric, [-0.18, 0.89, 0.24], id);
+  addPart(group, new THREE.BoxGeometry(0.18, 0.19, 0.09), fabric, [0, 0.89, 0.24], id);
+  addPart(group, new THREE.BoxGeometry(0.18, 0.19, 0.09), fabric, [0.18, 0.89, 0.24], id);
+  addPart(group, new THREE.BoxGeometry(0.13, 0.1, 0.025), teamMaterial, [-0.19, 1.31, 0.27], id);
+  addPart(group, new THREE.BoxGeometry(0.12, 0.07, 0.025), accentMaterial, [0.18, 1.29, 0.27], id);
+  addPart(group, new THREE.BoxGeometry(0.32, 0.38, 0.16), dark, [0, 1.15, -0.25], id);
+  addPart(group, new THREE.BoxGeometry(0.22, 0.16, 0.18), steel, [0.2, 1.18, -0.25], id);
 
-  addPart(group, new THREE.CylinderGeometry(0.105, 0.12, 0.16, 10), dark, [0, 1.48, 0], id);
-  const head = addPart(group, new THREE.SphereGeometry(0.215, 16, 12), palette, [0, 1.69, 0.015], id, true);
+  // A squared helmet/head assembly retains a readable face plane under the visor.
+  addPart(group, new THREE.CylinderGeometry(0.105, 0.12, 0.16, 10), dark, [0, 1.49, 0], id);
+  const head = addPart(group, new THREE.BoxGeometry(0.4, 0.42, 0.32), palette, [0, 1.73, 0.015], id, true);
   animation.head = head;
-  addPart(group, new THREE.SphereGeometry(0.232, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), dark, [0, 1.72, -0.005], id, true);
-  addPart(group, new THREE.BoxGeometry(0.31, 0.075, 0.12), visor, [0, 1.71, 0.205], id, true);
-  addPart(group, new THREE.BoxGeometry(0.28, 0.045, 0.12), armor, [0, 1.88, 0.015], id);
-  addPart(group, new THREE.BoxGeometry(0.12, 0.08, 0.12), teamMaterial, [0, 1.92, -0.01], id);
+  addPart(group, new THREE.BoxGeometry(0.46, 0.16, 0.4), armor, [0, 1.97, -0.015], id, true);
+  addPart(group, new THREE.BoxGeometry(0.35, 0.055, 0.07), accentMaterial, [0, 1.9, 0.19], id, true);
+  addPart(group, new THREE.BoxGeometry(0.33, 0.095, 0.035), visor, [0, 1.8, 0.185], id, true);
+  addPart(group, new THREE.BoxGeometry(0.29, 0.14, 0.09), dark, [0, 1.63, 0.15], id, true);
+  addPart(group, new THREE.BoxGeometry(0.09, 0.18, 0.18), steel, [-0.23, 1.75, 0], id, true);
+  addPart(group, new THREE.BoxGeometry(0.09, 0.18, 0.18), steel, [0.23, 1.75, 0], id, true);
 
   for (const side of [-1, 1]) {
-    const leg = makePivot(group, side * 0.17, 0.79, 0);
+    const leg = makePivot(group, side * 0.17, 0.72, 0);
     animation.legs.push(leg);
-    addPart(leg, new THREE.CapsuleGeometry(0.125, 0.46, 4, 8), fabric, [0, -0.27, 0], id);
-    addPart(leg, new THREE.BoxGeometry(0.28, 0.16, 0.29), armor, [0, -0.38, 0.08], id);
-    addPart(leg, new THREE.BoxGeometry(0.25, 0.16, 0.37), dark, [0, -0.57, 0.075], id);
-    addPart(leg, new THREE.BoxGeometry(0.17, 0.17, 0.08), teamMaterial, [0, -0.19, 0.13], id);
+    addPart(leg, new THREE.BoxGeometry(0.24, 0.4, 0.24), fabric, [0, -0.2, 0], id);
+    addPart(leg, new THREE.BoxGeometry(0.26, 0.15, 0.28), armor, [0, -0.38, 0.1], id);
+    addPart(leg, new THREE.BoxGeometry(0.22, 0.36, 0.22), palette, [0, -0.58, 0], id);
+    addPart(leg, new THREE.BoxGeometry(0.24, 0.14, 0.34), dark, [0, -0.81, 0.08], id);
 
-    const arm = makePivot(group, side * 0.39, 1.34, 0.02);
+    const arm = makePivot(group, side * 0.38, 1.38, 0.015);
     animation.arms.push(arm);
-    addPart(arm, new THREE.CapsuleGeometry(0.115, 0.34, 4, 8), palette, [0, -0.22, 0.04], id, false, [0, 0, side * -0.18]);
-    addPart(arm, new THREE.CapsuleGeometry(0.09, 0.27, 4, 8), fabric, [side * -0.035, -0.49, 0.13], id);
-    addPart(arm, new THREE.BoxGeometry(0.16, 0.13, 0.17), dark, [side * -0.035, -0.64, 0.17], id);
-    addPart(group, new THREE.BoxGeometry(0.1, 0.12, 0.24), armor, [side * 0.38, 1.35, 0.13], id);
+    addPart(arm, new THREE.BoxGeometry(0.22, 0.34, 0.24), palette, [0, -0.18, 0], id);
+    addPart(arm, new THREE.BoxGeometry(0.25, 0.18, 0.27), armor, [0, -0.035, 0.025], id);
+
+    const forearm = makePivot(arm, 0, -0.35, 0.04);
+    animation.forearms.push(forearm);
+    addPart(forearm, new THREE.BoxGeometry(0.18, 0.34, 0.2), fabric, [0, -0.16, 0.03], id);
+    addPart(forearm, new THREE.BoxGeometry(0.19, 0.2, 0.055), armor, [0, -0.15, 0.14], id);
+    addPart(forearm, new THREE.BoxGeometry(0.19, 0.075, 0.21), webbing, [0, -0.32, 0.03], id);
+
+    const hand = makePivot(forearm, 0, -0.39, 0.04);
+    animation.hands.push(hand);
+    addPart(hand, new THREE.BoxGeometry(0.15, 0.14, 0.11), glove, [0, -0.05, 0.01], id);
+    addPart(hand, new THREE.BoxGeometry(0.16, 0.04, 0.12), dark, [0, -0.1, 0.01], id);
+    addPart(hand, new THREE.BoxGeometry(0.13, 0.04, 0.1), accentMaterial, [0, -0.05, 0.065], id);
+    addPart(hand, new THREE.BoxGeometry(0.045, 0.09, 0.08), glove, [side * -0.095, -0.07, 0.025], id);
   }
 
   const rifle = new THREE.Group();
@@ -82,7 +115,15 @@ export function createOperatorModel({ id, team, palette, steel, accent }) {
   group.add(rifle);
 
   group.traverse(object => { if (object.isMesh) object.userData.enemyId = id; });
-  return { group, animation, ownedMaterials: [dark, fabric, armor, visor, teamMaterial], healthBack: null, healthBar: null, reconMarker: null, head };
+  return {
+    group,
+    animation,
+    ownedMaterials: [dark, fabric, webbing, glove, armor, visor, teamMaterial, accentMaterial],
+    healthBack: null,
+    healthBar: null,
+    reconMarker: null,
+    head,
+  };
 }
 
 export function createZombieModel({ id, type, torsoMaterial, skinMaterial, bruteMaterial, eyesMaterial, screamerMaterial, bossMaterial, scale = 1 }) {
