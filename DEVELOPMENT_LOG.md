@@ -1,3 +1,21 @@
+## 2026-12-20 — Stages 343–352 replay event-index isolation and hardening
+- Stage 343: replaced mutable event references in replay subsystem indexes with immutable event snapshots.
+- Stage 344: copied and deeply froze nested replay event payloads within the established payload size/depth bounds.
+- Stage 345: proved indexed events remain unchanged when caller-owned event objects and nested arrays/objects are mutated after indexing.
+- Stage 346: canonicalized event type names before routing to audio, environment, lift, lighting, relay and weather streams.
+- Stage 347: preserved deterministic ordering with source-index fallback when sequence metadata is missing or invalid.
+- Stage 348: filtered map-tagged events that do not belong to the replay's selected map.
+- Stage 349: excluded events whose timestamps exceed the recorded replay duration.
+- Stage 350: bounded index construction to the configured replay event retention limit.
+- Stage 351: rejected malformed event records and made invalid optional index configuration safe.
+- Stage 352: wired both replay playback and match-ending cinematics to the scoped immutable index and added regression coverage for the full contract.
+- Source commit: [91b46eeca1965c4a5018ce0900867bce110c4ca4](https://github.com/LilLeeFR/Operation-Zero/commit/91b46eeca1965c4a5018ce0900867bce110c4ca4).
+- Automated verification: [50566204921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204921) — syntax passed; **770/770 automated tests passed**.
+- Browser QA: [50566204850](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204850) — **32 local and 31 live Worker checks passed**, with no uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed across **218 tracked source files**; QA artifact 17341322371.
+- No production deployment was performed. The live Worker checks are compatibility evidence, not source-to-deployment provenance.
+- Physical controller/vibration, representative-device performance and complete assistive-technology validation remain open external release gates.
+
 ## 2026-12-19 — Stages 193–202 objective HUD and terminal-result integration
 - Stage 193: changed Domination HUD ownership labels to use the active map's normalized objective-zone definitions instead of the built-in default zone list.
 - Stage 194: centralized objective score and timer formatting in reusable, finite-safe HUD helpers.
