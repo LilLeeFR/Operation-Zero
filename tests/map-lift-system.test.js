@@ -171,7 +171,7 @@ test('live Blacksite lift carries grounded player riders, pauses for AI and sync
   assert.ok(range.includes('block([2.35,4.1,2.6],[5.9,0.4,4.8],darkConcrete)'));
   assert.ok(range.includes('new AINavigationGrid(world.colliders)'));
   assert.ok(range.includes("replayRecorder.event('map-lift'"));
-  assert.ok(range.includes('mapLiftSystem.setReplayState(replayPlayback.eventIndex.lift, timeMs)'));
+  assert.ok(range.includes("mapLiftSystem.setReplayState(getReplayEventStream(replayPlayback.eventIndex, 'lift', mapLiftSystem.lift.id), timeMs, true)"));
   assert.ok(range.includes('applyReplayMapLiftState(timeMs)'));
   assert.ok(range.includes('nearestMapLift?.canCall'));
   assert.ok(range.includes('updateMapLift(dt)'));
