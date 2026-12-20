@@ -25,7 +25,7 @@ test('replay timeline exposes readable value text and pauses when it receives ke
   const html = read('index.html');
   const range = read('range.js');
   assert.match(html, /id="replay-timeline" type="range"[^>]*aria-label="Replay timeline seek"/);
-  assert.match(range, /timeline\.setAttribute\('aria-valuetext', 'Replay position '/);
+  assert.match(range, /timeline\.setAttribute\('aria-valuetext', \(replayPlayback\.paused \? 'Paused at ' : 'Playing at '\)/);
   assert.match(range, /replay-timeline'\)\.addEventListener\('focus', \(\) => \{ if \(replayPlayback && !replayPlayback\.paused\)/);
   assert.match(range, /replay-timeline'\)\.addEventListener\('input', event => seekReplay\(Number\(event\.target\.value\), true, false\)/);
 });

@@ -187,7 +187,7 @@ test('replay audio cues are recorded and played only during forward playback, ne
   const range = read('range.js'); const replay = read('replay-system.js');
   assert.match(range, /recordReplayAudioCue\('rain-ambience'/);
   assert.match(range, /recordReplayAudioCue\('wind-ambience'/);
-  assert.match(range, /playReplayAudioEvents\(previousReplayTime, replayPlayback\.elapsedMs\)/);
+  assert.match(range, /if \(step\.deltaMs > 0\) playReplayAudioEvents\(previousReplayTime, step\.timeMs\)/);
   assert.match(range, /replayAudioCursor\.seek\(replayPlayback\.elapsedMs\)/);
   assert.match(replay, /export class ReplayEventCursor/);
   assert.match(replay, /normalizeReplayAudioCue/);
