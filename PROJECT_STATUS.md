@@ -8,9 +8,9 @@
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
 - **Latest implementation/test-source commit:** [fcdfa75cb019c2e2279bd632931e44e4cf324113](https://github.com/LilLeeFR/Operation-Zero/commit/fcdfa75cb019c2e2279bd632931e44e4cf324113) (new tests are committed but not yet executed)
-- **Last verified test baseline:** 853 passed, 0 failed, 0 skipped on the previous checkpoint, not on the latest commit
+- **Latest automated verification:** 858 passed, 0 failed, 0 skipped on commit fcdfa75cb019c2e2279bd632931e44e4cf324113 (run 50661488357)
 - **Deployment:** no deployment performed for stages 453–461; production source provenance remains unverified
-- **Checkpoint fields:** CURRENT_STAGE=462; LAST_COMPLETED_STAGE=452; LAST_COMPLETED_TASK=Stage 452 acceptance; NEXT_UNFINISHED_TASK=run full verification and browser QA on fcdfa75; NEXT_STAGE=462; INCOMPLETE_FEATURES=Stages 453–462 acceptance; KNOWN_BUGS=none newly confirmed after fixes, but regression status is unverified; LAST_VERIFIED_BUILD=previous checkpoint only; LAST_TEST_RESULTS=853/853 at previous commit; UNVERIFIED_FEATURES=all changes in stages 453–461; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
+- **Checkpoint fields:** CURRENT_STAGE=462; LAST_COMPLETED_STAGE=452; LAST_COMPLETED_TASK=Stage 452 acceptance; NEXT_UNFINISHED_TASK=run full verification and browser QA on fcdfa75; NEXT_STAGE=462; INCOMPLETE_FEATURES=Stages 453–462 acceptance; KNOWN_BUGS=none newly confirmed after fixes, but regression status is unverified; LAST_VERIFIED_BUILD=automated verification passed on fcdfa75; browser QA queued; LAST_TEST_RESULTS=858/858; UNVERIFIED_FEATURES=all changes in stages 453–461; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
