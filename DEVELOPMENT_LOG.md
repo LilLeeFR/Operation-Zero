@@ -1330,7 +1330,7 @@ Audited the existing Replay Library playback path and fixed replay records that 
 **Acceptance:** automated verification passed **770 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
 
 
-## 2026-12-19 — Stages 373–382 implementation checkpoint
+## 2026-12-19 — Stages 373–382 completed replay environment restoration
 - Implemented deterministic weather baseline restoration before the first weather event and after backward seeks.
 - Made equal-timestamp weather and lighting state selection deterministic using event sequence.
 - Scoped replay lightning to the active map and rejected negative/future lightning timestamps.
@@ -1340,5 +1340,20 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - Added weather, lighting and range integration regression coverage.
 - Source implementation commits: 8072d350b05306eb5b420139040c02392965771c; 9496910699f454196a36e9260273d9d0dc4bb9a8; cfd04e715a4bcb09176bf0558f52bad71719901e; 66aa9e7e3aced68b571862b82ef5d82d7f21af58; a6f48bbf8b5403ef36809e72308c93aa18c1c101; 85d722951532ed5a7f129f398770ffb1c0d6025c.
 - Automated verification: 797 passed, 0 failed, 0 skipped — run 50567560559.
-- Browser QA for latest source is pending on run 50567560500; older in-progress run 50567547786 has not initialized job steps or exposed logs.
-- No production deployment was performed. Stages 373–382 remain open until browser acceptance is completed.
+- Browser QA initially uncovered a menu Escape issue and a startup temporal-dead-zone error in map lighting baseline capture; both were fixed and covered by regression tests.
+- Final automated verification: 804 passed, 0 failed, 0 skipped — run 50568584169.
+- Final browser QA: 33 local checks and 32 live Worker checks passed — run 50568584096. No uncaught browser exceptions or failed local asset requests; release evidence audit passed for 218 tracked files.
+- No production deployment was performed.
+
+
+## 2026-12-20 — Stages 383–392 indexed replay environment and startup acceptance
+- Split weather-state, lighting-state and lightning events into separate immutable replay index streams.
+- Replaced full-history weather and lighting replay state lookups with upper-bound binary search; bounded lightning lookups to the 120 ms flash window.
+- Froze resolved lighting replay frames and integrated the dedicated lightning index into replay rendering.
+- Added large-timeline tests covering 12,000 weather states, 3,000 lightning events, 12,000 lighting states and 2,000 lighting events.
+- Browser QA exposed Escape failing to leave a menu panel when a native select held focus; moved Escape handling to capture phase so it is handled before native controls consume it.
+- Added explicit boot readiness diagnostics and browser assertions. This exposed a startup failure where lighting baseline capture referenced activeMode before initialization; changed baseline map identity to the already-initialized activeMap.id and added a regression test.
+- Source commit: 687021ff54d01960b4c2048b262dc960d75316bb.
+- Automated verification: 804 passed, 0 failed, 0 skipped — run 50568584169.
+- Browser QA: 33 local and 32 live Worker checks passed — run 50568584096. Release evidence audit passed for 218 tracked source files. No uncaught browser exceptions or failed local asset requests.
+- No production deployment was performed; production deployment provenance remains unverified.

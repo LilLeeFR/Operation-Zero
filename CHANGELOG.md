@@ -486,7 +486,7 @@
 - No Cloudflare production deployment was performed.
 
 
-## Unreleased — Stages 373–382 (implementation; browser acceptance pending)
+## Stages 373–382 — replay environment restoration (verified)
 - Replay weather now restores deterministic initial map state before the first recorded event and after backward seeks, resolves equal-time events by stable sequence, and scopes lightning to valid events for the active map.
 - Replay rendering no longer falls back to advancing live weather simulation.
 - Map lighting baselines are captured and restored when seeking before the first recorded lighting event; equal-time lighting events resolve deterministically.
@@ -494,3 +494,15 @@
 - Added regression coverage for replay weather and lighting restoration, event ordering, lightning validation and range integration.
 - Automated verification: 797 passed, 0 failed, 0 skipped (run 50567560559).
 - Browser QA for the latest source commit remains pending (run 50567560500); no production deployment was performed.
+
+
+## Stages 383–392 — indexed replay environment and startup hardening
+- Split weather state, lighting state and lightning events into dedicated immutable replay index buckets.
+- Added binary-search reconstruction for weather and lighting state timelines and bounded lightning flash windows.
+- Made resolved lighting frames immutable and integrated the separate event streams into replay rendering.
+- Added large replay timeline regression tests for 12k weather/lighting states and 3k/2k lightning events.
+- Fixed Escape navigation from focused native menu controls.
+- Added explicit application boot readiness diagnostics and a browser acceptance assertion for successful gameplay range initialization.
+- Fixed the startup temporal-dead-zone bug in lighting baseline capture.
+- Verification: **804 automated tests passed**; **33 local** and **32 live Worker** browser checks passed; release evidence audit passed for **218 tracked source files**.
+- No production deployment was performed.

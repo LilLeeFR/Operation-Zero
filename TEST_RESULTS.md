@@ -397,3 +397,13 @@
 - Browser QA [run 50567560500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567560500): pending; no browser QA result is claimed for this source commit.
 - Earlier browser workflow 50567547786 remains reported in progress without initialized steps/logs; latest-source browser validation remains an open acceptance item.
 - No production deployment was performed.
+
+
+## Stages 373–392 — final acceptance
+- Tested source commit: [687021ff54d01960b4c2048b262dc960d75316bb](https://github.com/LilLeeFR/Operation-Zero/commit/687021ff54d01960b4c2048b262dc960d75316bb).
+- Automated verification [50568584169](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50568584169): **804 passed, 0 failed, 0 skipped**.
+- Browser QA [50568584096](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50568584096): **33 local checks passed** and **32 live Cloudflare Worker checks passed**.
+- Coverage included WebGL initialization and context restoration, responsive viewports, keyboard menu navigation, simulated Xbox controller connect/disconnect, menu sections, settings persistence, and Training/FFA/Zombies gameplay launch, pause, resume and exit.
+- No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**.
+- Browser QA evidence artifact: [17342167597](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50568584096/artifacts/17342167597).
+- No production deployment was performed; live Worker QA does not prove that the latest source commit is deployed there.
