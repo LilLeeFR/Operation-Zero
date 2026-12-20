@@ -260,8 +260,8 @@ test('live GAME INFORMATION checkpoint matches the completed main-branch stage',
   assert.equal(CHECKPOINT.CURRENT_STAGE, CHECKPOINT.currentStage);
   assert.equal(CHECKPOINT.LAST_COMPLETED_STAGE, CHECKPOINT.lastCompletedStage);
   assert.equal(CHECKPOINT.NEXT_STAGE, CHECKPOINT.nextStage);
-  assert.match(CHECKPOINT.LAST_COMPLETED_STAGE, /^452\b/);
-  assert.match(CHECKPOINT.NEXT_STAGE, /^453\b/);
-  assert.match(status, /\*\*Current stage:\*\* 452/);
-  assert.match(status, /\*\*Next stage:\*\* 453/);
+  assert.match(CHECKPOINT.LAST_COMPLETED_STAGE, /^462\b/);
+  assert.match(CHECKPOINT.NEXT_STAGE, /^471\b/);
+  assert.match(status, /\*\*Current stage:\*\* 471/);
+  assert.match(status, /\*\*Last fully completed stage:\*\* 462/);
 });
