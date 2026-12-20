@@ -304,6 +304,79 @@ export function createReplayEventIndex(events, options = {}) {
   return Object.freeze(buckets);
 }
 
+export const REPLAY_CAMERA_MODES = Object.freeze(['first-person', 'chase', 'tactical', 'cinematic']);
+
+export function normalizeReplayCameraMode(value, fallback = 'first-person') {
+  const safeFallback = REPLAY_CAMERA_MODES.includes(fallback) ? fallback : 'first-person';
+  return typeof value === 'string' && REPLAY_CAMERA_MODES.includes(value.trim().toLowerCase())
+    ? value.trim().toLowerCase() : safeFallback;
+}
+
+export function normalizeReplayPlaybackSpeed(value, fallback = 1) {
+  const safeFallback = Number.isFinite(fallback) ? Math.max(0.25, Math.min(4, fallback)) : 1;
+  return Number.isFinite(value) ? Math.max(0.25, Math.min(4, value)) : safeFallback;
+}
+
+export function getReplayTimelineBounds(record) {
+  if (!record || !Array.isArray(record.samples) || !record.samples.length) return null;
+  const startMs = Number.isFinite(record.timelineOffsetMs) ? record.timelineOffsetMs : record.samples[0][0];
+  const endMs = Math.max(startMs, Number.isFinite(record.durationMs) ? record.durationMs : record.samples[record.samples.length - 1][0]);
+  return { startMs, endMs, spanMs: endMs - startMs };
+}
+
+export function createReplayPlaybackState(record, options = {}) {
+  const bounds = getReplayTimelineBounds(record);
+  if (!bounds) return null;
+  const config = options && typeof options === 'object' ? options : {};
+  const elapsedMs = resolveReplayTime(record, config.startTimeMs, bounds.startMs);
+  if (elapsedMs == null) return null;
+  const cinematic = config.cinematic === true;
+  return {
+    record,
+    eventIndex: createReplayEventIndex(record.events, { mapId: record.mapId, durationMs: record.durationMs }),
+    elapsedMs,
+    speed: normalizeReplayPlaybackSpeed(config.speed, 1),
+    cameraMode: normalizeReplayCameraMode(config.cameraMode, cinematic ? 'cinematic' : 'first-person'),
+    paused: config.paused === true,
+    actors: new Map(),
+    lastRenderTimeMs: null,
+    cinematic,
+    ...(typeof config.sceneKey === 'string' ? { sceneKey: config.sceneKey } : {}),
+    ...(cinematic ? {
+      cinematicStartMs: elapsedMs,
+      cinematicDurationMs: Math.max(1, bounds.endMs - elapsedMs),
+      cinematicCameraDistance: Number.isFinite(config.cameraDistance) ? Math.max(1, Math.min(30, config.cameraDistance)) : 6.2,
+      cinematicCameraHeight: Number.isFinite(config.cameraHeight) ? Math.max(0.5, Math.min(15, config.cameraHeight)) : 2.8,
+      cinematicOrbitDirection: config.orbitDirection === -1 ? -1 : 1,
+    } : {}),
+  };
+}
+
+export function resetReplayPlaybackState(playback, requestedTimeMs, paused = true) {
+  if (!playback || !playback.record) return null;
+  const timeMs = resolveReplayTime(playback.record, requestedTimeMs, playback.elapsedMs);
+  if (timeMs == null) return null;
+  playback.elapsedMs = timeMs;
+  playback.paused = paused === true;
+  playback.lastRenderTimeMs = null;
+  if (playback.actors instanceof Map) {
+    for (const actor of playback.actors.values()) actor.lastPosition = null;
+  }
+  return timeMs;
+}
+
+export function takeReplayPlaybackActors(playback) {
+  if (!(playback?.actors instanceof Map) || !playback.actors.size) return [];
+  const actors = [...playback.actors.values()];
+  playback.actors.clear();
+  return actors;
+}
+
+export function shouldPlayReplayAudio(fromTimeMs, toTimeMs) {
+  return Number.isFinite(fromTimeMs) && Number.isFinite(toTimeMs) &&
+    fromTimeMs >= 0 && toTimeMs > fromTimeMs;
+}
+
 export function advanceReplayTime(record, currentTimeMs, deltaSeconds, speed = 1) {
   const current = resolveReplayTime(record, currentTimeMs);
   if (current == null) return null;

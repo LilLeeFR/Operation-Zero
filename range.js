@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
 import { getReplayDebrisParticles } from './replay-effects.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
@@ -3802,7 +3802,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function playReplayAudioEvents(fromTimeMs, toTimeMs) {
-    if (!replayPlayback || !Number.isFinite(fromTimeMs) || !Number.isFinite(toTimeMs) || toTimeMs <= fromTimeMs) return 0;
+    if (!replayPlayback || !shouldPlayReplayAudio(fromTimeMs, toTimeMs)) return 0;
     if (Math.abs(replayAudioCursor.timeMs - fromTimeMs) > 1) replayAudioCursor.seek(fromTimeMs);
     const events = replayAudioCursor.consume(replayPlayback.eventIndex.audio, toTimeMs);
     let played = 0;
@@ -3827,13 +3827,27 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function clearReplayActors() {
-    if (!replayPlayback) return;
-    clearEnvironmentalDebris();
-    for (const actor of replayPlayback.actors.values()) {
-      if (actor.kind === 'zombie') disposeZombieModel(actor.group); else disposeEnemyModel(actor.group);
+    const playback = replayPlayback;
+    if (!playback) {
+      replayAudioCursor.seek(0);
+      $('replay-viewer').classList.remove('visible');
+      return false;
     }
+    const actors = takeReplayPlaybackActors(playback);
     replayPlayback = null;
+    replayAudioCursor.seek(0);
+    clearEnvironmentalDebris();
+    let disposalErrors = 0;
+    for (const actor of actors) {
+      try {
+        if (actor.kind === 'zombie') disposeZombieModel(actor.group); else disposeEnemyModel(actor.group);
+      } catch (error) {
+        disposalErrors++;
+        console.error('Replay actor cleanup failed:', error);
+      }
+    }
     $('replay-viewer').classList.remove('visible');
+    return disposalErrors === 0;
   }
 
   function createReplayActor(actorData, index) {
@@ -3958,14 +3972,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function seekReplay(timeMs, pause = false, announce = true) {
     if (!replayPlayback) return;
     const record = replayPlayback.record;
-    replayPlayback.elapsedMs = resolveReplayTime(record, timeMs, replayPlayback.elapsedMs);
-    if (replayPlayback.elapsedMs == null) return;
-    replayAudioCursor.seek(replayPlayback.elapsedMs);
-    replayPlayback.lastRenderTimeMs = null;
-    for (const model of replayPlayback.actors.values()) model.lastPosition = null;
-    if (pause) replayPlayback.paused = true;
-    renderReplayFrame(replayPlayback.elapsedMs);
-    if (announce) announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs) + '.');
+    const resolvedTime = resetReplayPlaybackState(replayPlayback, timeMs, pause);
+    if (resolvedTime == null) return;
+    replayAudioCursor.seek(resolvedTime);
+    renderReplayFrame(resolvedTime);
+    if (announce) announceReplayStatus((replayPlayback.paused ? 'Replay paused at ' : 'Replay positioned at ') + replayTimeLabel(resolvedTime) + ' of ' + replayTimeLabel(record.durationMs) + '.');
   }
 
   function toggleReplayPlayback() {
@@ -3998,7 +4009,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     clearReplayActors();
     const startMs = Math.max(record.timelineOffsetMs || 0, record.durationMs - 8000);
     const cinematicCamera = record.mode === 'zombies' ? { distance: 8.2, height: 3.8, direction: -1 } : record.mode === 'search-destroy' ? { distance: 7.1, height: 3.2, direction: 1 } : { distance: 6.2, height: 2.8, direction: 1 };
-    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events, { mapId: record.mapId, durationMs: record.durationMs }), elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), lastRenderTimeMs: null, cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
+    replayPlayback = createReplayPlaybackState(record, { startTimeMs: startMs, speed: 1, cameraMode: 'cinematic', cinematic: true, cameraDistance: cinematicCamera.distance, cameraHeight: cinematicCamera.height, orbitDirection: cinematicCamera.direction });
+    if (!replayPlayback) return false;
     replayAudioCursor.seek(startMs);
     player.enabled = false; player.active = false; pauseShown = false; matchActive = false; matchOver = true; running = true;
     $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
@@ -4040,7 +4052,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
-    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events, { mapId: record.mapId, durationMs: record.durationMs }), sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map(), lastRenderTimeMs: null };
+    replayPlayback = createReplayPlaybackState(record, { startTimeMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', sceneKey: replayScene.key });
+    if (!replayPlayback) { returnToMenu(); return false; }
     replayAudioCursor.seek(replayPlayback.elapsedMs);
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
     $('game-hud').classList.add('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
@@ -4383,13 +4396,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   $('training-complete-return').onclick = returnToMenu;
   $('match-cinematic-skip').onclick = () => finishMatchEndCinematic(true);
   $('replay-toggle').onclick = toggleReplayPlayback;
-  $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayAudioCursor.seek(replayPlayback.elapsedMs); replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay restarted from the beginning.'); };
+  $('replay-restart').onclick = () => { if (!replayPlayback) return; const start = replayPlayback.record.timelineOffsetMs || replayPlayback.record.samples[0]?.[0] || 0; const timeMs = resetReplayPlaybackState(replayPlayback, start, false); if (timeMs == null) return; replayAudioCursor.seek(timeMs); renderReplayFrame(timeMs); announceReplayStatus('Replay restarted from the beginning.'); };
   $('replay-exit').onclick = returnToMenu;
   $('replay-timeline').addEventListener('focus', () => { if (replayPlayback && !replayPlayback.paused) { replayPlayback.paused = true; updateReplayViewerUi(); announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + ' for timeline navigation.'); } });
   $('replay-timeline').addEventListener('input', event => seekReplay(Number(event.target.value), true, false));
   $('replay-timeline').addEventListener('change', () => { if (replayPlayback) announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + '.'); });
-  $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = Math.max(.25, Math.min(4, Number(event.target.value) || 1)); updateReplayViewerUi(); announceReplayStatus('Replay speed set to ' + replayPlayback.speed + ' times.'); } });
-  $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = event.target.value; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay camera: ' + event.target.options[event.target.selectedIndex].text + '.'); } });
+  $('replay-speed').addEventListener('change', event => { if (replayPlayback) { replayPlayback.speed = normalizeReplayPlaybackSpeed(Number(event.target.value)); updateReplayViewerUi(); announceReplayStatus('Replay speed set to ' + replayPlayback.speed + ' times.'); } });
+  $('replay-camera').addEventListener('change', event => { if (replayPlayback) { replayPlayback.cameraMode = normalizeReplayCameraMode(event.target.value, replayPlayback.cameraMode); event.target.value = replayPlayback.cameraMode; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay camera: ' + event.target.options[event.target.selectedIndex].text + '.'); } });
   controller.on('navigate', delta => { if (replayPlayback) seekReplay(replayPlayback.elapsedMs + delta * 5000, true); });
   controller.on('buttonpress', ({ action }) => { if (!replayPlayback) return; if (replayPlayback.cinematic) { if (action === 'jump' || action === 'crouch') finishMatchEndCinematic(true); return; } if (action === 'jump') toggleReplayPlayback(); if (action === 'crouch') returnToMenu(); });
   addEventListener('keydown', event => {

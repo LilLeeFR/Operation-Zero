@@ -680,3 +680,93 @@ test('replay event index treats invalid options as an empty filter configuration
   ], null);
   assert.equal(index.audio.length, 1);
 });
+
+
+test('replay camera mode normalization accepts supported perspectives and rejects unknown modes', () => {
+  assert.equal(normalizeReplayCameraMode('CHASE'), 'chase');
+  assert.equal(normalizeReplayCameraMode(' tactical '), 'tactical');
+  assert.equal(normalizeReplayCameraMode('invalid'), 'first-person');
+  assert.equal(normalizeReplayCameraMode('invalid', 'cinematic'), 'cinematic');
+  assert.equal(normalizeReplayCameraMode('invalid', 'unknown'), 'first-person');
+});
+
+test('replay playback speed normalization clamps unsafe values and preserves supported fractional speeds', () => {
+  assert.equal(normalizeReplayPlaybackSpeed(0.5), 0.5);
+  assert.equal(normalizeReplayPlaybackSpeed(8), 4);
+  assert.equal(normalizeReplayPlaybackSpeed(0.01), 0.25);
+  assert.equal(normalizeReplayPlaybackSpeed(NaN), 1);
+  assert.equal(normalizeReplayPlaybackSpeed(Infinity, 2), 2);
+});
+
+test('replay timeline bounds are derived from the saved sample baseline and match duration', () => {
+  const record = makeReplay();
+  record.timelineOffsetMs = 100;
+  record.durationMs = 900;
+  assert.deepEqual(getReplayTimelineBounds(record), { startMs: 100, endMs: 900, spanMs: 800 });
+  assert.equal(getReplayTimelineBounds({ samples: [] }), null);
+});
+
+test('replay playback state creates isolated actors, scoped event indexes and safe defaults', () => {
+  const record = makeReplay();
+  const playback = createReplayPlaybackState(record, { cameraMode: 'CHASE', speed: 2, sceneKey: 'map:test-map' });
+  assert.equal(playback.record, record);
+  assert.equal(playback.cameraMode, 'chase');
+  assert.equal(playback.speed, 2);
+  assert.equal(playback.paused, false);
+  assert.equal(playback.sceneKey, 'map:test-map');
+  assert.equal(playback.actors.size, 0);
+  assert.equal(playback.lastRenderTimeMs, null);
+  assert.equal(Object.isFrozen(playback.eventIndex), true);
+  assert.equal(createReplayPlaybackState({ samples: [] }), null);
+});
+
+test('replay cinematic playback state uses bounded camera parameters and a deterministic start', () => {
+  const record = makeReplay();
+  const playback = createReplayPlaybackState(record, { cinematic: true, startTimeMs: 50, cameraDistance: 80, cameraHeight: -4, orbitDirection: -1 });
+  assert.equal(playback.cameraMode, 'cinematic');
+  assert.equal(playback.cinematic, true);
+  assert.equal(playback.cinematicStartMs, playback.elapsedMs);
+  assert.equal(playback.cinematicCameraDistance, 30);
+  assert.equal(playback.cinematicCameraHeight, 0.5);
+  assert.equal(playback.cinematicOrbitDirection, -1);
+  assert.ok(playback.cinematicDurationMs >= 1);
+});
+
+test('replay seek reset clamps time and clears actor interpolation history', () => {
+  const playback = createReplayPlaybackState(makeReplay());
+  playback.actors.set('actor', { lastPosition: { x: 4, y: 0, z: 2 } });
+  playback.lastRenderTimeMs = 250;
+  const end = resetReplayPlaybackState(playback, Infinity, true);
+  assert.equal(end, playback.record.durationMs);
+  assert.equal(playback.paused, true);
+  assert.equal(playback.lastRenderTimeMs, null);
+  assert.equal(playback.actors.get('actor').lastPosition, null);
+  assert.equal(resetReplayPlaybackState(null, 0), null);
+});
+
+test('replay actor cleanup atomically transfers and empties owned actor collections', () => {
+  const playback = createReplayPlaybackState(makeReplay());
+  const actor = { kind: 'operator', group: {} };
+  playback.actors.set('one', actor);
+  const owned = takeReplayPlaybackActors(playback);
+  assert.deepEqual(owned, [actor]);
+  assert.equal(playback.actors.size, 0);
+  assert.deepEqual(takeReplayPlaybackActors(playback), []);
+});
+
+test('replay audio dispatch only accepts finite positive forward intervals', () => {
+  assert.equal(shouldPlayReplayAudio(10, 11), true);
+  assert.equal(shouldPlayReplayAudio(10, 10), false);
+  assert.equal(shouldPlayReplayAudio(11, 10), false);
+  assert.equal(shouldPlayReplayAudio(-1, 10), false);
+  assert.equal(shouldPlayReplayAudio(0, Infinity), false);
+});
+
+test('replay playback lifecycle helpers are integrated into viewer and cinematic teardown paths', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(source, /createReplayPlaybackState\(record, \{ startTimeMs: startMs/);
+  assert.match(source, /takeReplayPlaybackActors\(playback\)/);
+  assert.match(source, /resetReplayPlaybackState\(replayPlayback, timeMs, pause\)/);
+  assert.match(source, /shouldPlayReplayAudio\(fromTimeMs, toTimeMs\)/);
+  assert.match(source, /normalizeReplayCameraMode\(event\.target\.value, replayPlayback\.cameraMode\)/);
+});
