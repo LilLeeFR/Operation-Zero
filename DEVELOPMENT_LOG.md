@@ -1122,3 +1122,17 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - Stage 250: added unit coverage for player priority, non-player fallback, empty/malformed snapshots and orientation defaults.
 - Stage 251: added live-viewer integration regression coverage to prevent the undeclared-variable fallback from returning.
 - Stage 252: synchronized project status, roadmap, development log and test results. GitHub Actions verification [50561648129](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648129) passed syntax validation and **695/695 automated tests**. Browser QA [50561648145](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648145) was still running at checkpoint time; no browser pass or deployment is claimed.
+
+
+## Stages 253–262 — replay scene and map lifecycle isolation
+
+- Stage 253: audited replay scene selection against the canonical map registry.
+- Stage 254: added a pure replay scene resolver that distinguishes Zombies from standard multiplayer map playback.
+- Stage 255: restricted standard replay playback to registered map IDs instead of silently allowing unknown IDs to fall through to the training map.
+- Stage 256: preserved the dedicated Zombies arena route independently of standard map selection.
+- Stage 257: moved replay scene validation ahead of menu teardown so invalid records cannot disrupt the current view.
+- Stage 258: connected replay playback to the canonical `MAPS` registry.
+- Stage 259: routed validated standard replays to their exact recorded map ID.
+- Stage 260: recorded a stable scene key in replay playback state for lifecycle identity and diagnostics.
+- Stage 261: added unit coverage for Zombies routing, valid/unknown map IDs, and malformed scene descriptors.
+- Stage 262: added viewer integration regression coverage for preflight validation, map routing, Zombies routing, and canonical registry wiring. CI/browser QA for this batch is pending; no deployment is claimed.
