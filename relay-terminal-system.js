@@ -51,16 +51,37 @@ export class RelayTerminalSystem {
     if (!this.available || !Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     let startedAt = null;
     let completed = false;
-    const end = indexed ? getReplayEventUpperBound(events, timeMs) : events.length;
-    for (let index = 0; index < end; index++) {
-      const event = events[index];
-      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0 || event.timeMs > timeMs) continue;
-      if (!indexed && (event.type !== 'relay-terminal' || event.data?.id !== this.id)) continue;
-      if (event.data.action === 'started') {
-        startedAt = event.timeMs;
-        completed = false;
-      } else if (event.data.action === 'completed') {
+    if (indexed) {
+      const end = getReplayEventUpperBound(events, timeMs);
+      let latest = null;
+      let latestIndex = -1;
+      for (let index = end - 1; index >= 0; index--) {
+        const event = events[index];
+        if (!Number.isFinite(event?.timeMs) || event.timeMs < 0) continue;
+        if (event.data?.action === 'started' || event.data?.action === 'completed') {
+          latest = event;
+          latestIndex = index;
+          break;
+        }
+      }
+      if (latest?.data?.action === 'started') startedAt = latest.timeMs;
+      else if (latest?.data?.action === 'completed') {
         completed = true;
+        for (let index = latestIndex - 1; index >= 0; index--) {
+          if (events[index]?.data?.action === 'started') {
+            startedAt = events[index].timeMs;
+            break;
+          }
+        }
+      }
+    } else {
+      for (const event of events) {
+        if (!Number.isFinite(event?.timeMs) || event.timeMs > timeMs) break;
+        if (event.type !== 'relay-terminal' || event.data?.id !== this.id) continue;
+        if (event.data.action === 'started') {
+          startedAt = event.timeMs;
+          completed = false;
+        } else if (event.data.action === 'completed') completed = true;
       }
     }
     if (startedAt === null) {

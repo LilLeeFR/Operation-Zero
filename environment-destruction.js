@@ -58,7 +58,7 @@ export class EnvironmentalDamageSystem {
         const stream = events[state.id];
         if (!Array.isArray(stream)) continue;
         const end = getReplayEventUpperBound(stream, timeMs);
-        for (let index = 0; index < end; index++) applyEvent(state, stream[index]);
+        if (end > 0) applyEvent(state, stream[end - 1]);
       }
     } else {
       const ordered = events.map((event, index) => ({ event, index }))
