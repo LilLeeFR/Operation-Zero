@@ -31,6 +31,22 @@ function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
 }
 
+function finiteNumber(value) {
+  try {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  } catch {
+    return null;
+  }
+}
+
+export function normalizeControllerDeadZone(value, fallback = 0.16) {
+  const parsed = finiteNumber(value);
+  const defaultValue = finiteNumber(fallback);
+  const safeFallback = defaultValue !== null ? clamp(defaultValue, 0.05, 0.4) : 0.16;
+  return parsed !== null ? clamp(parsed, 0.05, 0.4) : safeFallback;
+}
+
 function safeSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -42,7 +58,7 @@ function safeSettings() {
     }
     return {
       mapping,
-      deadZone: clamp(Number(saved.deadZone) || 0.16, 0.05, 0.4),
+      deadZone: normalizeControllerDeadZone(saved.deadZone),
       sensitivity: clamp(Number(saved.sensitivity) || 1, 0.35, 2.5),
       vibration: saved.vibration !== false,
       invertY: saved.invertY === true,
@@ -53,20 +69,27 @@ function safeSettings() {
 }
 
 function applyDeadZone(x, y, deadZone) {
-  const magnitude = Math.hypot(x, y);
+  deadZone = normalizeControllerDeadZone(deadZone);
+  const safeX = finiteNumber(x) ?? 0;
+  const safeY = finiteNumber(y) ?? 0;
+  const magnitude = Math.hypot(safeX, safeY);
   if (magnitude <= deadZone || magnitude === 0) return { x: 0, y: 0 };
   const scaled = Math.min(1, (magnitude - deadZone) / (1 - deadZone));
-  return { x: (x / magnitude) * scaled, y: (y / magnitude) * scaled };
+  return { x: (safeX / magnitude) * scaled, y: (safeY / magnitude) * scaled };
 }
 
 export function normalizeGamepadAxis(value) {
-  const axis = Number(value);
-  return Number.isFinite(axis) ? clamp(axis, -1, 1) : 0;
+  const axis = finiteNumber(value);
+  return axis !== null ? clamp(axis, -1, 1) : 0;
 }
 
 export function normalizeGamepadButtonValue(button) {
-  const value = Number(button?.value);
-  return Number.isFinite(value) ? clamp(value, 0, 1) : (button?.pressed ? 1 : 0);
+  try {
+    const value = finiteNumber(button?.value);
+    return value !== null ? clamp(value, 0, 1) : (button?.pressed ? 1 : 0);
+  } catch {
+    return 0;
+  }
 }
 
 export function selectConnectedGamepad(pads, current = null) {
@@ -202,7 +225,7 @@ export class GamepadController {
     if (!callbacks?.size) return;
     for (const callback of [...callbacks]) {
       try { callback(detail); }
-      catch (error) { console.error('Operation Zero controller listener failed:', error); }
+      catch (error) { try { console.error('Operation Zero controller listener failed:', error); } catch {} }
     }
   }
 
@@ -231,8 +254,8 @@ export class GamepadController {
 
   setSetting(name, value) {
     if (!['deadZone', 'sensitivity', 'vibration', 'invertY'].includes(name)) return this.getSettings();
-    if (name === 'deadZone') this.settings.deadZone = clamp(Number(value) || 0.16, 0.05, 0.4);
-    if (name === 'sensitivity') this.settings.sensitivity = clamp(Number(value) || 1, 0.35, 2.5);
+    if (name === 'deadZone') this.settings.deadZone = normalizeControllerDeadZone(value);
+    if (name === 'sensitivity') this.settings.sensitivity = clamp(finiteNumber(value) || 1, 0.35, 2.5);
     if (name === 'vibration') this.settings.vibration = Boolean(value);
     if (name === 'invertY') this.settings.invertY = Boolean(value);
     this.saveSettings();
@@ -373,15 +396,16 @@ export class GamepadController {
   }
 
   async rumble(intensity = 0.5, duration = 120) {
-    if (!this.settings.vibration || !this.gamepad) return false;
-    const actuator = this.gamepad.vibrationActuator;
-    if (!actuator || typeof actuator.playEffect !== 'function') return false;
-    const requestedIntensity = Number(intensity);
-    const requestedDuration = Number(duration);
-    const strength = Number.isFinite(requestedIntensity) ? clamp(requestedIntensity, 0, 1) : 0.5;
-    const milliseconds = Number.isFinite(requestedDuration) ? clamp(requestedDuration, 0, 1000) : 120;
-    if (strength <= 0 || milliseconds <= 0) return false;
     try {
+      const gamepad = this.gamepad;
+      if (!this.settings.vibration || !gamepad) return false;
+      const actuator = gamepad.vibrationActuator;
+      if (!actuator || typeof actuator.playEffect !== 'function') return false;
+      const requestedIntensity = finiteNumber(intensity);
+      const requestedDuration = finiteNumber(duration);
+      const strength = requestedIntensity !== null ? clamp(requestedIntensity, 0, 1) : 0.5;
+      const milliseconds = requestedDuration !== null ? clamp(requestedDuration, 0, 1000) : 120;
+      if (strength <= 0 || milliseconds <= 0) return false;
       await actuator.playEffect('dual-rumble', {
         duration: milliseconds,
         strongMagnitude: strength,
