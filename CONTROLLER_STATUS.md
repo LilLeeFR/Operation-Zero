@@ -55,3 +55,10 @@ Implementation is complete to the current source-review level. End-to-end browse
 - A stale disconnect event from an older device cannot disconnect a replacement controller that reused the same index with a different device ID.
 - Regression coverage validates malformed data and same-index replacement/disconnect event ordering.
 - Physical Xbox controller, remapping and vibration checks remain external release gates.
+
+
+## Stages 413–414 — hidden-page controller input lifecycle
+- On page hide, clear held movement/look axes, active/pressed actions, previous button edges and pending menu navigation; cancel an in-progress remap and return prompts to keyboard mode without falsely disconnecting the controller.
+- On resume, reset button-edge and navigation timing state so a button held through backgrounding cannot create a synthetic new press.
+- Hidden-page polling keeps the Gamepad API connection state but only emits one reset while input is non-neutral, avoiding a per-frame stream of redundant reset notifications.
+- Added regression tests for hidden/visible transitions, neutral hidden polling and symmetric document visibility listener installation/removal. Physical controller testing remains an external release gate.

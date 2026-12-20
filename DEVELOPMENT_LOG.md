@@ -1402,3 +1402,11 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - Stage 422: automated verification [50571441694](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441694) passed **834 tests, 0 failures, 0 skipped**. Browser QA [50571441666](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666) passed **34 local** and **33 live Worker** checks; no uncaught browser exceptions or failed local asset requests; evidence audit passed for **218 tracked source files**.
 - Source implementation: [12392f924608dc2d667e69b608bb6a756fa896ac](https://github.com/LilLeeFR/Operation-Zero/commit/12392f924608dc2d667e69b608bb6a756fa896ac). Latest main-branch evidence audit commit: [b6645c6c3e1ef838d640b05a6e9f298289477882](https://github.com/LilLeeFR/Operation-Zero/commit/b6645c6c3e1ef838d640b05a6e9f298289477882). Browser artifact: [17343218470](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666/artifacts/17343218470).
 - No production deployment was performed as part of this batch.
+
+
+## Stage 422 follow-up — checkpoint consistency and legacy Safari support
+- Added a legacy MediaQueryList listener fallback for Safari implementations exposing `addListener/removeListener`, with tests for notification and cleanup.
+- Tightened release-evidence validation so only an exact, explicitly allow-listed skipped check may be tolerated; unapproved skips and altered reasons remain failures.
+- Fixed stale GAME INFORMATION checkpoint metadata so the live game reports Stage 422 complete and Stage 423 next; added a regression test that cross-checks the runtime checkpoint against PROJECT_STATUS.md.
+- Verification [50571750573](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750573) passed **835 tests, 0 failures, 0 skipped**. Browser QA [50571750606](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606) passed **34 local** and **33 live Worker** checks. Evidence artifact: [17343349202](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606/artifacts/17343349202).
+- Latest observed Cloudflare Worker version 863 receives 100% traffic, but its metadata does not identify a source Git SHA. No production deployment was initiated by this development batch; provenance remains unverified.
