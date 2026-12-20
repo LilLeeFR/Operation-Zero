@@ -56,3 +56,8 @@ export function watchReducedMotionPreference(mediaQuery, onChange) {
     try { remove?.(); } catch {}
   };
 }
+
+
+export function shouldAnimateMenu(reducedMotion) {
+  return reducedMotion !== true;
+}
