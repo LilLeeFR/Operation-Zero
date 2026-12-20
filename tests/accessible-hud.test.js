@@ -76,6 +76,7 @@ test('HUD progress normalization is finite, rounded and bounded for visual and a
 test('HUD clock and ammunition formatters handle malformed, negative and oversized values', async () => {
   const { formatHudClock, formatAmmoReadout } = await import('../hud-accessibility.js');
   assert.equal(formatHudClock(61.1), '1:02');
+  assert.equal(formatHudClock(61.9, 'floor'), '1:01');
   assert.equal(formatHudClock(-10), '0:00');
   assert.equal(formatHudClock(Number.NaN), '0:00');
   assert.equal(formatHudClock(Number.POSITIVE_INFINITY), '0:00');

@@ -2320,7 +2320,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('zombies-phase').textContent = state.phase === 'intermission'
       ? 'AREA SECURE · NEXT WAVE IN ' + Math.ceil(state.intermissionRemaining)
       : state.phase === 'spawning' ? 'HOSTILE SIGNALS DETECTED' : 'CONTAINMENT ACTIVE';
-    $('zombies-time').textContent = formatHudClock(zombieElapsed);
+    $('zombies-time').textContent = formatHudClock(zombieElapsed, 'floor');
     renderZombieChallengeList();
   }
 

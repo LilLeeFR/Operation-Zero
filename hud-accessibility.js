@@ -22,9 +22,10 @@ export function setProgressBarValue(fillElement, value, description = 'progress'
   return percent;
 }
 
-export function formatHudClock(seconds) {
+export function formatHudClock(seconds, rounding = 'ceil') {
   const numeric = Number(seconds);
-  const wholeSeconds = Number.isFinite(numeric) ? Math.max(0, Math.ceil(numeric)) : 0;
+  const wholeSeconds = Number.isFinite(numeric)
+    ? Math.max(0, rounding === 'floor' ? Math.floor(numeric) : Math.ceil(numeric)) : 0;
   return Math.floor(wholeSeconds / 60) + ':' + String(wholeSeconds % 60).padStart(2, '0');
 }
 
