@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, disposeReplayActors, removeReplayActor, getReplayPlaybackProgress, resolveReplayRenderDelta, isReplayPlaybackValid, createReplayExitPlan, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, getReplayEventStream, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, disposeReplayActors, removeReplayActor, getReplayPlaybackProgress, resolveReplayRenderDelta, isReplayPlaybackValid, createReplayExitPlan, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
 import { getReplayDebrisParticles } from './replay-effects.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
@@ -766,7 +766,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function applyReplayMapLiftState(timeMs) {
     if (!mapLiftSystem?.lift || !replayPlayback) return;
-    const state = mapLiftSystem.setReplayState(replayPlayback.eventIndex.lift, timeMs);
+    const state = mapLiftSystem.setReplayState(getReplayEventStream(replayPlayback.eventIndex, 'lift', mapLiftSystem.lift.id), timeMs, true);
     if (state) {
       multiLevelNavigation.update(mapLiftSystem.lift.id, { blocked: state.blocked });
       applyMapLiftVisualState(state.currentY, false);
@@ -885,7 +885,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!control || !replayPlayback) return;
     let active = false;
     let activeSinceMs = 0;
-    for (const event of replayPlayback.eventIndex.control) {
+    for (const event of getReplayEventStream(replayPlayback.eventIndex, 'control', control.id)) {
       if (event.timeMs > timeMs) break;
       if (event.type === 'environment-control' && event.data?.id === control.id) {
         active = Boolean(event.data.active);
@@ -898,7 +898,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       applyMapControlVisualState(active, control.id, control.color);
     }
     if (harborCraneSystem?.available) {
-      harborCraneSystem.setReplayState(replayPlayback.eventIndex.control, timeMs, control.id);
+      harborCraneSystem.setReplayState(getReplayEventStream(replayPlayback.eventIndex, 'control', control.id), timeMs, control.id, true);
       updateHarborCrane(0);
     }
     if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(active, false, true);
@@ -907,7 +907,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       mapMachinerySystem.setReplayState(active, elapsedSeconds);
       applyMapMachineryVisualState(active, mapMachinerySystem.angle);
     }
-    relayTerminalSystem?.setReplayState(replayPlayback.eventIndex.relay, timeMs);
+    relayTerminalSystem?.setReplayState(getReplayEventStream(replayPlayback.eventIndex, 'relay', relayTerminalSystem.id), timeMs, true);
     updateRelayTerminalVisual();
   }
 
@@ -1020,7 +1020,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function applyReplayEnvironmentalState(timeMs) {
     if (!replayPlayback || !environmentDamageSystem) return false;
-    const states = environmentDamageSystem.setReplayState(replayPlayback.eventIndex.environment, timeMs);
+    const states = environmentDamageSystem.setReplayState(replayPlayback.eventIndex.environmentById, timeMs, true);
     if (!Array.isArray(states)) return false;
     let collisionChanged = false;
     for (const state of states) {
