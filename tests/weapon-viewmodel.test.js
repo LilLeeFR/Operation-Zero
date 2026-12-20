@@ -109,3 +109,37 @@ test('first-person glove meshes sit forward of the weapon body for visible grip 
   assert.match(source, /\[handDirection \* 0\.025, -0\.28, 0\.05\]/);
   assert.match(source, /\[handDirection \* 0\.025, -0\.27, 0\.015\]/);
 });
+
+
+test('first-person operator rig has layered fabric, armor, glove detail and articulated finger joints', () => {
+  assert.match(source, /operation-zero-first-person-arms/);
+  assert.match(source, /forearm\.name = name \+ '-forearm-joint'/);
+  assert.match(source, /hand\.name = name \+ '-articulated-hand'/);
+  assert.match(source, /articulatedFingerCount = 8/);
+  assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: 0x252e2c/);
+  assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: 0xc27a35/);
+  assert.match(source, /name \+ '-finger-'/);
+  assert.match(source, /name \+ '-articulated-thumb'/);
+});
+
+test('first-person hand and finger joints animate during reload, recoil and movement', () => {
+  assert.match(source, /rig\.forearm\.rotation\.x = -handLoad/);
+  assert.match(source, /rig\.hand\.rotation\.x = handLoad/);
+  assert.match(source, /finger\.base\.rotation\.x = curl/);
+  assert.match(source, /finger\.tip\.rotation\.x = 0\.12/);
+  assert.match(source, /rig\.thumb\.rotation\.x = 0\.08/);
+});
+
+test('operator rig resources remain owned by the existing idempotent disposal path', () => {
+  assert.match(source, /function disposeFirstPersonArms\(\)/);
+  assert.match(source, /armsGroup\.traverse\(object => \{/);
+  assert.match(source, /for \(const geometry of geometries\) geometry\.dispose\(\)/);
+  assert.match(source, /for \(const material of materials\) material\.dispose\(\)/);
+  assert.match(source, /disposeFirstPersonArms\(\);\n    camera\.remove\(group\)/);
+});
+
+
+test('articulated hand pivot is aligned to the forearm wrist instead of being double-offset', () => {
+  assert.match(source, /forearm\.position\.set\(0, -0\.16, 0\)/);
+  assert.match(source, /hand\.position\.set\(handDirection \* 0\.025, -0\.12, 0\.05\)/);
+});
