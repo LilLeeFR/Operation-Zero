@@ -3998,7 +3998,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     clearReplayActors();
     const startMs = Math.max(record.timelineOffsetMs || 0, record.durationMs - 8000);
     const cinematicCamera = record.mode === 'zombies' ? { distance: 8.2, height: 3.8, direction: -1 } : record.mode === 'search-destroy' ? { distance: 7.1, height: 3.2, direction: 1 } : { distance: 6.2, height: 2.8, direction: 1 };
-    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events), elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), lastRenderTimeMs: null, cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
+    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events, { mapId: record.mapId, durationMs: record.durationMs }), elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), lastRenderTimeMs: null, cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
     replayAudioCursor.seek(startMs);
     player.enabled = false; player.active = false; pauseShown = false; matchActive = false; matchOver = true; running = true;
     $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
@@ -4040,7 +4040,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
-    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events), sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map(), lastRenderTimeMs: null };
+    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events, { mapId: record.mapId, durationMs: record.durationMs }), sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map(), lastRenderTimeMs: null };
     replayAudioCursor.seek(replayPlayback.elapsedMs);
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
     $('game-hud').classList.add('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
