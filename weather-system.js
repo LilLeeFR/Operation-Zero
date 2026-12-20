@@ -34,6 +34,8 @@ export class DynamicWeatherSystem {
     this.seed = hashSeed(seed);
     this.enabled = Boolean(enabled);
     this.intensity = clamp(intensity, 0, 1.5);
+    this.initialEnabled = this.enabled;
+    this.initialIntensity = this.intensity;
     this.current = 'clear';
     this.target = 'clear';
     this.transition = 1;
@@ -109,9 +111,34 @@ export class DynamicWeatherSystem {
       elapsed: this.elapsed, intensity: this.intensity, enabled: this.enabled };
   }
 
+  resetReplayBaseline() {
+    this.current = 'clear';
+    this.target = 'clear';
+    this.transition = 1;
+    this.transitionDuration = 1;
+    this.elapsed = 0;
+    this.transitionStartElapsed = 0;
+    this.intensity = this.initialIntensity;
+    this.enabled = this.initialEnabled;
+    this.lightningClock = 0;
+    return this;
+  }
+
+  getReplayFrame(lightning = false) {
+    const blend = this.transition;
+    const type = blend >= 1 ? this.target : blend < .5 ? this.current : this.target;
+    const from = WEATHER_METRICS[this.current] || WEATHER_METRICS.clear;
+    const to = WEATHER_METRICS[this.target] || WEATHER_METRICS.clear;
+    const mix = key => ((from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * blend) * (this.enabled ? this.intensity : 0);
+    return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity,
+      wetness: mix('wetness'), precipitation: mix('precipitation), fog: mix('fog'), cloudiness: mix('cloudiness'),
+      lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
+  }
+
   setReplayState(events, timeMs) {
     if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     let selected = null;
+    let malformedForMap = false;
     for (let index = 0; index < events.length; index++) {
       const event = events[index];
       if (event?.type !== 'weather-state' || !Number.isFinite(event.timeMs) ||
@@ -119,10 +146,20 @@ export class DynamicWeatherSystem {
       const data = event.data;
       if (!this.profile.includes(data.current) || !this.profile.includes(data.target) ||
           !Number.isFinite(data.transitionDuration) || !Number.isFinite(data.transitionStartElapsed) ||
-          !Number.isFinite(data.elapsed) || !Number.isFinite(data.intensity) || typeof data.enabled !== 'boolean') continue;
-      if (!selected || event.timeMs >= selected.event.timeMs) selected = { event, data, index };
+          !Number.isFinite(data.elapsed) || !Number.isFinite(data.intensity) || typeof data.enabled !== 'boolean') {
+        malformedForMap = true;
+        continue;
+      }
+      const sequence = Number.isSafeInteger(event.sequence) && event.sequence >= 0 ? event.sequence : index;
+      const selectedSequence = selected ? (Number.isSafeInteger(selected.event.sequence) && selected.event.sequence >= 0 ? selected.event.sequence : selected.index) : -1;
+      if (!selected || event.timeMs > selected.event.timeMs ||
+          (event.timeMs === selected.event.timeMs && sequence >= selectedSequence)) selected = { event, data, index };
     }
-    if (!selected) return false;
+    if (!selected) {
+      if (malformedForMap) return false;
+      this.resetReplayBaseline();
+      return this.getReplayFrame(false);
+    }
     const data = selected.data;
     this.current = data.current; this.target = data.target;
     this.transitionDuration = clamp(data.transitionDuration, 4, 90);
@@ -130,16 +167,10 @@ export class DynamicWeatherSystem {
     this.elapsed = Math.max(0, data.elapsed + (timeMs - selected.event.timeMs) / 1000);
     this.transition = clamp((this.elapsed - this.transitionStartElapsed) / this.transitionDuration, 0, 1);
     this.intensity = clamp(data.intensity, 0, 1.5); this.enabled = data.enabled;
-    const blend = this.transition;
-    const type = blend >= 1 ? this.target : blend < .5 ? this.current : this.target;
-    const from = WEATHER_METRICS[this.current] || WEATHER_METRICS.clear;
-    const to = WEATHER_METRICS[this.target] || WEATHER_METRICS.clear;
-    const mix = key => ((from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * blend) * (this.enabled ? this.intensity : 0);
     const lightning = events.some(event => event?.type === 'weather-lightning' &&
-      Number.isFinite(event.timeMs) && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
-    return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity,
-      wetness: mix('wetness'), precipitation: mix('precipitation'), fog: mix('fog'), cloudiness: mix('cloudiness'),
-      lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
+      event.data?.mapId === this.mapId && Number.isFinite(event.timeMs) &&
+      event.timeMs >= 0 && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
+    return this.getReplayFrame(lightning);
   }
 
   snapshot() {

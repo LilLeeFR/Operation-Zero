@@ -1175,7 +1175,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const settings = getGraphicsSettings();
     let weather;
     if (replayPlayback) {
-      weather = weatherSystem.setReplayState(replayPlayback.eventIndex.weather, replayPlayback.elapsedMs) || weatherSystem.update(0);
+      weather = weatherSystem.setReplayState(replayPlayback.eventIndex.weather, replayPlayback.elapsedMs) || weatherSystem.setReplayState([], replayPlayback.elapsedMs);
     } else {
       weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
       weather = weatherSystem.update(dt); recordWeatherReplayState();

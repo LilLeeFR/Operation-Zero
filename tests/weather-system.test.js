@@ -144,3 +144,54 @@ test('live weather is recorded as replay state events and replay avoids live sim
   assert.match(range, /if \(!replayPlayback && weather\.enabled/);
   assert.match(range, /buildWeatherVisuals\(activeMode === 'zombies' \? 'blacksite' : activeMap\.id\)/);
 });
+
+test('weather replay restores the deterministic clear baseline before the first recorded state', () => {
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry', enabled: false, intensity: .65 });
+  weather.setWeather('rain', 8);
+  const state = weather.setReplayState([], 5000);
+  assert.equal(state.current, 'clear');
+  assert.equal(state.target, 'clear');
+  assert.equal(state.blend, 1);
+  assert.equal(state.enabled, false);
+  assert.equal(state.intensity, .65);
+  assert.equal(state.precipitation, 0);
+});
+
+test('weather replay isolates lightning by map and rejects future or negative lightning events', () => {
+  const events = [
+    { timeMs: 100, type: 'weather-state', data: { mapId: 'quarry', current: 'clear', target: 'thunderstorm', transitionDuration: 4, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } },
+    { timeMs: 900, type: 'weather-lightning', data: { mapId: 'dustline' } },
+    { timeMs: -1, type: 'weather-lightning', data: { mapId: 'quarry' } },
+    { timeMs: 1200, type: 'weather-lightning', data: { mapId: 'quarry' } },
+  ];
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry' });
+  assert.equal(weather.setReplayState(events, 1250).lightning, true);
+  assert.equal(weather.setReplayState(events, 1320).lightning, false);
+});
+
+test('weather replay resolves equal-time state events by stable sequence rather than input order', () => {
+  const events = [
+    { timeMs: 100, sequence: 9, type: 'weather-state', data: { mapId: 'quarry', current: 'clear', target: 'fog', transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: .4, enabled: true } },
+    { timeMs: 100, sequence: 3, type: 'weather-state', data: { mapId: 'quarry', current: 'clear', target: 'rain', transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } },
+  ];
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry' });
+  const state = weather.setReplayState(events, 100);
+  assert.equal(state.target, 'fog');
+  assert.equal(state.intensity, .4);
+});
+
+test('weather replay baseline resets after backward seeking before any valid state event', () => {
+  const events = [{ timeMs: 5000, type: 'weather-state', data: { mapId: 'quarry', current: 'clear', target: 'rain', transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } }];
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry', intensity: .8 });
+  weather.setReplayState(events, 6000);
+  const state = weather.setReplayState(events, 1000);
+  assert.equal(state.target, 'clear');
+  assert.equal(state.intensity, .8);
+  assert.equal(state.precipitation, 0);
+});
+
+test('range replay weather never falls back to advancing the live weather simulation', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\) \|\| weatherSystem\.setReplayState\(\[\], replayPlayback\.elapsedMs\)/);
+  assert.doesNotMatch(range, /setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\) \|\| weatherSystem\.update\(0\)/);
+});
