@@ -506,3 +506,17 @@
 - Fixed the startup temporal-dead-zone bug in lighting baseline capture.
 - Verification: **804 automated tests passed**; **33 local** and **32 live Worker** browser checks passed; release evidence audit passed for **218 tracked source files**.
 - No production deployment was performed.
+
+
+## Stages 393–402 — indexed replay performance and deterministic seeks
+- Added immutable per-entity replay event indexes for controls, destructible props, lifts and Relay terminal events.
+- Added safe per-entity stream lookup and shared upper-bound binary search.
+- Removed per-frame filter/map/sort allocations from indexed lift replay; cached lift motion checkpoints for repeatable forward and reverse seeks.
+- Reconstructed destructible props from latest per-prop absolute state snapshots instead of replaying every earlier event on every frame.
+- Optimized Relay terminal replay to resolve the latest start/completion pair from its indexed event stream.
+- Added cached Harbor crane transition checkpoints and binary-search map-control reconstruction.
+- Added regression tests for immutable indexes, map isolation, event caps, stable ordering, reverse seeking and checkpoint reuse.
+- Verification: **813 automated tests passed**, **33 local browser checks** and **32 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests; evidence audit passed for **218 tracked source files**.
+- Source commit: [9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500](https://github.com/LilLeeFR/Operation-Zero/commit/9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500).
+- Automated run: [50569812950](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812950). Browser run: [50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851).
+- No production deployment was performed.

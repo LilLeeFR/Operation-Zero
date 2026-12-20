@@ -1357,3 +1357,21 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - Automated verification: 804 passed, 0 failed, 0 skipped — run 50568584169.
 - Browser QA: 33 local and 32 live Worker checks passed — run 50568584096. Release evidence audit passed for 218 tracked source files. No uncaught browser exceptions or failed local asset requests.
 - No production deployment was performed; production deployment provenance remains unverified.
+
+
+## 2026-12-20 — Stages 393–402 indexed map replay and deterministic seek caching
+- Stage 393: extended the immutable replay event index with per-entity streams for controls, destructible environment props, map lifts and Relay terminal events; added safe stream lookup and a shared upper-bound binary-search helper.
+- Stage 394: changed map-lift replay to consume its prefiltered indexed stream, eliminating repeated per-frame event filtering and sorting while preserving ordered movement integration.
+- Stage 395: changed destructible-prop replay to resolve the latest absolute per-prop health/destruction snapshot with binary search; this preserves backward seek correctness and avoids replaying every prior damage event on every frame.
+- Stage 396: changed Relay terminal replay to binary-search the timeline and reverse-resolve the most recent start/completion pair.
+- Stage 397: routed Harbor crane state through its per-control event stream and cached immutable motion checkpoints, reused on repeated and reverse seeks.
+- Stage 398: changed map-control state reconstruction to binary-search the latest event for the active control instead of scanning the full control history each frame.
+- Stage 399: added cached immutable lift motion checkpoints keyed by the frozen event stream and lift speed; replay seeks binary-search checkpoints and integrate only the final segment.
+- Stage 400: added tests for per-entity index isolation, immutable buckets, bounded event retention, stable order, cached checkpoint reuse and backward-seek equivalence.
+- Stage 401: completed browser acceptance against local Chromium and the live Cloudflare Worker. Local suite passed 33 checks; live Worker suite passed 32 checks.
+- Stage 402: completed final syntax/core-integrity checks and automated regression suite; updated project status, replay status, master roadmap, test results, development log and changelog.
+- Source implementation and regression work culminated in [9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500](https://github.com/LilLeeFR/Operation-Zero/commit/9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500).
+- Automated verification [50569812950](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812950): **813 passed, 0 failed, 0 skipped**.
+- Browser QA [50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851): **33 local** and **32 live Worker** checks passed; no uncaught browser exceptions or failed local asset requests; release evidence audit passed for 218 tracked source files.
+- Browser QA artifact: [17342508833](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851/artifacts/17342508833).
+- No production deployment was performed; latest source deployment provenance remains unverified.

@@ -407,3 +407,15 @@
 - No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**.
 - Browser QA evidence artifact: [17342167597](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50568584096/artifacts/17342167597).
 - No production deployment was performed; live Worker QA does not prove that the latest source commit is deployed there.
+
+
+## Stages 393–402 final verification — 2026-12-20
+- Tested source commit: [9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500](https://github.com/LilLeeFR/Operation-Zero/commit/9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500).
+- Automated verification [50569812950](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812950): **813 passed, 0 failed, 0 skipped**.
+- JavaScript syntax and core project integrity: passed.
+- Browser QA [50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851): **33 local Chromium checks passed** and **32 live Cloudflare Worker checks passed**.
+- Browser coverage included startup and WebGL, desktop/tablet/phone viewport layouts, menu navigation, settings persistence, simulated Xbox controller connection/disconnection, and Training/FFA/Zombies gameplay launch, pause, resume and exit.
+- No uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **218 tracked source files**.
+- Browser QA artifact: [17342508833](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851/artifacts/17342508833).
+- No production deployment was performed. Live Worker browser checks do not prove that this source commit is deployed there.
