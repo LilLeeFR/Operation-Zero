@@ -56,8 +56,8 @@ export const CHECKPOINT = {
     'Stage 478: isolated controller subscribers even when console error reporting throws.',
     'Stage 479: guarded vibration actuator access and rumble request normalization.',
     'Stage 480: added regression coverage for renderer and controller malformed-input edges.',
-    'Stage 482: added layered operator sleeves/armor, articulated fingers and thumbs, reload/recoil/movement hand animation, wrist alignment and resource-cleanup regression coverage.
-    'Stage 483: added saved operator identity and six unique accent palettes to first-person sleeve/panel/armor materials and insignia; fixed duplicate project export manifest entries.'',
+    'Stage 482: added layered operator sleeves/armor, articulated fingers and thumbs, reload/recoil/movement hand animation, wrist alignment and resource-cleanup regression coverage.',
+    'Stage 483: added saved operator identity and six unique accent palettes to first-person sleeve/panel/armor materials and insignia; fixed duplicate project export manifest entries.',
 ],
   INCOMPLETE_FEATURES: ["Full operator/NPC character visual-quality pass across maps and modes","Full environment visual-quality pass across all maps","Full match-completion, progression and balance playthrough across all nine modes","Physical-device/GPU certification","Screen-reader and assistive-technology review","Full audio listening QA"],
   KNOWN_BUGS: [],
@@ -389,8 +389,8 @@ export const CHECKPOINT = {
     'Stage 450: restricted controller button remapping to the supported standard Gamepad button range of indexes 0–31.',
     'Stage 451: ignored malformed Gamepad connection events and duplicate or stale disconnect notifications.',
     'Stage 452: rejected unknown controller setting keys without writing storage or emitting false settings updates.',
-    "Stage 482: added layered operator sleeves and armor, articulated glove hands, joint animation and lifecycle cleanup; verified 881 automated tests, 53 local and 52 live browser checks, 225-file evidence audit and Cloudflare Worker version 926 deployment."
-    "Stage 483: connected persisted operator identity to first-person role-based sleeve/panel/armor palettes and unique accents; fixed duplicate export manifest entries; verified 886 automated tests, 53 local and 52 live browser checks, 226-file audit and Cloudflare Worker version 930 deployment."
+    "Stage 482: added layered operator sleeves and armor, articulated glove hands, joint animation and lifecycle cleanup; verified 881 automated tests, 53 local and 52 live browser checks, 225-file evidence audit and Cloudflare Worker version 926 deployment.",
+    "Stage 483: connected persisted operator identity to first-person role-based sleeve/panel/armor palettes and unique accents; fixed duplicate export manifest entries; verified 886 automated tests, 53 local and 52 live browser checks, 226-file audit and Cloudflare Worker version 930 deployment.",
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
