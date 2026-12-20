@@ -6,7 +6,7 @@
 - Preserved countdown round-up and elapsed-time round-down behavior while safely handling invalid timer values.
 - Added accessible weapon name, ammunition and reload-state labels; ammunition remains non-live to prevent rapid repetitive announcements.
 - Added regression coverage for malformed values, progressbar semantics and live HUD integration.
-- Automated verification: **845/845 passed** in [run 50579704266](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579704266). Browser acceptance is pending its current workflow.
+- Automated verification: **845/845 passed** in [run 50579704266](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579704266). Browser QA [50579963313](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313) passed 35 local and 34 live Worker checks; the evidence audit passed for 219 tracked files.
 
 
 ## Stage 67 — accessible objective and route discovery feedback

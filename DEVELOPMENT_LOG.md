@@ -15,7 +15,7 @@
 
 **Implementation commits:** [c6c66a8fe0c12ad0958195f87d359edab29d1666](https://github.com/LilLeeFR/Operation-Zero/commit/c6c66a8fe0c12ad0958195f87d359edab29d1666), [4a98bfe4dfec19029d236bdfb2a91a946e5816e6](https://github.com/LilLeeFR/Operation-Zero/commit/4a98bfe4dfec19029d236bdfb2a91a946e5816e6), and [6b7dc45ebd44f37e016c2f08d37a1c1188900f72](https://github.com/LilLeeFR/Operation-Zero/commit/6b7dc45ebd44f37e016c2f08d37a1c1188900f72).
 
-**Browser acceptance:** pending completion of the local and live Worker browser QA workflow.
+**Browser acceptance:** Browser QA [50579963313](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313) passed **35 local Chromium checks** and **34 live Cloudflare Worker checks**. Coverage included WebGL startup/restoration, desktop/tablet/phone layouts, forced-colors, keyboard navigation, simulated Xbox input, menu/settings persistence, and Training/FFA/Zombies launch, pause, resume and exit. No uncaught browser exceptions or failed same-origin asset requests were recorded.
 
 
 ## 2026-12-20 — Stages 363–372 replay exit reconciliation and actor lifecycle safety

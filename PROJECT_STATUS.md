@@ -7,7 +7,7 @@
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
 - **Latest verified source/test commit:** [6b7dc45ebd44f37e016c2f08d37a1c1188900f72](https://github.com/LilLeeFR/Operation-Zero/commit/6b7dc45ebd44f37e016c2f08d37a1c1188900f72).
-- **Documentation checkpoint:** Stages 433–442 implementation and automated acceptance synchronized in the latest main-branch documentation commit
+- **Documentation checkpoint:** Stages 433–442 implementation, automated acceptance and local/live browser acceptance synchronized in the latest main-branch documentation commit
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -28,14 +28,15 @@
 - Stages 413–422: neutralized gamepad input across page visibility transitions, prevented background input processing and duplicate reset events, restored clean button edges on resume, integrated live operating-system reduced-motion preferences with camera sensitivity, added iPad/mobile safe-area and dynamic viewport support, raised coarse-pointer targets to 44px, added Windows forced-colors UI/HUD/focus styling, and passed expanded automated and browser acceptance.
 
 ## Latest verification
-- Latest verified source implementation: [12392f924608dc2d667e69b608bb6a756fa896ac](https://github.com/LilLeeFR/Operation-Zero/commit/12392f924608dc2d667e69b608bb6a756fa896ac).
-- Latest verified main-branch commit: [b6645c6c3e1ef838d640b05a6e9f298289477882](https://github.com/LilLeeFR/Operation-Zero/commit/b6645c6c3e1ef838d640b05a6e9f298289477882).
-- Automated verification: **835 passed, 0 failed, 0 skipped** — [run 50571750573](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750573).
-- Browser QA: **34 local checks passed** and **33 live Cloudflare Worker checks passed** — [run 50571750606](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606).
-- Browser checks covered Chromium/WebGL startup and restoration, desktop/tablet/phone viewport sizes, keyboard menu navigation, simulated Xbox controller connect/disconnect, all menu sections, settings persistence, forced-colors mode, and gameplay launch/pause/resume/exit for Training, FFA and Zombies.
-- No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**.
-- Browser QA evidence artifact: [17343349202](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606/artifacts/17343349202).
-- No production deployment was performed as part of this stage batch; live Worker browser checks are compatibility evidence and do not independently prove deployment provenance.
+
+- Latest verified source/test commit: [6b7dc45ebd44f37e016c2f08d37a1c1188900f72](https://github.com/LilLeeFR/Operation-Zero/commit/6b7dc45ebd44f37e016c2f08d37a1c1188900f72).
+- Documentation/checkpoint commit: [8444ea60ae63523c3878bcf4ba0e2e0cefdf84a3](https://github.com/LilLeeFR/Operation-Zero/commit/8444ea60ae63523c3878bcf4ba0e2e0cefdf84a3).
+- Automated verification: **845 passed, 0 failed, 0 skipped** — [run 50579963320](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963320).
+- Browser QA: **35 local Chromium checks** and **34 live Worker checks passed** — [run 50579963313](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313).
+- Browser coverage included WebGL startup/restoration, responsive viewports, forced-colors, keyboard and simulated controller navigation, all menu sections, settings persistence, and Training/FFA/Zombies gameplay flows.
+- No uncaught browser exceptions or failed same-origin asset requests. Release evidence audit passed for **219 tracked source files**.
+- Browser QA evidence artifact: [17346733308](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313/artifacts/17346733308).
+- Cloudflare Worker version **879** receives **100%** traffic and passed live browser QA. Its metadata does not expose the exact source Git SHA; source-to-deployment provenance remains an open release gate.
 
 ## Remaining project-wide release gates
 - Representative-device performance and compatibility coverage.
@@ -100,3 +101,12 @@ No production deployment was initiated for stages 413–422. Latest observed Wor
 **Implementation commits:** [c6c66a8fe0c12ad0958195f87d359edab29d1666](https://github.com/LilLeeFR/Operation-Zero/commit/c6c66a8fe0c12ad0958195f87d359edab29d1666), [4a98bfe4dfec19029d236bdfb2a91a946e5816e6](https://github.com/LilLeeFR/Operation-Zero/commit/4a98bfe4dfec19029d236bdfb2a91a946e5816e6), and [6b7dc45ebd44f37e016c2f08d37a1c1188900f72](https://github.com/LilLeeFR/Operation-Zero/commit/6b7dc45ebd44f37e016c2f08d37a1c1188900f72).
 
 **Browser acceptance:** local and live Worker browser QA is still running; no browser acceptance claim is made until that workflow completes.
+
+
+**Automated acceptance:** GitHub Actions verification [50579963320](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963320) passed **845/845 tests**, with zero failures and zero skips.
+
+**Browser acceptance:** Browser QA [50579963313](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313) passed **35 local Chromium checks** and **34 live Cloudflare Worker checks**. Coverage included WebGL startup/restoration, desktop/tablet/phone layouts, forced-colors, keyboard navigation, simulated Xbox input, menu/settings persistence, and Training/FFA/Zombies launch, pause, resume and exit. No uncaught browser exceptions or failed same-origin asset requests were recorded.
+
+**Release evidence:** audit passed for **219 tracked source files**. Browser QA artifact: [17346733308](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313/artifacts/17346733308).
+
+**Cloudflare:** Worker version **879** receives **100%** traffic and passed the live browser suite. Version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.

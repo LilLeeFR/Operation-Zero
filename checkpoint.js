@@ -40,10 +40,10 @@ export const CHECKPOINT = {
 ],
   INCOMPLETE_FEATURES: ['Physical-device/GPU certification', 'Screen-reader and assistive-technology review', 'Cloudflare source-to-deployment provenance'],
   KNOWN_BUGS: [],
-  LAST_VERIFIED_BUILD: "GitHub Actions verification 50579704266 passed Node.js syntax validation and 845/845 automated tests; browser QA is pending. Verified source/test commit 6b7dc45ebd44f37e016c2f08d37a1c1188900f72.",
-  LAST_TEST_RESULTS: "845/845 automated tests passed; local/live browser QA pending; no physical-device or screen-reader certification claimed.",
+  LAST_VERIFIED_BUILD: "GitHub Actions verification 50579963320 passed Node.js syntax validation and 845/845 automated tests; browser QA 50579963313 passed 35 local and 34 live Worker checks; release evidence audit passed for 219 tracked source files. Verified source/test commit 6b7dc45ebd44f37e016c2f08d37a1c1188900f72.",
+  LAST_TEST_RESULTS: "845/845 automated tests passed; 35/35 local Chromium checks and 34/34 live Worker checks passed; no uncaught browser exceptions or failed same-origin asset requests; 219 tracked source files passed release evidence audit.",
   UNVERIFIED_FEATURES: ['Physical GPU performance', 'Xbox hardware and vibration', 'Screen-reader behavior', 'Representative-device performance', 'Exact source SHA of the active Worker deployment'],
-  DEPLOYMENT_STATUS: "Cloudflare Worker version 870 receives 100% traffic and passed the live 34-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.",
+  DEPLOYMENT_STATUS: "Cloudflare Worker version 879 receives 100% traffic and passed the live 34-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.",
   FINAL_RELEASE_STATUS: "Not released. Automated and local/live browser QA passed, but full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates.",
 
   currentStage: "443 — remaining external release acceptance and provenance verification",
@@ -472,8 +472,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: "GitHub Actions verification 50579704266 passed 845/845 automated tests; browser QA pending. Source/test commit 6b7dc45ebd44f37e016c2f08d37a1c1188900f72.",
-  lastTestResults: "845/845 automated tests passed; local/live browser QA pending.",
+  lastVerifiedBuild: "GitHub Actions verification 50579963320 passed 845/845 automated tests; browser QA 50579963313 passed 35 local and 34 live Worker checks; 219 tracked source files passed release evidence audit.",
+  lastTestResults: "845/845 automated tests passed; 35 local and 34 live Worker browser checks passed; no uncaught browser exceptions or failed same-origin requests.",
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -491,7 +491,7 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: "Cloudflare Worker version 870 receives 100% traffic and passed the live 34-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.",
+  deploymentStatus: "Cloudflare Worker version 879 receives 100% traffic and passed live browser QA; exact source Git SHA remains unverified.",
   finalReleaseStatus: "Not released. Automated and local/live browser QA passed, but full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates.",
 };
 

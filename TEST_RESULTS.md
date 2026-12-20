@@ -4,7 +4,7 @@
 - GitHub Actions verification [50579704266](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579704266) — success.
 - JavaScript syntax and core project integrity: passed.
 - Automated tests: **845 passed, 0 failed, 0 skipped**.
-- Browser QA [50579704240](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579704240) is still running; local/live results will be added after completion.
+- Browser QA [50579963313](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313) passed 35 local and 34 live Worker checks; release evidence audit passed for 219 tracked files.
 - No claim of physical controller, physical GPU or screen-reader certification is made by automated browser tests.
 
 
@@ -471,3 +471,6 @@
 - No uncaught browser exceptions or failed same-origin asset requests.
 - Release evidence audit passed for **218 tracked source files**. Artifact: [17343099692](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572438998/artifacts/17343099692).
 - Cloudflare Worker version **870** receives 100% traffic; its metadata does not expose the source Git SHA, so exact provenance remains unverified.
+
+- Browser artifact: [17346733308](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313/artifacts/17346733308).
+- Cloudflare Worker version 879 receives 100% traffic; exact source Git SHA remains unverified.
