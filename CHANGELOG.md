@@ -1,3 +1,23 @@
+## Stages 433–442 — finite-safe and accessible gameplay HUD
+
+- **433:** introduced a shared HUD accessibility utility module so progress, clock and ammunition displays use consistent formatting.
+- **434:** normalized progress values to finite, rounded percentages bounded to 0–100; visual bar width and assistive-technology values now derive from the same normalized number.
+- **435:** connected the FFA/player-condition bar to the shared progress updater and kept its visible percentage synchronized with the accessible value.
+- **436:** connected the Zombies operator-condition bar to the same bounded updater, preventing malformed health values from producing invalid HUD widths or ARIA values.
+- **437:** guarded Archive Warden health calculations against invalid or non-positive maximum health before updating its progress display.
+- **438:** routed training lesson progress through the shared updater, keeping the lesson bar and its accessible description synchronized even when lesson progress is missing or malformed.
+- **439:** centralized match countdown formatting with finite and negative-value protection while preserving the existing round-up countdown behavior.
+- **440:** centralized Zombies elapsed-time formatting while preserving its existing round-down behavior.
+- **441:** hardened weapon ammunition counts and added explicit accessible labels for the equipped weapon, magazine/reserve counts and reload status; rapid ammunition changes remain non-live to avoid excessive screen-reader announcements.
+- **442:** added unit, integration and regression coverage for progress normalization, progressbar ARIA synchronization, invalid clocks, ammunition formatting and live HUD wiring.
+
+**Automated acceptance:** GitHub Actions verification [50579704266](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579704266) passed **845/845 tests**, with zero failures and zero skips.
+
+**Implementation commits:** [c6c66a8fe0c12ad0958195f87d359edab29d1666](https://github.com/LilLeeFR/Operation-Zero/commit/c6c66a8fe0c12ad0958195f87d359edab29d1666), [4a98bfe4dfec19029d236bdfb2a91a946e5816e6](https://github.com/LilLeeFR/Operation-Zero/commit/4a98bfe4dfec19029d236bdfb2a91a946e5816e6), and [6b7dc45ebd44f37e016c2f08d37a1c1188900f72](https://github.com/LilLeeFR/Operation-Zero/commit/6b7dc45ebd44f37e016c2f08d37a1c1188900f72).
+
+**Browser acceptance:** local and live Worker browser QA is still running; no browser acceptance claim is made until that workflow completes.
+
+
 ## Stages 363–372 — replay exit reconciliation and actor lifecycle safety
 - Centralized replay exit reasons and transient cleanup plans for user exit and cinematic completion/skip.
 - Added playback-session validity checks and bounded frame-time delta validation.

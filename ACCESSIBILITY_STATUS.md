@@ -1,3 +1,14 @@
+## Stages 433–442 — gameplay HUD progress, clock and weapon accessibility
+
+- Added a shared finite-safe HUD formatting module for progress bars, clocks and ammunition counts.
+- Kept progress bar visual widths, numeric values and descriptive ARIA values synchronized and clamped to 0–100.
+- Applied the shared progress behavior to FFA/player condition, Zombies operator condition, Archive Warden condition and training lesson progress.
+- Preserved countdown round-up and elapsed-time round-down behavior while safely handling invalid timer values.
+- Added accessible weapon name, ammunition and reload-state labels; ammunition remains non-live to prevent rapid repetitive announcements.
+- Added regression coverage for malformed values, progressbar semantics and live HUD integration.
+- Automated verification: **845/845 passed** in [run 50579704266](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579704266). Browser acceptance is pending its current workflow.
+
+
 ## Stage 67 — accessible objective and route discovery feedback
 
 - Objective HUD is a named region with labelled score, state and timer; continuously changing score/time values are non-live to avoid repetitive announcements.
