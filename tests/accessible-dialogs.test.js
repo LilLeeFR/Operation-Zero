@@ -9,6 +9,10 @@ function makeElement(documentRef, { visible = true, disabled = false } = {}) {
   return {
     visible, disabled, isConnected: true, focused: false, clicks: 0,
     getClientRects() { return this.visible ? [{}] : []; },
+    closest(selector) { return (selector.includes('[hidden]') && this.hiddenAncestor) ||
+      (selector.includes('[inert]') && this.inertAncestor) ||
+      (selector.includes('[aria-hidden="true"]') && this.ariaHiddenAncestor) ? {} : null; },
+    matches(selector) { return selector === ':disabled' && this.disabled; },
     focus() { documentRef.activeElement = this; this.focused = true; },
     click() { this.clicks++; },
   };
@@ -116,4 +120,80 @@ test('focus manager avoids duplicate installation and removes listeners on dispo
   assert.equal(typeof env.documentRef.listeners.keydown, 'function');
   manager.dispose();
   assert.equal(env.documentRef.listeners.keydown, undefined);
+});
+
+test('dialog focus candidates exclude hidden, inert, aria-hidden and disabled descendants', () => {
+  const env = makeDialogDocument();
+  env.first.inertAncestor = true;
+  env.last.disabled = true;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.equal(manager.getFocusable().length, 0);
+  assert.equal(env.documentRef.activeElement, env.dialog);
+  manager.dispose();
+});
+
+test('preferred initial focus falls back when its target is hidden or inert', () => {
+  const env = makeDialogDocument();
+  const preferred = makeElement(env.documentRef);
+  preferred.hiddenAncestor = true;
+  env.dialog.querySelector = selector => selector.includes('data-dialog-initial-focus') ? preferred :
+    selector.includes('data-dialog-escape') ? env.escape : null;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.equal(env.documentRef.activeElement, env.first);
+  manager.dispose();
+});
+
+test('focus moved programmatically outside the active modal is returned inside', () => {
+  const env = makeDialogDocument();
+  const outside = makeElement(env.documentRef);
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  env.documentRef.activeElement = outside;
+  manager.handleFocusIn({ target: outside });
+  assert.equal(env.documentRef.activeElement, env.first);
+  manager.dispose();
+});
+
+test('closing a nested modal restores focus to the control that opened it in the parent modal', () => {
+  const env = makeDialogDocument();
+  const parentControl = env.first;
+  const nestedControl = makeElement(env.documentRef);
+  const nested = {
+    visible: false, isConnected: true,
+    getClientRects() { return this.visible ? [{}] : []; },
+    querySelectorAll() { return [nestedControl]; },
+    querySelector() { return null; },
+    contains(element) { return element === nestedControl; },
+    focus() { env.documentRef.activeElement = this; },
+  };
+  env.documentRef.querySelectorAll = () => [env.dialog, nested];
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  env.documentRef.activeElement = parentControl;
+  nested.visible = true;
+  manager.syncActiveDialog();
+  assert.equal(env.documentRef.activeElement, nestedControl);
+  nested.visible = false;
+  manager.syncActiveDialog();
+  assert.equal(env.documentRef.activeElement, parentControl);
+  manager.dispose();
+});
+
+test('focus-in listener is installed once and removed during disposal', () => {
+  const env = makeDialogDocument();
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  assert.equal(typeof env.documentRef.listeners.focusin, 'function');
+  manager.dispose();
+  assert.equal(env.documentRef.listeners.focusin, undefined);
 });

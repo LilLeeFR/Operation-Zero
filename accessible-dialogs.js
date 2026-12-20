@@ -1,7 +1,8 @@
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE = 'a[href], area[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, object, embed, [contenteditable="true"], audio[controls], video[controls], summary, [tabindex]:not([tabindex="-1"])';
 
 function isVisible(element, documentRef) {
-  if (!element || element.hidden) return false;
+  if (!element || element.hidden || element.disabled || element.matches?.(':disabled') ||
+      element.closest?.('[hidden], [inert], [aria-hidden="true"]')) return false;
   const view = documentRef.defaultView;
   const style = view?.getComputedStyle?.(element);
   if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
@@ -20,9 +21,11 @@ export class AccessibleDialogFocus {
     this.document = documentRef;
     this.activeDialog = null;
     this.returnFocus = null;
+    this.dialogReturnFocus = new WeakMap();
     this.observer = null;
     this.installed = false;
     this.onKeyDown = event => this.handleKeyDown(event);
+    this.onFocusIn = event => this.handleFocusIn(event);
     this.sync = () => this.syncActiveDialog();
   }
 
@@ -30,6 +33,7 @@ export class AccessibleDialogFocus {
     if (this.installed || !this.document?.querySelectorAll) return false;
     this.installed = true;
     this.document.addEventListener('keydown', this.onKeyDown, true);
+    this.document.addEventListener('focusin', this.onFocusIn, true);
     const Observer = this.document.defaultView?.MutationObserver || globalThis.MutationObserver;
     if (Observer && this.document.body) {
       this.observer = new Observer(this.sync);
@@ -45,11 +49,12 @@ export class AccessibleDialogFocus {
 
   getFocusable(dialog = this.activeDialog) {
     if (!dialog?.querySelectorAll) return [];
-    return [...dialog.querySelectorAll(FOCUSABLE)].filter(element => !element.disabled && isVisible(element, this.document));
+    return [...dialog.querySelectorAll(FOCUSABLE)].filter(element => isVisible(element, this.document));
   }
 
   focusInitial(dialog) {
-    const target = dialog.querySelector('[data-dialog-initial-focus], [autofocus]') || this.getFocusable(dialog)[0] || dialog;
+    const preferred = dialog.querySelector('[data-dialog-initial-focus], [autofocus]');
+    const target = preferred && isVisible(preferred, this.document) ? preferred : this.getFocusable(dialog)[0] || dialog;
     focusElement(target);
   }
 
@@ -58,14 +63,33 @@ export class AccessibleDialogFocus {
     const visible = this.getVisibleDialogs();
     const next = visible[visible.length - 1] || null;
     if (next === this.activeDialog) return;
-    if (!this.activeDialog && next) this.returnFocus = this.document.activeElement;
+    const previous = this.activeDialog;
+    if (!previous && next) this.returnFocus = this.document.activeElement;
+    if (previous && next && previous !== next) {
+      const returnTarget = this.dialogReturnFocus.get(previous);
+      this.activeDialog = next;
+      if (returnTarget?.isConnected && next.contains(returnTarget) && isVisible(returnTarget, this.document)) {
+        focusElement(returnTarget);
+      } else this.focusInitial(next);
+      return;
+    }
+    if (previous && next && previous !== next) this.dialogReturnFocus.set(next, this.document.activeElement);
     this.activeDialog = next;
-    if (next) this.focusInitial(next);
-    else {
+    if (next) {
+      if (previous) this.dialogReturnFocus.set(next, this.document.activeElement);
+      this.focusInitial(next);
+    } else {
       const target = this.returnFocus;
       this.returnFocus = null;
       if (target?.isConnected && isVisible(target, this.document)) focusElement(target);
     }
+  }
+
+  handleFocusIn(event) {
+    const dialog = this.activeDialog;
+    if (!dialog || !isVisible(dialog, this.document) || dialog.contains(event.target)) return;
+    const target = this.getFocusable(dialog)[0] || dialog;
+    focusElement(target);
   }
 
   handleKeyDown(event) {
@@ -104,10 +128,12 @@ export class AccessibleDialogFocus {
   dispose() {
     if (!this.installed) return;
     this.document.removeEventListener('keydown', this.onKeyDown, true);
+    this.document.removeEventListener('focusin', this.onFocusIn, true);
     this.observer?.disconnect();
     this.observer = null;
     this.activeDialog = null;
     this.returnFocus = null;
+    this.dialogReturnFocus = new WeakMap();
     this.installed = false;
   }
 }
