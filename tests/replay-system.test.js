@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -532,4 +532,31 @@ test('replay events with identical timestamps retain explicit sequence order aft
     { timeMs: 20, sequence: 3, type: 'objective', data: { id: 'earlier' } },
   ], 40).events;
   assert.deepEqual(events.map(event => event.data.id), ['earlier', 'later']);
+});
+
+
+test('replay playback advancement ignores invalid deltas and clamps speed and duration', () => {
+  const record = normalizeReplayRecord({ version: 1, id: 'clock-guard', mode: 'ffa', mapId: 'arena', durationMs: 500, samples: [[100, [['player', 'blue', 0, 0, 0, 0, 'active']]]] });
+  assert.deepEqual(advanceReplayTime(record, 100, NaN, 1), { timeMs: 100, deltaMs: 0, finished: false });
+  assert.deepEqual(advanceReplayTime(record, 100, -1, 1), { timeMs: 100, deltaMs: 0, finished: false });
+  assert.deepEqual(advanceReplayTime(record, 100, 1, 99), { timeMs: 500, deltaMs: 400, finished: true });
+  assert.equal(advanceReplayTime(null, 100, .1, 1), null);
+});
+
+test('replay event window uses the sorted time boundary and returns only the latest bounded events', () => {
+  const events = normalizeReplayEvents([
+    { timeMs: 5, type: 'objective' }, { timeMs: 10, type: 'objective' },
+    { timeMs: 20, type: 'objective' }, { timeMs: 30, type: 'objective' },
+    { timeMs: 40, type: 'objective' },
+  ], 50).events;
+  assert.deepEqual(getReplayEventWindow(events, 30, 2).map(event => event.timeMs), [20, 30]);
+  assert.deepEqual(getReplayEventWindow(events, 4, 4), []);
+  assert.deepEqual(getReplayEventWindow(events, 40, 0), []);
+  assert.deepEqual(getReplayEventWindow(events, NaN, 4), []);
+});
+
+test('replay movement speed uses actual render elapsed time and rejects invalid positions', () => {
+  assert.equal(getReplayMovementSpeed({ x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, 1000), 2);
+  assert.equal(getReplayMovementSpeed({ x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, 0), 0);
+  assert.equal(getReplayMovementSpeed({ x: NaN, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, 100), 0);
 });

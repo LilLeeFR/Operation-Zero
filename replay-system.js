@@ -225,6 +225,39 @@ export function normalizeReplayRecord(value) {
   return { ...normalized, integrity };
 }
 
+export function advanceReplayTime(record, currentTimeMs, deltaSeconds, speed = 1) {
+  const current = resolveReplayTime(record, currentTimeMs);
+  if (current == null) return null;
+  const safeDelta = Number.isFinite(deltaSeconds) ? Math.max(0, Math.min(0.1, deltaSeconds)) : 0;
+  const safeSpeed = Number.isFinite(speed) ? Math.max(0.25, Math.min(4, speed)) : 1;
+  const deltaMs = safeDelta * 1000 * safeSpeed;
+  const end = Math.max(current, Number.isFinite(record.durationMs) ? record.durationMs : current);
+  const timeMs = Math.min(end, current + deltaMs);
+  return { timeMs, deltaMs: timeMs - current, finished: timeMs >= end };
+}
+
+export function getReplayEventWindow(events, requestedTimeMs, limit = 4) {
+  if (!Array.isArray(events) || !events.length || !Number.isFinite(requestedTimeMs)) return [];
+  const count = Math.max(0, Math.min(32, Math.floor(Number.isFinite(limit) ? limit : 4)));
+  if (!count) return [];
+  let low = 0;
+  let high = events.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (events[middle].timeMs <= requestedTimeMs) low = middle + 1;
+    else high = middle;
+  }
+  return events.slice(Math.max(0, low - count), low);
+}
+
+export function getReplayMovementSpeed(previous, next, elapsedMs) {
+  if (!previous || !next || !Number.isFinite(elapsedMs) || elapsedMs <= 1) return 0;
+  const values = [previous.x, previous.y, previous.z, next.x, next.y, next.z];
+  if (!values.every(Number.isFinite)) return 0;
+  const distance = Math.hypot(next.x - previous.x, next.y - previous.y, next.z - previous.z);
+  return Number.isFinite(distance) ? distance / (elapsedMs / 1000) : 0;
+}
+
 export function resolveReplayTime(record, requestedTimeMs, fallbackTimeMs = null) {
   if (!record || !Array.isArray(record.samples) || !record.samples.length) return null;
   const start = Number.isFinite(record.timelineOffsetMs) ? record.timelineOffsetMs : record.samples[0][0];

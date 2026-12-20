@@ -232,3 +232,19 @@ test('replay event announcements distinguish same-time events by stable event id
   const range = read('range.js');
   assert.match(range, /latestEvent\.eventId \|\| latestEvent\.sequence \|\| latestEvent\.timeMs/);
 });
+
+
+test('replay playback uses guarded clock advancement and resets actor motion history on seeks', () => {
+  const range = read('range.js');
+  assert.match(range, /advanceReplayTime\(replayPlayback\.record, previousReplayTime, dt, replayPlayback\.speed\)/);
+  assert.match(range, /replayPlayback\.lastRenderTimeMs = null;[\s\S]*?model\.lastPosition = null/);
+  assert.match(range, /getReplayMovementSpeed\(model\.lastPosition/);
+});
+
+test('replay viewer timeline exposes bounded and current accessible slider values', () => {
+  const range = read('range.js');
+  assert.match(range, /timeline\.setAttribute\('aria-valuemin'/);
+  assert.match(range, /timeline\.setAttribute\('aria-valuemax'/);
+  assert.match(range, /timeline\.setAttribute\('aria-valuenow'/);
+  assert.match(range, /getReplayEventWindow\(record\.events, replayPlayback\.elapsedMs, 4\)/);
+});

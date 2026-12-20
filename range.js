@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
 import { getReplayDebrisParticles } from './replay-effects.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
@@ -3859,19 +3859,25 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!replayPlayback) return;
     const record = replayPlayback.record;
     const timeline = $('replay-timeline');
-    timeline.min = String(record.timelineOffsetMs || 0);
-    timeline.max = String(Math.max((record.timelineOffsetMs || 0) + 1, record.durationMs));
-    timeline.value = String(Math.min(record.durationMs, replayPlayback.elapsedMs));
-    const replayTimeText = replayTimeLabel(replayPlayback.elapsedMs) + ' / ' + replayTimeLabel(record.durationMs);
+    const timelineStart = Number.isFinite(record.timelineOffsetMs) ? record.timelineOffsetMs : 0;
+    const timelineEnd = Math.max(timelineStart + 1, Number.isFinite(record.durationMs) ? record.durationMs : timelineStart + 1);
+    const timelineValue = Math.max(timelineStart, Math.min(timelineEnd, replayPlayback.elapsedMs));
+    timeline.min = String(timelineStart);
+    timeline.max = String(timelineEnd);
+    timeline.value = String(timelineValue);
+    timeline.setAttribute('aria-valuemin', String(timelineStart));
+    timeline.setAttribute('aria-valuemax', String(timelineEnd));
+    timeline.setAttribute('aria-valuenow', String(timelineValue));
+    const replayTimeText = replayTimeLabel(timelineValue) + ' / ' + replayTimeLabel(timelineEnd);
     if ($('replay-time').textContent !== replayTimeText) $('replay-time').textContent = replayTimeText;
-    if (replayPlayback.paused) timeline.setAttribute('aria-valuetext', 'Replay position ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs));
+    timeline.setAttribute('aria-valuetext', (replayPlayback.paused ? 'Paused at ' : 'Playing at ') + replayTimeLabel(timelineValue) + ' of ' + replayTimeLabel(timelineEnd));
     $('replay-toggle').textContent = replayPlayback.paused ? 'RESUME' : 'PAUSE';
     $('replay-speed').value = String(replayPlayback.speed);
     $('replay-camera').value = replayPlayback.cameraMode;
     $('replay-viewer-title').textContent = (record.mode || 'MATCH').replaceAll('-', ' ').toUpperCase() + ' REPLAY';
     const replayStats = [record.result?.kills != null ? 'KILLS ' + record.result.kills : '', record.result?.deaths != null ? 'DEATHS ' + record.result.deaths : ''].filter(Boolean).join(' · ');
     $('replay-viewer-summary').textContent = (record.mapId || 'UNKNOWN MAP').toUpperCase() + ' · ' + String(record.result?.outcome || 'RECORDED').toUpperCase() + ' · ' + (record.events?.length || 0) + ' EVENTS' + (replayStats ? ' · ' + replayStats : '') + (record.truncated ? ' · LATEST WINDOW ONLY' : '');
-    const recent = record.events.filter(item => item.timeMs <= replayPlayback.elapsedMs).slice(-4);
+    const recent = getReplayEventWindow(record.events, replayPlayback.elapsedMs, 4);
     const eventFeedText = recent.length ? recent.map(item => replayTimeLabel(item.timeMs) + '  ' + item.type.replaceAll('-', ' ').toUpperCase()).join('   ·   ') : 'REPLAY READY · NO RECORDED EVENTS YET';
     if ($('replay-event-feed').textContent !== eventFeedText) $('replay-event-feed').textContent = eventFeedText;
     const latestEvent = recent[recent.length - 1];
@@ -3898,6 +3904,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const actors = interpolateReplayActors(replayPlayback.record, timeMs);
     const visible = new Set();
     let playerActor = null;
+    const renderDeltaMs = Number.isFinite(replayPlayback.lastRenderTimeMs) ? timeMs - replayPlayback.lastRenderTimeMs : 0;
+    const canMeasureMotion = renderDeltaMs > 1 && renderDeltaMs <= 500;
     for (const actorData of actors) {
       const [id, team, x, y, z, yaw, state, pitch] = actorData;
       let model = replayPlayback.actors.get(id);
@@ -3906,7 +3914,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       model.group.position.set(x, y, z);
       model.group.rotation.y = yaw;
       model.group.updateMatrixWorld(true);
-      const movementSpeed = model.lastPosition ? Math.hypot(x - model.lastPosition.x, y - model.lastPosition.y, z - model.lastPosition.z) / Math.max(.1, replayPlayback.record.sampleIntervalMs / 1000) : 0;
+      const movementSpeed = canMeasureMotion ? getReplayMovementSpeed(model.lastPosition, { x, y, z }, renderDeltaMs) : 0;
       model.lastPosition = { x, y, z };
       const replayState = state || 'idle';
       const replayPose = replayState === 'engage' ? 'engage' : replayState === 'investigate' ? 'alert' : replayState === 'stunned' ? 'stunned' : movementSpeed > 0.12 ? 'moving' : 'idle';
@@ -3938,6 +3946,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         camera.position.set(target.x, target.y + 18, target.z + 0.1); camera.lookAt(target.x, target.y, target.z);
       }
     }
+    replayPlayback.lastRenderTimeMs = timeMs;
     updateReplayViewerUi();
   }
 
@@ -3952,6 +3961,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     replayPlayback.elapsedMs = resolveReplayTime(record, timeMs, replayPlayback.elapsedMs);
     if (replayPlayback.elapsedMs == null) return;
     replayAudioCursor.seek(replayPlayback.elapsedMs);
+    replayPlayback.lastRenderTimeMs = null;
+    for (const model of replayPlayback.actors.values()) model.lastPosition = null;
     if (pause) replayPlayback.paused = true;
     renderReplayFrame(replayPlayback.elapsedMs);
     if (announce) announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs) + '.');
@@ -3968,10 +3979,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!replayPlayback) return;
     if (!replayPlayback.paused) {
       const previousReplayTime = replayPlayback.elapsedMs;
-      replayPlayback.elapsedMs += Math.max(0, Math.min(.1, dt)) * 1000 * replayPlayback.speed;
-      playReplayAudioEvents(previousReplayTime, replayPlayback.elapsedMs);
-      if (replayPlayback.elapsedMs >= replayPlayback.record.durationMs) {
-        replayPlayback.elapsedMs = replayPlayback.record.durationMs;
+      const step = advanceReplayTime(replayPlayback.record, previousReplayTime, dt, replayPlayback.speed);
+      if (!step) return;
+      replayPlayback.elapsedMs = step.timeMs;
+      if (step.deltaMs > 0) playReplayAudioEvents(previousReplayTime, step.timeMs);
+      if (step.finished) {
         if (replayPlayback.cinematic) { finishMatchEndCinematic(); return; }
         replayPlayback.paused = true;
         announceReplayStatus('Replay complete. End of recorded match.');
@@ -3986,7 +3998,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     clearReplayActors();
     const startMs = Math.max(record.timelineOffsetMs || 0, record.durationMs - 8000);
     const cinematicCamera = record.mode === 'zombies' ? { distance: 8.2, height: 3.8, direction: -1 } : record.mode === 'search-destroy' ? { distance: 7.1, height: 3.2, direction: 1 } : { distance: 6.2, height: 2.8, direction: 1 };
-    replayPlayback = { record, elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
+    replayPlayback = { record, elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), lastRenderTimeMs: null, cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
     replayAudioCursor.seek(startMs);
     player.enabled = false; player.active = false; pauseShown = false; matchActive = false; matchOver = true; running = true;
     $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
@@ -4028,7 +4040,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
-    replayPlayback = { record, sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
+    replayPlayback = { record, sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map(), lastRenderTimeMs: null };
     replayAudioCursor.seek(replayPlayback.elapsedMs);
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
     $('game-hud').classList.add('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
