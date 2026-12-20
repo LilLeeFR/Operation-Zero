@@ -220,3 +220,15 @@ test('replay records expose integrity metadata and reject cross-map event contam
   assert.match(replay, /timelineStartMs: samples\[0\]\[0\]/);
   assert.match(replay, /timelineEndMs: samples\[samples\.length - 1\]\[0\]/);
 });
+
+
+test('replay seeking and rendering share the validated replay timeline clamp', () => {
+  const range = read('range.js');
+  assert.match(range, /resolveReplayTime\(replayPlayback\.record, timeMs, replayPlayback\.elapsedMs\)/);
+  assert.match(range, /resolveReplayTime\(record, timeMs, replayPlayback\.elapsedMs\)/);
+});
+
+test('replay event announcements distinguish same-time events by stable event identity', () => {
+  const range = read('range.js');
+  assert.match(range, /latestEvent\.eventId \|\| latestEvent\.sequence \|\| latestEvent\.timeMs/);
+});

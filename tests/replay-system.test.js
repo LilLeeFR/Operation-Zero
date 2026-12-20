@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -453,4 +453,83 @@ test('replay integrity remains stable when normalized out-of-order event records
   assert.ok(second);
   assert.equal(second.integrity, first.integrity);
   assert.deepEqual(second.events.map(event => event.eventId), first.events.map(event => event.eventId));
+});
+
+
+test('negative, non-finite and malformed replay frame timestamps are rejected instead of clamped to zero', () => {
+  const record = normalizeReplayRecord({
+    version: 1, id: 'frame-time-validation', mode: 'ffa', mapId: 'arena',
+    samples: [[-10, [['player', 'blue', 0, 0, 0, 0, 'active']]], [NaN, []], [100, [['player', 'blue', 1, 0, 0, 0, 'active']]]],
+  });
+  assert.ok(record);
+  assert.deepEqual(record.samples.map(frame => frame[0]), [100]);
+  assert.equal(record.timelineStartMs, 100);
+});
+
+test('recorder stops adding duplicate samples after reaching its duration limit', () => {
+  const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100, maxDurationMs: 100 });
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  const actor = [{ id: 'player', team: 'blue', position: { x: 1, y: 0, z: 0 }, state: 'active' }];
+  assert.equal(recorder.update(.1, actor), true);
+  assert.equal(recorder.update(.1, actor), false);
+  assert.equal(recorder.update(.1, actor), false);
+  assert.equal(recorder.samples.length, 1);
+});
+
+test('very short matches still produce a valid terminal replay frame without final actor input', () => {
+  const recorder = new MatchReplayRecorder();
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  const replay = recorder.finish({ outcome: 'draw' });
+  assert.ok(replay);
+  assert.deepEqual(replay.samples, [[0, []]]);
+  assert.equal(normalizeReplayRecord(replay).integrity, replay.integrity);
+});
+
+test('duplicate caller-supplied event IDs are made unique deterministically', () => {
+  const events = normalizeReplayEvents([
+    { timeMs: 10, type: 'objective', eventId: 'evt-shared', data: { id: 'one' } },
+    { timeMs: 10, type: 'objective', eventId: 'evt-shared', data: { id: 'two' } },
+  ], 20).events;
+  assert.equal(new Set(events.map(event => event.eventId)).size, 2);
+  assert.deepEqual(events.map(event => event.eventId), ['evt-shared', 'evt-shared-1']);
+});
+
+test('event cursor detects in-place edits to cached event timestamps and types', () => {
+  const cursor = new ReplayEventCursor('AUDIO-CUE');
+  const event = { timeMs: 10, type: 'audio-cue', data: { cue: 'first' } };
+  const events = [event];
+  cursor.seek(0);
+  assert.equal(cursor.consume(events, 20).length, 1);
+  event.timeMs = 30;
+  assert.equal(cursor.consume(events, 40).length, 1);
+  event.type = 'objective';
+  assert.equal(cursor.consume(events, 50).length, 0);
+});
+
+test('replay history keeps only the latest normalized record when duplicate IDs are present', () => {
+  const earlier = makeReplay('duplicate-history-id');
+  const later = { ...makeReplay('duplicate-history-id'), result: { outcome: 'loss' } };
+  later.integrity = computeReplayIntegrity(later);
+  const history = normalizeReplayHistory([earlier, later]);
+  assert.equal(history.length, 1);
+  assert.equal(history[0].result.outcome, 'loss');
+});
+
+test('replay time resolver clamps finite seeks and safely falls back for invalid input', () => {
+  const record = normalizeReplayRecord({
+    version: 1, id: 'seek-bounds', mode: 'ffa', mapId: 'arena', durationMs: 900,
+    samples: [[100, [['player', 'blue', 0, 0, 0, 0, 'active']]], [400, [['player', 'blue', 1, 0, 0, 0, 'active']]]],
+  });
+  assert.equal(resolveReplayTime(record, -20), 100);
+  assert.equal(resolveReplayTime(record, 5000), 900);
+  assert.equal(resolveReplayTime(record, NaN, 250), 250);
+  assert.equal(resolveReplayTime(null, 10), null);
+});
+
+test('replay events with identical timestamps retain explicit sequence order after normalization', () => {
+  const events = normalizeReplayEvents([
+    { timeMs: 20, sequence: 8, type: 'objective', data: { id: 'later' } },
+    { timeMs: 20, sequence: 3, type: 'objective', data: { id: 'earlier' } },
+  ], 40).events;
+  assert.deepEqual(events.map(event => event.data.id), ['earlier', 'later']);
 });
