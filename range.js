@@ -48,26 +48,40 @@ function makeGroundTexture() {
   canvas.width = 512;
   canvas.height = 512;
   const context = canvas.getContext('2d');
-  context.fillStyle = '#555a51';
+  context.fillStyle = '#737a72';
   context.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 8500; i++) {
-    const shade = 55 + Math.random() * 50;
-    context.fillStyle = `rgba(${shade},${shade + 2},${shade - 4},${Math.random() * 0.18})`;
-    context.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 3, 1 + Math.random() * 3);
+  for (let i = 0; i < 10500; i++) {
+    const shade = 62 + Math.random() * 76;
+    const alpha = 0.025 + Math.random() * 0.11;
+    context.fillStyle = 'rgba(' + shade + ',' + (shade + 3) + ',' + (shade - 3) + ',' + alpha + ')';
+    context.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 2.5, 1 + Math.random() * 2.5);
   }
-  context.strokeStyle = 'rgba(18,24,22,.35)';
-  context.lineWidth = 2;
-  for (let i = 0; i <= 8; i++) {
-    const point = i * 64;
-    context.beginPath(); context.moveTo(point, 0); context.lineTo(point, 512); context.stroke();
-    context.beginPath(); context.moveTo(0, point); context.lineTo(512, point); context.stroke();
+  for (let i = 0; i < 72; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512;
+    context.strokeStyle = i % 3 === 0 ? 'rgba(25,31,29,.12)' : 'rgba(220,224,211,.08)';
+    context.lineWidth = 0.6 + Math.random() * 1.2;
+    context.beginPath();
+    context.moveTo(x, y);
+    context.lineTo(x + (Math.random() - .5) * 34, y + (Math.random() - .5) * 22);
+    context.stroke();
+  }
+  for (let i = 0; i < 26; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512, radius = 7 + Math.random() * 24;
+    const stain = context.createRadialGradient(x, y, 1, x, y, radius);
+    stain.addColorStop(0, 'rgba(20,27,25,.10)');
+    stain.addColorStop(1, 'rgba(20,27,25,0)');
+    context.fillStyle = stain;
+    context.beginPath();
+    context.ellipse(x, y, radius, radius * (.28 + Math.random() * .28), Math.random() * Math.PI, 0, Math.PI * 2);
+    context.fill();
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(18, 18);
+  texture.repeat.set(4, 4);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
+  texture.generateMipmaps = true;
   return texture;
 }
 
@@ -1227,10 +1241,51 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (weather.lightning) { sun.intensity = 4.2; if (!replayPlayback) { recordReplayAudioCue('thunder-roll', { intensity: .9 }); audioSystem.play('thunder-roll', { intensity: .9 }); } }
   }
 
+  function buildArenaSky(map) {
+    if (map.id === 'blacksite') return;
+    const presets = {
+      training: { horizon: 0x9aa9af, zenith: 0x567b95, lower: 0x69736f },
+      dustline: { horizon: 0xc1a67f, zenith: 0x557b9a, lower: 0x9a8669 },
+      floodgate: { horizon: 0x8da1a4, zenith: 0x54798a, lower: 0x657675 },
+      harbor: { horizon: 0x9aabb1, zenith: 0x50758d, lower: 0x65767a },
+      foundry: { horizon: 0x899397, zenith: 0x4d6a7d, lower: 0x5c625f },
+      overpass: { horizon: 0x91a0a5, zenith: 0x52758a, lower: 0x646d70 },
+      quarry: { horizon: 0xb8a184, zenith: 0x5c7d9b, lower: 0x96836d },
+      relay: { horizon: 0x93a6ad, zenith: 0x52748b, lower: 0x64737a },
+      observatory: { horizon: 0xa6b4bd, zenith: 0x617f98, lower: 0x77838b },
+      scrapyard: { horizon: 0x909b98, zenith: 0x536f7d, lower: 0x68716b },
+    };
+    const preset = presets[map.id] || presets.harbor;
+    const geometry = new THREE.SphereGeometry(110, 32, 18);
+    const positions = geometry.attributes.position;
+    const colors = new Float32Array(positions.count * 3);
+    const horizon = new THREE.Color(preset.horizon);
+    const zenith = new THREE.Color(preset.zenith);
+    const lower = new THREE.Color(preset.lower);
+    for (let index = 0; index < positions.count; index++) {
+      const altitude = positions.getY(index) / 110;
+      const blend = Math.max(0, Math.min(1, (altitude + 0.04) / 0.92));
+      const color = horizon.clone().lerp(zenith, blend);
+      if (altitude < 0) color.lerp(lower, Math.min(0.55, -altitude * 0.8));
+      colors[index * 3] = color.r;
+      colors[index * 3 + 1] = color.g;
+      colors[index * 3 + 2] = color.b;
+    }
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false });
+    const sky = new THREE.Mesh(geometry, material);
+    sky.name = 'operation-zero-arena-sky';
+    sky.renderOrder = -1000;
+    sky.frustumCulled = false;
+    addMapObject(sky);
+    mapOwnedMaterials.push(material);
+  }
+
   function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
     resetMapLiftTraversal();
     clearWeatherVisuals();
-    sun.intensity = 2.4; ambientLight.intensity = .35; hemisphereLight.intensity = 1.5;
+    sun.intensity = 2.4; ambientLight.intensity = .48; hemisphereLight.intensity = 1.75;
+    weatherBaseSunIntensity = sun.intensity; weatherBaseAmbientIntensity = ambientLight.intensity;
     for (const object of mapObjects) { scene.remove(object); object.traverse?.(child => child.geometry?.dispose()); }
     for (const texture of mapOwnedTextures) texture.dispose?.();
     mapOwnedTextures.length = 0;
@@ -1286,7 +1341,31 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     } else {
       const mats={concrete,darkConcrete,olive,steel,sandbag};
-      for(const [x,z,w,d,h,m] of activeMap.cover) block([x,h/2,z],[w,h,d],mats[m]||concrete);
+      for (const [x, z, w, d, h, m] of activeMap.cover) {
+        block([x, h / 2, z], [w, h, d], mats[m] || concrete);
+        if ((m === 'steel' || m === 'olive') && w >= 6 && h >= 3) {
+          const ribMaterial = m === 'olive' ? steel : environmentTrim;
+          const ribCount = Math.max(4, Math.min(8, Math.floor(w / 1.5)));
+          for (const face of [-1, 1]) {
+            for (let index = 1; index < ribCount; index++) {
+              const rib = new THREE.Mesh(new THREE.BoxGeometry(0.045, h * 0.84, 0.05), ribMaterial);
+              rib.name = 'operation-zero-container-rib';
+              rib.position.set(x - w / 2 + w * index / ribCount, h * 0.5, z + face * (d * 0.5 + 0.025));
+              rib.castShadow = true;
+              rib.receiveShadow = true;
+              addMapObject(rib);
+            }
+            for (const side of [-1, 1]) {
+              const corner = new THREE.Mesh(new THREE.BoxGeometry(0.10, h * 0.92, 0.07), orange);
+              corner.name = 'operation-zero-container-corner';
+              corner.position.set(x + side * (w / 2 - 0.08), h * 0.5, z + face * (d * 0.5 + 0.035));
+              corner.castShadow = true;
+              corner.receiveShadow = true;
+              addMapObject(corner);
+            }
+          }
+        }
+      }
       const landmark=(x,y,z,w,h,d,m=steel,collision=false)=>block([x,y,z],[w,h,d],m,{collision});
       if(activeMap.id==='dustline'){
         landmark(-23,3.2,-8,2,6.4,2); landmark(-23,6.6,-8,8,.3,8,orange,false); landmark(0,2.7,25,14,.3,7,sandbag,false);
@@ -1355,10 +1434,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.35,0.08,0.22),environmentLamp);
       lamp.position.set(x,4.58,z); lamp.rotation.y=rotation; addMapObject(lamp);
     }
-    const grid=new THREE.GridHelper(64,32,0x829080,0x5d695d);
-    mapOwnedMaterials.push(grid.material); grid.position.y=.012;grid.material.transparent=true;grid.material.opacity=.14;addMapObject(grid);
     scene.background.setHex(activeMap.fogColor);
-    scene.fog=new THREE.FogExp2(activeMap.fogColor,activeMap.fogDensity); weatherBaseFog = scene.fog;
+    buildArenaSky(activeMap);
+    scene.fog = new THREE.FogExp2(activeMap.fogColor, activeMap.fogDensity); weatherBaseFog = scene.fog;
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
     mapLightingBaseline = captureLightingReplayState();

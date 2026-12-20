@@ -71,7 +71,7 @@ export const MAPS = Object.freeze({
     cover:[[-20,-17,9,8,3,'sandbag'],[-5,-18,8,5,2,'concrete'],[15,-17,8,8,3,'olive'],[-20,0,6,9,2,'steel'],[20,0,6,9,2,'steel'],[-8,2,5,8,2,'sandbag'],[9,-1,5,8,2,'sandbag'],[-15,17,9,7,3,'concrete'],[7,18,9,6,2,'olive'],[0,-10,10,3,2,'steel'],[0,11,10,3,2,'steel'],[-27,8,3,6,2,'sandbag'],[27,-8,3,6,2,'sandbag']],
   }),
   harbor:Object.freeze({
-    id:'harbor',name:'GREY HARBOR',theme:'CONTAINER TERMINAL',groundColor:0x59636a,fogColor:0x33414b,fogDensity:0.011,
+    id:'harbor',name:'GREY HARBOR',theme:'CONTAINER TERMINAL',groundColor:0x778286,fogColor:0x788b94,fogDensity:0.007,
     blueSpawn:{x:-10,y:0.08,z:10},redSpawn:{x:10,y:0.08,z:-10},
     searchSites:[{id:'A',x:-15,z:-14},{id:'B',x:15,z:14}],
     objectives:{domination:[{id:'A',name:'WEST CRANE',x:-18,z:0},{id:'B',name:'CONTAINER ROW',x:0,z:0},{id:'C',name:'EAST PIER',x:18,z:0}],hardpoint:[{id:'01',name:'WEST PIER',x:-18,z:-16},{id:'02',name:'NORTH CRANE',x:0,z:-18},{id:'03',name:'EAST PIER',x:18,z:16},{id:'04',name:'SOUTH STACK',x:0,z:18}],'king-of-hill':[{id:'HILL',name:'CONTAINER ROW',x:0,z:0}]},
