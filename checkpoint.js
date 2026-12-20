@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  CURRENT_STAGE: "433 — remaining external release acceptance and provenance verification"
-  LAST_COMPLETED_STAGE: "432 — game landmarks, modal isolation, accessible announcements, reduced motion and controller vibration hardening"
-  LAST_COMPLETED_TASK: "Stages 423–432 added named main/game-world landmarks; modal background inert/aria-hidden isolation with exact restoration on close and disposal; priority-ordered combat announcements; global reduced-motion and visible keyboard focus styling; bounded controller rumble input; and strict Axe region-landmark browser acceptance. GitHub Actions verification 50572439080 passed 842/842 tests. Browser QA 50572438998 passed 35 local and 34 live Worker checks; release evidence audit passed for 218 tracked files. Cloudflare Worker version 870 receives 100% traffic, but metadata does not expose a source Git SHA."
-  NEXT_UNFINISHED_TASK: "Stage 433 — continue remaining external release acceptance: full screen-reader review, physical Xbox/vibration, representative-device/GPU performance and exact Cloudflare source provenance."
-  NEXT_STAGE: "433 — remaining external release acceptance and provenance verification"
+  CURRENT_STAGE: "433 — remaining external release acceptance and provenance verification",
+  LAST_COMPLETED_STAGE: "432 — game landmarks, modal isolation, accessible announcements, reduced motion and controller vibration hardening",
+  LAST_COMPLETED_TASK: "Stages 423–432 added named main/game-world landmarks; modal background inert/aria-hidden isolation with exact restoration on close and disposal; priority-ordered combat announcements; global reduced-motion and visible keyboard focus styling; bounded controller rumble input; and strict Axe region-landmark browser acceptance. GitHub Actions verification 50572439080 passed 842/842 tests. Browser QA 50572438998 passed 35 local and 34 live Worker checks; release evidence audit passed for 218 tracked files. Cloudflare Worker version 870 receives 100% traffic, but metadata does not expose a source Git SHA.",
+  NEXT_UNFINISHED_TASK: "Stage 433 — continue remaining external release acceptance: full screen-reader review, physical Xbox/vibration, representative-device/GPU performance and exact Cloudflare source provenance.",
+  NEXT_STAGE: "433 — remaining external release acceptance and provenance verification",
   COMPLETED_FEATURES: ['AI-only objective processing across four objective modes', 'Immutable player and AI coordinate snapshots', '64 unique participant cap with bounded scanning', 'Duplicate participant filtering', 'Hostile state and proxy containment', 'Independent player/AI state accessor failure isolation', 'Single-read immutable AI team snapshots', 'Bounded elapsed-time catch-up with 100 ms objective substeps', 'Hardpoint rotation overshoot preservation', 'Hardened objective AI constructor and accessor normalization', 'Deduplicated objective participants and targets with bounded deterministic scans', 'Eligible-target retention and friendly-tag exclusion', 'Finite objective target coordinates and stale path reset', 'Role-aware objective support flank positioning', 'Shared live objective target snapshots across objective modes', 'Reusable safe objective-tag mesh disposal', 'Terminal match cleanup cancels pending respawns and queued shots', 'Guarded bounded enemy respawn scheduling', 'Duplicate respawn timer rejection', 'Gun Game progression registration only after accepted respawn', 'Terminal objective marker visibility cleanup', 'Reusable objective marker disposal with single/array material handling', 'Shared combat actor teardown across startup, finish and incomplete exit', 'Zombies startup reuses shared combat actor teardown', 'Incomplete exits preserve incomplete-match records while releasing live actors', 'Terminal replay actor snapshots for combat and Zombies', 'Bounded and sanitized replay terminal frames', 'Short-match replay final frame capture', 'Same-timestamp replay frame replacement', 'Replay sample timestamp sorting and duplicate-time resolution', 'Chronological and duration-bounded replay events', 'Bounded actor scan and per-frame actor ID deduplication', 'Binary-search replay frame lookup', 'Shortest-angle actor interpolation and frame-boundary spawn/despawn', 'Replay-only actor model disposal when actors leave the current frame',
     "Stage 413: reset held Gamepad axes/actions and navigation edges on page hide and resume; prevent synthetic button presses.",
     "Stage 414: keep hidden-page controller state neutral without repeatedly emitting reset events.",
@@ -30,17 +30,17 @@ export const CHECKPOINT = {
 ],
   INCOMPLETE_FEATURES: ['Physical-device/GPU certification', 'Screen-reader and assistive-technology review', 'Cloudflare source-to-deployment provenance'],
   KNOWN_BUGS: [],
-  LAST_VERIFIED_BUILD: "GitHub Actions verification 50572439080 passed Node.js 20 syntax validation and 842/842 automated tests; browser QA 50572438998 passed 35 local and 34 live Worker checks; strict Axe region-landmark checks passed; release evidence audit passed for 218 tracked source files. Verified source commit 2b7de3594abb5b70210134800d39287fe5fbc079."
-  LAST_TEST_RESULTS: "842/842 automated tests passed; 35/35 local Chromium checks and 34/34 live Worker browser checks passed; strict Axe region-landmark audit passed; no uncaught browser exceptions or failed same-origin requests; 218 tracked source files passed release evidence audit."
+  LAST_VERIFIED_BUILD: "GitHub Actions verification 50572439080 passed Node.js 20 syntax validation and 842/842 automated tests; browser QA 50572438998 passed 35 local and 34 live Worker checks; strict Axe region-landmark checks passed; release evidence audit passed for 218 tracked source files. Verified source commit 2b7de3594abb5b70210134800d39287fe5fbc079.",
+  LAST_TEST_RESULTS: "842/842 automated tests passed; 35/35 local Chromium checks and 34/34 live Worker browser checks passed; strict Axe region-landmark audit passed; no uncaught browser exceptions or failed same-origin requests; 218 tracked source files passed release evidence audit.",
   UNVERIFIED_FEATURES: ['Physical GPU performance', 'Xbox hardware and vibration', 'Screen-reader behavior', 'Representative-device performance', 'Exact source SHA of the active Worker deployment'],
-  DEPLOYMENT_STATUS: "Cloudflare Worker version 870 receives 100% traffic and passed the live 34-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified."
-  FINAL_RELEASE_STATUS: "Not released. Automated and local/live browser QA passed, but full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates."
+  DEPLOYMENT_STATUS: "Cloudflare Worker version 870 receives 100% traffic and passed the live 34-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.",
+  FINAL_RELEASE_STATUS: "Not released. Automated and local/live browser QA passed, but full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates.",
 
-  currentStage: "433 — remaining external release acceptance and provenance verification"
-  lastCompletedStage: "432 — game landmarks, modal isolation, accessible announcements, reduced motion and controller vibration hardening"
-  nextStage: "433 — remaining external release acceptance and provenance verification"
-  lastCompletedTask: "Stages 423–432 added named main/game-world landmarks; modal background inert/aria-hidden isolation with exact restoration on close and disposal; priority-ordered combat announcements; global reduced-motion and visible keyboard focus styling; bounded controller rumble input; and strict Axe region-landmark browser acceptance. GitHub Actions verification 50572439080 passed 842/842 tests. Browser QA 50572438998 passed 35 local and 34 live Worker checks; release evidence audit passed for 218 tracked files. Cloudflare Worker version 870 receives 100% traffic, but metadata does not expose a source Git SHA."
-  nextRequiredTask: "Stage 433 — continue remaining external release acceptance and source-to-deployment provenance verification."
+  currentStage: "433 — remaining external release acceptance and provenance verification",
+  lastCompletedStage: "432 — game landmarks, modal isolation, accessible announcements, reduced motion and controller vibration hardening",
+  nextStage: "433 — remaining external release acceptance and provenance verification",
+  lastCompletedTask: "Stages 423–432 added named main/game-world landmarks; modal background inert/aria-hidden isolation with exact restoration on close and disposal; priority-ordered combat announcements; global reduced-motion and visible keyboard focus styling; bounded controller rumble input; and strict Axe region-landmark browser acceptance. GitHub Actions verification 50572439080 passed 842/842 tests. Browser QA 50572438998 passed 35 local and 34 live Worker checks; release evidence audit passed for 218 tracked files. Cloudflare Worker version 870 receives 100% traffic, but metadata does not expose a source Git SHA.",
+  nextRequiredTask: "Stage 433 — continue remaining external release acceptance and source-to-deployment provenance verification.",
   completed: [
     "Stage 193: changed Domination HUD ownership labels to use the active map's normalized objective-zone definitions instead of the built-in default zone list.",
     "Stage 194: centralized objective score and timer formatting in reusable, finite-safe HUD helpers.",
@@ -452,8 +452,8 @@ export const CHECKPOINT = {
     'Equipment/perk balance and rendered effects require extended live gameplay review.',
     'The original rosie/roseblox.js implementation was unavailable; its replacement requires WebGL browser runtime verification.',
   ],
-  lastVerifiedBuild: "GitHub Actions verification 50572439080 passed Node.js 20 syntax validation and 842/842 automated tests; browser QA 50572438998 passed 35 local and 34 live Worker checks; strict Axe region-landmark checks passed; release evidence audit passed for 218 tracked source files. Verified source commit 2b7de3594abb5b70210134800d39287fe5fbc079."
-  lastTestResults: "842/842 automated tests passed; 35/35 local Chromium checks and 34/34 live Worker browser checks passed; strict Axe region-landmark audit passed; no uncaught browser exceptions or failed same-origin requests; 218 tracked source files passed release evidence audit."
+  lastVerifiedBuild: "GitHub Actions verification 50572439080 passed Node.js 20 syntax validation and 842/842 automated tests; browser QA 50572438998 passed 35 local and 34 live Worker checks; strict Axe region-landmark checks passed; release evidence audit passed for 218 tracked source files. Verified source commit 2b7de3594abb5b70210134800d39287fe5fbc079.",
+  lastTestResults: "842/842 automated tests passed; 35/35 local Chromium checks and 34/34 live Worker browser checks passed; strict Axe region-landmark audit passed; no uncaught browser exceptions or failed same-origin requests; 218 tracked source files passed release evidence audit.",
   unverifiedFeatures: [
     'Browser-rendered map console placement, collision/readability and profile archive layout for Stage 80.',
     'Browser-rendered map switch lamp appearance, physical-device E/X interaction and actual replay playback for Stage 81.',
@@ -471,8 +471,8 @@ export const CHECKPOINT = {
     'Browser-rendered character pose transitions, animation clipping and replay seek behavior for Stage 79.',
     'Physical Xbox controller, GPU performance, cross-browser persistence and full screen-reader/device behavior.',
   ],
-  deploymentStatus: "Cloudflare Worker version 870 receives 100% traffic and passed the live 34-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified."
-  finalReleaseStatus: "Not released. Automated and local/live browser QA passed, but full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates."
+  deploymentStatus: "Cloudflare Worker version 870 receives 100% traffic and passed the live 34-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.",
+  finalReleaseStatus: "Not released. Automated and local/live browser QA passed, but full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates.",
 };
 
 export const PROJECT_FILES = [
