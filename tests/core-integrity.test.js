@@ -262,6 +262,6 @@ test('live GAME INFORMATION checkpoint matches the completed main-branch stage',
   assert.equal(CHECKPOINT.NEXT_STAGE, CHECKPOINT.nextStage);
   assert.match(CHECKPOINT.LAST_COMPLETED_STAGE, /^483\b/);
   assert.match(CHECKPOINT.NEXT_STAGE, /^484\b/);
-  assert.match(status, /\*\*Current stage:\*\* 484 — operator/NPC character visual quality pass/);
+  assert.ok(status.includes('**Current stage:** 484 — operator/NPC character visual quality pass'));
   assert.match(status, /\*\*Last fully accepted stage:\*\* 483/);
 });
