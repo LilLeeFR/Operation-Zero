@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -9,6 +9,7 @@ function makeReplay(id = 'test-replay') {
   recorder.update(.1, [{ id: 'player', team: 'blue', position: { x: 1.26, y: 0, z: -2.24 }, yaw: 1.236, state: 'active' }]);
   const replay = recorder.finish({ outcome: 'win', kills: 4 });
   replay.id = id;
+  replay.integrity = computeReplayIntegrity(replay);
   return replay;
 }
 
@@ -367,4 +368,70 @@ test('replay audio cue names are canonicalized without changing bounded intensit
     cue: 'weapon-fire', intensity: .5, pan: .25,
   });
   assert.equal(normalizeReplayAudioCue({ cue: '   ' }), null);
+});
+
+test('replay records carry a deterministic integrity checksum and detect changed match data', () => {
+  const replay = makeReplay('integrity-check');
+  assert.match(replay.integrity, /^fnv1a32-[0-9a-f]{8}$/);
+  assert.equal(normalizeReplayRecord(replay).integrity, replay.integrity);
+  const tampered = structuredClone(replay);
+  tampered.events[0].data.mapId = 'changed-map';
+  assert.equal(normalizeReplayRecord(tampered), null);
+});
+
+test('legacy version-one replay records without checksums remain readable and receive a checksum', () => {
+  const replay = makeReplay('legacy-integrity');
+  const legacy = { ...replay };
+  delete legacy.integrity;
+  const normalized = normalizeReplayRecord(legacy);
+  assert.ok(normalized);
+  assert.match(normalized.integrity, /^fnv1a32-/);
+});
+
+test('replay pin metadata does not invalidate match-content integrity', () => {
+  const replay = makeReplay('pin-integrity');
+  const pinned = { ...replay, pinned: true };
+  assert.equal(normalizeReplayRecord(pinned).pinned, true);
+});
+
+test('replay event IDs and sequence numbers remain stable for same-time events', () => {
+  const normalized = normalizeReplayEvents([
+    { timeMs: 10, type: 'objective', data: { id: 'first' } },
+    { timeMs: 10, type: 'objective', data: { id: 'second' } },
+  ], 20);
+  assert.deepEqual(normalized.events.map(event => event.sequence), [0, 1]);
+  assert.notEqual(normalized.events[0].eventId, normalized.events[1].eventId);
+  assert.deepEqual(normalizeReplayEvents([
+    { timeMs: 10, type: 'objective', data: { id: 'first' } },
+    { timeMs: 10, type: 'objective', data: { id: 'second' } },
+  ], 20).events.map(event => event.eventId), normalized.events.map(event => event.eventId));
+});
+
+test('replay normalization rejects negative event timestamps and cross-map scoped events', () => {
+  const normalized = normalizeReplayEvents([
+    { timeMs: -1, type: 'objective', data: { mapId: 'arena' } },
+    { timeMs: 10, type: 'objective', data: { mapId: 'other-map' } },
+    { timeMs: 15, type: 'objective', data: { mapId: 'arena' } },
+  ], 20, 'arena');
+  assert.deepEqual(normalized.events.map(event => event.timeMs), [15]);
+});
+
+test('replay actor normalization rejects non-finite world positions instead of fabricating origin coordinates', () => {
+  const replay = normalizeReplayRecord({
+    version: 1, id: 'bad-actor-position', mode: 'ffa', mapId: 'arena',
+    samples: [[0, [
+      { id: 'valid', position: { x: 1, y: 2, z: 3 } },
+      { id: 'invalid', position: { x: NaN, y: 0, z: 0 } },
+    ]]],
+  });
+  assert.deepEqual(replay.samples[0][1].map(actor => actor[0]), ['valid']);
+});
+
+test('normalized replay exposes exact sample timeline bounds', () => {
+  const replay = normalizeReplayRecord({
+    version: 1, id: 'timeline-bounds', mode: 'ffa', mapId: 'arena', durationMs: 900,
+    samples: [[100, [['player', 'blue', 0, 0, 0, 0, 'active']]], [400, [['player', 'blue', 1, 0, 0, 0, 'active']]]],
+  });
+  assert.equal(replay.timelineStartMs, 100);
+  assert.equal(replay.timelineEndMs, 400);
 });

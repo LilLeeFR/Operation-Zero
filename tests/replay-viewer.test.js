@@ -210,3 +210,13 @@ test('replay audio playback respects the forward frame interval and reports only
   assert.match(range, /let played = 0/);
   assert.match(range, /return played/);
 });
+
+
+test('replay records expose integrity metadata and reject cross-map event contamination', () => {
+  const replay = read('replay-system.js');
+  assert.match(replay, /export function computeReplayIntegrity/);
+  assert.match(replay, /value\.integrity != null/);
+  assert.match(replay, /normalizeReplayEvents\(value\.events, durationMs, mapId\)/);
+  assert.match(replay, /timelineStartMs: samples\[0\]\[0\]/);
+  assert.match(replay, /timelineEndMs: samples\[samples\.length - 1\]\[0\]/);
+});

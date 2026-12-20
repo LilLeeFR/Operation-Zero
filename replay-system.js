@@ -43,13 +43,15 @@ function cleanPayload(payload = {}) {
 function cleanActor(actor) {
   if (!actor || typeof actor !== 'object') return null;
   if (Array.isArray(actor)) {
-    if (actor.length < 7) return null;
+    if (actor.length < 7 || ![actor[2], actor[3], actor[4]].every(value => Number.isFinite(Number(value)))) return null;
     const id = textValue(actor[0], 24);
     return id ? [id, textValue(actor[1], 12), quantize(actor[2]), quantize(actor[3]), quantize(actor[4]), quantizeAngle(actor[5]), textValue(actor[6], 16), quantizeAngle(actor[7])] : null;
   }
   const id = textValue(actor.id, 24);
   if (!id) return null;
   const position = actor.position || actor;
+  if (!position || typeof position !== 'object' ||
+      ![position.x, position.y, position.z].every(value => Number.isFinite(Number(value)))) return null;
   return [
     id,
     textValue(actor.team, 12),
@@ -124,7 +126,7 @@ export class ReplayEventCursor {
   }
 }
 
-export function normalizeReplayEvents(rawEvents, durationMs = REPLAY_LIMITS.maxDurationMs) {
+export function normalizeReplayEvents(rawEvents, durationMs = REPLAY_LIMITS.maxDurationMs, expectedMapId = '') {
   if (!Array.isArray(rawEvents)) return { events: [], truncated: false };
   const boundedDuration = Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, finite(durationMs)));
   const input = rawEvents.slice(-REPLAY_LIMITS.maxEvents * 4);
@@ -132,19 +134,38 @@ export function normalizeReplayEvents(rawEvents, durationMs = REPLAY_LIMITS.maxD
   const ordered = input.map((item, index) => ({ item, index }))
     .filter(({ item }) => item && typeof item === 'object' && !Array.isArray(item) &&
       typeof item.type === 'string' && /^[a-z0-9-]{1,32}$/i.test(item.type.trim()) &&
-      Number.isFinite(item.timeMs))
+      Number.isFinite(item.timeMs) && item.timeMs >= 0 &&
+      !(expectedMapId && typeof item.data?.mapId === 'string' && item.data.mapId !== expectedMapId))
     .map(({ item, index }) => ({
       index,
-      timeMs: Math.max(0, Math.min(boundedDuration, Math.floor(item.timeMs))),
+      timeMs: Math.min(boundedDuration, Math.floor(item.timeMs)),
       type: item.type.trim().toLowerCase(),
       data: cleanPayload(item.data),
     }))
     .sort((a, b) => a.timeMs - b.timeMs || a.index - b.index);
   const capped = ordered.slice(-REPLAY_LIMITS.maxEvents);
   return {
-    events: capped.map(({ timeMs, type, data }) => ({ timeMs, type, data })),
+    events: capped.map(({ timeMs, type, data, index }) => ({
+      timeMs, type, data, sequence: index,
+      eventId: 'evt-' + timeMs.toString(36) + '-' + index.toString(36),
+    })),
     truncated: truncated || ordered.length > REPLAY_LIMITS.maxEvents,
   };
+}
+
+export function computeReplayIntegrity(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
+  const canonical = JSON.stringify([
+    value.version, value.id, value.mode, value.mapId, value.durationMs,
+    value.sampleIntervalMs, Boolean(value.truncated), Boolean(value.eventsTruncated),
+    value.samples, value.events, value.result,
+  ]);
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < canonical.length; index++) {
+    hash ^= canonical.charCodeAt(index);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return 'fnv1a32-' + (hash >>> 0).toString(16).padStart(8, '0');
 }
 
 export function normalizeReplayRecord(value) {
@@ -159,13 +180,13 @@ export function normalizeReplayRecord(value) {
   const samples = allSamples.slice(-REPLAY_LIMITS.maxFrames);
   const rawDuration = Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(finite(value.durationMs))));
   const durationMs = Math.max(rawDuration, samples[samples.length - 1]?.[0] || 0);
-  const normalizedEvents = normalizeReplayEvents(value.events, durationMs);
-  const events = normalizedEvents.events;
   const mode = textValue(value.mode, 32);
   const mapId = textValue(value.mapId, 48);
   const id = textValue(value.id, 96);
   if (!id || !mode || !mapId || !samples.length) return null;
-  return {
+  const normalizedEvents = normalizeReplayEvents(value.events, durationMs, mapId);
+  const events = normalizedEvents.events;
+  const normalized = {
     version: 1,
     id,
     mode,
@@ -174,6 +195,8 @@ export function normalizeReplayRecord(value) {
     durationMs,
     sampleIntervalMs: Math.max(100, Math.min(1000, Math.floor(finite(value.sampleIntervalMs, REPLAY_LIMITS.sampleIntervalMs)))),
     timelineOffsetMs: samples[0][0],
+    timelineStartMs: samples[0][0],
+    timelineEndMs: samples[samples.length - 1][0],
     truncated: Boolean(value.truncated) || allSamples.length > REPLAY_LIMITS.maxFrames || rawSamples.length > REPLAY_LIMITS.maxFrames || normalizedEvents.truncated,
     eventsTruncated: Boolean(value.eventsTruncated) || normalizedEvents.truncated,
     pinned: Boolean(value.pinned),
@@ -181,6 +204,9 @@ export function normalizeReplayRecord(value) {
     events,
     result: cleanPayload(value.result),
   };
+  const integrity = computeReplayIntegrity(normalized);
+  if (value.integrity != null && (typeof value.integrity !== 'string' || value.integrity !== integrity)) return null;
+  return { ...normalized, integrity };
 }
 
 export function getReplayFrameAtTime(record, requestedTimeMs) {
