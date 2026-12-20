@@ -1,13 +1,16 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 452
-- **Last completed stage:** 452 — renderer and controller lifecycle hardening
-- **Next stage:** 453 — continue remaining external accessibility, physical-device and release-provenance acceptance
+- **Current stage:** 462 — acceptance verification pending
+- **Last fully completed stage:** 452 — renderer and controller lifecycle hardening
+- **Implementation advanced through:** Stage 461
+- **Next unfinished task:** run syntax, automated and local/live browser QA against the latest implementation commit; repair failures before marking stages 453–462 complete
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest verified source/test commit:** [f3a448a4854eef0150d65824962d98115074a7c0](https://github.com/LilLeeFR/Operation-Zero/commit/f3a448a4854eef0150d65824962d98115074a7c0).
-- **Documentation checkpoint:** Stages 443–452 implementation and passing automated/local/live browser acceptance synchronized in the latest main-branch documentation commit
+- **Latest implementation/test-source commit:** [fcdfa75cb019c2e2279bd632931e44e4cf324113](https://github.com/LilLeeFR/Operation-Zero/commit/fcdfa75cb019c2e2279bd632931e44e4cf324113) (new tests are committed but not yet executed)
+- **Last verified test baseline:** 853 passed, 0 failed, 0 skipped on the previous checkpoint, not on the latest commit
+- **Deployment:** no deployment performed for stages 453–461; production source provenance remains unverified
+- **Checkpoint fields:** CURRENT_STAGE=462; LAST_COMPLETED_STAGE=452; LAST_COMPLETED_TASK=Stage 452 acceptance; NEXT_UNFINISHED_TASK=run full verification and browser QA on fcdfa75; NEXT_STAGE=462; INCOMPLETE_FEATURES=Stages 453–462 acceptance; KNOWN_BUGS=none newly confirmed after fixes, but regression status is unverified; LAST_VERIFIED_BUILD=previous checkpoint only; LAST_TEST_RESULTS=853/853 at previous commit; UNVERIFIED_FEATURES=all changes in stages 453–461; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -133,3 +136,27 @@ No production deployment was initiated for stages 413–422. Latest observed Wor
 **Release evidence:** audit passed for **219 tracked source files**. Browser QA artifact: [17347014523](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580499887/artifacts/17347014523).
 
 **Cloudflare:** Worker version **882** receives **100%** traffic and passed the live browser suite. Its metadata does not expose a source Git SHA; exact source-to-deployment provenance remains unverified.
+
+
+## Stages 453–461 — renderer preference, controller identity and lifecycle fixes (implementation only; acceptance pending)
+
+- **453:** fixed a reduced-motion regression: the live preference is stored as a Boolean, so menu animation now evaluates that Boolean directly instead of incorrectly reading a nonexistent `.matches` property. Added a pure policy helper and regression coverage for both preference states.
+- **454:** fixed sparse Gamepad index selection by matching the current device's stable `index` and compatible ID against actual Gamepad records rather than indexing a filtered array by the original browser index. Added a sparse-array regression test.
+- **455:** made controller `stop()` idempotent; repeated stop calls no longer cancel/remove listeners repeatedly or emit duplicate neutralization events. Added regression coverage.
+- **456:** isolated gameplay frame-update callback exceptions so a faulty update does not abort the renderer callback; the first consecutive failure is logged and successful updates clear the warning latch. Added helper tests for throwing callbacks and throwing error reporters.
+- **457:** made valid controller setting updates return the normalized settings snapshot after persistence; added a test for clamping and the saved payload.
+- **458:** made graphics-quality updates return an explicit success value while retaining the existing disposed-renderer rejection.
+- **459:** remove the renderer canvas from its parent during teardown after disposing renderer-owned resources, preventing orphaned canvases on scene recreation. Added source regression coverage.
+- **460:** ignore queued resize callbacks after renderer disposal, avoiding calls into a disposed WebGL renderer.
+- **461:** ignore queued WebGL context-loss/restoration callbacks after disposal. Added regression assertions for both callback guards.
+
+Implementation and regression-test changes are committed on `main`; latest commit: [fcdfa75cb019c2e2279bd632931e44e4cf324113](https://github.com/LilLeeFR/Operation-Zero/commit/fcdfa75cb019c2e2279bd632931e44e4cf324113).
+
+**Verification limitation:** GitHub Actions runs have not appeared for the new commits. The local environment cannot resolve GitHub to clone the repository, and the available GitHub connection exposes workflow-run reads but no workflow-dispatch action. Therefore the newly added tests and syntax checks have not been executed in this session. The prior 853-test / 37-local / 36-live baseline belongs to the previous commit and must not be presented as verification of these changes. No Cloudflare deployment was performed.
+
+## Stage 462 — acceptance and checkpoint reconciliation (blocked)
+
+- Source and test changes were reviewed through GitHub file reads and commit diffs.
+- The full `npm run verify` and browser QA workflows still need to run against the latest commit.
+- Physical Xbox controller/vibration, screen-reader, representative-device performance and exact Cloudflare source provenance remain external release gates.
+- **Stage 462 is not complete.** Current next action: run the verification and browser QA workflows for commit `fcdfa75cb019c2e2279bd632931e44e4cf324113`, repair any failures, then update the verified test totals and checkpoint.
