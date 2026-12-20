@@ -84,8 +84,14 @@ const systemMotionQuery = typeof globalThis.matchMedia === 'function'
   ? globalThis.matchMedia('(prefers-reduced-motion: reduce)')
   : null;
 let systemReducedMotion = Boolean(systemMotionQuery?.matches);
-systemMotionQuery?.addEventListener?.('change', event => {
-  systemReducedMotion = Boolean(event.matches);
+export function watchSystemMotionPreference(mediaQuery, onChange) {
+  if (!mediaQuery?.addEventListener || typeof onChange !== 'function') return () => {};
+  const handleChange = event => onChange(Boolean(event.matches));
+  mediaQuery.addEventListener('change', handleChange);
+  return () => mediaQuery.removeEventListener?.('change', handleChange);
+}
+watchSystemMotionPreference(systemMotionQuery, matches => {
+  systemReducedMotion = matches;
   for (const listener of systemMotionListeners) listener(systemReducedMotion);
 });
 export function resolveReducedCameraMotion(userPreference, systemPreference) {

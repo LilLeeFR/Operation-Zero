@@ -122,20 +122,19 @@ test('operating-system reduced-motion preference safely enables reduced camera m
   assert.equal(typeof getEffectiveReducedCameraMotion(), 'boolean');
 });
 
-test('system motion preference changes notify subscribers and allow cleanup', async () => {
-  const { onSystemMotionPreferenceChange } = await import('../settings-system.js');
+test('system motion preference watcher forwards live changes and removes its listener', async () => {
+  const { watchSystemMotionPreference } = await import('../settings-system.js');
   let queryListener;
   const listeners = new Set();
   const mediaQuery = {
-    matches: false,
     addEventListener(name, callback) { if (name === 'change') { queryListener = callback; listeners.add(callback); } },
     removeEventListener(name, callback) { if (name === 'change') listeners.delete(callback); },
   };
-  let notifications = 0;
-  const unsubscribe = onSystemMotionPreferenceChange(() => notifications++);
-  queryListener?.({ matches: true });
+  const notifications = [];
+  const unsubscribe = watchSystemMotionPreference(mediaQuery, matches => notifications.push(matches));
+  queryListener({ matches: true });
+  queryListener({ matches: false });
+  assert.deepEqual(notifications, [true, false]);
   unsubscribe();
-  assert.equal(notifications, 0);
   assert.equal(listeners.size, 0);
-  assert.equal(typeof mediaQuery.addEventListener, 'function');
 });
