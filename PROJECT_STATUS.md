@@ -44,3 +44,12 @@
 - Verification [50555658500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658500): syntax passed; **684/684 automated tests passed**.
 - Browser QA [50555658513](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513): **32 local and 31 live Worker checks passed**; 214 tracked source files audited. Artifact [17337665060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513/artifacts/17337665060).
 - Next stage: **233 — review objective replay playback, result-to-rematch transitions and map/mode state isolation**. No production deployment was performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.
+
+
+## Latest verified development — Stages 233–242
+- Replay imports now normalize frame/event ordering, duplicate timestamps and actor IDs, and enforce bounded time and actor scanning.
+- Playback uses binary-search frame lookup, shortest-path transform interpolation and recorded actor spawn/despawn boundaries.
+- The replay viewer disposes and removes departed replay actor models instead of retaining hidden models for the remainder of playback.
+- Verification [50561042197](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042197): syntax passed; **690/690 automated tests passed**.
+- Browser QA [50561042167](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167): **32 local and 31 live Worker checks passed**; 214 tracked source files audited. Artifact [17338439924](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167/artifacts/17338439924).
+- Next stage: **243 — replay exit, rematch and mode-state isolation review**. No production deployment was performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.

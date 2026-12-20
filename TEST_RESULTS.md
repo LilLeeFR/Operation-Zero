@@ -233,3 +233,11 @@
 - QA artifact [17337665060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513/artifacts/17337665060).
 - During integration, the first lifecycle regression runs exposed stale source-boundary assertions and a duplicate wave declaration in the incomplete-exit cleanup refactor. The declaration was removed, assertions were aligned with shared cleanup helpers, and the final verification passed on commit `bf86a03f87bcaec88555182c82e5e6d8a2137c25`.
 - No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
+
+
+## Stages 233–242 — replay timeline and playback actor verification
+- GitHub Actions verification [50561042197](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042197): JavaScript syntax validation passed; **690/690 automated tests passed**, 0 failures, 0 skipped.
+- Browser QA [50561042167](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167): **32/32 local-source checks** and **31/31 live Worker checks** passed.
+- Browser logs report no uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **214 tracked source files**.
+- QA artifact [17338439924](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167/artifacts/17338439924).
+- Verification ran against source commit `217dbdfba219dd61dd8b7e6b41370d41e8e68394`. No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
