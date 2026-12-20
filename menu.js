@@ -1255,7 +1255,9 @@ function select(i) {
     $('panel').classList.remove('active');
     $('menu').classList.remove('active');
     inPanel = false;
-    playHandler(deployButton.dataset.deployMode, $('map-select')?.value || 'training', deployButton.dataset.deployMode === 'zombies' ? ($('zombie-modifier')?.value || 'standard') : 'standard');
+    const mode = deployButton.dataset.deployMode;
+    const selectedMap = mode === 'training' ? 'training' : ($('map-select')?.value || 'harbor');
+    playHandler(mode, selectedMap, mode === 'zombies' ? ($('zombie-modifier')?.value || 'standard') : 'standard');
   };
   bindResetButton();
   $('menu').classList.remove('active');
