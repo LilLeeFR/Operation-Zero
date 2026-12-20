@@ -16,7 +16,7 @@ test('replay event history is visual-only while a separate polite status announc
 test('replay event status changes only when a new recorded event becomes current', () => {
   const range = read('range.js');
   assert.match(range, /const latestEvent = recent\[recent\.length - 1\]/);
-  assert.match(range, /const eventKey = latestEvent \? String\(latestEvent\.timeMs\) \+ '\|' \+ latestEvent\.type : ''/);
+  assert.match(range, /const eventKey = latestEvent \? String\(latestEvent\.eventId \|\| latestEvent\.sequence \|\| latestEvent\.timeMs\) \+ '\|' \+ latestEvent\.type : ''/);
   assert.match(range, /if \(eventKey && replayPlayback\.lastAnnouncedEventKey !== eventKey\)/);
   assert.match(range, /if \(\$\('replay-event-feed'\)\.textContent !== eventFeedText\)/);
 });
