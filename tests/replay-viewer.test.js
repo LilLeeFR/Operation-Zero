@@ -93,3 +93,23 @@ test('replay camera fallback uses a validated actor target when the player is ab
   assert.doesNotMatch(range, /\[\.\.\.ids\]\[0\]/);
   assert.doesNotMatch(range, /leftActors\.get\(actorId\) \|\| rightActors\.get\(actorId\)/);
 });
+
+
+test('replay playback validates its scene before leaving the current view and records an explicit scene key', () => {
+  const range = read('range.js');
+  const start = range.indexOf('  function playReplay(value)');
+  const end = range.indexOf('  function ', start + 10);
+  const play = range.slice(start, end);
+  assert.ok(play.indexOf('resolveReplayScene(record, Object.keys(MAPS))') < play.indexOf('returnToMenu()'));
+  assert.match(play, /if \(!replayScene\) return false/);
+  assert.match(play, /buildMapGeometry\(replayScene\.mapId\)/);
+  assert.match(play, /if \(replayScene\.kind === 'zombies'\)/);
+  assert.match(play, /sceneKey: replayScene\.key/);
+});
+
+test('replay scene resolution is wired to the canonical map registry', () => {
+  const range = read('range.js');
+  const maps = read('map-system.js');
+  assert.match(range, /import \{ getMapDefinition, MAP_SELECT_OPTIONS, MAPS \}/);
+  assert.match(maps, /export const MAPS = Object\.freeze\(/);
+});
