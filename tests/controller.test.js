@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GamepadController, readGamepads } from '../controller.js';
+import { normalizeGamepadAxis, normalizeGamepadButtonValue, selectConnectedGamepad, GamepadController, readGamepads } from '../controller.js';
 
 test('Gamepad API reads connected devices without exposing sparse entries', () => {
   const first = { index: 0, connected: true };
@@ -23,6 +23,25 @@ test('Gamepad API access failures return an empty poll result and remain recover
   assert.deepEqual(readGamepads(null), []);
 });
 
+
+test('gamepad axis and analog button values are clamped and finite', () => {
+  assert.equal(normalizeGamepadAxis(2), 1);
+  assert.equal(normalizeGamepadAxis(-2), -1);
+  assert.equal(normalizeGamepadAxis(Number.NaN), 0);
+  assert.equal(normalizeGamepadAxis(Infinity), 0);
+  assert.equal(normalizeGamepadButtonValue({ value: 2 }), 1);
+  assert.equal(normalizeGamepadButtonValue({ value: -1 }), 0);
+  assert.equal(normalizeGamepadButtonValue({ value: Number.NaN, pressed: true }), 1);
+  assert.equal(normalizeGamepadButtonValue(null), 0);
+});
+
+test('connected gamepad selection preserves identity and safely falls back', () => {
+  const first = { index: 0, id: 'First', connected: true };
+  const selected = { index: 2, id: 'Selected', connected: true };
+  assert.equal(selectConnectedGamepad([first, null, selected], selected), selected);
+  assert.equal(selectConnectedGamepad([first, null, selected], { index: 2, id: 'Old' }), first);
+  assert.equal(selectConnectedGamepad([null, { index: 1, connected: false }]), null);
+});
 
 test('controller polling matches sparse Gamepad indexes instead of filtered-array positions', () => {
   const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
@@ -47,6 +66,28 @@ test('controller polling matches sparse Gamepad indexes instead of filtered-arra
     else delete globalThis.navigator;
     if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf);
     else delete globalThis.requestAnimationFrame;
+  }
+});
+
+test('controller replacement clears stale held buttons and navigation edges before reading the new pad', () => {
+  const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  let currentPad = { index: 0, id: 'Old Pad', connected: true, axes: [], buttons: [{ pressed: true, value: 1 }] };
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { getGamepads: () => [currentPad] } });
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 1 });
+  try {
+    const controller = new GamepadController();
+    controller.running = true;
+    controller.poll();
+    assert.equal(controller.getGameplayInput().pressed.fire, true);
+    currentPad = { index: 0, id: 'New Pad', connected: true, axes: [], buttons: [{ pressed: true, value: 1 }] };
+    controller.poll();
+    assert.equal(controller.getGameplayInput().pressed.fire, true);
+    assert.equal(controller.getStatus().includes('New Pad'), true);
+    controller.running = false;
+  } finally {
+    if (previousNavigator) Object.defineProperty(globalThis, 'navigator', previousNavigator); else delete globalThis.navigator;
+    if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf); else delete globalThis.requestAnimationFrame;
   }
 });
 
