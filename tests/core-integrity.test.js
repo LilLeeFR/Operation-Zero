@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { CHECKPOINT } from '../checkpoint.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -252,4 +253,16 @@ test('application boot exposes explicit range readiness and records degraded ini
   assert.match(main, /bootFailures\.push\(\{ step: name, message: String\(error\?\.message \|\| error\) \}\)/);
   assert.match(main, /window\.operationZeroBootStatus = Object\.freeze\(\{/);
   assert.match(main, /rangeReady: Boolean\(range && typeof range\.enter === 'function'\)/);
+});
+
+
+test('live GAME INFORMATION checkpoint matches the completed main-branch stage', () => {
+  const status = fs.readFileSync(path.join(root, 'PROJECT_STATUS.md'), 'utf8');
+  assert.equal(CHECKPOINT.CURRENT_STAGE, CHECKPOINT.currentStage);
+  assert.equal(CHECKPOINT.LAST_COMPLETED_STAGE, CHECKPOINT.lastCompletedStage);
+  assert.equal(CHECKPOINT.NEXT_STAGE, CHECKPOINT.nextStage);
+  assert.match(CHECKPOINT.LAST_COMPLETED_STAGE, /^422\b/);
+  assert.match(CHECKPOINT.NEXT_STAGE, /^423\b/);
+  assert.match(status, /\*\*Current stage:\*\* 422/);
+  assert.match(status, /\*\*Next stage:\*\* 423/);
 });
