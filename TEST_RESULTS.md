@@ -256,3 +256,10 @@
 - Tests cover Zombies routing, registered map validation, malformed descriptors, validation before view teardown and canonical map registry integration.
 - Automated CI and browser QA results are pending for this batch.
 - No Cloudflare production deployment was performed.
+
+
+## Stages 263–272 verification — pending
+- Added replay damage-state reconstruction and runtime integration.
+- Unit tests cover forward seeking, backward seeking, exact health/stage restoration, destruction, malformed events and health bounds.
+- Viewer integration tests cover clean prop creation, visual/collider restoration, debris cleanup and navigation refresh.
+- CI and browser QA are pending; no production deployment is claimed.
