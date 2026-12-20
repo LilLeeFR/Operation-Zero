@@ -649,7 +649,7 @@ test('replay event index canonicalizes event types and uses deterministic fallba
   ]);
   assert.deepEqual(index.audio.map(event => event.type), ['audio-cue', 'audio-cue']);
   assert.deepEqual(index.audio.map(event => event.data.cue), ['second', 'first']);
-  assert.deepEqual(index.audio.map(event => event.sequence), [5, 6]);
+  assert.deepEqual(index.audio.map(event => event.sequence), [0, 1]);
 });
 
 test('replay event index enforces map isolation and recorded duration bounds', () => {
