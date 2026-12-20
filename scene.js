@@ -173,6 +173,7 @@ export function createMenuScene(container) {
       emberGeometry.dispose();
       menuScene.clear();
       renderer.dispose();
+      renderer.domElement.parentNode?.removeChild(renderer.domElement);
     },
     setGraphicsQuality(quality) {
       if (disposed) return false;
