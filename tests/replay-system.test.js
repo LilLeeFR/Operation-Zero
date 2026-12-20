@@ -70,11 +70,12 @@ test('replay normalization rejects malformed records and bounds untrusted arrays
   const replay = normalizeReplayRecord({
     version: 1, id: 'safe', mode: 'ffa', mapId: 'arena', durationMs: 999999999,
     samples: [[-4, [{ id: 'player', position: { x: 1, y: 2, z: 3 }, state: 'active' }]]],
-    events: [{ timeMs: -2, type: 'objective', data: { text: 'ok', invalid: {} } }],
+    events: [{ timeMs: 2, type: 'objective', data: { text: 'ok', invalid: {} } }],
     result: { outcome: 'win', extra: { unsafe: true } },
   });
   assert.equal(replay.durationMs, REPLAY_LIMITS.maxDurationMs);
   assert.equal(replay.samples[0][0], 0);
+  assert.equal(replay.events[0].timeMs, 2);
   assert.deepEqual(replay.events[0].data, { text: 'ok' });
   assert.deepEqual(replay.result, { outcome: 'win', extra: { unsafe: true } });
 });

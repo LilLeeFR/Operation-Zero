@@ -12,6 +12,7 @@ import {
   deleteReplayRecord,
   clearReplayHistory,
   storeMatchReplay,
+  computeReplayIntegrity,
 } from '../replay-system.js';
 
 function makeReplay(id, pinned = false) {
@@ -21,6 +22,7 @@ function makeReplay(id, pinned = false) {
   const replay = recorder.finish({ outcome: 'win', kills: 3 });
   replay.id = id;
   replay.pinned = pinned;
+  replay.integrity = computeReplayIntegrity(replay);
   return replay;
 }
 
@@ -93,6 +95,7 @@ function makeLargeReplay(id, pinned = false) {
   const replay = makeReplay(id, pinned);
   replay.durationMs = 149850;
   replay.samples = Array.from({ length: 450 }, (_, frame) => [frame * 333, Array.from({ length: 10 }, (_, actor) => ['actor-' + actor, 'red', frame / 10, 0, actor, 0, 'active', 0])]);
+  replay.integrity = computeReplayIntegrity(replay);
   return replay;
 }
 
@@ -117,6 +120,7 @@ test('storage-budget preview never deletes pinned records even when they exceed 
 test('replay storage report uses UTF-8 byte estimates and the same KiB budget as cleanup', () => {
   const replay = makeReplay('utf8');
   replay.mapId = 'café-東京';
+  replay.integrity = computeReplayIntegrity(replay);
   const save = { replaySettings: { retentionCount: 4, maxStorageKB: 256, autoCleanup: true }, replayHistory: [replay] };
   const report = getReplayStorageReport(save);
   const expectedBytes = new TextEncoder().encode(JSON.stringify([replay])).length;
