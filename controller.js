@@ -59,6 +59,26 @@ function applyDeadZone(x, y, deadZone) {
   return { x: (x / magnitude) * scaled, y: (y / magnitude) * scaled };
 }
 
+export function normalizeGamepadAxis(value) {
+  const axis = Number(value);
+  return Number.isFinite(axis) ? clamp(axis, -1, 1) : 0;
+}
+
+export function normalizeGamepadButtonValue(button) {
+  const value = Number(button?.value);
+  return Number.isFinite(value) ? clamp(value, 0, 1) : (button?.pressed ? 1 : 0);
+}
+
+export function selectConnectedGamepad(pads, current = null) {
+  const connected = Array.from(pads || []).filter(candidate => candidate?.connected);
+  if (current) {
+    const match = connected.find(candidate => candidate.index === current.index &&
+      (!current.id || !candidate.id || candidate.id === current.id));
+    if (match) return match;
+  }
+  return connected[0] || null;
+}
+
 export class GamepadController {
   constructor() {
     this.settings = safeSettings();
@@ -258,13 +278,12 @@ export class GamepadController {
       this.frameId = requestAnimationFrame(() => this.poll());
       return;
     }
-    const currentPad = this.gamepad
-      ? pads.find(candidate => candidate?.connected && candidate.index === this.gamepad.index &&
-        (!this.gamepad.id || !candidate.id || candidate.id === this.gamepad.id))
-      : null;
-    const pad = currentPad || pads.find(candidate => candidate?.connected) || null;
+    const pad = selectConnectedGamepad(pads, this.gamepad);
     if (pad && (!this.gamepad || this.gamepad.index !== pad.index || this.gamepad.id !== pad.id)) {
       this.gamepad = pad;
+      this.previousButtons = [];
+      this.lastNav = { x: 0, y: 0, at: 0 };
+      this.state = { ...this.emptyState(), connected: true, id: pad.id || 'STANDARD GAMEPAD' };
       this.emit('connection', { connected: true, id: pad.id });
     } else if (!pad && this.gamepad) {
       const oldId = this.gamepad.id;
@@ -286,12 +305,10 @@ export class GamepadController {
     const buttons = Array.isArray(pad?.buttons) ? pad.buttons : [];
     const axes = Array.isArray(pad?.axes) ? pad.axes : [];
     const axis = index => {
-      const value = Number(axes[index]);
-      return Number.isFinite(value) ? clamp(value, -1, 1) : 0;
+      return normalizeGamepadAxis(axes[index]);
     };
     const buttonValues = buttons.map(button => {
-      const value = Number(button?.value);
-      return Number.isFinite(value) ? clamp(value, 0, 1) : (button?.pressed ? 1 : 0);
+      return normalizeGamepadButtonValue(button);
     });
     const rawPressed = buttons.map((button, index) => Boolean(button?.pressed || buttonValues[index] > 0.55));
     const rising = rawPressed.map((pressed, index) => pressed && !this.previousButtons[index]);
