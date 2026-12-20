@@ -397,3 +397,15 @@ test('lift reset restores canonical lower state after bottom, mid-travel, top, b
     assert.equal(reset.navigationBlocked, true);
   }
 });
+
+test('indexed lift replay stream reconstructs state without rescanning unrelated map events', () => {
+  const lift = new MapLiftSystem('blacksite');
+  const stream = [
+    { timeMs: 100, sequence: 1, type: 'map-lift', data: { id: lift.lift.id, targetY: lift.lift.highY } },
+    { timeMs: 500, sequence: 2, type: 'map-lift-block', data: { id: lift.lift.id, blocked: true } },
+  ];
+  const state = lift.setReplayState(stream, 1000, true);
+  assert.equal(state.blocked, true);
+  assert.equal(state.targetY, lift.lift.highY);
+  assert.equal(lift.setReplayState(stream, 50, true).atBottom, true);
+});

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, getReplayTimelineBounds, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, createReplayExitPlan, isReplayPlaybackValid, resolveReplayRenderDelta, getReplayPlaybackProgress, removeReplayActor, disposeReplayActors } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, getReplayEventUpperBound, getReplayEventStream, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, getReplayTimelineBounds, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, createReplayExitPlan, isReplayPlaybackValid, resolveReplayRenderDelta, getReplayPlaybackProgress, removeReplayActor, disposeReplayActors } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -846,4 +846,34 @@ test('replay event index keeps weather and lightning streams independently time 
   assert.deepEqual(index.lightning.map(event => event.timeMs), [10, 90]);
   assert.ok(Object.isFrozen(index.weather));
   assert.ok(Object.isFrozen(index.lightning));
+});
+
+test('replay event index builds immutable per-entity streams with stable ordering and bounded lookups', () => {
+  const index = createReplayEventIndex([
+    { timeMs: 30, sequence: 2, type: 'environment-damage', data: { id: 'crate-a', health: 40 } },
+    { timeMs: 10, sequence: 1, type: 'environment-damage', data: { id: 'crate-b', health: 50 } },
+    { timeMs: 20, sequence: 2, type: 'environment-destroyed', data: { id: 'crate-a' } },
+    { timeMs: 20, sequence: 1, type: 'environment-control', data: { id: 'gate-a', active: true } },
+    { timeMs: 40, sequence: 1, type: 'relay-terminal', data: { id: 'terminal-a', action: 'started' } },
+  ]);
+  assert.deepEqual(index.environmentById['crate-a'].map(event => event.timeMs), [20, 30]);
+  assert.deepEqual(index.environmentById['crate-b'].map(event => event.timeMs), [10]);
+  assert.deepEqual(index.controlById['gate-a'].map(event => event.type), ['environment-control']);
+  assert.deepEqual(index.relayById['terminal-a'].map(event => event.timeMs), [40]);
+  assert.equal(Object.isFrozen(index.environmentById), true);
+  assert.equal(Object.isFrozen(index.environmentById['crate-a']), true);
+  assert.deepEqual(getReplayEventStream(index, 'environment', 'crate-a'), index.environmentById['crate-a']);
+  assert.deepEqual(getReplayEventStream(index, 'environment', '__missing__'), []);
+  assert.equal(getReplayEventUpperBound(index.environmentById['crate-a'], 20), 1);
+  assert.equal(getReplayEventUpperBound(index.environmentById['crate-a'], 19), 0);
+  assert.equal(getReplayEventUpperBound(index.environmentById['crate-a'], 100), 2);
+  assert.equal(getReplayEventUpperBound([], NaN), 0);
+});
+
+test('runtime replay consumers receive per-entity indexed streams instead of rebuilding event filters each frame', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(source, /getReplayEventStream\(replayPlayback\.eventIndex, 'lift', mapLiftSystem\.lift\.id\), timeMs, true/);
+  assert.match(source, /getReplayEventStream\(replayPlayback\.eventIndex, 'control', control\.id\)/);
+  assert.match(source, /getReplayEventStream\(replayPlayback\.eventIndex, 'relay', relayTerminalSystem\.id\), timeMs, true/);
+  assert.match(source, /setReplayState\(replayPlayback\.eventIndex\.environmentById, timeMs, true\)/);
 });
