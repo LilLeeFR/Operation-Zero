@@ -1,3 +1,12 @@
+## Stages 353–362 — replay playback lifecycle and teardown
+- Unified playback-session creation across replay viewer and match-ending cinematic flows.
+- Added safe camera-mode and playback-speed normalization, validated timeline bounds, and consistent seek/restart interpolation resets.
+- Made replay actor cleanup ownership-safe and reset audio cursor state on teardown.
+- Guarded replay audio dispatch against invalid or backward intervals and bounded cinematic camera settings.
+- Added regression and source-integration coverage.
+- Verification: 779 automated tests passed; 32 local and 31 live Worker browser checks passed; release evidence audit passed for 218 tracked source files.
+- Source/test commit: [98273a4ec24fe50c66e2599e6982d535285a49ca](https://github.com/LilLeeFR/Operation-Zero/commit/98273a4ec24fe50c66e2599e6982d535285a49ca).
+
 ## Stage 91 — cross-map connector lifecycle ✔
 - Map rebuilds now safely release active connector adapters and AI external movement goals before replacing geometry.
 - Added independent lift-state, unique replay-ID and connector reset regression coverage across Blacksite and Foundry.

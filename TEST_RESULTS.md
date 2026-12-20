@@ -1,3 +1,14 @@
+## Stages 353–362 verification — 2026-12-20
+- Source/test commit: [98273a4ec24fe50c66e2599e6982d535285a49ca](https://github.com/LilLeeFR/Operation-Zero/commit/98273a4ec24fe50c66e2599e6982d535285a49ca).
+- GitHub Actions verification [50566712684](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566712684) — success.
+- JavaScript syntax and core project integrity: passed.
+- Automated tests: **779 passed, 0 failed, 0 skipped**.
+- Browser QA [50566712659](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566712659) — **32 local checks passed** and **31 live Cloudflare Worker checks passed**.
+- Browser checks reported no uncaught browser exceptions or failed local asset requests.
+- Release evidence audit: passed for **218 tracked source files**.
+- No Cloudflare production deployment was performed; live Worker browser QA is not proof that the latest source commit is deployed there.
+- Physical Xbox controller/vibration, representative-device performance and full assistive-technology validation remain manual release gates.
+
 ## Stages 343–352 verification — 2026-12-20
 - Source commit: [91b46eeca1965c4a5018ce0900867bce110c4ca4](https://github.com/LilLeeFR/Operation-Zero/commit/91b46eeca1965c4a5018ce0900867bce110c4ca4).
 - GitHub Actions verification [50566204921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204921) — success.

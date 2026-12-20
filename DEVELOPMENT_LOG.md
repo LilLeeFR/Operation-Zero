@@ -1,3 +1,20 @@
+## 2026-12-20 — Stages 353–362 replay playback lifecycle and teardown hardening
+- Stage 353: added a shared validated replay playback-session constructor for both the Replay Library viewer and match-ending cinematics.
+- Stage 354: normalized camera perspective selection and safe fallbacks for first-person, chase, tactical and cinematic modes.
+- Stage 355: centralized playback-speed validation with lower and upper bounds.
+- Stage 356: added replay timeline-bound resolution using saved offset, duration and sample data.
+- Stage 357: centralized seek/restart state reset and invalidated actor interpolation history after repositioning.
+- Stage 358: added atomic replay actor ownership transfer to prevent stale collection references during teardown.
+- Stage 359: reset replay audio cursor state when closing active and inactive sessions.
+- Stage 360: prevented replay audio dispatch for non-finite, negative or non-forward time intervals.
+- Stage 361: bounded cinematic camera distance and height and constrained orbit direction.
+- Stage 362: integrated the helpers across viewer and cinematic startup, seeking, restart, audio and teardown; expanded lifecycle regression tests.
+- Source/test commit: [98273a4ec24fe50c66e2599e6982d535285a49ca](https://github.com/LilLeeFR/Operation-Zero/commit/98273a4ec24fe50c66e2599e6982d535285a49ca).
+- Verification [50566712684](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566712684): **779 passed, 0 failed, 0 skipped**.
+- Browser QA [50566712659](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566712659): **32 local and 31 live Worker checks passed**; no uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for 218 tracked source files. No production deployment was performed; live Worker browser checks do not prove deployment provenance.
+- Physical controller/vibration, representative-device performance and full assistive-technology validation remain open release gates.
+
 ## 2026-12-20 — Stages 343–352 replay event-index isolation and hardening
 - Stage 343: replaced mutable event references in replay subsystem indexes with immutable event snapshots.
 - Stage 344: copied and deeply froze nested replay event payloads within the established payload size/depth bounds.

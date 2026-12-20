@@ -1,3 +1,20 @@
+## Stages 353–362 — replay playback lifecycle and teardown hardening
+
+- **353:** introduced one validated playback-session constructor shared by normal replay viewing and match-ending cinematics.
+- **354:** normalized camera perspective values against the supported first-person, chase, tactical and cinematic modes, with safe fallback behavior.
+- **355:** centralized playback-speed validation and bounded values to the supported safe range.
+- **356:** added a validated replay timeline-bounds resolver that derives the start and end from saved replay metadata and samples.
+- **357:** centralized seeking and restart reset behavior, clamping the requested time and clearing render-time and actor-position interpolation history.
+- **358:** added an atomic actor-ownership transfer helper so teardown empties the replay actor collection before model disposal begins.
+- **359:** reset the replay audio cursor on both active and already-cleared teardown paths, preventing stale cursor state from leaking into later playback.
+- **360:** guarded replay audio dispatch so only finite, non-negative, strictly forward time intervals can emit recorded cues.
+- **361:** bounded cinematic camera distance and height and normalized orbit direction at playback-session creation.
+- **362:** integrated the shared lifecycle helpers into normal playback, cinematic startup, seeking, restart, audio dispatch and teardown; added unit and source-integration regression tests.
+
+Source and regression-test commit: [98273a4ec24fe50c66e2599e6982d535285a49ca](https://github.com/LilLeeFR/Operation-Zero/commit/98273a4ec24fe50c66e2599e6982d535285a49ca).
+
+Verification: [GitHub Actions 50566712684](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566712684) — **779 passed, 0 failed, 0 skipped**. Browser QA: [50566712659](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566712659) — **32 local and 31 live Worker checks passed**; no uncaught browser exceptions or failed local asset requests. Release evidence audit passed for 218 tracked source files.
+
 ## Stages 343–352 — replay event-index isolation and hardening
 
 - **343:** indexed events are immutable snapshots rather than references to mutable source objects.
