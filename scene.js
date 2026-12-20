@@ -92,10 +92,12 @@ export function createMenuScene(container) {
   resizeObserver?.observe(container);
   let contextLost = false;
   const onContextLost = event => {
+    if (disposed) return;
     event.preventDefault();
     contextLost = true;
   };
   const onContextRestored = () => {
+    if (disposed) return;
     contextLost = false;
     resize();
   };
