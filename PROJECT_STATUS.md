@@ -1,16 +1,17 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 462 — acceptance verification pending
-- **Last fully completed stage:** 452 — renderer and controller lifecycle hardening
-- **Implementation advanced through:** Stage 461
-- **Next unfinished task:** run syntax, automated and local/live browser QA against the latest implementation commit; repair failures before marking stages 453–462 complete
+- **Current stage:** 471 — final automated and local/live browser acceptance for stages 463–470
+- **Last fully completed stage:** 462 — stages 453–461 accepted after full automated and browser verification
+- **Implementation advanced through:** Stage 470
+- **Next unfinished task:** complete Stage 471 automated verification and local/live browser QA; repair any regressions before marking stages 463–471 complete
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest implementation/test-source commit:** [fcdfa75cb019c2e2279bd632931e44e4cf324113](https://github.com/LilLeeFR/Operation-Zero/commit/fcdfa75cb019c2e2279bd632931e44e4cf324113) (new tests are committed but not yet executed)
-- **Latest automated verification:** 858 passed, 0 failed, 0 skipped on commit fcdfa75cb019c2e2279bd632931e44e4cf324113 (run 50661488357)
-- **Deployment:** no deployment performed for stages 453–461; production source provenance remains unverified
-- **Checkpoint fields:** CURRENT_STAGE=462; LAST_COMPLETED_STAGE=452; LAST_COMPLETED_TASK=Stage 452 acceptance; NEXT_UNFINISHED_TASK=run full verification and browser QA on fcdfa75; NEXT_STAGE=462; INCOMPLETE_FEATURES=Stages 453–462 acceptance; KNOWN_BUGS=none newly confirmed after fixes, but regression status is unverified; LAST_VERIFIED_BUILD=automated verification passed on fcdfa75; browser QA queued; LAST_TEST_RESULTS=858/858; UNVERIFIED_FEATURES=all changes in stages 453–461; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
+- **Latest implementation/test-source commit:** [e5a03efffd51cd66b890daa584d8396b3024affe](https://github.com/LilLeeFR/Operation-Zero/commit/e5a03efffd51cd66b890daa584d8396b3024affe); checkpoint/test contract subsequently synchronized in [788d6f13df85c874d83fe7a3ed56c2ed972185ad](https://github.com/LilLeeFR/Operation-Zero/commit/788d6f13df85c874d83fe7a3ed56c2ed972185ad)
+- **Stage 462 acceptance:** 858/858 automated tests, 37 local Chromium checks, 36 live Worker checks; release evidence audit passed for 219 tracked files.
+- **Stages 463–470:** implementation and regression tests committed; Stage 471 verification pending.
+- **Deployment:** no deployment performed for stages 453–470; production source provenance remains unverified.
+- **Checkpoint fields:** CURRENT_STAGE=471; LAST_COMPLETED_STAGE=462; LAST_COMPLETED_TASK=Stage 462 acceptance; NEXT_UNFINISHED_TASK=verify latest stage 463–470 implementation and repair any regression; NEXT_STAGE=471; INCOMPLETE_FEATURES=Stage 471 acceptance; KNOWN_BUGS=one stale checkpoint assertion discovered and updated; LAST_VERIFIED_BUILD=stage 462 baseline; LAST_TEST_RESULTS=858/858 at stage 462; UNVERIFIED_FEATURES=stages 463–470; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -160,3 +161,19 @@ Implementation and regression-test changes are committed on `main`; latest commi
 - The full `npm run verify` and browser QA workflows still need to run against the latest commit.
 - Physical Xbox controller/vibration, screen-reader, representative-device performance and exact Cloudflare source provenance remain external release gates.
 - **Stage 462 is not complete.** Current next action: run the verification and browser QA workflows for commit `fcdfa75cb019c2e2279bd632931e44e4cf324113`, repair any failures, then update the verified test totals and checkpoint.
+
+
+## Stages 462–471 — renderer diagnostics and controller input hardening
+
+- **462:** completed acceptance for stages 453–461. GitHub Actions verification [50661488357](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488357) passed 858/858 tests; browser QA [50661488506](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488506) passed 37 local and 36 live checks; the 219-file release evidence audit passed.
+- **463:** normalize renderer frame-time samples to finite, non-negative durations before storing diagnostics.
+- **464:** add deterministic average, minimum, median, p95 and maximum timing summaries without mutating the bounded sample buffer.
+- **465:** normalize renderer draw-call, triangle, geometry and texture counters to finite non-negative integers.
+- **466:** connect normalized summaries and counters to the live renderer performance snapshot.
+- **467:** centralize finite, clamped Gamepad axis normalization.
+- **468:** centralize analog Gamepad button normalization, including malformed values and pressed-state fallback.
+- **469:** centralize connected-controller selection while preserving current device identity and safe fallback behavior.
+- **470:** clear stale button-edge and navigation state when a replacement controller takes over an existing Gamepad index.
+- **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; this stage remains in progress until both workflows pass.
+
+The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 is the active acceptance gate. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
