@@ -65,6 +65,7 @@ export class MapLiftSystem {
     this.speed = this.lift ? (this.lift.highY - this.lift.lowY) / Math.max(0.5, this.lift.travelSeconds) : 0;
     this.blocked = false;
     this.navigationBlocked = this.computeNavigationBlocked();
+    this.replayCache = null;
   }
 
   computeNavigationBlocked() {
@@ -131,41 +132,56 @@ export class MapLiftSystem {
   setReplayState(events, timeMs, indexed = false) {
     if (!this.lift || !Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     const previousNavigationBlocked = this.navigationBlocked;
-    let currentY = this.lift.lowY;
-    let targetY = this.lift.lowY;
-    let cursor = 0;
-    let blocked = false;
-    const advanceTo = nextTime => {
-      const elapsedSeconds = Math.max(0, nextTime - cursor) / 1000;
-      if (!blocked && Math.abs(currentY - targetY) > 1e-6) {
-        const distance = targetY - currentY;
+    const initial = { currentY: this.lift.lowY, targetY: this.lift.lowY, blocked: false, cursor: 0 };
+    const advanceTo = (state, nextTime) => {
+      const elapsedSeconds = Math.max(0, nextTime - state.cursor) / 1000;
+      if (!state.blocked && Math.abs(state.currentY - state.targetY) > 1e-6) {
+        const distance = state.targetY - state.currentY;
         const step = Math.min(Math.abs(distance), this.speed * elapsedSeconds);
-        currentY += Math.sign(distance) * step;
-        if (Math.abs(currentY - targetY) < 1e-6) currentY = targetY;
+        state.currentY += Math.sign(distance) * step;
+        if (Math.abs(state.currentY - state.targetY) < 1e-6) state.currentY = state.targetY;
       }
-      cursor = nextTime;
+      state.cursor = nextTime;
     };
-    const orderedEvents = indexed ? events : events.map((event, index) => ({ event, index }))
-      .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 &&
-        ((event.type === 'map-lift' && event.data?.id === this.lift.id && Number.isFinite(event.data.targetY)) ||
-          (event.type === 'map-lift-block' && event.data?.id === this.lift.id && typeof event.data.blocked === 'boolean')))
-      .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index)
-      .map(({ event }) => event);
-    const end = indexed ? getReplayEventUpperBound(orderedEvents, timeMs) : orderedEvents.length;
-    for (let index = 0; index < end; index++) {
-      const event = orderedEvents[index];
-      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0) continue;
-      if (event.timeMs > timeMs) break;
-      if ((event.type === 'map-lift' && !Number.isFinite(event.data?.targetY)) ||
-          (event.type === 'map-lift-block' && typeof event.data?.blocked !== 'boolean')) continue;
-      advanceTo(Math.max(cursor, event.timeMs));
-      if (event.type === 'map-lift') targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
-      else if (event.type === 'map-lift-block') blocked = event.data.blocked;
+    let state;
+    if (indexed && Object.isFrozen(events)) {
+      if (this.replayCache?.events !== events || this.replayCache.speed !== this.speed) {
+        const checkpoints = [];
+        const buildState = { ...initial };
+        for (const event of events) {
+          if (Number.isFinite(event?.timeMs) && event.timeMs >= buildState.cursor) {
+            advanceTo(buildState, event.timeMs);
+            if (event.type === 'map-lift' && Number.isFinite(event.data?.targetY)) {
+              buildState.targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
+            } else if (event.type === 'map-lift-block' && typeof event.data?.blocked === 'boolean') {
+              buildState.blocked = event.data.blocked;
+            }
+          }
+          checkpoints.push(Object.freeze({ ...buildState }));
+        }
+        this.replayCache = Object.freeze({ events, speed: this.speed, checkpoints: Object.freeze(checkpoints) });
+      }
+      const end = getReplayEventUpperBound(events, timeMs);
+      state = end ? { ...this.replayCache.checkpoints[end - 1] } : { ...initial };
+    } else {
+      const orderedEvents = events.map((event, index) => ({ event, index }))
+        .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 &&
+          ((event.type === 'map-lift' && event.data?.id === this.lift.id && Number.isFinite(event.data.targetY)) ||
+            (event.type === 'map-lift-block' && event.data?.id === this.lift.id && typeof event.data.blocked === 'boolean')))
+        .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index)
+        .map(({ event }) => event);
+      state = { ...initial };
+      for (const event of orderedEvents) {
+        if (event.timeMs > timeMs) break;
+        advanceTo(state, Math.max(state.cursor, event.timeMs));
+        if (event.type === 'map-lift') state.targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
+        else if (event.type === 'map-lift-block') state.blocked = event.data.blocked;
+      }
     }
-    advanceTo(Math.max(cursor, timeMs));
-    this.currentY = currentY;
-    this.targetY = targetY;
-    this.blocked = Boolean(blocked && Math.abs(currentY - targetY) >= 1e-6);
+    advanceTo(state, Math.max(state.cursor, timeMs));
+    this.currentY = state.currentY;
+    this.targetY = state.targetY;
+    this.blocked = Boolean(state.blocked && Math.abs(state.currentY - state.targetY) >= 1e-6);
     this.navigationBlocked = this.computeNavigationBlocked();
     return { ...this.snapshot(), navigationChanged: previousNavigationBlocked !== this.navigationBlocked };
   }
