@@ -114,7 +114,7 @@ export function createWeaponViewModel(camera) {
       addBox(arm, [0.085, 0.025, 0.095], [handDirection * 0.025, -0.27, 0.015], glovePanel);
       const hand = new THREE.Group();
       hand.name = name + '-articulated-hand';
-      hand.position.set(handDirection * 0.025, -0.28, 0.05);
+      hand.position.set(handDirection * 0.025, -0.12, 0.05);
       forearm.add(hand);
       addBox(hand, [0.078, 0.022, 0.052], [0, 0.036, 0.005], glovePanel);
       addBox(hand, [0.048, 0.012, 0.018], [0, 0.048, -0.02], seam);

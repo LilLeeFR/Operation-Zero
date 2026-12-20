@@ -137,3 +137,9 @@ test('operator rig resources remain owned by the existing idempotent disposal pa
   assert.match(source, /for \(const material of materials\) material\.dispose\(\)/);
   assert.match(source, /disposeFirstPersonArms\(\);\n    camera\.remove\(group\)/);
 });
+
+
+test('articulated hand pivot is aligned to the forearm wrist instead of being double-offset', () => {
+  assert.match(source, /forearm\.position\.set\(0, -0\.16, 0\)/);
+  assert.match(source, /hand\.position\.set\(handDirection \* 0\.025, -0\.12, 0\.05\)/);
+});
