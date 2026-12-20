@@ -288,6 +288,10 @@ try {
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => document.querySelector('#load-text')?.textContent.includes('READY.'), null, { timeout: 90000 });
+  const bootStatus = await page.evaluate(() => window.operationZeroBootStatus || null);
+  assert.equal(bootStatus?.rangeReady, true, 'The gameplay range must finish initializing: ' + JSON.stringify(bootStatus));
+  assert.deepEqual(bootStatus?.failures, [], 'Boot must not silently continue after a failed subsystem initialization.');
+  record('All core game systems initialized without degraded boot');
   await page.keyboard.press('Enter');
   await page.locator('#menu.active').waitFor({ state: 'visible', timeout: 15000 });
   await page.locator('#menu-list > button').filter({ hasText: 'SETTINGS' }).click();

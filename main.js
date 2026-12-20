@@ -13,6 +13,7 @@ const controller = new GamepadController();
 controller.start();
 let menuReady = false;
 let startRequested = false;
+const bootFailures = [];
 function unlockAudio() {
   audioSystem.unlock();
 }
@@ -83,6 +84,7 @@ async function boot() {
       await run();
     } catch (error) {
       console.error(error);
+      bootFailures.push({ step: name, message: String(error?.message || error) });
       text.textContent = `${name} FAILED: ${error.message}. Continuing with limited features.`;
       await new Promise(resolve => setTimeout(resolve, 900));
     }
@@ -90,6 +92,11 @@ async function boot() {
     await new Promise(resolve => setTimeout(resolve, 180));
   }
 
+  window.operationZeroBootStatus = Object.freeze({
+    ready: true,
+    rangeReady: Boolean(range && typeof range.enter === 'function'),
+    failures: Object.freeze(bootFailures.map(failure => Object.freeze({ ...failure }))),
+  });
   text.textContent = 'READY. PRESS ANY KEY, CLICK, OR PRESS A';
   document.getElementById('backdrop').classList.add('on');
   menuReady = true;
