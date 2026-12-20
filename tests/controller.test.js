@@ -357,3 +357,31 @@ test('unknown controller settings are ignored without persistence or notificatio
     else delete globalThis.localStorage;
   }
 });
+
+test('controller stop is idempotent and emits one neutralization event', () => {
+  const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  const previousCancel = Object.getOwnPropertyDescriptor(globalThis, 'cancelAnimationFrame');
+  const previousAdd = Object.getOwnPropertyDescriptor(globalThis, 'addEventListener');
+  const previousRemove = Object.getOwnPropertyDescriptor(globalThis, 'removeEventListener');
+  Object.defineProperty(globalThis, 'addEventListener', { configurable: true, value: () => {} });
+  Object.defineProperty(globalThis, 'removeEventListener', { configurable: true, value: () => {} });
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 7 });
+  Object.defineProperty(globalThis, 'cancelAnimationFrame', { configurable: true, value: () => {} });
+  try {
+    const controller = new GamepadController();
+    const reasons = [];
+    controller.on('inputreset', event => reasons.push(event.reason));
+    controller.start();
+    controller.stop();
+    controller.stop();
+    assert.deepEqual(reasons, ['stopped']);
+    assert.equal(controller.running, false);
+    assert.equal(controller.frameId, 0);
+  } finally {
+    if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf); else delete globalThis.requestAnimationFrame;
+    if (previousCancel) Object.defineProperty(globalThis, 'cancelAnimationFrame', previousCancel); else delete globalThis.cancelAnimationFrame;
+    if (previousAdd) Object.defineProperty(globalThis, 'addEventListener', previousAdd); else delete globalThis.addEventListener;
+    if (previousRemove) Object.defineProperty(globalThis, 'removeEventListener', previousRemove); else delete globalThis.removeEventListener;
+  }
+});
+
