@@ -166,6 +166,17 @@ export function interpolateReplayActors(record, requestedTimeMs) {
   }
   return actors;
 }
+export function resolveReplayScene(record, availableMapIds = []) {
+  if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
+  const mode = typeof record.mode === 'string' ? record.mode.trim().toLowerCase() : '';
+  const mapId = typeof record.mapId === 'string' ? record.mapId.trim() : '';
+  if (!mode || !mapId) return null;
+  if (mode === 'zombies') return { kind: 'zombies', mapId: null, key: 'zombies' };
+  if (!Array.isArray(availableMapIds) || !availableMapIds.includes(mapId)) return null;
+  return { kind: 'multiplayer', mapId, key: 'map:' + mapId };
+}
+
+
 export function getReplayCameraTarget(actors) {
   if (!Array.isArray(actors) || !actors.length) return null;
   const player = actors.find(actor => Array.isArray(actor) && actor[0] === 'player');
