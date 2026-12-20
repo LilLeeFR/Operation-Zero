@@ -250,3 +250,9 @@ test('programmatic focus inside an inert or aria-hidden modal descendant is redi
   assert.equal(env.documentRef.activeElement, env.first);
   manager.dispose();
 });
+
+test('replay viewer is hidden by default and only enters the modal stack when opened', () => {
+  const css = read('styles.css');
+  assert.match(css, /#replay-viewer\s*\{[^}]*display:\s*none/s);
+  assert.match(css, /#replay-viewer\.visible\s*\{\s*display:\s*flex/s);
+});

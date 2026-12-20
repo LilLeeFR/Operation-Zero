@@ -551,6 +551,49 @@ html.oz-reduced-screen-shake .oz-screen-shake { animation:none !important; trans
 }
 
 
+/* Replay review is a modal overlay: keep it out of the tab order until explicitly opened. */
+#replay-viewer {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(12px, 3vw, 34px);
+  background: rgba(3, 8, 10, .9);
+  pointer-events: auto;
+}
+#replay-viewer.visible { display: flex; }
+.replay-viewer-panel {
+  width: min(1120px, 100%);
+  max-height: min(88vh, 900px);
+  overflow: auto;
+  padding: clamp(14px, 2.5vw, 26px);
+  border: 1px solid rgba(100, 216, 194, .55);
+  border-top: 3px solid #64d8c2;
+  background: linear-gradient(145deg, #0b1719, #101c20);
+  box-shadow: 0 22px 72px rgba(0, 0, 0, .62);
+}
+.replay-viewer-panel > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.replay-viewer-panel h2 {
+  margin: 5px 0;
+  color: #f2ecdc;
+  font: 700 clamp(24px, 4vw, 38px) 'Rajdhani', sans-serif;
+  letter-spacing: 2px;
+}
+.replay-viewer-panel p { color: #bdcec4; font-size: 12px; line-height: 1.55; }
+@media (max-width: 640px) {
+  #replay-viewer { padding: 8px; }
+  .replay-viewer-panel { max-height: 94vh; padding: 12px; }
+  .replay-viewer-panel > header { flex-direction: column; gap: 8px; }
+}
+
 /* Stage 60 — carry accessibility text scale and contrast into live gameplay overlays */
 #game-hud .hud-top,
 #game-hud .hud-bottom,
