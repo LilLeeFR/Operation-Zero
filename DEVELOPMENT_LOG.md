@@ -1524,3 +1524,11 @@ The implementation and regression tests are committed on main. Stage 462 is comp
 - **480:** added regression tests for sparse and extreme renderer samples, hostile numeric coercion, dead-zone bounds, event error-reporting failures and vibration failures.
 
 **Acceptance:** pending Stage 481. The previous accepted baseline remains 864/864 automated tests and 37 local / 36 live browser checks from Stage 471; those figures do not yet verify stages 472–480. No Cloudflare deployment was performed.
+
+
+## Stage 481 — acceptance pending
+
+- The implementation and regression tests for stages 472–480 are committed on `main`; the latest checkpoint records Stage 481 as the next task.
+- GitHub Actions verification and browser QA have not started for these commits. The available GitHub integration exposes workflow-run reads and reruns but no workflow-dispatch operation; the commit and PR status endpoints currently return no checks.
+- Pull request [#1](https://github.com/LilLeeFR/Operation-Zero/pull/1) contains an additional sparse/extreme sample regression and is open. It has not been merged or accepted.
+- Do not reuse the Stage 471 baseline as evidence for this batch. No Cloudflare deployment was performed.
