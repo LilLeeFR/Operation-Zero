@@ -97,3 +97,15 @@ test('Harbor switch drives crane motion and replay seeking restores its active s
   assert.match(range, /addMapObject\(cranePivot\)/);
   assert.doesNotMatch(range.slice(range.indexOf('function buildHarborCrane'), range.indexOf('function buildMapAccessMechanism')), /world\.addStaticMesh/);
 });
+
+test('indexed crane replay stream reconstructs control transitions and rejects negative time', () => {
+  const crane = new HarborCraneSystem('harbor');
+  const events = [
+    { timeMs: 100, sequence: 1, type: 'environment-control', data: { id: 'harbor-crane-markers', active: true } },
+    { timeMs: 800, sequence: 2, type: 'environment-control', data: { id: 'harbor-crane-markers', active: false } },
+  ];
+  const state = crane.setReplayState(events, 500, 'harbor-crane-markers', true);
+  assert.equal(state.active, true);
+  assert.ok(state.angle > 0);
+  assert.equal(crane.setReplayState(events, -1, 'harbor-crane-markers', true), false);
+});

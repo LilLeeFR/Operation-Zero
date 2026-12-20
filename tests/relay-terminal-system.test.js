@@ -99,3 +99,14 @@ test('live Relay terminal builds a readable display and uses accessible E/X inte
   assert.doesNotMatch(interaction, /writeSave|loadSave/);
   assert.match(html, /id="map-intel-interaction"/);
 });
+
+test('indexed Relay replay stream reconstructs latest terminal state and rejects negative time', () => {
+  const terminal = new RelayTerminalSystem('relay');
+  const events = [
+    { timeMs: 100, sequence: 1, type: 'relay-terminal', data: { id: terminal.id, action: 'started' } },
+    { timeMs: 400, sequence: 2, type: 'relay-terminal', data: { id: terminal.id, action: 'completed' } },
+  ];
+  assert.equal(terminal.setReplayState(events, 300, true).state, 'transmitting');
+  assert.equal(terminal.setReplayState(events, 500, true).state, 'complete');
+  assert.equal(terminal.setReplayState(events, -1, true), false);
+});

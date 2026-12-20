@@ -113,3 +113,21 @@ test('environment replay orders same-time events stably and clamps recorded heal
   ], 10)[0];
   assert.equal(state.health, 0); assert.equal(state.damageStage, 3); assert.equal(state.destroyed, true);
 });
+
+test('indexed environmental replay streams restore only registered props and support backward seeks', () => {
+  const system = new EnvironmentalDamageSystem();
+  system.register('crate-a', 'crate');
+  system.register('crate-b', 'crate');
+  const streams = Object.create(null);
+  streams['crate-a'] = [
+    { timeMs: 10, type: 'environment-damage', data: { id: 'crate-a', health: 30, damageStage: 2 } },
+    { timeMs: 20, type: 'environment-destroyed', data: { id: 'crate-a' } },
+  ];
+  streams['crate-b'] = [
+    { timeMs: 15, type: 'environment-damage', data: { id: 'crate-b', health: 60, damageStage: 1 } },
+  ];
+  assert.equal(system.setReplayState(streams, 25, true).find(state => state.id === 'crate-a').destroyed, true);
+  const rewound = system.setReplayState(streams, 12, true);
+  assert.equal(rewound.find(state => state.id === 'crate-a').health, 30);
+  assert.equal(rewound.find(state => state.id === 'crate-b').health, 80);
+});
