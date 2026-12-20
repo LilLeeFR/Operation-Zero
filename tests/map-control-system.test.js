@@ -83,7 +83,7 @@ test('live range builds the control panel, applies its visual state and records 
   assert.match(range, /replayRecorder\.event\('environment-control'/);
   assert.match(range, /function applyReplayMapControlState\(timeMs\)/);
   assert.match(range, /applyReplayMapControlState\(timeMs\)/);
-  assert.match(range, /event\.type === 'environment-control'/);
+  assert.match(range, /controlEvent\?\.type === 'environment-control'/);
   assert.match(range, /mapControlSystem\.active !== active/);
   assert.match(range, /nearestMapControl = playerAlive/);
   assert.match(range, /mapControlObjects\.get\(id\)/);
