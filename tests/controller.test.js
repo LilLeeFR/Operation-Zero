@@ -85,3 +85,112 @@ test('stale disconnect event cannot detach a replacement controller on the same 
   assert.equal(controller.gamepad, null);
   assert.deepEqual(events, [{ connected: false, id: 'Replacement Xbox Controller' }]);
 });
+
+test('controller clears held inputs and pending navigation when the document becomes hidden', () => {
+  const controller = new GamepadController();
+  controller.gamepad = { index: 0, id: 'Visibility Test Pad', connected: true };
+  controller.state = {
+    ...controller.emptyState(),
+    connected: true,
+    id: 'Visibility Test Pad',
+    moveX: 0.8,
+    moveY: -0.7,
+    actions: { ...controller.emptyState().actions, fire: true },
+    pressed: { ...controller.emptyState().pressed, fire: true },
+  };
+  controller.previousButtons = [true, false];
+  controller.lastNav = { x: 1, y: -1, at: 500 };
+  let reset;
+  controller.on('inputreset', event => { reset = event; });
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { hidden: true } });
+  try {
+    controller._onVisibilityChange();
+    const input = controller.getGameplayInput();
+    assert.equal(input.moveX, 0);
+    assert.equal(input.moveY, 0);
+    assert.equal(input.actions.fire, false);
+    assert.equal(input.pressed.fire, false);
+    assert.deepEqual(controller.previousButtons, []);
+    assert.deepEqual(controller.lastNav, { x: 0, y: 0, at: 0 });
+    assert.equal(controller.connected, true);
+    assert.deepEqual(reset, { reason: 'hidden' });
+  } finally {
+    if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
+    else delete globalThis.document;
+  }
+});
+
+test('controller visibility resume resets button edges to prevent synthetic presses', () => {
+  const controller = new GamepadController();
+  controller.previousButtons = [true, true];
+  controller.lastNav = { x: 1, y: 1, at: 700 };
+  const events = [];
+  controller.on('inputreset', event => events.push(event));
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { hidden: false } });
+  try {
+    controller._onVisibilityChange();
+    assert.deepEqual(controller.previousButtons, []);
+    assert.deepEqual(controller.lastNav, { x: 0, y: 0, at: 0 });
+    assert.deepEqual(events, [{ reason: 'visible' }]);
+  } finally {
+    if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument);
+    else delete globalThis.document;
+  }
+});
+
+test('controller does not process gamepad input while the page is hidden', () => {
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  const pad = {
+    index: 0, id: 'Hidden Page Pad', connected: true, axes: [1, 0, 0, 0],
+    buttons: [{ pressed: true, value: 1 }],
+  };
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { hidden: true } });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { getGamepads: () => [pad] } });
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 1 });
+  try {
+    const controller = new GamepadController();
+    controller.running = true;
+    controller.gamepad = pad;
+    controller.poll();
+    assert.equal(controller.getGameplayInput().moveX, 0);
+    assert.equal(controller.getGameplayInput().actions.fire, false);
+    assert.equal(controller.connected, true);
+    controller.running = false;
+  } finally {
+    if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete globalThis.document;
+    if (previousNavigator) Object.defineProperty(globalThis, 'navigator', previousNavigator); else delete globalThis.navigator;
+    if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf); else delete globalThis.requestAnimationFrame;
+  }
+});
+
+test('controller start and stop install and remove exactly one visibility listener', () => {
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  const previousCancel = Object.getOwnPropertyDescriptor(globalThis, 'cancelAnimationFrame');
+  const listeners = new Map();
+  const documentRef = {
+    hidden: false,
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    removeEventListener(name, callback) { if (listeners.get(name) === callback) listeners.delete(name); },
+  };
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: documentRef });
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 1 });
+  Object.defineProperty(globalThis, 'cancelAnimationFrame', { configurable: true, value: () => {} });
+  try {
+    const controller = new GamepadController();
+    controller.start();
+    controller.start();
+    assert.equal(listeners.get('visibilitychange'), controller._onVisibilityChange);
+    controller.stop();
+    controller.stop();
+    assert.equal(listeners.has('visibilitychange'), false);
+  } finally {
+    if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete globalThis.document;
+    if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf); else delete globalThis.requestAnimationFrame;
+    if (previousCancel) Object.defineProperty(globalThis, 'cancelAnimationFrame', previousCancel); else delete globalThis.cancelAnimationFrame;
+  }
+});

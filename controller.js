@@ -85,11 +85,22 @@ export class GamepadController {
       );
       if (matchesCurrent) {
         this.gamepad = null;
-        this.state = this.emptyState();
-        this.previousButtons = [];
+        this.resetInputState('disconnect');
         this.cancelRemap();
         this.setInputSource('keyboard');
         this.emit('connection', { connected: false, id: disconnected?.id || '' });
+      }
+    };
+    this._onVisibilityChange = () => {
+      if (globalThis.document?.hidden) {
+        this.resetInputState('hidden');
+        this.cancelRemap();
+        this.setInputSource('keyboard');
+      } else {
+        // A held button must not become a synthetic fresh press after resume.
+        this.previousButtons = [];
+        this.lastNav = { x: 0, y: 0, at: 0 };
+        this.emit('inputreset', { reason: 'visible' });
       }
     };
   }
@@ -116,6 +127,7 @@ export class GamepadController {
     addEventListener('keydown', this._onKeyboardInput, true);
     addEventListener('pointerdown', this._onPointerInput, true);
     addEventListener('mousemove', this._onPointerInput, true);
+    globalThis.document?.addEventListener?.('visibilitychange', this._onVisibilityChange);
     this.frameId = requestAnimationFrame(() => this.poll());
   }
 
@@ -127,6 +139,17 @@ export class GamepadController {
     removeEventListener('keydown', this._onKeyboardInput, true);
     removeEventListener('pointerdown', this._onPointerInput, true);
     removeEventListener('mousemove', this._onPointerInput, true);
+    globalThis.document?.removeEventListener?.('visibilitychange', this._onVisibilityChange);
+    this.resetInputState('stopped');
+  }
+
+  resetInputState(reason = 'reset') {
+    const connected = Boolean(this.gamepad);
+    const id = this.gamepad?.id || '';
+    this.state = { ...this.emptyState(), connected, id };
+    this.previousButtons = [];
+    this.lastNav = { x: 0, y: 0, at: 0 };
+    this.emit('inputreset', { reason });
   }
 
   setInputSource(source) {
@@ -207,6 +230,11 @@ export class GamepadController {
   poll() {
     if (!this.running) return;
     const pads = readGamepads();
+    if (globalThis.document?.hidden) {
+      this.resetInputState('hidden-poll');
+      this.frameId = requestAnimationFrame(() => this.poll());
+      return;
+    }
     let pad = this.gamepad && pads[this.gamepad.index] && pads[this.gamepad.index].connected
       ? pads[this.gamepad.index]
       : null;
