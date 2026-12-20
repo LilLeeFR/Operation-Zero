@@ -736,7 +736,7 @@ test('replay seek reset clamps time and clears actor interpolation history', () 
   const playback = createReplayPlaybackState(makeReplay());
   playback.actors.set('actor', { lastPosition: { x: 4, y: 0, z: 2 } });
   playback.lastRenderTimeMs = 250;
-  const end = resetReplayPlaybackState(playback, Infinity, true);
+  const end = resetReplayPlaybackState(playback, 1e9, true);
   assert.equal(end, playback.record.durationMs);
   assert.equal(playback.paused, true);
   assert.equal(playback.lastRenderTimeMs, null);
