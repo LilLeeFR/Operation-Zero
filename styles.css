@@ -870,3 +870,44 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
     min-height: 44px;
   }
 }
+
+
+/* Stage 419 — preserve readable game overlays in operating-system forced-colors mode. */
+@media (forced-colors: active) {
+  #ui-container .btn,
+  #ui-container .remap-btn,
+  #ui-container button,
+  #ui-container input,
+  #ui-container select,
+  #ui-container textarea {
+    forced-color-adjust: auto;
+    color: ButtonText;
+    background: Canvas;
+    border: 1px solid ButtonText;
+  }
+  #ui-container :focus-visible,
+  #ui-container .controller-focus {
+    outline: 2px solid Highlight !important;
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+  #game-hud,
+  #ffa-hud,
+  #zombies-hud,
+  #objective-hud,
+  #training-hud,
+  #training-complete,
+  #match-cinematic,
+  #replay-viewer,
+  .hud-status,
+  .weapon-hud,
+  .audio-cue-caption {
+    forced-color-adjust: auto;
+    color: CanvasText;
+    background: Canvas;
+    border: 1px solid CanvasText;
+    text-shadow: none;
+  }
+  .reticle i,
+  .reticle b { background: CanvasText; box-shadow: none; }
+}

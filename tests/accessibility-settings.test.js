@@ -151,3 +151,13 @@ test('mobile layout accounts for safe-area insets and dynamic viewport height', 
   assert.match(css, /@media\s*\(pointer:\s*coarse\)/);
   assert.match(css, /min-height:\s*44px/);
 });
+
+test('forced-colors mode retains native system colors and visible keyboard focus', () => {
+  const css = read('styles.css');
+  assert.match(css, /@media\s*\(forced-colors:\s*active\)/);
+  assert.match(css, /forced-color-adjust:\s*auto/);
+  assert.match(css, /color:\s*ButtonText/);
+  assert.match(css, /background:\s*Canvas/);
+  assert.match(css, /outline:\s*2px solid Highlight/);
+  assert.match(css, /color:\s*CanvasText/);
+});
