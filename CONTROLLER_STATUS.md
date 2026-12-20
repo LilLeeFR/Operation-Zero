@@ -126,6 +126,6 @@ Implementation and regression-test changes are committed on `main`; latest commi
 - **468:** centralize analog Gamepad button normalization, including malformed values and pressed-state fallback.
 - **469:** centralize connected-controller selection while preserving current device identity and safe fallback behavior.
 - **470:** clear stale button-edge and navigation state when a replacement controller takes over an existing Gamepad index.
-- **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; this stage remains in progress until both workflows pass.
+- **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; both workflows passed: 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks, and the 219-file release evidence audit. Browser QA artifact: [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383).
 
-The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 is the active acceptance gate. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
+The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 passed automated and local/live browser acceptance. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
