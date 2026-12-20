@@ -181,6 +181,7 @@ export function createMenuScene(container) {
       renderer.setPixelRatio(normalizePixelRatio(globalThis.devicePixelRatio, preset.pixelRatio));
       renderer.shadowMap.enabled = preset.shadows;
       resize();
+      return true;
     },
     setGameView(scene, camera, update) {
       if (disposed || !scene || !camera) return false;
