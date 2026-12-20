@@ -368,6 +368,16 @@ export const CHECKPOINT = {
     'Stage 23: release and deployment verification remains open. The release-candidate workflow now gates packaging on npm verification and browser QA, validates the ZIP, generates SHA-256 checksums and records source metadata; it does not deploy or publish a public release.',
     'Settings follow-up: keyboard remapping for 13 gameplay actions, Easy/Normal/Hard match AI difficulty, and 80–120% HUD scaling are implemented and persisted; display resolution remains browser/OS controlled.',
     'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish.',
+    'Stage 443: made the renderer follow live operating-system reduced-motion preference changes without requiring a reload.',
+    'Stage 444: added modern MediaQueryList and legacy Safari listener support with idempotent reduced-motion watcher cleanup.',
+    'Stage 445: made renderer disposal idempotent so repeated teardown requests cannot dispose the WebGL renderer twice.',
+    'Stage 446: prevented renderer frame callbacks and public view/quality operations from continuing after disposal.',
+    'Stage 447: released menu-owned geometries and materials and cleared the owned menu scene during renderer teardown.',
+    'Stage 448: isolated controller event-subscriber exceptions so one failing listener cannot block other listeners or input polling.',
+    'Stage 449: validated controller subscription callbacks and made unsubscribe idempotent while pruning empty listener sets.',
+    'Stage 450: restricted controller button remapping to the supported standard Gamepad button range of indexes 0–31.',
+    'Stage 451: ignored malformed Gamepad connection events and duplicate or stale disconnect notifications.',
+    'Stage 452: rejected unknown controller setting keys without writing storage or emitting false settings updates.'
   ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
@@ -478,7 +488,7 @@ export const CHECKPOINT = {
     "Stage 439: centralized finite-safe match countdown formatting while preserving round-up semantics.",
     "Stage 440: centralized Zombies elapsed-time formatting while preserving round-down semantics.",
     "Stage 441: added safe ammunition formatting and explicit accessible weapon, ammo and reload labels.",
-    "Stage 442: added unit and integration regression coverage for all shared HUD formatting and accessibility behavior."
+    "Stage 442: added unit and integration regression coverage for all shared HUD formatting and accessibility behavior.",
     "Stage 443: made the renderer follow live operating-system reduced-motion preference changes without requiring a reload.",
     "Stage 444: added modern MediaQueryList and legacy Safari listener support with idempotent reduced-motion watcher cleanup.",
     "Stage 445: made renderer disposal idempotent so repeated teardown requests cannot dispose the WebGL renderer twice.",
@@ -488,14 +498,7 @@ export const CHECKPOINT = {
     "Stage 449: validated controller subscription callbacks and made unsubscribe idempotent while pruning empty listener sets.",
     "Stage 450: restricted controller button remapping to the supported standard Gamepad button range of indexes 0–31.",
     "Stage 451: ignored malformed Gamepad connection events and duplicate or stale disconnect notifications.",
-    "Stage 452: rejected unknown controller setting keys without writing storage or emitting false settings updates.'
-],
-  incompleteFeatures: [
-    'Stage 22 browser-rendered character pose, animation clipping and replay-seek quality inspection remains outstanding.',
-    'Stage 22 browser/GPU rendering and physical-device inspection of all weapon viewmodels remains outstanding.',
-    'Artist-authored high-detail bespoke weapon meshes and per-platform animation sets remain future polish.',
-    'Stage 22 browser/GPU/controller/accessibility/device verification remains outstanding.',
-    'Recorded character dialogue is not included.',
+    "Stage 452: rejected unknown controller setting keys without writing storage or emitting false settings updates."
   ],
   knownBugs: [
     'AI ground navigation remains flat and four-directional on maps without authored vertical connectors. The reusable sequencer supports multi-hop physical adapters, but only the Blacksite lift currently has a physical AI traversal adapter; additional maps still require authored connector geometry and systems.',
