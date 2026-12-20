@@ -248,3 +248,14 @@ test('replay viewer timeline exposes bounded and current accessible slider value
   assert.match(range, /timeline\.setAttribute\('aria-valuenow'/);
   assert.match(range, /getReplayEventWindow\(record\.events, replayPlayback\.elapsedMs, 4\)/);
 });
+
+
+test('replay lifecycle builds typed event indexes once and routes subsystem reconstruction through them', () => {
+  const range = read('range.js');
+  assert.match(range, /eventIndex: createReplayEventIndex\(record\.events\)/);
+  assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
+  assert.match(range, /mapLiftSystem\.setReplayState\(replayPlayback\.eventIndex\.lift, timeMs\)/);
+  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\)/);
+  assert.match(range, /replayAudioCursor\.consume\(replayPlayback\.eventIndex\.audio, toTimeMs\)/);
+  assert.match(range, /resolveReplayLighting\(replayPlayback\.eventIndex\.lighting, timeMs, mapId\)/);
+});

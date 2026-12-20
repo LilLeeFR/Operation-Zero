@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -559,4 +559,40 @@ test('replay movement speed uses actual render elapsed time and rejects invalid 
   assert.equal(getReplayMovementSpeed({ x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, 1000), 2);
   assert.equal(getReplayMovementSpeed({ x: 0, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, 0), 0);
   assert.equal(getReplayMovementSpeed({ x: NaN, y: 0, z: 0 }, { x: 2, y: 0, z: 0 }, 100), 0);
+});
+
+
+test('replay event index separates system streams while preserving chronological and stable sequence order', () => {
+  const events = normalizeReplayEvents([
+    { timeMs: 30, sequence: 3, type: 'weather-lightning', data: { mapId: 'arena' } },
+    { timeMs: 10, sequence: 2, type: 'environment-damage', data: { id: 'crate' } },
+    { timeMs: 10, sequence: 1, type: 'environment-destroyed', data: { id: 'barrel' } },
+    { timeMs: 20, sequence: 1, type: 'audio-cue', data: { cue: 'rain-ambience' } },
+    { timeMs: 25, sequence: 1, type: 'weather-state', data: { mapId: 'arena' } },
+    { timeMs: 15, sequence: 1, type: 'map-lift', data: { id: 'lift' } },
+    { timeMs: 18, sequence: 1, type: 'environment-control', data: { id: 'gate' } },
+    { timeMs: 19, sequence: 1, type: 'relay-terminal', data: { id: 'relay' } },
+    { timeMs: 40, sequence: 1, type: 'objective', data: {} },
+  ], 50);
+  const index = createReplayEventIndex(events.events);
+  assert.deepEqual(index.environment.map(event => event.type), ['environment-destroyed', 'environment-damage']);
+  assert.deepEqual(index.lift.map(event => event.timeMs), [15]);
+  assert.deepEqual(index.control.map(event => event.timeMs), [18]);
+  assert.deepEqual(index.relay.map(event => event.timeMs), [19]);
+  assert.deepEqual(index.audio.map(event => event.timeMs), [20]);
+  assert.deepEqual(index.weather.map(event => event.type), ['weather-state', 'weather-lightning']);
+  assert.deepEqual(index.lighting.map(event => event.type), ['weather-lightning']);
+  assert.deepEqual(index.debris.map(event => event.type), ['environment-destroyed']);
+  assert.deepEqual(createReplayEventIndex(null).environment, []);
+});
+
+test('replay event index keeps same-time events in normalized sequence order and does not mutate source events', () => {
+  const events = [
+    { timeMs: 12, sequence: 8, type: 'environment-damage', data: { id: 'late' } },
+    { timeMs: 12, sequence: 2, type: 'environment-damage', data: { id: 'early' } },
+  ];
+  const original = events.map(event => ({ ...event, data: { ...event.data } }));
+  const index = createReplayEventIndex(events);
+  assert.deepEqual(index.environment.map(event => event.data.id), ['early', 'late']);
+  assert.deepEqual(events, original);
 });

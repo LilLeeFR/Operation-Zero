@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
 import { getReplayDebrisParticles } from './replay-effects.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
@@ -765,7 +765,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function applyReplayMapLiftState(timeMs) {
     if (!mapLiftSystem?.lift || !replayPlayback) return;
-    const state = mapLiftSystem.setReplayState(replayPlayback.record.events || [], timeMs);
+    const state = mapLiftSystem.setReplayState(replayPlayback.eventIndex.lift, timeMs);
     if (state) {
       multiLevelNavigation.update(mapLiftSystem.lift.id, { blocked: state.blocked });
       applyMapLiftVisualState(state.currentY, false);
@@ -884,7 +884,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!control || !replayPlayback) return;
     let active = false;
     let activeSinceMs = 0;
-    for (const event of replayPlayback.record.events || []) {
+    for (const event of replayPlayback.eventIndex.control) {
       if (event.timeMs > timeMs) break;
       if (event.type === 'environment-control' && event.data?.id === control.id) {
         active = Boolean(event.data.active);
@@ -897,7 +897,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       applyMapControlVisualState(active, control.id, control.color);
     }
     if (harborCraneSystem?.available) {
-      harborCraneSystem.setReplayState(replayPlayback.record.events, timeMs, control.id);
+      harborCraneSystem.setReplayState(replayPlayback.eventIndex.control, timeMs, control.id);
       updateHarborCrane(0);
     }
     if (mapAccessSystem?.mechanism) applyMapAccessMechanismState(active, false, true);
@@ -906,7 +906,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       mapMachinerySystem.setReplayState(active, elapsedSeconds);
       applyMapMachineryVisualState(active, mapMachinerySystem.angle);
     }
-    relayTerminalSystem?.setReplayState(replayPlayback.record.events, timeMs);
+    relayTerminalSystem?.setReplayState(replayPlayback.eventIndex.relay, timeMs);
     updateRelayTerminalVisual();
   }
 
@@ -1019,7 +1019,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function applyReplayEnvironmentalState(timeMs) {
     if (!replayPlayback || !environmentDamageSystem) return false;
-    const states = environmentDamageSystem.setReplayState(replayPlayback.record.events || [], timeMs);
+    const states = environmentDamageSystem.setReplayState(replayPlayback.eventIndex.environment, timeMs);
     if (!Array.isArray(states)) return false;
     let collisionChanged = false;
     for (const state of states) {
@@ -1069,7 +1069,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       }
     }
     environmentalDebris.length = 0;
-    const particles = getReplayDebrisParticles(replayPlayback.record.events || [], timeMs,
+    const particles = getReplayDebrisParticles(replayPlayback.eventIndex.debris, timeMs,
       id => destructibleProps.get(id)?.mesh?.position || null);
     for (const particle of particles) {
       let debris = existing.get(particle.id);
@@ -1152,7 +1152,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function applyReplayLightingState(timeMs) {
     if (!replayPlayback) return false;
     const mapId = replayPlayback.sceneKey === 'zombies' ? 'blacksite' : replayPlayback.record.mapId;
-    const state = resolveReplayLighting(replayPlayback.record.events || [], timeMs, mapId);
+    const state = resolveReplayLighting(replayPlayback.eventIndex.lighting, timeMs, mapId);
     if (!state || !applyLightingSnapshot(state, { scene, sun, ambient: ambientLight, hemisphere: hemisphereLight })) return false;
     weatherBaseFog = new THREE.FogExp2(state.fogColor, state.fogDensity);
     scene.fog = weatherBaseFog;
@@ -1175,7 +1175,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const settings = getGraphicsSettings();
     let weather;
     if (replayPlayback) {
-      weather = weatherSystem.setReplayState(replayPlayback.record.events || [], replayPlayback.elapsedMs) || weatherSystem.update(0);
+      weather = weatherSystem.setReplayState(replayPlayback.eventIndex.weather, replayPlayback.elapsedMs) || weatherSystem.update(0);
     } else {
       weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
       weather = weatherSystem.update(dt); recordWeatherReplayState();
@@ -3804,7 +3804,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function playReplayAudioEvents(fromTimeMs, toTimeMs) {
     if (!replayPlayback || !Number.isFinite(fromTimeMs) || !Number.isFinite(toTimeMs) || toTimeMs <= fromTimeMs) return 0;
     if (Math.abs(replayAudioCursor.timeMs - fromTimeMs) > 1) replayAudioCursor.seek(fromTimeMs);
-    const events = replayAudioCursor.consume(replayPlayback.record.events || [], toTimeMs);
+    const events = replayAudioCursor.consume(replayPlayback.eventIndex.audio, toTimeMs);
     let played = 0;
     for (const event of events) {
       const cue = normalizeReplayAudioCue(event.data);
@@ -3998,7 +3998,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     clearReplayActors();
     const startMs = Math.max(record.timelineOffsetMs || 0, record.durationMs - 8000);
     const cinematicCamera = record.mode === 'zombies' ? { distance: 8.2, height: 3.8, direction: -1 } : record.mode === 'search-destroy' ? { distance: 7.1, height: 3.2, direction: 1 } : { distance: 6.2, height: 2.8, direction: 1 };
-    replayPlayback = { record, elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), lastRenderTimeMs: null, cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
+    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events), elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), lastRenderTimeMs: null, cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
     replayAudioCursor.seek(startMs);
     player.enabled = false; player.active = false; pauseShown = false; matchActive = false; matchOver = true; running = true;
     $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
@@ -4040,7 +4040,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
-    replayPlayback = { record, sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map(), lastRenderTimeMs: null };
+    replayPlayback = { record, eventIndex: createReplayEventIndex(record.events), sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map(), lastRenderTimeMs: null };
     replayAudioCursor.seek(replayPlayback.elapsedMs);
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
     $('game-hud').classList.add('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');

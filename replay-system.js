@@ -225,6 +225,47 @@ export function normalizeReplayRecord(value) {
   return { ...normalized, integrity };
 }
 
+export function createReplayEventIndex(events) {
+  const buckets = {
+    audio: [], control: [], debris: [], environment: [],
+    lift: [], lighting: [], relay: [], weather: [],
+  };
+  if (!Array.isArray(events)) return buckets;
+  const append = (bucket, event, index) => buckets[bucket].push({ event, index });
+  for (let index = 0; index < events.length; index++) {
+    const event = events[index];
+    if (!event || typeof event !== 'object' || !Number.isFinite(event.timeMs) || event.timeMs < 0) continue;
+    switch (event.type) {
+      case 'audio-cue': append('audio', event, index); break;
+      case 'environment-control': append('control', event, index); break;
+      case 'environment-destroyed':
+        append('debris', event, index);
+        append('environment', event, index);
+        break;
+      case 'environment-damage': append('environment', event, index); break;
+      case 'map-lift':
+      case 'map-lift-block': append('lift', event, index); break;
+      case 'lighting-state':
+        append('lighting', event, index);
+        break;
+      case 'weather-lightning':
+        append('lighting', event, index);
+        append('weather', event, index);
+        break;
+      case 'weather-state': append('weather', event, index); break;
+      case 'relay-terminal': append('relay', event, index); break;
+      default: break;
+    }
+  }
+  for (const bucket of Object.values(buckets)) {
+    bucket.sort((a, b) => a.event.timeMs - b.event.timeMs ||
+      (Number.isSafeInteger(a.event.sequence) ? a.event.sequence : a.index) -
+      (Number.isSafeInteger(b.event.sequence) ? b.event.sequence : b.index) || a.index - b.index);
+    for (let index = 0; index < bucket.length; index++) bucket[index] = bucket[index].event;
+  }
+  return buckets;
+}
+
 export function advanceReplayTime(record, currentTimeMs, deltaSeconds, speed = 1) {
   const current = resolveReplayTime(record, currentTimeMs);
   if (current == null) return null;
