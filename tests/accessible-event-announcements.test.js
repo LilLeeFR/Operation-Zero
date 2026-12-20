@@ -119,3 +119,20 @@ test('match and Zombies results expose concise live summaries to assistive techn
   assert.match(html, /id="ffa-result-summary" role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(range, /\$\('ffa-result-summary'\)\.textContent = 'CONTAINMENT LOST · ZOMBIES · WAVE '/);
 });
+
+
+test('queued success and warning announcements are promoted ahead of lower-priority updates', () => {
+  const { system, restore } = makeFeed();
+  try {
+    system.announce('CURRENT', '', 'neutral');
+    system.announce('LOW PRIORITY', '', 'friendly');
+    system.announce('NORMAL PRIORITY', '', 'neutral');
+    system.announce('URGENT WARNING', '', 'warning');
+    system.announce('SUCCESS', '', 'success');
+    assert.deepEqual(system.announcementQueue.map(item => item.title), [
+      'SUCCESS', 'URGENT WARNING', 'NORMAL PRIORITY', 'LOW PRIORITY',
+    ]);
+    advance(system, 2.8);
+    assert.equal(system.currentAnnouncement.title, 'SUCCESS');
+  } finally { restore(); }
+});

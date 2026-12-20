@@ -911,3 +911,21 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
   .reticle i,
   .reticle b { background: CanvasText; box-shadow: none; }
 }
+
+
+/* Stages 429–430 — global reduced-motion and consistent keyboard focus visibility. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within { scroll-behavior: auto !important; }
+  #ui-container *,
+  #ui-container *::before,
+  #ui-container *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+#ui-container :where(button, input, select, textarea, a[href], [tabindex]):focus-visible {
+  outline: 3px solid #9ae6d3;
+  outline-offset: 3px;
+}

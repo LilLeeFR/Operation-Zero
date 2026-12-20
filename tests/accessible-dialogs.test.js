@@ -256,3 +256,83 @@ test('replay viewer is hidden by default and only enters the modal stack when op
   assert.match(css, /#replay-viewer\s*\{[^}]*display:\s*none/s);
   assert.match(css, /#replay-viewer\.visible\s*\{\s*display:\s*flex/s);
 });
+
+
+test('active modal isolates outside content and restores exact prior inert and aria-hidden state', () => {
+  const env = makeDialogDocument();
+  const body = makeElement(env.documentRef), app = makeElement(env.documentRef);
+  const outside = makeElement(env.documentRef), outsideRoot = makeElement(env.documentRef);
+  for (const element of [body, app, outside, outsideRoot]) {
+    element.attributes = new Map();
+    element.hasAttribute = name => element.attributes.has(name);
+    element.getAttribute = name => element.attributes.get(name) ?? null;
+    element.setAttribute = (name, value) => element.attributes.set(name, String(value));
+    element.removeAttribute = name => element.attributes.delete(name);
+    element.children = [];
+  }
+  outside.attributes.set('aria-hidden', 'false');
+  outside.attributes.set('inert', '');
+  outside.inert = true;
+  env.documentRef.body = body;
+  body.children = [app, outsideRoot];
+  app.parentElement = body;
+  app.children = [env.dialog, outside];
+  env.dialog.parentElement = app;
+  outside.parentElement = app;
+  outsideRoot.parentElement = body;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.equal(outside.inert, true);
+  assert.equal(outside.getAttribute('aria-hidden'), 'true');
+  assert.equal(outsideRoot.inert, true);
+  assert.equal(outsideRoot.getAttribute('aria-hidden'), 'true');
+  env.dialog.visible = false;
+  manager.syncActiveDialog();
+  assert.equal(outside.inert, true);
+  assert.equal(outside.getAttribute('aria-hidden'), 'false');
+  assert.equal(outsideRoot.inert, false);
+  assert.equal(outsideRoot.hasAttribute('inert'), false);
+  assert.equal(outsideRoot.hasAttribute('aria-hidden'), false);
+  manager.dispose();
+});
+
+test('disposing an open modal focus manager restores background isolation state', () => {
+  const env = makeDialogDocument();
+  const body = makeElement(env.documentRef), outside = makeElement(env.documentRef);
+  for (const element of [body, outside]) {
+    element.attributes = new Map();
+    element.hasAttribute = name => element.attributes.has(name);
+    element.getAttribute = name => element.attributes.get(name) ?? null;
+    element.setAttribute = (name, value) => element.attributes.set(name, String(value));
+    element.removeAttribute = name => element.attributes.delete(name);
+    element.children = [];
+  }
+  const parent = { children: [env.dialog, outside], parentElement: body };
+  body.children = [parent];
+  env.dialog.parentElement = parent;
+  outside.parentElement = parent;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.equal(outside.inert, true);
+  manager.dispose();
+  assert.equal(outside.inert, false);
+  assert.equal(outside.hasAttribute('aria-hidden'), false);
+});
+
+test('the game interface exposes one named main landmark for menu, HUD and overlays', () => {
+  const html = read('index.html');
+  assert.equal([...html.matchAll(/\\brole="main"/g)].length, 1);
+  assert.match(html, /id="ui-container" role="main" aria-label="Operation Zero game interface"/);
+});
+
+test('global reduced-motion and keyboard focus rules cover dynamically rendered game controls', () => {
+  const css = read('styles.css');
+  assert.match(css, /@media\\s*\\(prefers-reduced-motion:\\s*reduce\\)/);
+  assert.match(css, /#ui-container \\*,\\s*#ui-container \\*::before,\\s*#ui-container \\*::after/);
+  assert.match(css, /#ui-container :where\\(button, input, select, textarea, a\\[href\\], \\[tabindex\\]\\):focus-visible/);
+  assert.match(css, /outline:\\s*3px solid #9ae6d3/);
+});

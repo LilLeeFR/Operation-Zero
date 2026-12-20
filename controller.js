@@ -338,10 +338,14 @@ export class GamepadController {
     if (!this.settings.vibration || !this.gamepad) return false;
     const actuator = this.gamepad.vibrationActuator;
     if (!actuator || typeof actuator.playEffect !== 'function') return false;
-    const strength = clamp(Number(intensity) || 0, 0, 1);
+    const requestedIntensity = Number(intensity);
+    const requestedDuration = Number(duration);
+    const strength = Number.isFinite(requestedIntensity) ? clamp(requestedIntensity, 0, 1) : 0.5;
+    const milliseconds = Number.isFinite(requestedDuration) ? clamp(requestedDuration, 0, 1000) : 120;
+    if (strength <= 0 || milliseconds <= 0) return false;
     try {
       await actuator.playEffect('dual-rumble', {
-        duration: clamp(Number(duration) || 120, 0, 1000),
+        duration: milliseconds,
         strongMagnitude: strength,
         weakMagnitude: strength * 0.65,
       });

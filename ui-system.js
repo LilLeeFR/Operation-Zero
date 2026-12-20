@@ -91,7 +91,9 @@ export class CombatFeed {
       const discardIndex = this.announcementQueue.findIndex(queued => queued.priority === lowestPriority);
       if (discardIndex >= 0) this.announcementQueue.splice(discardIndex, 1);
     }
-    this.announcementQueue.push(item);
+    const insertAt = this.announcementQueue.findIndex(queued => queued.priority < item.priority);
+    if (insertAt < 0) this.announcementQueue.push(item);
+    else this.announcementQueue.splice(insertAt, 0, item);
     return true;
   }
 

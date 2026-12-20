@@ -230,3 +230,23 @@ test('hidden controller polling emits only one reset when inputs have already be
     if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf); else delete globalThis.requestAnimationFrame;
   }
 });
+
+
+test('controller rumble normalizes intensity and duration and skips no-op requests', async () => {
+  const controller = new GamepadController();
+  const calls = [];
+  controller.gamepad = { id: 'Test Controller', vibrationActuator: {
+    async playEffect(type, options) { calls.push({ type, options }); },
+  } };
+  assert.equal(await controller.rumble(0, 120), false);
+  assert.equal(await controller.rumble(0.5, 0), false);
+  assert.equal(await controller.rumble(2, 1500), true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].type, 'dual-rumble');
+  assert.equal(calls[0].options.duration, 1000);
+  assert.equal(calls[0].options.strongMagnitude, 1);
+  assert.equal(calls[0].options.weakMagnitude, 0.65);
+  assert.equal(await controller.rumble(Number.NaN, Number.NaN), true);
+  assert.equal(calls[1].options.duration, 120);
+  assert.equal(calls[1].options.strongMagnitude, 0.5);
+});

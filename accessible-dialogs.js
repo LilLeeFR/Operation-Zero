@@ -22,6 +22,7 @@ export class AccessibleDialogFocus {
     this.activeDialog = null;
     this.returnFocus = null;
     this.dialogReturnFocus = new WeakMap();
+    this.inertedElements = new Map();
     this.observer = null;
     this.installed = false;
     this.onKeyDown = event => this.handleKeyDown(event);
@@ -61,6 +62,39 @@ export class AccessibleDialogFocus {
     focusElement(target);
   }
 
+  syncModalIsolation(dialog) {
+    this.restoreModalIsolation();
+    if (!dialog) return;
+    let current = dialog;
+    while (current && current !== this.document.body) {
+      const parent = current.parentElement;
+      if (!parent) break;
+      for (const sibling of Array.from(parent.children || [])) {
+        if (sibling === current || sibling.contains?.(dialog)) continue;
+        if (!this.inertedElements.has(sibling)) this.inertedElements.set(sibling, {
+          inert: Boolean(sibling.inert),
+          inertAttribute: sibling.hasAttribute?.('inert') ? sibling.getAttribute('inert') : null,
+          ariaHidden: sibling.hasAttribute?.('aria-hidden') ? sibling.getAttribute('aria-hidden') : null,
+        });
+        sibling.inert = true;
+        sibling.setAttribute?.('inert', '');
+        sibling.setAttribute?.('aria-hidden', 'true');
+      }
+      current = parent;
+    }
+  }
+
+  restoreModalIsolation() {
+    for (const [element, previous] of this.inertedElements) {
+      element.inert = previous.inert;
+      if (previous.inertAttribute === null) element.removeAttribute?.('inert');
+      else element.setAttribute?.('inert', previous.inertAttribute);
+      if (previous.ariaHidden === null) element.removeAttribute?.('aria-hidden');
+      else element.setAttribute?.('aria-hidden', previous.ariaHidden);
+    }
+    this.inertedElements.clear();
+  }
+
   syncActiveDialog() {
     if (!this.installed) return;
     const visible = this.getVisibleDialogs();
@@ -71,6 +105,7 @@ export class AccessibleDialogFocus {
     if (previous && next && previous !== next) {
       const returnTarget = this.dialogReturnFocus.get(previous);
       this.activeDialog = next;
+      this.syncModalIsolation(next);
       if (returnTarget?.isConnected && next.contains(returnTarget) && isVisible(returnTarget, this.document)) {
         this.dialogReturnFocus.delete(previous);
         focusElement(returnTarget);
@@ -81,6 +116,7 @@ export class AccessibleDialogFocus {
       return;
     }
     this.activeDialog = next;
+    this.syncModalIsolation(next);
     if (next) this.focusInitial(next);
     else {
       const target = this.returnFocus;
@@ -136,6 +172,7 @@ export class AccessibleDialogFocus {
     this.document.removeEventListener('focusin', this.onFocusIn, true);
     this.observer?.disconnect();
     this.observer = null;
+    this.restoreModalIsolation();
     this.activeDialog = null;
     this.returnFocus = null;
     this.dialogReturnFocus = new WeakMap();
