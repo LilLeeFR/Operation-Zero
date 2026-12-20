@@ -1,6 +1,6 @@
 # Operation Zero — Current project checkpoint
 
-- Latest implemented development stage: **Stage 212 — objective AI integration and verification**
+- Latest implemented development stage: **Stage 251 — replay camera fallback and actor-state isolation (automated verification passed; browser QA pending)**
 - Stages 173–182 hardened AI participant snapshots, unique ID handling, bounded scans, objective processing with missing player-position frames, AI-only objective capture/scoring and Kill Confirmed tag collection. Stages 183–192 isolated player/AI state accessor failures, made AI team snapshots single-read, preserved elapsed objective time across slow frames with bounded substeps, and retained Hardpoint rotation overshoot. Regression coverage includes hostile accessors, sparse records, immutable snapshots, non-finite coordinate coercion and slow-frame catch-up.
 - Stages 163–172 hardened the existing objective engine: safe numeric coercion for score/tag/zone inputs; guarded agent records and property accessors; safe null update states; deeply immutable built-in and custom zone definitions; defensive active-zone copies; immutable event payloads; callback-error isolation and diagnostics; bounded event reason text; no additional zone mutations or Hardpoint rotation after match completion; and correct Kill Confirmed tag-confirmation event ordering.
 - Stages 193–202 corrected active-map Domination HUD zone labels, added reusable safe score/timer/zone/result formatting, stopped Kill Confirmed tag collection at the score limit, and exposed objective finish reasons in final match results and history. Focused regression coverage: `tests/objective-mode-integrity.test.js` and `tests/objective-feedback.test.js`.
@@ -53,3 +53,33 @@
 - Verification [50561042197](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042197): syntax passed; **690/690 automated tests passed**.
 - Browser QA [50561042167](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167): **32 local and 31 live Worker checks passed**; 214 tracked source files audited. Artifact [17338439924](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167/artifacts/17338439924).
 - Next stage: **243 — replay exit, rematch and mode-state isolation review**. No production deployment was performed; source-to-Worker provenance and manual hardware/accessibility gates remain open.
+
+
+## 2026-12-19 — Stages 243–252: replay camera fallback and actor-state isolation
+
+- Stage 243: audited the replay renderer camera-target fallback and identified undeclared `ids`, `leftActors` and `rightActors` references when a replay frame did not contain the player actor.
+- Stage 244: added the reusable `getReplayCameraTarget` resolver to the replay system.
+- Stage 245: connected the live Three.js replay renderer to the shared camera-target resolver.
+- Stage 246: made the resolver prefer the recorded player actor regardless of actor ordering.
+- Stage 247: added a deterministic first-valid-actor fallback for playerless replay frames.
+- Stage 248: made empty and malformed actor snapshots return no camera target safely.
+- Stage 249: validated camera position coordinates and defaulted missing yaw/pitch values.
+- Stage 250: added unit coverage for player priority, non-player fallback, empty/malformed snapshots and orientation defaults.
+- Stage 251: added live-viewer integration regression coverage to prevent the undeclared-variable fallback from returning.
+- Stage 252: synchronized project status, roadmap, development log and test results. GitHub Actions verification [50561648129](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648129) passed syntax validation and **695/695 automated tests**. Browser QA [50561648145](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648145) was still running at checkpoint time; no browser pass or deployment is claimed.
+
+## Current mandatory checkpoint
+
+CURRENT_STAGE: 252 — source implementation, regression tests and documentation committed; browser QA pending
+LAST_COMPLETED_STAGE: 251 — replay camera fallback and regression integration implemented
+LAST_COMPLETED_TASK: Added validated player-first replay camera target selection with deterministic non-player fallback and four unit tests plus viewer integration coverage.
+NEXT_UNFINISHED_TASK: Finish GitHub Actions browser QA for commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf; inspect its local/live Worker checks and repair any failures.
+NEXT_STAGE: 253 — replay mode/map lifecycle and scene-state isolation
+COMPLETED_FEATURES: Replay camera fallback resolver; player-priority selection; playerless fallback; empty/malformed snapshot handling; safe orientation defaults; unit and viewer regression tests.
+INCOMPLETE_FEATURES: Browser QA for stages 243–252; remaining project-wide release acceptance gates.
+KNOWN_BUGS: Manual GPU, physical Xbox/controller vibration, screen-reader and representative-device performance checks remain open. Cloudflare source-to-deployment provenance remains unverified.
+LAST_VERIFIED_BUILD: Commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf; JavaScript syntax validation passed.
+LAST_TEST_RESULTS: 695/695 automated tests passed, 0 failures and 0 skips; browser QA pending.
+UNVERIFIED_FEATURES: Browser rendering and live Worker checks for the new replay fallback; physical-device and assistive-technology release gates.
+DEPLOYMENT_STATUS: No deployment of commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf. Cloudflare Worker operation-zero currently reports version 1292ae9e-7638-43be-ae72-9e84690b03ff at 100% traffic; source provenance is not established.
+FINAL_RELEASE_STATUS: Not released; mandatory project-wide acceptance gates remain open.

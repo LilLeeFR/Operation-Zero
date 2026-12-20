@@ -1108,3 +1108,17 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 ## 2026-12-19 — Stages 233–242: replay timeline integrity and actor lifecycle
 
 Audited the existing Replay Library playback path and fixed replay records that could provide non-chronological samples or events. Replay normalization now sorts samples and events, resolves duplicate sample timestamps deterministically, bounds timestamps to the supported duration, and deduplicates actor IDs while scanning a bounded candidate window. Added a binary-search frame resolver and a reusable actor interpolation path with shortest-angle yaw interpolation and explicit frame-boundary actor appearance/disappearance. Integrated interpolation into the live Three.js replay viewer and dispose/remove replay actor models when they are no longer present in the active frame, preventing departed actors from accumulating hidden GPU resources. Added automated regression coverage in `tests/replay-system.test.js` and `tests/replay-viewer.test.js`. GitHub Actions verification [50561042197](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042197) passed syntax validation and 690/690 automated tests. Browser QA [50561042167](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167) passed 32 local and 31 live Worker checks; no uncaught browser exceptions or failed local asset requests. Release evidence audit passed for 214 tracked source files; artifact [17338439924](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167/artifacts/17338439924). No production Cloudflare deployment was performed.
+
+
+## 2026-12-19 — Stages 243–252: replay camera fallback and actor-state isolation
+
+- Stage 243: audited the replay renderer camera-target fallback and identified undeclared `ids`, `leftActors` and `rightActors` references when a replay frame did not contain the player actor.
+- Stage 244: added the reusable `getReplayCameraTarget` resolver to the replay system.
+- Stage 245: connected the live Three.js replay renderer to the shared camera-target resolver.
+- Stage 246: made the resolver prefer the recorded player actor regardless of actor ordering.
+- Stage 247: added a deterministic first-valid-actor fallback for playerless replay frames.
+- Stage 248: made empty and malformed actor snapshots return no camera target safely.
+- Stage 249: validated camera position coordinates and defaulted missing yaw/pitch values.
+- Stage 250: added unit coverage for player priority, non-player fallback, empty/malformed snapshots and orientation defaults.
+- Stage 251: added live-viewer integration regression coverage to prevent the undeclared-variable fallback from returning.
+- Stage 252: synchronized project status, roadmap, development log and test results. GitHub Actions verification [50561648129](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648129) passed syntax validation and **695/695 automated tests**. Browser QA [50561648145](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648145) was still running at checkpoint time; no browser pass or deployment is claimed.

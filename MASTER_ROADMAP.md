@@ -1,3 +1,5 @@
+Current development checkpoint: **Stage 252 — documentation synchronized; automated verification passed 695/695; browser QA pending**. Next: complete browser QA for commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf, then Stage 253 — replay mode/map lifecycle and scene-state isolation.
+
 Current development checkpoint: **Stage 142 complete in source**; **Stage 143 — post-batch verification and deployment provenance reconciliation** is next. Stages 133–142 added strict release evidence validation, Cloudflare deployment traffic/provenance inspection, browser QA report validation, source manifest hashing, checksum verification and release-candidate workflow integration. Current-batch CI is pending; external physical GPU, Xbox, assistive-technology and representative-device checks remain open. Cloudflare's latest observed deployment routed 100% to Worker version 681; its metadata did not expose a source Git SHA. No deployment was changed.
 
 # Operation Zero Roadmap
@@ -385,3 +387,17 @@ Stage 143 hardens Kill Confirmed tag validation, objective score awards and part
 - The release evidence audit validated 211 tracked source files.
 - QA artifact 17334729110 was uploaded by the workflow.
 - No Cloudflare deployment was performed by this development pass. The currently observed Worker version 710 receives 100% traffic, but its deployment metadata does not include a Git source SHA.
+
+
+## 2026-12-19 — Stages 243–252: replay camera fallback and actor-state isolation
+
+- Stage 243: audited the replay renderer camera-target fallback and identified undeclared `ids`, `leftActors` and `rightActors` references when a replay frame did not contain the player actor.
+- Stage 244: added the reusable `getReplayCameraTarget` resolver to the replay system.
+- Stage 245: connected the live Three.js replay renderer to the shared camera-target resolver.
+- Stage 246: made the resolver prefer the recorded player actor regardless of actor ordering.
+- Stage 247: added a deterministic first-valid-actor fallback for playerless replay frames.
+- Stage 248: made empty and malformed actor snapshots return no camera target safely.
+- Stage 249: validated camera position coordinates and defaulted missing yaw/pitch values.
+- Stage 250: added unit coverage for player priority, non-player fallback, empty/malformed snapshots and orientation defaults.
+- Stage 251: added live-viewer integration regression coverage to prevent the undeclared-variable fallback from returning.
+- Stage 252: synchronized project status, roadmap, development log and test results. GitHub Actions verification [50561648129](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648129) passed syntax validation and **695/695 automated tests**. Browser QA [50561648145](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648145) was still running at checkpoint time; no browser pass or deployment is claimed.
