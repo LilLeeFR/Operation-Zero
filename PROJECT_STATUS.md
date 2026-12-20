@@ -1,13 +1,13 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 442
-- **Last completed stage:** 442 — finite-safe accessible gameplay HUD and weapon status
-- **Next stage:** 443 — continue remaining external accessibility, physical-device and release-provenance acceptance
+- **Current stage:** 452
+- **Last completed stage:** 452 — renderer and controller lifecycle hardening
+- **Next stage:** 453 — continue remaining external accessibility, physical-device and release-provenance acceptance
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest verified source/test commit:** [6b7dc45ebd44f37e016c2f08d37a1c1188900f72](https://github.com/LilLeeFR/Operation-Zero/commit/6b7dc45ebd44f37e016c2f08d37a1c1188900f72).
-- **Documentation checkpoint:** Stages 433–442 implementation, automated acceptance and local/live browser acceptance synchronized in the latest main-branch documentation commit
+- **Latest verified source/test commit:** [f3a448a4854eef0150d65824962d98115074a7c0](https://github.com/LilLeeFR/Operation-Zero/commit/f3a448a4854eef0150d65824962d98115074a7c0).
+- **Documentation checkpoint:** Stages 443–452 implementation and passing automated/local/live browser acceptance synchronized in the latest main-branch documentation commit
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -110,3 +110,25 @@ No production deployment was initiated for stages 413–422. Latest observed Wor
 **Release evidence:** audit passed for **219 tracked source files**. Browser QA artifact: [17346733308](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50579963313/artifacts/17346733308).
 
 **Cloudflare:** Worker version **879** receives **100%** traffic and passed the live browser suite. Version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.
+
+
+## Stages 443–452 — live renderer and controller lifecycle hardening
+
+- **443:** made the renderer follow live operating-system reduced-motion preference changes while the game remains open; menu camera and ember animation now react without a reload.
+- **444:** added modern MediaQueryList and legacy Safari listener support with idempotent cleanup when the renderer is disposed.
+- **445:** made renderer teardown idempotent so repeated disposal cannot release the WebGL renderer twice.
+- **446:** guarded the animation loop and public renderer view/quality operations after disposal.
+- **447:** disposed menu-owned geometries and materials and cleared the owned menu scene, without taking ownership of gameplay scenes.
+- **448:** isolated exceptions thrown by controller event subscribers so remaining listeners still receive events and polling continues.
+- **449:** validated event subscription callbacks and made unsubscribe idempotent while removing empty listener sets.
+- **450:** limited controller remapping to supported standard Gamepad button indexes 0–31.
+- **451:** rejected malformed connection/disconnection payloads and prevented duplicate or stale disconnect notifications.
+- **452:** ignored unknown controller settings without persisting data or emitting misleading settings events.
+
+**Automated acceptance:** [GitHub Actions verification 50580499942](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580499942) passed **853/853 tests**, with zero failures and zero skips.
+
+**Browser acceptance:** [Browser QA 50580499887](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580499887) passed **37 local Chromium checks** and **36 live Cloudflare Worker checks**. Both runs verified that the renderer follows reduced-motion preference changes in both directions. WebGL startup/restoration, responsive viewports, forced-colors, Axe menu/settings audits, keyboard/controller simulation and Training/FFA/Zombies gameplay flows also passed. No uncaught browser exceptions or failed same-origin asset requests were recorded.
+
+**Release evidence:** audit passed for **219 tracked source files**. Browser QA artifact: [17347014523](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580499887/artifacts/17347014523).
+
+**Cloudflare:** Worker version **882** receives **100%** traffic and passed the live browser suite. Its metadata does not expose a source Git SHA; exact source-to-deployment provenance remains unverified.
