@@ -70,16 +70,45 @@
 
 ## Current mandatory checkpoint
 
-CURRENT_STAGE: 252 — source implementation, regression tests and documentation committed; browser QA pending
-LAST_COMPLETED_STAGE: 251 — replay camera fallback and regression integration implemented
-LAST_COMPLETED_TASK: Added validated player-first replay camera target selection with deterministic non-player fallback and four unit tests plus viewer integration coverage.
-NEXT_UNFINISHED_TASK: Finish GitHub Actions browser QA for commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf; inspect its local/live Worker checks and repair any failures.
-NEXT_STAGE: 253 — replay mode/map lifecycle and scene-state isolation
+CURRENT_STAGE: 262 — replay scene/map lifecycle implementation committed; CI pending
+LAST_COMPLETED_STAGE: 262 — replay scene and map lifecycle isolation implementation (verification pending)
+LAST_COMPLETED_TASK: Added validated replay scene routing, preflight map validation, dedicated Zombies routing, stable scene identity, and regression coverage.
+NEXT_UNFINISHED_TASK: Run syntax and automated tests, inspect browser QA, repair any failures, then continue replay map-state reset and deterministic environmental reconstruction.
+NEXT_STAGE: 263 — replay map-state reset and deterministic environmental reconstruction
 COMPLETED_FEATURES: Replay camera fallback resolver; player-priority selection; playerless fallback; empty/malformed snapshot handling; safe orientation defaults; unit and viewer regression tests.
 INCOMPLETE_FEATURES: Browser QA for stages 243–252; remaining project-wide release acceptance gates.
 KNOWN_BUGS: Manual GPU, physical Xbox/controller vibration, screen-reader and representative-device performance checks remain open. Cloudflare source-to-deployment provenance remains unverified.
-LAST_VERIFIED_BUILD: Commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf; JavaScript syntax validation passed.
-LAST_TEST_RESULTS: 695/695 automated tests passed, 0 failures and 0 skips; browser QA pending.
+LAST_VERIFIED_BUILD: Previous source commit 56f2435424142c61101f31256785472b1de8d137; new batch pending CI
+LAST_TEST_RESULTS: Previous commit passed 695/695 automated tests; new batch pending CI
 UNVERIFIED_FEATURES: Browser rendering and live Worker checks for the new replay fallback; physical-device and assistive-technology release gates.
 DEPLOYMENT_STATUS: No deployment of commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf. Cloudflare Worker operation-zero currently reports version 1292ae9e-7638-43be-ae72-9e84690b03ff at 100% traffic; source provenance is not established.
 FINAL_RELEASE_STATUS: Not released; mandatory project-wide acceptance gates remain open.
+
+
+## Stages 253–262 — replay scene and map lifecycle isolation
+
+- Stage 253: audited replay scene selection against the canonical map registry.
+- Stage 254: added a pure replay scene resolver that distinguishes Zombies from standard multiplayer map playback.
+- Stage 255: restricted standard replay playback to registered map IDs instead of silently allowing unknown IDs to fall through to the training map.
+- Stage 256: preserved the dedicated Zombies arena route independently of standard map selection.
+- Stage 257: moved replay scene validation ahead of menu teardown so invalid records cannot disrupt the current view.
+- Stage 258: connected replay playback to the canonical `MAPS` registry.
+- Stage 259: routed validated standard replays to their exact recorded map ID.
+- Stage 260: recorded a stable scene key in replay playback state for lifecycle identity and diagnostics.
+- Stage 261: added unit coverage for Zombies routing, valid/unknown map IDs, and malformed scene descriptors.
+- Stage 262: added viewer integration regression coverage for preflight validation, map routing, Zombies routing, and canonical registry wiring. CI/browser QA for this batch is pending; no deployment is claimed.
+
+
+CURRENT_STAGE: 262 — implementation committed; CI pending
+LAST_COMPLETED_STAGE: 262 — implementation complete, verification pending
+LAST_COMPLETED_TASK: Replay scene resolver, map validation and lifecycle wiring.
+NEXT_UNFINISHED_TASK: Run CI/browser QA and fix failures.
+NEXT_STAGE: 263 — replay map-state reset and deterministic environmental reconstruction
+COMPLETED_FEATURES: Replay scene validation; exact registered map routing; dedicated Zombies route; validation before menu teardown; stable scene key; tests.
+INCOMPLETE_FEATURES: CI/browser verification for this batch; remaining project-wide release gates.
+KNOWN_BUGS: Physical GPU/controller vibration, screen-reader, representative-device performance and Cloudflare source provenance checks remain open.
+LAST_VERIFIED_BUILD: Previous commit 56f2435424142c61101f31256785472b1de8d137.
+LAST_TEST_RESULTS: Previous 695/695 passed; new tests pending.
+UNVERIFIED_FEATURES: New scene lifecycle behavior until CI/browser QA completes.
+DEPLOYMENT_STATUS: No production deployment; source provenance unverified.
+FINAL_RELEASE_STATUS: Not released; mandatory acceptance gates remain open.
