@@ -161,3 +161,28 @@ test('forced-colors mode retains native system colors and visible keyboard focus
   assert.match(css, /outline:\s*2px solid Highlight/);
   assert.match(css, /color:\s*CanvasText/);
 });
+
+test('system motion watcher supports legacy Safari media-query listeners and removes them', async () => {
+  const { watchSystemMotionPreference } = await import('../settings-system.js');
+  let listener;
+  let removed = false;
+  const mediaQuery = {
+    addListener(callback) { listener = callback; },
+    removeListener(callback) { removed = listener === callback; },
+  };
+  const values = [];
+  const unsubscribe = watchSystemMotionPreference(mediaQuery, value => values.push(value));
+  listener({ matches: true });
+  listener({ matches: false });
+  unsubscribe();
+  assert.deepEqual(values, [true, false]);
+  assert.equal(removed, true);
+});
+
+test('system motion watcher safely ignores unsupported media-query targets', async () => {
+  const { watchSystemMotionPreference } = await import('../settings-system.js');
+  let notifications = 0;
+  const unsubscribe = watchSystemMotionPreference({}, () => notifications++);
+  assert.doesNotThrow(() => unsubscribe());
+  assert.equal(notifications, 0);
+});
