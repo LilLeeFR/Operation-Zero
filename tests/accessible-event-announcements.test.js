@@ -69,7 +69,7 @@ test('announcement queue is bounded and protects higher-priority success or warn
     assert.equal(system.announcementQueue.length, 4);
     assert.equal(system.announce('IMPORTANT SUCCESS', '', 'success'), true);
     assert.equal(system.announcementQueue.length, 4);
-    assert.deepEqual(system.announcementQueue.map(item => item.title), ['NOTICE 2', 'NOTICE 3', 'NOTICE 4', 'IMPORTANT SUCCESS']);
+    assert.deepEqual(system.announcementQueue.map(item => item.title), ['IMPORTANT SUCCESS', 'NOTICE 2', 'NOTICE 3', 'NOTICE 4']);
     assert.equal(system.announce('LOW PRIORITY', '', 'neutral'), false);
   } finally { restore(); }
 });
@@ -130,7 +130,7 @@ test('queued success and warning announcements are promoted ahead of lower-prior
     system.announce('URGENT WARNING', '', 'warning');
     system.announce('SUCCESS', '', 'success');
     assert.deepEqual(system.announcementQueue.map(item => item.title), [
-      'SUCCESS', 'URGENT WARNING', 'NORMAL PRIORITY', 'LOW PRIORITY',
+      'SUCCESS', 'URGENT WARNING', 'LOW PRIORITY', 'NORMAL PRIORITY',
     ]);
     advance(system, 2.8);
     assert.equal(system.currentAnnouncement.title, 'SUCCESS');

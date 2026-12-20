@@ -250,6 +250,16 @@ try {
   };
   await runAccessibility('main menu');
 
+  assert.equal(await page.locator('[role="main"]').count(), 1, 'The interface must expose exactly one named main landmark.');
+  assert.equal(await page.locator('[role="main"]').getAttribute('aria-label'), 'Operation Zero game interface');
+  await page.evaluate(() => document.getElementById('confirm-overlay').classList.add('visible'));
+  await page.waitForFunction(() => document.getElementById('menu')?.inert === true &&
+    document.getElementById('game-container')?.inert === true, null, { timeout: 5000 });
+  await page.evaluate(() => document.getElementById('confirm-overlay').classList.remove('visible'));
+  await page.waitForFunction(() => document.getElementById('menu')?.inert === false &&
+    document.getElementById('game-container')?.inert === false, null, { timeout: 5000 });
+  record('Main landmark and live modal background isolation/restoration');
+
   const labels = ['PLAY', 'WEAPONS', 'OPERATORS', 'SETTINGS', 'PLAYER PROFILE', 'MATCH HISTORY', 'REPLAYS', 'ZOMBIES CAREER', 'GAME INFORMATION', 'GAME CODE'];
   for (const label of labels) {
     const button = page.locator('#menu-list > button').filter({ hasText: label }).first();
