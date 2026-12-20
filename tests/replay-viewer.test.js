@@ -192,3 +192,12 @@ test('replay audio cues are recorded and played only during forward playback, ne
   assert.match(replay, /export class ReplayEventCursor/);
   assert.match(replay, /normalizeReplayAudioCue/);
 });
+
+
+test('replay event normalization preserves event truncation metadata and bounds untrusted event payloads', () => {
+  const replay = read('replay-system.js');
+  assert.match(replay, /export function normalizeReplayEvents/);
+  assert.match(replay, /eventsTruncated: Boolean\(value\.eventsTruncated\) \|\| normalizedEvents\.truncated/);
+  assert.match(replay, /Number\.isFinite\(item\.timeMs\)/);
+  assert.match(replay, /this\.cachedLength !== events\.length/);
+});

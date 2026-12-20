@@ -91,6 +91,8 @@ export class ReplayEventCursor {
     this.type = typeof type === 'string' ? type.slice(0, 32) : '';
     this.timeMs = 0;
     this.cachedEvents = null;
+    this.cachedLength = -1;
+    this.cachedLastEvent = null;
     this.sortedEvents = [];
   }
 
@@ -103,8 +105,11 @@ export class ReplayEventCursor {
     if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0 || !this.type) return [];
     if (timeMs < this.timeMs) { this.timeMs = timeMs; return []; }
     const from = this.timeMs;
-    if (this.cachedEvents !== events) {
+    const lastEvent = events.length ? events[events.length - 1] : null;
+    if (this.cachedEvents !== events || this.cachedLength !== events.length || this.cachedLastEvent !== lastEvent) {
       this.cachedEvents = events;
+      this.cachedLength = events.length;
+      this.cachedLastEvent = lastEvent;
       this.sortedEvents = events.filter(event => event && typeof event === 'object' &&
         event.type === this.type && Number.isFinite(event.timeMs) && event.timeMs >= 0)
         .slice().sort((a, b) => a.timeMs - b.timeMs);
@@ -119,6 +124,29 @@ export class ReplayEventCursor {
   }
 }
 
+export function normalizeReplayEvents(rawEvents, durationMs = REPLAY_LIMITS.maxDurationMs) {
+  if (!Array.isArray(rawEvents)) return { events: [], truncated: false };
+  const boundedDuration = Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, finite(durationMs)));
+  const input = rawEvents.slice(-REPLAY_LIMITS.maxEvents * 4);
+  const truncated = rawEvents.length > REPLAY_LIMITS.maxEvents;
+  const ordered = input.map((item, index) => ({ item, index }))
+    .filter(({ item }) => item && typeof item === 'object' && !Array.isArray(item) &&
+      typeof item.type === 'string' && /^[a-z0-9-]{1,32}$/i.test(item.type.trim()) &&
+      Number.isFinite(item.timeMs))
+    .map(({ item, index }) => ({
+      index,
+      timeMs: Math.max(0, Math.min(boundedDuration, Math.floor(item.timeMs))),
+      type: item.type.trim().toLowerCase(),
+      data: cleanPayload(item.data),
+    }))
+    .sort((a, b) => a.timeMs - b.timeMs || a.index - b.index);
+  const capped = ordered.slice(-REPLAY_LIMITS.maxEvents);
+  return {
+    events: capped.map(({ timeMs, type, data }) => ({ timeMs, type, data })),
+    truncated: truncated || ordered.length > REPLAY_LIMITS.maxEvents,
+  };
+}
+
 export function normalizeReplayRecord(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1) return null;
   const rawSamples = Array.isArray(value.samples) ? value.samples.slice(-REPLAY_LIMITS.maxFrames * 4) : [];
@@ -131,15 +159,8 @@ export function normalizeReplayRecord(value) {
   const samples = allSamples.slice(-REPLAY_LIMITS.maxFrames);
   const rawDuration = Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(finite(value.durationMs))));
   const durationMs = Math.max(rawDuration, samples[samples.length - 1]?.[0] || 0);
-  const rawEvents = Array.isArray(value.events) ? value.events.slice(-REPLAY_LIMITS.maxEvents * 4) : [];
-  const events = rawEvents.map((item, index) => ({
-    item,
-    index,
-    timeMs: Math.max(0, Math.min(durationMs, Math.floor(finite(item?.timeMs)))),
-  })).filter(entry => entry.item && typeof entry.item === 'object' && typeof entry.item.type === 'string')
-    .sort((a, b) => a.timeMs - b.timeMs || a.index - b.index)
-    .slice(-REPLAY_LIMITS.maxEvents)
-    .map(entry => ({ timeMs: entry.timeMs, type: textValue(entry.item.type, 32), data: cleanPayload(entry.item.data) }));
+  const normalizedEvents = normalizeReplayEvents(value.events, durationMs);
+  const events = normalizedEvents.events;
   const mode = textValue(value.mode, 32);
   const mapId = textValue(value.mapId, 48);
   const id = textValue(value.id, 96);
@@ -153,7 +174,8 @@ export function normalizeReplayRecord(value) {
     durationMs,
     sampleIntervalMs: Math.max(100, Math.min(1000, Math.floor(finite(value.sampleIntervalMs, REPLAY_LIMITS.sampleIntervalMs)))),
     timelineOffsetMs: samples[0][0],
-    truncated: Boolean(value.truncated) || allSamples.length > REPLAY_LIMITS.maxFrames || rawSamples.length > REPLAY_LIMITS.maxFrames,
+    truncated: Boolean(value.truncated) || allSamples.length > REPLAY_LIMITS.maxFrames || rawSamples.length > REPLAY_LIMITS.maxFrames || normalizedEvents.truncated,
+    eventsTruncated: Boolean(value.eventsTruncated) || normalizedEvents.truncated,
     pinned: Boolean(value.pinned),
     samples,
     events,
@@ -361,6 +383,7 @@ export class MatchReplayRecorder {
     this.samples = [];
     this.events = [];
     this.truncated = false;
+    this.eventsTruncated = false;
   }
 
   start({ mode, mapId, startedAt = new Date().toISOString() } = {}) {
@@ -388,17 +411,22 @@ export class MatchReplayRecorder {
     }
     if (this.truncated) {
       const oldest = this.samples[0]?.[0] || 0;
-      this.events = this.events.filter(event => event.timeMs >= oldest);
+      const retainedEvents = this.events.filter(event => event.timeMs >= oldest);
+      if (retainedEvents.length !== this.events.length) this.eventsTruncated = true;
+      this.events = retainedEvents;
     }
     return true;
   }
 
   event(type, payload = {}) {
-    if (!this.active) return false;
-    const name = textValue(type, 32);
-    if (!name) return false;
+    if (!this.active || typeof type !== 'string') return false;
+    const name = type.trim().toLowerCase();
+    if (!/^[a-z0-9-]{1,32}$/.test(name)) return false;
     this.events.push({ timeMs: Math.floor(this.elapsedMs), type: name, data: cleanPayload(payload) });
-    if (this.events.length > this.maxEvents) this.events.shift();
+    if (this.events.length > this.maxEvents) {
+      this.events.shift();
+      this.eventsTruncated = true;
+    }
     return true;
   }
 
@@ -430,7 +458,8 @@ export class MatchReplayRecorder {
       startedAt: this.startedAt,
       durationMs: this.elapsedMs,
       sampleIntervalMs: this.sampleIntervalMs,
-      truncated: this.truncated,
+      truncated: this.truncated || this.eventsTruncated,
+      eventsTruncated: this.eventsTruncated,
       samples: this.samples,
       events: this.events,
       result,
@@ -441,7 +470,7 @@ export class MatchReplayRecorder {
   cancel() { this.reset(); }
 
   snapshot() {
-    return { active: this.active, elapsedMs: Math.floor(this.elapsedMs), sampleCount: this.samples.length, eventCount: this.events.length, truncated: this.truncated };
+    return { active: this.active, elapsedMs: Math.floor(this.elapsedMs), sampleCount: this.samples.length, eventCount: this.events.length, truncated: this.truncated || this.eventsTruncated, eventsTruncated: this.eventsTruncated };
   }
 }
 

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -311,4 +311,53 @@ test('replay event cursor consumes forward events once and never replays events 
   cursor.seek(100);
   assert.deepEqual(cursor.consume(events, 180), []);
   assert.deepEqual(cursor.consume(events, 220).map(event => event.data.cue), ['two']);
+});
+
+test('replay event normalization rejects malformed timestamps and names while preserving stable same-time order', () => {
+  const normalized = normalizeReplayEvents([
+    { timeMs: 30, type: 'Objective', data: { id: 'first' } },
+    { timeMs: NaN, type: 'objective', data: {} },
+    { timeMs: 30, type: 'audio cue', data: {} },
+    { timeMs: 30, type: 'objective', data: { id: 'second' } },
+    null,
+    { timeMs: 10, type: 'objective', data: { id: 'earlier' } },
+  ], 40);
+  assert.deepEqual(normalized.events.map(event => [event.timeMs, event.type, event.data.id]), [
+    [0, 'objective', undefined], [10, 'objective', 'earlier'], [30, 'objective', 'first'], [30, 'objective', 'second'],
+  ]);
+  assert.equal(normalized.truncated, false);
+});
+
+test('replay event normalization clamps out-of-range timestamps and enforces the event retention limit', () => {
+  const raw = Array.from({ length: REPLAY_LIMITS.maxEvents + 5 }, (_, index) => ({
+    timeMs: index === 0 ? -10 : index * 10, type: 'wave', data: { wave: index },
+  }));
+  const normalized = normalizeReplayEvents(raw, 1000);
+  assert.equal(normalized.events.length, REPLAY_LIMITS.maxEvents);
+  assert.equal(normalized.truncated, true);
+  assert.ok(normalized.events.every(event => event.timeMs >= 0 && event.timeMs <= 1000));
+  assert.equal(normalized.events.at(-1).data.wave, raw.at(-1).data.wave);
+});
+
+test('recorder reports event-history truncation separately and rejects unsafe event type names', () => {
+  const recorder = new MatchReplayRecorder({ maxEvents: 2 });
+  recorder.start({ mode: 'ffa', mapId: 'arena' });
+  assert.equal(recorder.event('bad event'), false);
+  assert.equal(recorder.event('wave', { wave: 1 }), true);
+  assert.equal(recorder.event('objective', { id: 'a' }), true);
+  assert.equal(recorder.event('audio-cue', { cue: 'shot' }), true);
+  assert.equal(recorder.snapshot().eventsTruncated, true);
+  const replay = recorder.finish({ outcome: 'win' }, []);
+  assert.equal(replay.eventsTruncated, true);
+  assert.equal(replay.truncated, true);
+  assert.deepEqual(replay.events.map(event => event.type), ['audio-cue', 'match-end']);
+});
+
+test('replay event cursor invalidates its sorted cache when the event array grows in place', () => {
+  const cursor = new ReplayEventCursor('audio-cue');
+  const events = [{ timeMs: 10, type: 'audio-cue', data: { cue: 'first' } }];
+  cursor.seek(0);
+  assert.equal(cursor.consume(events, 20).length, 1);
+  events.push({ timeMs: 30, type: 'audio-cue', data: { cue: 'second' } });
+  assert.equal(cursor.consume(events, 40).length, 1);
 });
