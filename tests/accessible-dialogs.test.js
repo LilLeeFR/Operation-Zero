@@ -341,6 +341,7 @@ test('global reduced-motion and keyboard focus rules cover dynamically rendered 
 
 test('browser accessibility acceptance explicitly rejects content outside named landmark regions', () => {
   const browserQa = read('scripts/browser-qa.mjs');
-  assert.match(browserQa, /violations\\.filter\\(item => item\\.id === 'region'\\)/);
-  assert.match(browserQa, /contains content outside a named landmark region/);
+  assert.ok(browserQa.includes("const regionViolations = violations.filter(item => item.id === 'region');"));
+  assert.ok(browserQa.includes('contains content outside a named landmark region.'));
 });
+
