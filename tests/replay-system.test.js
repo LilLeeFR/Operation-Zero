@@ -423,6 +423,8 @@ test('replay actor normalization rejects non-finite world positions instead of f
     samples: [[0, [
       { id: 'valid', position: { x: 1, y: 2, z: 3 } },
       { id: 'invalid', position: { x: NaN, y: 0, z: 0 } },
+      { id: 'missing', position: { x: null, y: 0, z: 0 } },
+      { id: 'string', position: { x: '', y: 0, z: 0 } },
     ]]],
   });
   assert.deepEqual(replay.samples[0][1].map(actor => actor[0]), ['valid']);

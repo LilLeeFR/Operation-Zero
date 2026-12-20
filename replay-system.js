@@ -43,7 +43,7 @@ function cleanPayload(payload = {}) {
 function cleanActor(actor) {
   if (!actor || typeof actor !== 'object') return null;
   if (Array.isArray(actor)) {
-    if (actor.length < 7 || ![actor[2], actor[3], actor[4]].every(value => Number.isFinite(Number(value)))) return null;
+    if (actor.length < 7 || ![actor[2], actor[3], actor[4]].every(Number.isFinite)) return null;
     const id = textValue(actor[0], 24);
     return id ? [id, textValue(actor[1], 12), quantize(actor[2]), quantize(actor[3]), quantize(actor[4]), quantizeAngle(actor[5]), textValue(actor[6], 16), quantizeAngle(actor[7])] : null;
   }
@@ -51,7 +51,7 @@ function cleanActor(actor) {
   if (!id) return null;
   const position = actor.position || actor;
   if (!position || typeof position !== 'object' ||
-      ![position.x, position.y, position.z].every(value => Number.isFinite(Number(value)))) return null;
+      ![position.x, position.y, position.z].every(Number.isFinite)) return null;
   return [
     id,
     textValue(actor.team, 12),
@@ -155,6 +155,7 @@ export function normalizeReplayEvents(rawEvents, durationMs = REPLAY_LIMITS.maxD
   };
 }
 
+// Non-cryptographic checksum for detecting accidental replay-data corruption, not an authenticity signature.
 export function computeReplayIntegrity(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return '';
   const canonical = JSON.stringify([
