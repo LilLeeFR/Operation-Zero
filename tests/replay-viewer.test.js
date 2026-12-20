@@ -120,7 +120,7 @@ test('replay timeline reconstructs destructible prop damage, destruction and col
   assert.match(range, /applyReplayEnvironmentalState\(timeMs\)/);
   assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
   assert.match(range, /replayRecorder\.event\('environment-damage'/);
-  assert.match(range, /createDestructibleProps\(\);[\s\S]*replayPlayback = \{/);
+  assert.match(range, /createDestructibleProps\(\);[\s\S]*replayPlayback = createReplayPlaybackState/);
   assert.match(damage, /setReplayState\(events, timeMs\)/);
 });
 
@@ -224,8 +224,8 @@ test('replay records expose integrity metadata and reject cross-map event contam
 
 test('replay seeking and rendering share the validated replay timeline clamp', () => {
   const range = read('range.js');
-  assert.match(range, /resolveReplayTime\(replayPlayback\.record, timeMs, replayPlayback\.elapsedMs\)/);
-  assert.match(range, /resolveReplayTime\(record, timeMs, replayPlayback\.elapsedMs\)/);
+  assert.match(range, /resetReplayPlaybackState\(replayPlayback, timeMs, pause\)/);
+  assert.match(read('replay-system.js'), /resolveReplayTime\(playback\.record, requestedTimeMs, playback\.elapsedMs\)/);
 });
 
 test('replay event announcements distinguish same-time events by stable event identity', () => {
@@ -237,7 +237,8 @@ test('replay event announcements distinguish same-time events by stable event id
 test('replay playback uses guarded clock advancement and resets actor motion history on seeks', () => {
   const range = read('range.js');
   assert.match(range, /advanceReplayTime\(replayPlayback\.record, previousReplayTime, dt, replayPlayback\.speed\)/);
-  assert.match(range, /replayPlayback\.lastRenderTimeMs = null;[\s\S]*?model\.lastPosition = null/);
+  assert.match(range, /resetReplayPlaybackState\(replayPlayback, timeMs, pause\)/);
+  assert.match(read('replay-system.js'), /playback\.lastRenderTimeMs = null;[\s\S]*actor\.lastPosition = null/);
   assert.match(range, /getReplayMovementSpeed\(model\.lastPosition/);
 });
 
@@ -252,7 +253,8 @@ test('replay viewer timeline exposes bounded and current accessible slider value
 
 test('replay lifecycle builds typed event indexes once and routes subsystem reconstruction through them', () => {
   const range = read('range.js');
-  assert.match(range, /eventIndex: createReplayEventIndex\(record\.events, \{ mapId: record\.mapId, durationMs: record\.durationMs \}\)/);
+  assert.match(range, /createReplayPlaybackState\(record, \{ startTimeMs:/);
+  assert.match(read('replay-system.js'), /eventIndex: createReplayEventIndex\(record\.events, \{ mapId: record\.mapId, durationMs: record\.durationMs \}\)/);
   assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
   assert.match(range, /mapLiftSystem\.setReplayState\(replayPlayback\.eventIndex\.lift, timeMs\)/);
   assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\)/);

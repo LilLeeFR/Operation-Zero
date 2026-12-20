@@ -16,13 +16,13 @@ test('match-ending cinematic overlay has mode title, subtitle and an accessible 
 test('cinematic uses the final eight seconds of actual saved replay samples', () => {
   assert.match(range, /function startMatchEndCinematic\(replay, title, subtitle\)/);
   assert.match(range, /const startMs = Math\.max\(record\.timelineOffsetMs \|\| 0, record\.durationMs - 8000\)/);
-  assert.match(range, /replayPlayback = \{ record, eventIndex: createReplayEventIndex\(record\.events, \{ mapId: record\.mapId, durationMs: record\.durationMs \}\), elapsedMs: startMs/);
+  assert.match(range, /replayPlayback = createReplayPlaybackState\(record, \{ startTimeMs: startMs/);
   assert.match(range, /normalizeReplayRecord\(replay\)/);
 });
 
 test('cinematic camera performs a smooth recorded-actor orbit and preserves character animation', () => {
   assert.match(range, /cameraMode === 'cinematic'/);
-  assert.match(range, /cinematicCameraDistance: cinematicCamera\.distance/);
+  assert.match(range, /cameraDistance: cinematicCamera\.distance/);
   assert.match(range, /record\.mode === 'zombies' \? \{ distance: 8\.2/);
   assert.match(range, /const progress = Math\.max\(0, Math\.min\(1,/);
   assert.match(range, /const orbit = target\.yaw \+ \(progress - \.5\) \* 1\.8/);
