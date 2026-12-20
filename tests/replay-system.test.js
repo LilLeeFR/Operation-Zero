@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -197,4 +197,58 @@ test('terminal actor snapshot replaces a same-timestamp frame instead of creatin
   assert.equal(replay.samples.length, 1);
   assert.equal(replay.samples[0][0], 100);
   assert.equal(replay.samples[0][1][0][2], 9);
+});
+
+
+test('replay normalization sorts frames, resolves duplicate timestamps and keeps duration consistent', () => {
+  const replay = normalizeReplayRecord({
+    version: 1, id: 'ordered', mode: 'ffa', mapId: 'arena', durationMs: 50,
+    samples: [
+      [200, [['player', 'blue', 2, 0, 0, 0, 'active']]],
+      [100, [['player', 'blue', 1, 0, 0, 0, 'active']]],
+      [200, [['player', 'blue', 9, 0, 0, 0, 'active']]],
+    ],
+    events: [{ timeMs: 190, type: 'late' }, { timeMs: 10, type: 'early' }],
+  });
+  assert.deepEqual(replay.samples.map(frame => frame[0]), [100, 200]);
+  assert.equal(replay.samples[1][1][0][2], 9);
+  assert.equal(replay.durationMs, 200);
+  assert.deepEqual(replay.events.map(event => event.type), ['early', 'late']);
+  assert.equal(replay.events[1].timeMs, 190);
+});
+
+test('replay frame lookup clamps time and interpolates actor position and shortest yaw path', () => {
+  const replay = normalizeReplayRecord({
+    version: 1, id: 'interpolate', mode: 'ffa', mapId: 'arena', durationMs: 100,
+    samples: [
+      [0, [['player', 'blue', 0, 0, 0, 3.1, 'active']]],
+      [100, [['player', 'blue', 10, 2, -4, -3.1, 'active']]],
+    ],
+  });
+  const actors = interpolateReplayActors(replay, 50);
+  assert.equal(actors[0][2], 5);
+  assert.equal(actors[0][3], 1);
+  assert.equal(actors[0][4], -2);
+  assert.ok(Math.abs(Math.abs(actors[0][5]) - Math.PI) < .05);
+  assert.equal(interpolateReplayActors(replay, -100)[0][2], 0);
+  assert.equal(interpolateReplayActors(replay, 1000)[0][2], 10);
+});
+
+test('replay actor presence changes only at recorded frame boundaries', () => {
+  const replay = normalizeReplayRecord({
+    version: 1, id: 'presence', mode: 'ffa', mapId: 'arena', durationMs: 100,
+    samples: [
+      [0, [['player', 'blue', 0, 0, 0, 0, 'active'], ['rival', 'red', 4, 0, 0, 0, 'active']]],
+      [100, [['player', 'blue', 1, 0, 0, 0, 'active'], ['newcomer', 'red', 8, 0, 0, 0, 'active']]],
+    ],
+  });
+  assert.deepEqual(interpolateReplayActors(replay, 50).map(actor => actor[0]), ['player', 'rival']);
+  assert.deepEqual(interpolateReplayActors(replay, 100).map(actor => actor[0]), ['player', 'newcomer']);
+});
+
+test('replay frame actor normalization deduplicates IDs before applying actor cap', () => {
+  const actors = [['player', 'blue', 1, 0, 0, 0, 'active'], ['player', 'blue', 2, 0, 0, 0, 'active'], ['rival', 'red', 3, 0, 0, 0, 'active']];
+  const replay = normalizeReplayRecord({ version: 1, id: 'dedupe', mode: 'ffa', mapId: 'arena', samples: [[0, actors]] });
+  assert.deepEqual(replay.samples[0][1].map(actor => actor[0]), ['player', 'rival']);
+  assert.equal(replay.samples[0][1][0][2], 2);
 });

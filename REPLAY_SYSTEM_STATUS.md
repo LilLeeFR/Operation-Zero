@@ -77,3 +77,17 @@ GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/acti
 - Standard combat elimination events now include a bounded attribution object: credited actor, qualifying assists, per-actor damage/hit/headshot totals, weapon identity and total recent damage.
 - Replay payload sanitization now preserves nested JSON structures with bounded depth, object/array lengths, key/string lengths and finite numeric values. Empty or unsupported values are still discarded; this allows assist/contribution details to survive save normalization without accepting unbounded payloads.
 - The replay recorder regression suite checks nested assist and contribution fields survive normalization and that empty nested values are dropped. Full match playback and browser rendering remain Stage 22 runtime QA.
+
+
+## Stages 233–242 — replay timeline integrity and actor lifecycle
+
+- Stage 233: replay sample timestamps are normalized to the supported duration window before playback.
+- Stage 234: out-of-order replay samples are sorted and duplicate timestamps resolve deterministically to the last supplied frame.
+- Stage 235: replay events are chronologically sorted, bounded, and clamped to the normalized replay duration so map-state reconstruction and event presentation process a consistent timeline.
+- Stage 236: imported actor frames scan a bounded candidate window and continue past malformed actors instead of allowing invalid leading entries to consume the visible actor cap.
+- Stage 237: duplicate actor IDs within one frame collapse to one actor, with the last valid actor snapshot winning.
+- Stage 238: added a binary-search replay frame resolver to avoid scanning the full sample timeline on every playback frame.
+- Stage 239: added reusable actor interpolation with shortest-path yaw rotation and finite timeline clamping.
+- Stage 240: actor spawn/despawn visibility changes now occur at recorded frame boundaries rather than appearing early or lingering through an entire interpolation interval.
+- Stage 241: playback disposes and removes replay-only 3D models as soon as those actors leave the current recorded frame, bounding live model resources to actors visible in the current frame.
+- Stage 242: added regression coverage for timeline ordering, duplicate timestamps and actor IDs, duration consistency, position/rotation interpolation, spawn/despawn boundaries, and playback model disposal. Automated verification is pending.

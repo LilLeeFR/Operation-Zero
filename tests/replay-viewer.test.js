@@ -29,9 +29,9 @@ test('playback reconstructs recorded actor transforms and interpolates between s
   const range = read('range.js');
   assert.match(range, /normalizeReplayRecord\(value\)/);
   assert.match(range, /function renderReplayFrame\(timeMs\)/);
-  assert.match(range, /leftActors = new Map/);
-  assert.match(range, /rightActors = new Map/);
-  assert.match(range, /from\[2\] \+ \(to\[2\] - from\[2\]\) \* blend/);
+  assert.match(range, /interpolateReplayActors\(replayPlayback\.record, timeMs\)/);
+  assert.match(range, /disposeZombieModel\(model\.group\).*disposeEnemyModel\(model\.group\)/s);
+  assert.match(range, /replayPlayback\.actors\.delete\(id\)/);
   assert.match(range, /makeEnemyModel\(/);
   assert.match(range, /makeZombieModel\(/);
 });
@@ -64,4 +64,22 @@ test('Replay Library is connected to range playback through the main application
   assert.match(range, /return \{ enter, returnToMenu, playReplay,/);
   assert.match(range, /function clearReplayActors/);
   assert.match(range, /disposeZombieModel\(actor\.group\).*disposeEnemyModel\(actor\.group\)/);
+});
+
+
+test('replay timeline normalization and interpolation helpers are used by the live viewer', () => {
+  const replay = read('replay-system.js');
+  assert.match(replay, /export function getReplayFrameAtTime/);
+  assert.match(replay, /export function interpolateReplayActors/);
+  assert.match(replay, /\.sort\(\(a, b\) => a\.frame\[0\] - b\.frame\[0\]/);
+  assert.match(replay, /new Map\(\)/);
+});
+
+test('replay viewer releases actor models as recorded actors leave the timeline', () => {
+  const range = read('range.js');
+  const render = range.slice(range.indexOf('  function renderReplayFrame(timeMs)'), range.indexOf('  function announceReplayStatus'));
+  assert.match(render, /if \(visible\.has\(id\)\) continue/);
+  assert.match(render, /disposeZombieModel\(model\.group\)/);
+  assert.match(render, /disposeEnemyModel\(model\.group\)/);
+  assert.match(render, /replayPlayback\.actors\.delete\(id\)/);
 });

@@ -64,34 +64,53 @@ function cleanActor(actor) {
 
 function cleanFrame(frame) {
   if (!Array.isArray(frame) || frame.length < 2) return null;
-  const timeMs = Math.max(0, Math.floor(finite(frame[0])));
-  const actors = Array.isArray(frame[1]) ? frame[1].slice(0, REPLAY_LIMITS.maxActorsPerFrame).map(cleanActor).filter(Boolean) : [];
-  return [timeMs, actors];
+  const timeMs = Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(finite(frame[0]))));
+  const actors = new Map();
+  if (Array.isArray(frame[1])) {
+    for (const candidate of frame[1].slice(0, REPLAY_LIMITS.maxActorsPerFrame * 4)) {
+      const actor = cleanActor(candidate);
+      if (actor) actors.set(actor[0], actor);
+      if (actors.size >= REPLAY_LIMITS.maxActorsPerFrame) break;
+    }
+  }
+  return [timeMs, [...actors.values()]];
 }
 
 export function normalizeReplayRecord(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1) return null;
-  const samples = Array.isArray(value.samples) ? value.samples.slice(-REPLAY_LIMITS.maxFrames).map(cleanFrame).filter(Boolean) : [];
-  if (!samples.length) return null;
-  const events = Array.isArray(value.events) ? value.events.slice(-REPLAY_LIMITS.maxEvents).filter(item => item && typeof item === 'object' && typeof item.type === 'string').map(item => ({
-    timeMs: Math.max(0, Math.floor(finite(item.timeMs))),
-    type: textValue(item.type, 32),
-    data: cleanPayload(item.data),
-  })) : [];
+  const rawSamples = Array.isArray(value.samples) ? value.samples.slice(-REPLAY_LIMITS.maxFrames * 4) : [];
+  const orderedSamples = rawSamples.map((frame, index) => ({ frame: cleanFrame(frame), index }))
+    .filter(item => item.frame)
+    .sort((a, b) => a.frame[0] - b.frame[0] || a.index - b.index);
+  const uniqueSamples = new Map();
+  for (const item of orderedSamples) uniqueSamples.set(item.frame[0], item.frame);
+  const allSamples = [...uniqueSamples.values()];
+  const samples = allSamples.slice(-REPLAY_LIMITS.maxFrames);
+  const rawDuration = Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(finite(value.durationMs))));
+  const durationMs = Math.max(rawDuration, samples[samples.length - 1]?.[0] || 0);
+  const rawEvents = Array.isArray(value.events) ? value.events.slice(-REPLAY_LIMITS.maxEvents * 4) : [];
+  const events = rawEvents.map((item, index) => ({
+    item,
+    index,
+    timeMs: Math.max(0, Math.min(durationMs, Math.floor(finite(item?.timeMs)))),
+  })).filter(entry => entry.item && typeof entry.item === 'object' && typeof entry.item.type === 'string')
+    .sort((a, b) => a.timeMs - b.timeMs || a.index - b.index)
+    .slice(-REPLAY_LIMITS.maxEvents)
+    .map(entry => ({ timeMs: entry.timeMs, type: textValue(entry.item.type, 32), data: cleanPayload(entry.item.data) }));
   const mode = textValue(value.mode, 32);
   const mapId = textValue(value.mapId, 48);
   const id = textValue(value.id, 96);
-  if (!id || !mode || !mapId) return null;
+  if (!id || !mode || !mapId || !samples.length) return null;
   return {
     version: 1,
     id,
     mode,
     mapId,
     startedAt: textValue(value.startedAt, 40),
-    durationMs: Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(finite(value.durationMs)))),
+    durationMs,
     sampleIntervalMs: Math.max(100, Math.min(1000, Math.floor(finite(value.sampleIntervalMs, REPLAY_LIMITS.sampleIntervalMs)))),
-    timelineOffsetMs: samples[0]?.[0] || 0,
-    truncated: Boolean(value.truncated),
+    timelineOffsetMs: samples[0][0],
+    truncated: Boolean(value.truncated) || allSamples.length > REPLAY_LIMITS.maxFrames || rawSamples.length > REPLAY_LIMITS.maxFrames,
     pinned: Boolean(value.pinned),
     samples,
     events,
@@ -99,6 +118,54 @@ export function normalizeReplayRecord(value) {
   };
 }
 
+export function getReplayFrameAtTime(record, requestedTimeMs) {
+  if (!record || !Array.isArray(record.samples) || !record.samples.length) return null;
+  const firstTime = record.samples[0][0];
+  const lastTime = record.samples[record.samples.length - 1][0];
+  const timeMs = Math.max(firstTime, Math.min(lastTime, finite(requestedTimeMs, firstTime)));
+  let low = 0;
+  let high = record.samples.length - 1;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (record.samples[middle][0] < timeMs) low = middle + 1;
+    else high = middle;
+  }
+  const rightIndex = low;
+  const right = record.samples[rightIndex];
+  const left = rightIndex > 0 && right[0] > timeMs ? record.samples[rightIndex - 1] : right;
+  const span = Math.max(1, right[0] - left[0]);
+  return { left, right, blend: Math.max(0, Math.min(1, (timeMs - left[0]) / span)), timeMs };
+}
+
+export function interpolateReplayActors(record, requestedTimeMs) {
+  const frame = getReplayFrameAtTime(record, requestedTimeMs);
+  if (!frame) return [];
+  const leftActors = new Map(frame.left[1].map(actor => [actor[0], actor]));
+  const rightActors = new Map(frame.right[1].map(actor => [actor[0], actor]));
+  const ids = new Set([...leftActors.keys(), ...rightActors.keys()]);
+  const actors = [];
+  for (const id of ids) {
+    const from = leftActors.get(id);
+    const to = rightActors.get(id);
+    if (!from && frame.blend < 1) continue;
+    if (!to && frame.blend >= 1) continue;
+    const start = from || to;
+    const end = to || from;
+    const blend = from && to ? frame.blend : 0;
+    const yawDelta = Math.atan2(Math.sin(end[5] - start[5]), Math.cos(end[5] - start[5]));
+    actors.push([
+      id,
+      blend >= .5 ? end[1] : start[1],
+      start[2] + (end[2] - start[2]) * blend,
+      start[3] + (end[3] - start[3]) * blend,
+      start[4] + (end[4] - start[4]) * blend,
+      start[5] + yawDelta * blend,
+      blend >= .5 ? end[6] || start[6] : start[6] || end[6],
+      (start[7] || 0) + ((end[7] || 0) - (start[7] || 0)) * blend,
+    ]);
+  }
+  return actors;
+}
 export function normalizeReplaySettings(value = {}) {
   const retention = Math.floor(finite(value?.retentionCount, DEFAULT_REPLAY_SETTINGS.retentionCount));
   const budget = Math.floor(finite(value?.maxStorageKB, DEFAULT_REPLAY_SETTINGS.maxStorageKB));

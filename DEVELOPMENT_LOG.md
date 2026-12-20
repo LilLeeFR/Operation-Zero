@@ -1103,3 +1103,8 @@ Implemented in the game code: completed Zombies matches now append a detailed lo
 - Browser QA [50555658513](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513): **32/32 local checks** and **31/31 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests.
 - Release evidence audit passed for **214 tracked source files**. Browser QA artifact: [17337665060](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50555658513/artifacts/17337665060).
 - No Cloudflare production deployment was performed; source-to-Worker provenance remains unknown.
+
+
+## 2026-12-19 — Stages 233–242: replay timeline integrity and actor lifecycle
+
+Audited the existing Replay Library playback path and fixed replay records that could provide non-chronological samples or events. Replay normalization now sorts samples and events, resolves duplicate sample timestamps deterministically, bounds timestamps to the supported duration, and deduplicates actor IDs while scanning a bounded candidate window. Added a binary-search frame resolver and a reusable actor interpolation path with shortest-angle yaw interpolation and explicit frame-boundary actor appearance/disappearance. Integrated interpolation into the live Three.js replay viewer and dispose/remove replay actor models when they are no longer present in the active frame, preventing departed actors from accumulating hidden GPU resources. Added automated regression coverage in `tests/replay-system.test.js` and `tests/replay-viewer.test.js`. Verification is pending; no production Cloudflare deployment was performed.

@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors } from './replay-system.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
@@ -3721,42 +3721,30 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!replayPlayback || !replayPlayback.record.samples.length) return;
     applyReplayMapControlState(timeMs);
     applyReplayMapLiftState(timeMs);
-    const samples = replayPlayback.record.samples;
-    let rightIndex = samples.findIndex(frame => frame[0] >= timeMs);
-    if (rightIndex < 0) rightIndex = samples.length - 1;
-    const left = samples[Math.max(0, rightIndex - (samples[rightIndex][0] > timeMs ? 1 : 0))];
-    const right = samples[rightIndex];
-    const span = Math.max(1, right[0] - left[0]);
-    const blend = Math.max(0, Math.min(1, (timeMs - left[0]) / span));
-    const leftActors = new Map(left[1].map(actor => [actor[0], actor]));
-    const rightActors = new Map(right[1].map(actor => [actor[0], actor]));
-    const ids = new Set([...leftActors.keys(), ...rightActors.keys()]);
+    const actors = interpolateReplayActors(replayPlayback.record, timeMs);
     const visible = new Set();
     let playerActor = null;
-    for (const id of ids) {
-      const from = leftActors.get(id) || rightActors.get(id);
-      const to = rightActors.get(id) || from;
+    for (const actorData of actors) {
+      const [id, team, x, y, z, yaw, state, pitch] = actorData;
       let model = replayPlayback.actors.get(id);
-      if (!model) { model = createReplayActor(from, replayPlayback.actors.size); replayPlayback.actors.set(id, model); }
-      const x = from[2] + (to[2] - from[2]) * blend;
-      const y = from[3] + (to[3] - from[3]) * blend;
-      const z = from[4] + (to[4] - from[4]) * blend;
-      const yawDelta = Math.atan2(Math.sin(to[5] - from[5]), Math.cos(to[5] - from[5]));
-      const yaw = from[5] + yawDelta * blend;
-      const pitch = (from[7] || 0) + ((to[7] || 0) - (from[7] || 0)) * blend;
+      if (!model) { model = createReplayActor(actorData, replayPlayback.actors.size); replayPlayback.actors.set(id, model); }
       model.group.visible = !(id === 'player' && replayPlayback.cameraMode === 'first-person');
       model.group.position.set(x, y, z);
       model.group.rotation.y = yaw;
       model.group.updateMatrixWorld(true);
       const movementSpeed = model.lastPosition ? Math.hypot(x - model.lastPosition.x, y - model.lastPosition.y, z - model.lastPosition.z) / Math.max(.1, replayPlayback.record.sampleIntervalMs / 1000) : 0;
       model.lastPosition = { x, y, z };
-      const replayState = to[6] || from[6] || 'idle';
+      const replayState = state || 'idle';
       const replayPose = replayState === 'engage' ? 'engage' : replayState === 'investigate' ? 'alert' : replayState === 'stunned' ? 'stunned' : movementSpeed > 0.12 ? 'moving' : 'idle';
       animateCharacter(model.animation, timeMs / 1000, Math.min(4, movementSpeed), 1, replayPose);
       visible.add(id);
       if (id === 'player') playerActor = { x, y, z, yaw, pitch };
     }
-    for (const [id, model] of replayPlayback.actors) if (!visible.has(id)) model.group.visible = false;
+    for (const [id, model] of replayPlayback.actors) {
+      if (visible.has(id)) continue;
+      if (model.kind === 'zombie') disposeZombieModel(model.group); else disposeEnemyModel(model.group);
+      replayPlayback.actors.delete(id);
+    }
     const target = playerActor || (() => { const actorId = [...ids][0]; const value = actorId ? (leftActors.get(actorId) || rightActors.get(actorId)) : null; return value ? { x: value[2], y: value[3], z: value[4], yaw: value[5] } : null; })();
     if (target) {
       player.position.set(target.x, target.y, target.z);
