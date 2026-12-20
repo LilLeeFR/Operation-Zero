@@ -139,7 +139,7 @@ test('replay environmental reconstruction clears transient debris and refreshes 
 test('replay playback rebuilds the recorded weather timeline without live weather simulation or ambience', () => {
   const range = read('range.js'); const weather = read('weather-system.js');
   assert.match(range, /recordWeatherReplayState\(\)/);
-  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\)/);
+  assert.match(range, /weatherSystem\\.setReplayState\\(replayPlayback\\.eventIndex\\.weather, replayPlayback\\.elapsedMs, replayPlayback\\.eventIndex\\.lightning\\)/);
   assert.match(range, /if \(!replayPlayback && weather\.enabled/);
   assert.match(weather, /setReplayState\(events, timeMs\)/);
   assert.match(weather, /weather-lightning/);
@@ -154,7 +154,7 @@ test('replay rendering applies recorded map lighting and weather on every frame 
   assert.ok(render.indexOf('applyReplayLightingState(timeMs)') < render.indexOf('updateWeatherVisuals(0)'));
   assert.match(range, /recordLightingReplayState/);
   assert.match(range, /replayRecorder\.event\('lighting-state', state\)/);
-  assert.match(lighting, /resolveReplayLighting\(events, timeMs, mapId\)/);
+  assert.match(lighting, /resolveReplayLighting\\(events, timeMs, mapId, lightningEvents = null\\)/);
   assert.match(lighting, /applyLightingSnapshot\(snapshot, targets\)/);
 });
 
@@ -257,9 +257,9 @@ test('replay lifecycle builds typed event indexes once and routes subsystem reco
   assert.match(read('replay-system.js'), /eventIndex: createReplayEventIndex\(record\.events, \{ mapId: record\.mapId, durationMs: record\.durationMs \}\)/);
   assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
   assert.match(range, /mapLiftSystem\.setReplayState\(replayPlayback\.eventIndex\.lift, timeMs\)/);
-  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\)/);
+  assert.match(range, /weatherSystem\\.setReplayState\\(replayPlayback\\.eventIndex\\.weather, replayPlayback\\.elapsedMs, replayPlayback\\.eventIndex\\.lightning\\)/);
   assert.match(range, /replayAudioCursor\.consume\(replayPlayback\.eventIndex\.audio, toTimeMs\)/);
-  assert.match(range, /resolveReplayLighting\(replayPlayback\.eventIndex\.lighting, timeMs, mapId\)/);
+  assert.match(range, /resolveReplayLighting\\(replayPlayback\\.eventIndex\\.lighting, timeMs, mapId, replayPlayback\\.eventIndex\\.lightning\\)/);
 });
 
 test('replay timeline UI uses validated progress bounds rather than raw elapsed values', () => {
