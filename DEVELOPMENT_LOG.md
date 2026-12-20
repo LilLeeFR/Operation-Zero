@@ -1244,3 +1244,19 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - **332 — Regression coverage:** added automated tests for invalid sample times, capped recorder sampling, short-match finalization, duplicate event IDs, in-place cursor mutations, cursor type normalization, duplicate history IDs, time clamping, same-time sequence ordering, and viewer integration.
 
 **Acceptance:** automated verification passed **755 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. No new production deployment was performed.
+
+
+## Stages 333–342 — deterministic playback clock, actor motion, and viewer accessibility
+
+- **333 — Guarded playback clock:** added a pure replay-time advancement helper that rejects invalid elapsed-time deltas rather than allowing NaN or negative values to poison playback state.
+- **334 — Playback speed normalization:** playback speed is bounded to the supported 0.25×–4× range, with a safe 1× fallback for invalid values.
+- **335 — Timeline-end clamping:** each playback step resolves against the validated replay duration and reports completion at the exact timeline end.
+- **336 — Forward-only audio dispatch:** replay audio events are dispatched only when the validated playback step advances by a positive amount; seeking remains silent.
+- **337 — Actual actor velocity reconstruction:** actor animation speed is calculated from displacement over actual elapsed render time rather than assuming the configured replay sample interval is the render interval.
+- **338 — Seek motion-history reset:** seeking clears actor motion baselines and the previous render timestamp so timeline jumps do not produce false movement bursts.
+- **339 — Bounded event-feed lookup:** added a binary-search event-window helper, replacing a full event-array filter on every replay render.
+- **340 — Accessible timeline bounds:** the replay slider now publishes minimum, maximum, and current values to assistive technology.
+- **341 — Live timeline status:** timeline value text accurately announces both paused and playing states, and its displayed value is clamped to the replay's valid timeline range.
+- **342 — Regression and integration coverage:** added tests for invalid clock deltas, speed and duration clamping, event-window boundaries, movement-speed calculations, seeking behavior, audio dispatch, and accessible slider updates.
+
+**Acceptance:** automated verification passed **760 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
