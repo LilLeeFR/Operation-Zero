@@ -417,3 +417,17 @@ Current checkpoint: **Stage 262 — replay scene/map lifecycle implementation co
 - Stage 260: recorded a stable scene key in replay playback state for lifecycle identity and diagnostics.
 - Stage 261: added unit coverage for Zombies routing, valid/unknown map IDs, and malformed scene descriptors.
 - Stage 262: added viewer integration regression coverage for preflight validation, map routing, Zombies routing, and canonical registry wiring. CI/browser QA for this batch is pending; no deployment is claimed.
+
+
+## Stages 263–272 — deterministic replay environmental reconstruction
+
+- Stage 263: audited the replay event timeline against environmental destruction and existing map-control reconstruction.
+- Stage 264: added timestamp-based environmental damage restoration to the environmental damage system.
+- Stage 265: added bounded health and damage-stage validation while rebuilding state from the beginning of the event timeline.
+- Stage 266: made backward seeking restore the correct earlier damage state instead of retaining future destruction.
+- Stage 267: recorded non-terminal environmental damage events with exact health and damage-stage values.
+- Stage 268: retained explicit destruction events for compatibility with older replay records.
+- Stage 269: rebuilt destructible props when a replay scene is loaded so playback starts from a clean map baseline.
+- Stage 270: wired every replay render/seek to restore prop visibility, material damage, and collider presence from recorded events.
+- Stage 271: cleared transient debris during timeline reconstruction and refreshed AI navigation only when collision membership changes.
+- Stage 272: added unit and viewer integration regression coverage for damage, destruction, rewind, malformed events, clamping, and collision restoration. Automated CI/browser verification pending.
