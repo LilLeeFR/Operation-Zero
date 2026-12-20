@@ -8,7 +8,7 @@ import { recordMatchHistory } from './match-history.js';
 import { ObjectiveModeSystem, OBJECTIVE_DEFINITIONS } from './objective-modes.js';
 import { formatObjectiveScore, formatObjectiveZoneStatus, formatObjectiveTimer, formatObjectiveResult } from './objective-feedback.js';
 import { SearchDestroyMatch, GunGameProgression } from './round-modes.js';
-import { getMapDefinition, MAP_SELECT_OPTIONS } from './map-system.js';
+import { getMapDefinition, MAP_SELECT_OPTIONS, MAPS } from './map-system.js';
 import { getActiveLoadout, hasPerk } from './loadout-system.js';
 import { ZombieWaveSystem, ZOMBIE_WAVE_CONFIG } from './zombie-system.js';
 import { ZombieProgressionSystem, ZOMBIE_WALL_BUYS, ZOMBIE_AMMO_STATION, ZOMBIE_ROUTE_GATES, ZOMBIE_BARRICADES, ZOMBIE_MAP_SECRETS, ZOMBIE_MAP_SECTORS, ZOMBIE_SECTOR_OBJECTIVES, ZOMBIE_SECTOR_DEFENSE, ZOMBIE_SECTOR_ENCOUNTERS, ZOMBIE_SECTOR_BOSS, ZombieSectorBossEncounter, ZOMBIE_ANNEX_UPGRADES, ZombieAnnexRecoverySystem, ZombieAnnexMissionSystem, ZombieAnnexOperationChainSystem, ZombieAnnexContainmentEventSystem, ZOMBIE_ANNEX_SURGE, ZombieAnnexFormationDirector, ZOMBIE_ANNEX_FORMATIONS, ZombieAnnexWaveDirector, ZombieAnnexEventContractSystem, ZOMBIE_ANNEX_EVENT_CONTRACTS, ZombieAnnexTacticalOperationSystem, ZOMBIE_ANNEX_TACTICAL_OPERATIONS, getZombieSectorEncounter, recordZombieMatch, createZombieRunChallenges, updateZombieRunChallenges, snapshotZombieRunChallenges, getZombieMatchModifier, calculateZombieModifierXP, addZombieModifierXP, ZOMBIE_ANNEX_OPERATION_VARIANTS, getZombieAnnexCampaignChapters } from './zombie-progression.js';
@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene } from './replay-system.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
@@ -3831,9 +3831,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function playReplay(value) {
     const record = normalizeReplayRecord(value);
     if (!record || !record.samples.length) return false;
+    const replayScene = resolveReplayScene(record, Object.keys(MAPS));
+    if (!replayScene) return false;
     returnToMenu();
     activeMode = record.mode;
-    if (record.mode === 'zombies') {
+    if (replayScene.kind === 'zombies') {
       buildZombieArena();
       for (const sector of zombieSectorObjects.values()) { for (const object of sector.props) object.visible = true; if (sector.hazardVisual) Object.values(sector.hazardVisual).forEach(object => { object.visible = true; }); }
       for (const secret of zombieSecretObjects.values()) { secret.cache.visible = true; secret.beacon.visible = true; secret.light.visible = true; }
@@ -3842,10 +3844,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (zombieRecoveryObject) for (const object of Object.values(zombieRecoveryObject)) if (object?.isObject3D) object.visible = true;
       if (zombieOperationBoardObject) for (const object of Object.values(zombieOperationBoardObject)) if (object?.isObject3D) object.visible = true;
       if (zombieCampaignArchiveObject) for (const object of Object.values(zombieCampaignArchiveObject)) if (object?.isObject3D) object.visible = true;
-    } else buildMapGeometry(record.mapId);
+    } else buildMapGeometry(replayScene.mapId);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
-    replayPlayback = { record, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
+    replayPlayback = { record, sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
     $('game-hud').classList.add('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
     $('match-cinematic').classList.remove('visible');
