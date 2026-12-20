@@ -231,7 +231,10 @@ export class GamepadController {
     if (!this.running) return;
     const pads = readGamepads();
     if (globalThis.document?.hidden) {
-      this.resetInputState('hidden-poll');
+      const activeActions = Object.values(this.state.actions || {}).some(Boolean) ||
+        Object.values(this.state.pressed || {}).some(Boolean);
+      const activeAxes = Boolean(this.state.moveX || this.state.moveY || this.state.lookX || this.state.lookY);
+      if (activeActions || activeAxes || this.previousButtons.some(Boolean)) this.resetInputState('hidden-poll');
       this.frameId = requestAnimationFrame(() => this.poll());
       return;
     }

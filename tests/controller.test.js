@@ -194,3 +194,31 @@ test('controller start and stop install and remove exactly one visibility listen
     if (previousCancel) Object.defineProperty(globalThis, 'cancelAnimationFrame', previousCancel); else delete globalThis.cancelAnimationFrame;
   }
 });
+
+test('hidden controller polling emits only one reset when inputs have already been neutralized', () => {
+  const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  const pad = { index: 0, id: 'Hidden Poll Pad', connected: true, axes: [0, 0, 0, 0], buttons: [{ pressed: false, value: 0 }] };
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: { hidden: true } });
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { getGamepads: () => [pad] } });
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 1 });
+  try {
+    const controller = new GamepadController();
+    controller.running = true;
+    controller.gamepad = pad;
+    controller.state = { ...controller.emptyState(), connected: true, moveX: 1 };
+    controller.previousButtons = [true];
+    let resets = 0;
+    controller.on('inputreset', () => resets++);
+    controller.poll();
+    controller.poll();
+    assert.equal(resets, 1);
+    assert.equal(controller.getGameplayInput().moveX, 0);
+    controller.running = false;
+  } finally {
+    if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete globalThis.document;
+    if (previousNavigator) Object.defineProperty(globalThis, 'navigator', previousNavigator); else delete globalThis.navigator;
+    if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf); else delete globalThis.requestAnimationFrame;
+  }
+});
