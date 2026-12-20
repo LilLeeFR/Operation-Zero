@@ -1,4 +1,18 @@
-Current development checkpoint: **Stage 252 — documentation synchronized; automated verification passed 695/695; browser QA pending**. Next: complete browser QA for commit 4fb6b6ddc241098890e4d9ec05fd63650b0605cf, then Stage 253 — replay mode/map lifecycle and scene-state isolation.
+## Stages 343–352 — replay event-index isolation and hardening
+
+- **343:** indexed events are immutable snapshots rather than references to mutable source objects.
+- **344:** nested event payload objects and arrays are copied and frozen within the replay payload bounds.
+- **345:** later mutations to recorder/history source objects cannot silently alter indexed playback data.
+- **346:** event type names are trimmed and canonicalized before subsystem routing.
+- **347:** missing or invalid sequence numbers receive deterministic source-order fallbacks.
+- **348:** map-scoped events are filtered against the replay's recorded map before subsystem dispatch.
+- **349:** events beyond the recorded match duration are excluded from playback indexes.
+- **350:** oversized inputs are bounded to the configured replay event retention limit before indexing.
+- **351:** malformed events and invalid optional index configuration are handled safely.
+- **352:** normal replay playback and match-ending cinematics both use the scoped immutable index; regression tests cover snapshot isolation, nested immutability, map/duration filtering, bounds, ordering and malformed inputs.
+- Source commit: [91b46eeca1965c4a5018ce0900867bce110c4ca4](https://github.com/LilLeeFR/Operation-Zero/commit/91b46eeca1965c4a5018ce0900867bce110c4ca4).
+
+Current development checkpoint: **Stage 352 complete in source**; syntax and **770/770 automated tests passed**; browser QA passed **32 local and 31 live Worker checks**; 218 tracked source files passed release evidence audit. Next: Stage 353 — replay teardown reconciliation and release acceptance hardening.
 
 Current development checkpoint: **Stage 142 complete in source**; **Stage 143 — post-batch verification and deployment provenance reconciliation** is next. Stages 133–142 added strict release evidence validation, Cloudflare deployment traffic/provenance inspection, browser QA report validation, source manifest hashing, checksum verification and release-candidate workflow integration. Current-batch CI is pending; external physical GPU, Xbox, assistive-technology and representative-device checks remain open. Cloudflare's latest observed deployment routed 100% to Worker version 681; its metadata did not expose a source Git SHA. No deployment was changed.
 
@@ -541,19 +555,3 @@ Current checkpoint: **Stage 262 — replay scene/map lifecycle implementation co
 - **342 — Regression and integration coverage:** added tests for invalid clock deltas, speed and duration clamping, event-window boundaries, movement-speed calculations, seeking behavior, audio dispatch, and accessible slider updates.
 
 **Acceptance:** automated verification passed **760 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
-
-
-## Stages 343–352 — indexed, isolated, immutable replay subsystem state
-
-- **343 — Per-playback event indexing:** build one typed replay event index when a normal replay or match-end cinematic starts, rather than making every subsystem repeatedly scan the full event history.
-- **344 — Canonical deterministic stream ordering:** split audio, control, debris, environmental damage, lift, lighting, relay, and weather events into dedicated streams, canonicalize event type names, and preserve stable timestamp/sequence order.
-- **345 — Immutable event snapshots:** copy and freeze indexed event records and bounded payload snapshots so subsystem reconstruction cannot accidentally mutate saved replay data.
-- **346 — Map and duration isolation:** constrain each index to the replay's recorded map and duration, preventing cross-map or out-of-timeline event contamination.
-- **347 — Bounded and defensive indexing:** limit index input to the supported replay event budget and reject malformed, non-finite, negative-time, and invalid configuration inputs.
-- **348 — Map-system integration:** route dedicated control, harbor-crane, relay-terminal, lift, and environmental-damage streams to their respective reconstruction systems.
-- **349 — Atmosphere and transient integration:** route weather/lightning, lighting, debris, and audio streams to their dedicated replay reconstruction and playback paths.
-- **350 — Efficient audio cursor advancement:** use a binary-search lower bound to begin consuming at the next event after the current cursor, avoiding repeated scans over earlier audio cues.
-- **351 — Immutable index containers:** freeze each subsystem bucket and the index object itself, preventing accidental mutation of the shared event routing structure.
-- **352 — Regression and cross-system acceptance:** add coverage for stable ordering, canonical types, payload immutability, map/duration filtering, oversized/malformed input, subsystem routing, and cursor boundaries.
-
-**Acceptance:** automated verification passed **770 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
