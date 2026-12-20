@@ -435,3 +435,19 @@ test('normalized replay exposes exact sample timeline bounds', () => {
   assert.equal(replay.timelineStartMs, 100);
   assert.equal(replay.timelineEndMs, 400);
 });
+
+test('replay integrity remains stable when normalized out-of-order event records are loaded again', () => {
+  const source = {
+    version: 1, id: 'out-of-order-integrity', mode: 'ffa', mapId: 'arena', durationMs: 100,
+    samples: [[0, [['player', 'blue', 0, 0, 0, 0, 'active']]]],
+    events: [
+      { timeMs: 80, type: 'objective', data: { id: 'later' } },
+      { timeMs: 20, type: 'objective', data: { id: 'earlier' } },
+    ],
+  };
+  const first = normalizeReplayRecord(source);
+  const second = normalizeReplayRecord(first);
+  assert.ok(second);
+  assert.equal(second.integrity, first.integrity);
+  assert.deepEqual(second.events.map(event => event.eventId), first.events.map(event => event.eventId));
+});

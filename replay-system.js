@@ -114,7 +114,7 @@ export class ReplayEventCursor {
       this.cachedLastEvent = lastEvent;
       this.sortedEvents = events.filter(event => event && typeof event === 'object' &&
         event.type === this.type && Number.isFinite(event.timeMs) && event.timeMs >= 0)
-        .slice().sort((a, b) => a.timeMs - b.timeMs);
+        .slice().sort((a, b) => a.timeMs - b.timeMs || (a.sequence ?? 0) - (b.sequence ?? 0));
     }
     const selected = [];
     for (const event of this.sortedEvents) {
@@ -141,13 +141,15 @@ export function normalizeReplayEvents(rawEvents, durationMs = REPLAY_LIMITS.maxD
       timeMs: Math.min(boundedDuration, Math.floor(item.timeMs)),
       type: item.type.trim().toLowerCase(),
       data: cleanPayload(item.data),
+      sequence: Number.isSafeInteger(item.sequence) && item.sequence >= 0 ? item.sequence : index,
+      eventId: typeof item.eventId === 'string' && /^evt-[a-z0-9-]{1,80}$/.test(item.eventId)
+        ? item.eventId : 'evt-' + Math.max(0, Math.floor(item.timeMs)).toString(36) + '-' + index.toString(36),
     }))
-    .sort((a, b) => a.timeMs - b.timeMs || a.index - b.index);
+    .sort((a, b) => a.timeMs - b.timeMs || a.sequence - b.sequence || a.index - b.index);
   const capped = ordered.slice(-REPLAY_LIMITS.maxEvents);
   return {
-    events: capped.map(({ timeMs, type, data, index }) => ({
-      timeMs, type, data, sequence: index,
-      eventId: 'evt-' + timeMs.toString(36) + '-' + index.toString(36),
+    events: capped.map(({ timeMs, type, data, sequence, eventId }) => ({
+      timeMs, type, data, sequence, eventId,
     })),
     truncated: truncated || ordered.length > REPLAY_LIMITS.maxEvents,
   };
