@@ -10,6 +10,7 @@ export class HarborCraneSystem {
     this.active = false;
     this.angle = 0;
     this.loadDrop = 0;
+    this.replayCache = null;
   }
 
   setActive(active) {
@@ -43,12 +44,38 @@ export class HarborCraneSystem {
   setReplayState(events, timeMs, controlId = 'harbor-crane-markers', indexed = false) {
     if (!this.available || !Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     this.reset();
+    if (indexed && Object.isFrozen(events)) {
+      if (this.replayCache?.events !== events) {
+        const checkpoints = [];
+        let cursor = 0;
+        for (const event of events) {
+          if (!Number.isFinite(event?.timeMs) || event.timeMs < cursor || typeof event.data?.active !== 'boolean') {
+            checkpoints.push(Object.freeze({ active: this.active, angle: this.angle, loadDrop: this.loadDrop, cursor }));
+            continue;
+          }
+          this.advanceReplayState((event.timeMs - cursor) / 1000);
+          this.active = event.data.active;
+          cursor = event.timeMs;
+          checkpoints.push(Object.freeze({ active: this.active, angle: this.angle, loadDrop: this.loadDrop, cursor }));
+        }
+        this.replayCache = Object.freeze({ events, checkpoints: Object.freeze(checkpoints) });
+      }
+      const end = getReplayEventUpperBound(events, timeMs);
+      const checkpoint = end ? this.replayCache.checkpoints[end - 1] : null;
+      if (checkpoint) {
+        this.active = checkpoint.active;
+        this.angle = checkpoint.angle;
+        this.loadDrop = checkpoint.loadDrop;
+        this.advanceReplayState(Math.max(0, timeMs - checkpoint.cursor) / 1000);
+      } else {
+        this.advanceReplayState(timeMs / 1000);
+      }
+      return this.snapshot();
+    }
     let cursor = 0;
-    const end = indexed ? getReplayEventUpperBound(events, timeMs) : events.length;
-    for (let index = 0; index < end; index++) {
-      const event = events[index];
-      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0 || event.timeMs > timeMs) continue;
-      if (!indexed && (event.type !== 'environment-control' || event.data?.id !== controlId)) continue;
+    for (const event of events) {
+      if (!Number.isFinite(event?.timeMs) || event.timeMs > timeMs) break;
+      if (event.type !== 'environment-control' || event.data?.id !== controlId) continue;
       const eventTime = Math.max(cursor, event.timeMs);
       this.advanceReplayState((eventTime - cursor) / 1000);
       this.active = Boolean(event.data.active);
