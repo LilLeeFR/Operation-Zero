@@ -770,3 +770,65 @@ test('replay playback lifecycle helpers are integrated into viewer and cinematic
   assert.match(source, /shouldPlayReplayAudio\(fromTimeMs, toTimeMs\)/);
   assert.match(source, /normalizeReplayCameraMode\(event\.target\.value, replayPlayback\.cameraMode\)/);
 });
+
+test('replay exit plans distinguish menu exits from cinematic completion and release transient state', () => {
+  const playback = createReplayPlaybackState(makeReplay(), { cinematic: true });
+  const complete = createReplayExitPlan(playback, 'cinematic-complete');
+  assert.equal(complete.cinematic, true);
+  assert.equal(complete.showResults, true);
+  assert.equal(complete.returnToMenu, false);
+  assert.equal(complete.clearActors && complete.clearDebris && complete.clearWeather && complete.clearDestruction && complete.resetAudioCursor, true);
+  assert.equal(createReplayExitPlan(playback, 'cinematic-skip').showResults, true);
+  assert.equal(createReplayExitPlan(playback, 'user-exit').returnToMenu, true);
+  assert.equal(createReplayExitPlan(playback, 'unknown').reason, 'user-exit');
+  assert.equal(createReplayExitPlan(null), null);
+});
+test('replay playback validity rejects missing records, empty samples and invalid elapsed time', () => {
+  const playback = createReplayPlaybackState(makeReplay());
+  assert.equal(isReplayPlaybackValid(playback), true);
+  assert.equal(isReplayPlaybackValid(null), false);
+  assert.equal(isReplayPlaybackValid({ ...playback, elapsedMs: NaN }), false);
+  assert.equal(isReplayPlaybackValid({ ...playback, actors: [] }), false);
+  assert.equal(isReplayPlaybackValid({ ...playback, record: { samples: [] } }), false);
+});
+test('replay render delta ignores backward, duplicate, non-finite and excessive intervals', () => {
+  assert.equal(resolveReplayRenderDelta(10, 26), 16);
+  assert.equal(resolveReplayRenderDelta(10, 10), 0);
+  assert.equal(resolveReplayRenderDelta(26, 10), 0);
+  assert.equal(resolveReplayRenderDelta(NaN, 26), 0);
+  assert.equal(resolveReplayRenderDelta(10, 900), 0);
+  assert.equal(resolveReplayRenderDelta(10, 900, 1000), 890);
+});
+test('replay progress reports bounded fractions and completion', () => {
+  const playback = createReplayPlaybackState(makeReplay());
+  const progress = getReplayPlaybackProgress(playback);
+  assert.ok(progress && progress.fraction >= 0 && progress.fraction <= 1);
+  playback.elapsedMs = 1e9;
+  assert.equal(getReplayPlaybackProgress(playback).fraction, 1);
+  assert.equal(getReplayPlaybackProgress(null), null);
+});
+test('replay actor removal deletes ownership before disposal and tolerates errors', () => {
+  const playback = createReplayPlaybackState(makeReplay());
+  const actor = { id: 'a' }; playback.actors.set('a', actor);
+  assert.equal(removeReplayActor(playback, 'a', value => { assert.equal(value, actor); throw new Error('dispose'); }), false);
+  assert.equal(playback.actors.has('a'), false);
+  assert.equal(removeReplayActor(playback, 'missing', () => {}), false);
+});
+test('replay actor collection disposal drains all ownership when individual disposals fail', () => {
+  const playback = createReplayPlaybackState(makeReplay());
+  playback.actors.set('a', { id: 'a' }); playback.actors.set('b', { id: 'b' }); playback.actors.set('c', { id: 'c' });
+  const result = disposeReplayActors(playback, actor => { if (actor.id === 'b') throw new Error('dispose'); });
+  assert.deepEqual(result, { disposed: 2, failed: 1 });
+  assert.equal(playback.actors.size, 0);
+  assert.deepEqual(disposeReplayActors(playback, () => {}), { disposed: 0, failed: 0 });
+});
+test('replay lifecycle cleanup and frame guards are integrated in the game runtime', () => {
+  const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(source, /createReplayExitPlan\(replayPlayback, 'user-exit'\)/);
+  assert.match(source, /skipped \? 'cinematic-skip' : 'cinematic-complete'/);
+  assert.match(source, /if \(exitPlan\?\.clearWeather\) clearWeatherVisuals\(\)/);
+  assert.match(source, /if \(exitPlan\?\.clearDestruction\) clearEnvironmentalDestruction\(\)/);
+  assert.match(source, /disposeReplayActors\(playback, actor =>/);
+  assert.match(source, /removeReplayActor\(replayPlayback, id, actor =>/);
+  assert.match(source, /resolveReplayRenderDelta\(replayPlayback\.lastRenderTimeMs, timeMs\)/);
+});

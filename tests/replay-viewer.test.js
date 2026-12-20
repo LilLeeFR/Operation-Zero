@@ -261,3 +261,15 @@ test('replay lifecycle builds typed event indexes once and routes subsystem reco
   assert.match(range, /replayAudioCursor\.consume\(replayPlayback\.eventIndex\.audio, toTimeMs\)/);
   assert.match(range, /resolveReplayLighting\(replayPlayback\.eventIndex\.lighting, timeMs, mapId\)/);
 });
+
+test('replay timeline UI uses validated progress bounds rather than raw elapsed values', () => {
+  const range = read('range.js');
+  assert.match(range, /const progress = getReplayPlaybackProgress\(replayPlayback\)/);
+  assert.match(range, /const timelineValue = Math.max\(timelineStart, Math.min\(timelineEnd, progress\.elapsedMs\)\)/);
+  assert.match(range, /const timelineEnd = Math.max\(timelineStart \+ 1, progress\.endMs\)/);
+});
+test('replay frame and update loops reject invalid playback state before rendering', () => {
+  const range = read('range.js');
+  assert.match(range, /function renderReplayFrame\(timeMs\) \{\s*if \(!isReplayPlaybackValid\(replayPlayback\)\) return;/);
+  assert.match(range, /function updateReplayPlayback\(dt\) \{\s*if \(!isReplayPlaybackValid\(replayPlayback\)\) return;/);
+});

@@ -372,6 +372,51 @@ export function takeReplayPlaybackActors(playback) {
   return actors;
 }
 
+export const REPLAY_EXIT_REASONS = Object.freeze(['user-exit', 'cinematic-complete', 'cinematic-skip', 'replacement']);
+export function createReplayExitPlan(playback, reason = 'user-exit') {
+  if (!playback || !playback.record) return null;
+  const safeReason = REPLAY_EXIT_REASONS.includes(reason) ? reason : 'user-exit';
+  const cinematic = playback.cinematic === true;
+  return Object.freeze({ reason: safeReason, cinematic,
+    returnToMenu: safeReason === 'user-exit' || safeReason === 'replacement',
+    showResults: cinematic && (safeReason === 'cinematic-complete' || safeReason === 'cinematic-skip'),
+    clearActors: true, clearDebris: true, clearWeather: true, clearDestruction: true, resetAudioCursor: true });
+}
+export function isReplayPlaybackValid(playback) {
+  return Boolean(playback && playback.record && Array.isArray(playback.record.samples) &&
+    playback.record.samples.length > 0 && Number.isFinite(playback.elapsedMs) && playback.actors instanceof Map);
+}
+export function resolveReplayRenderDelta(previousTimeMs, currentTimeMs, maximumMs = 500) {
+  if (!Number.isFinite(previousTimeMs) || !Number.isFinite(currentTimeMs) || !Number.isFinite(maximumMs) || maximumMs <= 0) return 0;
+  const delta = currentTimeMs - previousTimeMs;
+  return delta > 1 && delta <= maximumMs ? delta : 0;
+}
+export function getReplayPlaybackProgress(playback) {
+  if (!isReplayPlaybackValid(playback)) return null;
+  const bounds = getReplayTimelineBounds(playback.record);
+  if (!bounds) return null;
+  const elapsedMs = Math.max(bounds.startMs, Math.min(bounds.endMs, playback.elapsedMs));
+  return Object.freeze({ elapsedMs, startMs: bounds.startMs, endMs: bounds.endMs, spanMs: bounds.spanMs,
+    fraction: bounds.spanMs > 0 ? (elapsedMs - bounds.startMs) / bounds.spanMs : 1, complete: elapsedMs >= bounds.endMs });
+}
+export function removeReplayActor(playback, actorId, disposeActor) {
+  if (!(playback?.actors instanceof Map) || !playback.actors.has(actorId)) return false;
+  const actor = playback.actors.get(actorId);
+  playback.actors.delete(actorId);
+  if (typeof disposeActor !== 'function') return true;
+  try { disposeActor(actor); return true; } catch { return false; }
+}
+export function disposeReplayActors(playback, disposeActor) {
+  if (!(playback?.actors instanceof Map)) return { disposed: 0, failed: 0 };
+  const actors = [...playback.actors.values()];
+  playback.actors.clear();
+  let disposed = 0, failed = 0;
+  for (const actor of actors) {
+    try { if (typeof disposeActor === 'function') disposeActor(actor); disposed++; } catch { failed++; }
+  }
+  return { disposed, failed };
+}
+
 export function shouldPlayReplayAudio(fromTimeMs, toTimeMs) {
   return Number.isFinite(fromTimeMs) && Number.isFinite(toTimeMs) &&
     fromTimeMs >= 0 && toTimeMs > fromTimeMs;
