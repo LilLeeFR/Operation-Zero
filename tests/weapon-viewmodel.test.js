@@ -113,13 +113,13 @@ test('first-person glove meshes sit forward of the weapon body for visible grip 
 
 test('first-person operator rig has layered fabric, armor, glove detail and articulated finger joints', () => {
   assert.match(source, /operation-zero-first-person-arms/);
-  assert.match(source, /operation-zero-left-support-arm-forearm-joint/);
-  assert.match(source, /operation-zero-right-grip-arm-articulated-hand/);
+  assert.match(source, /forearm\.name = name \+ '-forearm-joint'/);
+  assert.match(source, /hand\.name = name \+ '-articulated-hand'/);
   assert.match(source, /articulatedFingerCount = 8/);
   assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: 0x252e2c/);
   assert.match(source, /new THREE\.MeshStandardMaterial\(\{ color: 0xc27a35/);
-  assert.match(source, /-finger-.*-base/);
-  assert.match(source, /-articulated-thumb/);
+  assert.match(source, /name \+ '-finger-'/);
+  assert.match(source, /name \+ '-articulated-thumb'/);
 });
 
 test('first-person hand and finger joints animate during reload, recoil and movement', () => {
