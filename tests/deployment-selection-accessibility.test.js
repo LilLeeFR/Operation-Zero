@@ -9,8 +9,10 @@ test('every deployment map has a unique id, readable theme and authored descript
   assert.equal(MAP_SELECT_OPTIONS.length, 11);
   assert.equal(new Set(MAP_SELECT_OPTIONS.map(map => map.id)).size, MAP_SELECT_OPTIONS.length);
   assert.ok(MAP_SELECT_OPTIONS.every(map => map.name && map.type && map.description && map.description.length >= 24));
-  assert.equal(MAP_SELECT_OPTIONS[0].id, 'training');
-  assert.equal(MAP_SELECT_OPTIONS[0].type, 'TRAINING ONLY');
+  assert.equal(MAP_SELECT_OPTIONS[0].id, 'harbor');
+  assert.notEqual(MAP_SELECT_OPTIONS[0].type, 'TRAINING ONLY');
+  assert.equal(MAP_SELECT_OPTIONS[1].id, 'training');
+  assert.equal(MAP_SELECT_OPTIONS[1].type, 'TRAINING ONLY');
 });
 
 test('map picker is labelled and its selected map description is announced on user changes', () => {
@@ -38,7 +40,8 @@ test('each game mode remains an immediate launch action with its own accessible 
 
 test('deployment callback forwards the selected mode, map and Zombies modifier to the existing play handler', () => {
   const menu = read('menu.js');
-  assert.match(menu, /playHandler\(deployButton\.dataset\.deployMode, \$\('map-select'\)\?\.value \|\| 'training'/);
+  assert.match(menu, /const selectedMap = mode === 'training' \? 'training' : \(\$\('map-select'\)\?\.value \|\| 'harbor'\);/);
+  assert.match(menu, /playHandler\(mode, selectedMap, mode === 'zombies'/);
   assert.match(menu, /\$\('zombie-modifier'\)\?\.value \|\| 'standard'/);
   assert.match(menu, /modifierSelect\.addEventListener\('change'/);
   assert.match(menu, /aria-describedby="zombie-modifier-description"/);
