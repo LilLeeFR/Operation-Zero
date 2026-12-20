@@ -134,7 +134,7 @@ LAST_COMPLETED_TASK: Deterministic environmental damage/destruction replay and r
 NEXT_UNFINISHED_TASK: Continue with deterministic replay lighting and map atmosphere restoration.
 NEXT_STAGE: 273 — deterministic replay weather and environmental atmosphere reconstruction
 COMPLETED_FEATURES: Replay scene routing; replay event-based damage state; destruction/rewind; material and collider restoration; debris cleanup; navigation sync; tests.
-INCOMPLETE_FEATURES: New CI/browser verification; remaining project-wide release gates.
+INCOMPLETE_FEATURES: Remaining project-wide release gates, including representative-device performance, accessibility, physical controller vibration, and deployment provenance.
 KNOWN_BUGS: Physical GPU/controller vibration, screen-reader, representative-device performance and Cloudflare source provenance checks remain open.
 LAST_VERIFIED_BUILD: Previous commit 61fcbb6ac7e8ec3da9e10daf3c82d33c73820e49; new batch pending CI.
 LAST_TEST_RESULTS: Previous automated verification passed; new tests pending.
@@ -154,16 +154,16 @@ FINAL_RELEASE_STATUS: Not released; mandatory acceptance gates remain open.
 - Stage 279: made precipitation particle positions derive from replay time so seeking produces stable rain/snow placement.
 - Stage 280: made cloud drift derive from replay time rather than accumulating frame delta during playback.
 - Stage 281: suppressed live weather scheduling, live ambience, and user graphics-setting overrides while replaying recorded weather.
-- Stage 282: added weather-system and replay-viewer regression tests for transition timing, rewind, invalid events, map isolation, lightning, and replay audio isolation. CI/browser verification pending.
+- Stage 282: added weather-system and replay-viewer regression tests for transition timing, rewind, invalid events, map isolation, lightning, and replay audio isolation. Verification passed: 712/712 automated tests and browser QA (32 local, 31 live Worker checks).
 
 
 CURRENT_STAGE: 282 — complete; automated and browser verification passed
 LAST_COMPLETED_STAGE: 282 — verified complete
-LAST_COMPLETED_TASK: Deterministic weather and atmosphere replay reconstruction.
-NEXT_UNFINISHED_TASK: Verify CI/browser QA and repair any failures.
+LAST_COMPLETED_TASK: Recorded and reconstructed map-validated weather transitions, lightning, deterministic precipitation/cloud movement and replay audio isolation; automated and browser QA passed.
+NEXT_UNFINISHED_TASK: Continue with deterministic replay lighting and map atmosphere restoration.
 NEXT_STAGE: 283 — deterministic replay lighting and map atmosphere restoration
 COMPLETED_FEATURES: Replay scene routing; environmental destruction rewind; weather state recording; map-specific weather validation; transition reconstruction; lightning; deterministic particles and cloud drift; replay audio isolation.
-INCOMPLETE_FEATURES: New CI/browser verification; remaining project-wide release gates.
+INCOMPLETE_FEATURES: Remaining project-wide release gates, including representative-device performance, accessibility, physical controller vibration, and deployment provenance.
 KNOWN_BUGS: Representative-device performance, screen-reader coverage, physical controller vibration and Cloudflare source provenance remain open.
 LAST_VERIFIED_BUILD: a23a66dda8c4b1f65ed7668a70e23f3d92bf1eb9 — automated verification and browser QA passed.
 LAST_TEST_RESULTS: Stages 263–272 and 273–282 passed automated verification; stages 273–282 browser QA passed 32 local + 31 live Worker checks.
