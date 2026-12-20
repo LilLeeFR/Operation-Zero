@@ -118,7 +118,7 @@ GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/acti
 - Stage 269: rebuilt destructible props when a replay scene is loaded so playback starts from a clean map baseline.
 - Stage 270: wired every replay render/seek to restore prop visibility, material damage, and collider presence from recorded events.
 - Stage 271: cleared transient debris during timeline reconstruction and refreshed AI navigation only when collision membership changes.
-- Stage 272: added unit and viewer integration regression coverage for damage, destruction, rewind, malformed events, clamping, and collision restoration. Automated CI/browser verification pending.
+- Stage 272: added unit and viewer integration regression coverage for damage, destruction, rewind, malformed events, clamping, and collision restoration. Automated Verification passed: 712/712 automated tests; browser QA passed 32 local and 31 live Worker checks; no uncaught browser exceptions or failed local asset requests; release evidence audit passed for 214 tracked source files.
 
 
 ## Stages 273–282 — deterministic replay weather and atmosphere
