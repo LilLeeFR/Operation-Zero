@@ -327,6 +327,7 @@ test('the game interface exposes one named main landmark for menu, HUD and overl
   const html = read('index.html');
   assert.equal((html.match(/role="main"/g) || []).length, 1);
   assert.ok(html.includes('id="ui-container" role="main" aria-label="Operation Zero game interface"'));
+  assert.ok(html.includes('id="game-container" role="region" aria-label="3D game world"'));
 });
 
 test('global reduced-motion and keyboard focus rules cover dynamically rendered game controls', () => {
