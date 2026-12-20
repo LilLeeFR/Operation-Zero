@@ -27,3 +27,10 @@ Preserve the existing restrained gunmetal/olive/sand/orange identity while incre
 - Isolated model-construction checks cover both operator teams, all five Zombie types, headshot hitbox tags, per-mesh enemy IDs, limb hierarchy, gait animation and per-character material ownership.
 - Static integration checks cover map detail placement, non-colliding decorative geometry, retained AI identifiers, existing health bars/recon markers/boss telegraph, map rebuilds and renderer settings.
 - No browser rendering, GPU frame-time, visual quality, collision playthrough, physical controller or live-host verification was run. Those remain deferred to Stage 22.
+
+
+## Stage 484 — first-person visual correction
+- Captured local and production FFA screenshots as part of browser QA.
+- Visual review found the first-person arms were outside the visible camera frame; the rig was repositioned upward and toward the center.
+- Changed the default combat map from the empty Training Compound to Harbor; Training deployments still force the dedicated Training map.
+- The operator NPC models still need the block-forward Roblox-inspired proportion/material pass; no finished art-quality claim is made yet.
