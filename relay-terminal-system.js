@@ -1,3 +1,4 @@
+import { getReplayEventUpperBound } from './replay-system.js';
 export class RelayTerminalSystem {
   constructor(mapId, { id = 'relay-communications-terminal', durationMs = 5200, interactionRadius = 3.8 } = {}) {
     this.mapId = typeof mapId === 'string' ? mapId : '';
@@ -46,13 +47,15 @@ export class RelayTerminalSystem {
     return { ...this.snapshot(), completedNow };
   }
 
-  setReplayState(events, timeMs) {
-    if (!this.available || !Array.isArray(events) || !Number.isFinite(timeMs)) return false;
+  setReplayState(events, timeMs, indexed = false) {
+    if (!this.available || !Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     let startedAt = null;
     let completed = false;
-    for (const event of events) {
-      if (!Number.isFinite(event?.timeMs) || event.timeMs > timeMs) break;
-      if (event.type !== 'relay-terminal' || event.data?.id !== this.id) continue;
+    const end = indexed ? getReplayEventUpperBound(events, timeMs) : events.length;
+    for (let index = 0; index < end; index++) {
+      const event = events[index];
+      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0 || event.timeMs > timeMs) continue;
+      if (!indexed && (event.type !== 'relay-terminal' || event.data?.id !== this.id)) continue;
       if (event.data.action === 'started') {
         startedAt = event.timeMs;
         completed = false;

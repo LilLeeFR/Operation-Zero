@@ -1,3 +1,4 @@
+import { getReplayEventUpperBound } from './replay-system.js';
 export class HarborCraneSystem {
   constructor(mapId, { rotationSpeed = 3.2, liftSpeed = 2.8, activeAngle = 0.72, activeDrop = 1.15 } = {}) {
     this.mapId = typeof mapId === 'string' ? mapId : '';
@@ -39,13 +40,15 @@ export class HarborCraneSystem {
     return this.snapshot();
   }
 
-  setReplayState(events, timeMs, controlId = 'harbor-crane-markers') {
-    if (!this.available || !Array.isArray(events) || !Number.isFinite(timeMs)) return false;
+  setReplayState(events, timeMs, controlId = 'harbor-crane-markers', indexed = false) {
+    if (!this.available || !Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     this.reset();
     let cursor = 0;
-    for (const event of events) {
-      if (!Number.isFinite(event?.timeMs) || event.timeMs > timeMs) break;
-      if (event.type !== 'environment-control' || event.data?.id !== controlId) continue;
+    const end = indexed ? getReplayEventUpperBound(events, timeMs) : events.length;
+    for (let index = 0; index < end; index++) {
+      const event = events[index];
+      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0 || event.timeMs > timeMs) continue;
+      if (!indexed && (event.type !== 'environment-control' || event.data?.id !== controlId)) continue;
       const eventTime = Math.max(cursor, event.timeMs);
       this.advanceReplayState((eventTime - cursor) / 1000);
       this.active = Boolean(event.data.active);
