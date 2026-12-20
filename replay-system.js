@@ -257,9 +257,10 @@ export function createReplayEventIndex(events, options = {}) {
     for (const bucket of Object.values(buckets)) Object.freeze(bucket);
     return Object.freeze(buckets);
   }
-  const expectedMapId = typeof options.mapId === 'string' ? options.mapId : '';
-  const durationMs = Number.isFinite(options.durationMs) && options.durationMs >= 0
-    ? options.durationMs : Infinity;
+  const config = options && typeof options === 'object' ? options : {};
+  const expectedMapId = typeof config.mapId === 'string' ? config.mapId : '';
+  const durationMs = Number.isFinite(config.durationMs) && config.durationMs >= 0
+    ? config.durationMs : Infinity;
   const startIndex = Math.max(0, events.length - REPLAY_LIMITS.maxEvents);
   const append = (bucket, event) => buckets[bucket].push(event);
   for (let index = startIndex; index < events.length; index++) {
