@@ -76,28 +76,28 @@ export function createWeaponViewModel(camera) {
       arm.rotation.z = angle;
       armsGroup.add(arm);
 
-      addBox(arm, [0.17, 0.39, 0.18], [0, -0.11, 0], sleeve, [0.02, 0, 0]);
-      addBox(arm, [0.185, 0.065, 0.19], [0, -0.27, -0.005], sleeveDark);
-      addBox(arm, [0.19, 0.018, 0.195], [0, -0.275, -0.005], seam);
-      addBox(arm, [0.16, 0.115, 0.17], [handDirection * 0.035, -0.32, -0.055], glove, [-0.08, 0, 0]);
-      addBox(arm, [0.115, 0.035, 0.12], [handDirection * 0.035, -0.305, -0.105], glovePanel);
+      addBox(arm, [0.12, 0.26, 0.13], [0, -0.09, 0], sleeve, [0.02, 0, 0]);
+      addBox(arm, [0.13, 0.05, 0.14], [0, -0.21, -0.005], sleeveDark);
+      addBox(arm, [0.135, 0.015, 0.145], [0, -0.215, -0.005], seam);
+      addBox(arm, [0.12, 0.085, 0.13], [handDirection * 0.025, -0.28, -0.045], glove, [-0.08, 0, 0]);
+      addBox(arm, [0.085, 0.025, 0.095], [handDirection * 0.025, -0.27, -0.085], glovePanel);
 
       for (let finger = 0; finger < 4; finger++) {
         const offset = (finger - 1.5) * 0.034;
-        addBox(arm, [0.027, 0.072 - Math.abs(finger - 1.5) * 0.006, 0.055], [
+        addBox(arm, [0.023, 0.05 - Math.abs(finger - 1.5) * 0.004, 0.045], [
           handDirection * 0.035 + offset,
-          -0.37,
-          -0.135,
+          -0.32,
+          -0.12,
         ], glove, [-0.12, 0, 0]);
       }
-      addBox(arm, [0.045, 0.07, 0.065], [handDirection * 0.11, -0.32, -0.085], glove, [0.04, 0, handDirection * -0.38]);
-      addBox(arm, [0.052, 0.07, 0.018], [-handDirection * 0.075, -0.12, -0.095], sleeveDark);
-      addBox(arm, [0.056, 0.025, 0.02], [-handDirection * 0.075, -0.12, -0.106], seam);
+      addBox(arm, [0.035, 0.055, 0.05], [handDirection * 0.085, -0.28, -0.07], glove, [0.04, 0, handDirection * -0.38]);
+      addBox(arm, [0.045, 0.065, 0.02], [-handDirection * 0.055, -0.12, -0.075], sleeveDark);
+      addBox(arm, [0.05, 0.02, 0.02], [-handDirection * 0.055, -0.12, -0.086], seam);
       return arm;
     };
 
-    createArm('operation-zero-left-support-arm', -0.08, 0.06, 0.16, -0.58, 1);
-    createArm('operation-zero-right-grip-arm', 0.16, 0.06, 0.2, 0.58, -1);
+    createArm('operation-zero-left-support-arm', -0.12, 0.04, 0.08, -0.32, 1);
+    createArm('operation-zero-right-grip-arm', 0.14, 0.04, 0.08, 0.32, -1);
     armsGroup.userData.rigReady = true;
     armsGroup.userData.handCount = 2;
   }
@@ -229,7 +229,7 @@ export function createWeaponViewModel(camera) {
     const sway = Math.sin(clock * 2.4) * 0.004 * (activeProfile?.swayScale || 1);
     const aim = snapshot.aiming ? 1 : 0;
     const reload = snapshot.reloading ? Math.sin(clamp(snapshot.reloadProgress, 0, 1) * Math.PI) : 0;
-    armsGroup.position.set(-0.14 + sway * 0.55, 0.24 + bob * 0.7 - reload * 0.035 - recoil * 0.012, 0.02);
+    armsGroup.position.set(-0.10 + sway * 0.55, 0.16 + bob * 0.7 - reload * 0.035 - recoil * 0.012, -0.12);
     armsGroup.rotation.set(-reload * 0.11 - recoil * 0.035, sway * 0.65, -bob * 0.75 - reload * 0.045);
     group.position.set(
       0.34 - aim * 0.13 + sway,
