@@ -75,3 +75,9 @@ Source-level optimizations and diagnostics are integrated. Stage 21 is complete 
 - **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; both workflows passed: 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks, and the 219-file release evidence audit. Browser QA artifact: [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383).
 
 The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 passed automated and local/live browser acceptance. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
+
+
+## Stage 481 verification
+- The renderer diagnostics average now uses scaled summation to avoid overflow without changing the expected mean for ordinary samples.
+- CI passed 869/869 tests; local and live browser QA passed 37 and 36 checks respectively.
+- No representative-device frame-time or GPU benchmark was captured. The diagnostics API exposes CPU frame/update/render submission time and renderer counters, but `gpuTimerQueries` remains false. Do not infer GPU frame time from renderer submission time.

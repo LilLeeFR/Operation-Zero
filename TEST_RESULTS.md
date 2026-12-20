@@ -568,3 +568,11 @@ The implementation and regression tests are committed on main. Stage 462 is comp
 - GitHub Actions verification and browser QA have not started for these commits. The available GitHub integration exposes workflow-run reads and reruns but no workflow-dispatch operation; the commit and PR status endpoints currently return no checks.
 - Pull request [#1](https://github.com/LilLeeFR/Operation-Zero/pull/1) contains an additional sparse/extreme sample regression and is open. It has not been merged or accepted.
 - Do not reuse the Stage 471 baseline as evidence for this batch. No Cloudflare deployment was performed.
+
+
+## Stage 481 — final acceptance for stages 472–480
+- GitHub Actions verification [50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101): **869 passed, 0 failed, 0 skipped**.
+- Browser QA [50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128): **37 local Chromium checks passed** and **36 live Cloudflare Worker checks passed**.
+- Coverage includes renderer/controller lifecycle and malformed-input regressions, menu navigation, settings persistence, WebGL recovery, source viewer and real ZIP export, Training/FFA/Zombies launch/pause/resume/exit, and responsive desktop/tablet/phone layouts.
+- Release evidence audit validated **219 tracked source files**. Artifact: [17381147866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128/artifacts/17381147866).
+- This does not certify physical Xbox hardware, GPU performance on representative devices, full screen-reader behavior, or browser runtime behavior for all nine modes.

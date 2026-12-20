@@ -1532,3 +1532,14 @@ The implementation and regression tests are committed on main. Stage 462 is comp
 - GitHub Actions verification and browser QA have not started for these commits. The available GitHub integration exposes workflow-run reads and reruns but no workflow-dispatch operation; the commit and PR status endpoints currently return no checks.
 - Pull request [#1](https://github.com/LilLeeFR/Operation-Zero/pull/1) contains an additional sparse/extreme sample regression and is open. It has not been merged or accepted.
 - Do not reuse the Stage 471 baseline as evidence for this batch. No Cloudflare deployment was performed.
+
+
+## Stage 481 — renderer/controller acceptance completed
+- Fixed renderer performance average precision with scaled summation, retaining overflow safety for very large finite samples.
+- Updated the checkpoint integrity regression so it validates Stage 480 implementation and Stage 481 acceptance accurately.
+- Integrated the sparse/extreme sample regression from PR #1 into the main branch.
+- Automated verification: [50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101) — **869/869 passed, 0 failed, 0 skipped**.
+- Browser QA: [50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128) — **37 local Chromium and 36 live Worker checks passed**; no uncaught browser errors or failed same-origin asset requests.
+- Release evidence audit: **219 tracked source files**; artifact [17381147866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128/artifacts/17381147866).
+- Cloudflare Build integration: successful build from `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc` on `main`; latest Worker version `bf31e423-7f8c-4f3a-8047-bf7867d88a0f` receives 100% traffic.
+- PR #1's only additional test is now present on main and the PR is superseded.
