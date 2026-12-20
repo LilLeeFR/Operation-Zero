@@ -493,3 +493,19 @@ Current checkpoint: **Stage 262 — replay scene/map lifecycle implementation co
 - **312 — Regression coverage:** added tests for event ordering and validation, retention and truncation metadata, in-place cursor updates, canonical audio cue names, forward interval playback, duplicate destruction, and malformed debris identifiers/types.
 
 **Acceptance:** automated verification passed **736 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. No new production deployment was performed.
+
+
+## Stages 313–322 — replay integrity and deterministic timeline reconciliation
+
+- **313 — Canonical replay checksum:** added a deterministic FNV-1a 32-bit checksum over the normalized match payload (metadata, samples, events, truncation flags, and result). This is an accidental-corruption check, not a cryptographic authenticity signature.
+- **314 — Tamper/corruption detection:** replay normalization now rejects records whose supplied checksum does not match their normalized match data, preventing corrupted records from being accepted into the Replay Library or playback path.
+- **315 — Legacy compatibility:** existing version-one replay records without a checksum remain loadable; normalization upgrades them by attaching a checksum rather than requiring destructive migration.
+- **316 — Stable event identity:** normalized events receive deterministic event IDs and sequence numbers so same-timestamp events preserve their original order.
+- **317 — Idempotent normalization:** stable sequence and event identity metadata survive repeated normalization, including out-of-order source events, without changing the checksum.
+- **318 — Timestamp integrity:** negative or non-finite event timestamps are rejected; valid timestamps beyond the replay duration are bounded to the replay timeline.
+- **319 — Map isolation:** events explicitly scoped to a different map are excluded from the replay's normalized event timeline.
+- **320 — Actor coordinate validation:** replay actor snapshots with missing, non-numeric, or non-finite world coordinates are rejected instead of being fabricated at the world origin.
+- **321 — Timeline bounds:** normalized replay records expose exact first and last sample timestamps as timelineStartMs and timelineEndMs.
+- **322 — Regression coverage:** added coverage for checksum creation and mismatch rejection, legacy compatibility, metadata exclusion, deterministic event IDs, repeated normalization, negative timestamps, cross-map contamination, invalid actor coordinates, and timeline bounds.
+
+**Acceptance:** automated verification passed **745 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. No new production deployment was performed.

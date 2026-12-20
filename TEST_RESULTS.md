@@ -308,3 +308,14 @@
 - Release evidence audit passed for **218 tracked source files**.
 - New regression tests cover malformed and out-of-range event data, event ordering, retention/truncation, cursor cache invalidation, audio cue canonicalization and playback interval bounds, duplicate destruction records, and debris identifier/type validation.
 - No new production deployment was performed.
+
+
+## Final acceptance — stages 313–322
+- Tested source commit: 8665a33fe1f35e1443310b71509ade52b0c52f66.
+- Automated verification: **745 passed, 0 failed**.
+- Local browser QA: **32 checks passed**.
+- Live Cloudflare Worker browser QA: **31 checks passed**.
+- No uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **218 tracked source files**.
+- Browser QA evidence artifact uploaded successfully.
+- No new production deployment was performed; live Worker browser QA does not prove the new source commit is deployed there.
