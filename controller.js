@@ -135,8 +135,10 @@ export class GamepadController {
   }
 
   stop() {
+    if (!this.running) return;
     this.running = false;
     cancelAnimationFrame(this.frameId);
+    this.frameId = 0;
     removeEventListener('gamepadconnected', this._onConnected);
     removeEventListener('gamepaddisconnected', this._onDisconnected);
     removeEventListener('keydown', this._onKeyboardInput, true);
