@@ -195,3 +195,15 @@ test('range replay weather never falls back to advancing the live weather simula
   assert.match(range, /setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\) \|\| weatherSystem\.setReplayState\(\[\], replayPlayback\.elapsedMs\)/);
   assert.doesNotMatch(range, /setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\) \|\| weatherSystem\.update\(0\)/);
 });
+
+test('weather replay frame snapshots are immutable and baseline resets transition scheduling', () => {
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry', intensity: .9 });
+  weather.setWeather('rain', 8);
+  weather.sequence = 12;
+  weather.nextChangeAt = 999;
+  const frame = weather.setReplayState([], 4000);
+  assert.equal(Object.isFrozen(frame), true);
+  assert.equal(weather.sequence, 0);
+  assert.equal(weather.nextChangeAt, 48);
+  assert.equal(frame.target, 'clear');
+});
