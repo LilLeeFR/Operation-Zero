@@ -255,10 +255,11 @@ export class GamepadController {
       this.frameId = requestAnimationFrame(() => this.poll());
       return;
     }
-    let pad = this.gamepad && pads[this.gamepad.index] && pads[this.gamepad.index].connected
-      ? pads[this.gamepad.index]
+    const currentPad = this.gamepad
+      ? pads.find(candidate => candidate?.connected && candidate.index === this.gamepad.index &&
+        (!this.gamepad.id || !candidate.id || candidate.id === this.gamepad.id))
       : null;
-    if (!pad) pad = Array.from(pads).find(candidate => candidate?.connected) || null;
+    const pad = currentPad || pads.find(candidate => candidate?.connected) || null;
     if (pad && (!this.gamepad || this.gamepad.index !== pad.index || this.gamepad.id !== pad.id)) {
       this.gamepad = pad;
       this.emit('connection', { connected: true, id: pad.id });
