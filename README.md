@@ -9,6 +9,7 @@ A solo first-person browser game built with Three.js and browser-native JavaScri
 - Release evidence audit passed for 219 tracked source files.
 - Cloudflare Build integration is connected to this GitHub repository's `main` branch. Build from commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc` succeeded; the latest Worker version receives 100% traffic.
 - Three.js is loaded through the import map in `index.html`; the repository remains a static browser app hosted by the `operation-zero` Worker.
+- Stage 23 release candidates are gated by browser QA and checksummed source packaging; no final release has been published.
 - Not a final release: physical controller/vibration, screen-reader, representative-device/GPU performance, complete nine-mode browser runtime coverage and final audio listening QA remain open.
 
 ## Implemented
