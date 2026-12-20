@@ -96,7 +96,7 @@ test('first-person arm rig uses compact forearms and keeps the gloves close to t
   assert.match(source, /addBox\(arm, \[0\.12, 0\.26, 0\.13\]/);
   assert.match(source, /addBox\(arm, \[0\.12, 0\.085, 0\.13\]/);
   assert.match(source, /armsGroup\.position\.set\(-0\.10 \+ sway \* 0\.55, 0\.16 \+ bob/);
-  assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.12, 0\.04, 0\.08/);
+  assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.05, 0\.04, 0\.15/);
 });
 
 
