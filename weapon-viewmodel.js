@@ -63,44 +63,101 @@ export function createWeaponViewModel(camera) {
     return mesh;
   }
 
+  const armRigs = [];
+
   function buildFirstPersonArms() {
     const sleeve = new THREE.MeshStandardMaterial({ color: 0x46543a, roughness: 0.92, metalness: 0.04 });
     const sleeveDark = new THREE.MeshStandardMaterial({ color: 0x303a2e, roughness: 0.88, metalness: 0.08 });
+    const fabricPanel = new THREE.MeshStandardMaterial({ color: 0x566347, roughness: 0.96, metalness: 0.01 });
     const glove = new THREE.MeshStandardMaterial({ color: 0x171d1c, roughness: 0.94, metalness: 0.02 });
     const glovePanel = new THREE.MeshStandardMaterial({ color: 0x2a3430, roughness: 0.82, metalness: 0.08 });
     const seam = new THREE.MeshStandardMaterial({ color: 0x78805a, roughness: 0.9, metalness: 0.04 });
+    const armor = new THREE.MeshStandardMaterial({ color: 0x252e2c, roughness: 0.68, metalness: 0.18 });
+    const insignia = new THREE.MeshStandardMaterial({ color: 0xc27a35, roughness: 0.72, metalness: 0.12 });
+    const stitch = new THREE.MeshStandardMaterial({ color: 0x9a9b78, roughness: 0.94, metalness: 0.01 });
 
-    const createArm = (name, x, y, z, angle, handDirection) => {
+    const createArm = (name, x, y, z, angle, handDirection, role) => {
       const arm = new THREE.Group();
       arm.name = name;
       arm.position.set(x, y, z);
       arm.rotation.z = angle;
       armsGroup.add(arm);
 
+      // Layered sleeve silhouette with shoulder cap, fabric panel, elbow reinforcement and cuff.
+      addBox(arm, [0.16, 0.105, 0.16], [0, -0.005, 0.004], sleeveDark, [0.02, 0, 0]);
+      addBox(arm, [0.135, 0.065, 0.145], [0, -0.025, -0.014], armor, [0.02, 0, 0]);
       addBox(arm, [0.12, 0.26, 0.13], [0, -0.09, 0], sleeve, [0.02, 0, 0]);
+      addBox(arm, [0.105, 0.115, 0.135], [0, -0.105, -0.071], fabricPanel, [0.02, 0, 0]);
+      addBox(arm, [0.13, 0.045, 0.145], [0, -0.19, -0.005], armor, [0.02, 0, 0]);
       addBox(arm, [0.13, 0.05, 0.14], [0, -0.21, -0.005], sleeveDark);
       addBox(arm, [0.135, 0.015, 0.145], [0, -0.215, -0.005], seam);
+
+      // Original unit patch, seam piping and stitching break up the broad cloth surfaces.
+      addBox(arm, [0.008, 0.17, 0.006], [-0.047, -0.095, -0.069], stitch);
+      addBox(arm, [0.008, 0.17, 0.006], [0.047, -0.095, -0.069], stitch);
+      addBox(arm, [0.052, 0.038, 0.009], [0, -0.045, -0.091], armor);
+      addBox(arm, [0.026, 0.018, 0.01], [0, -0.045, -0.097], insignia);
+      addBox(arm, [0.012, 0.012, 0.008], [-0.022, -0.045, -0.097], stitch);
+      addBox(arm, [0.012, 0.012, 0.008], [0.022, -0.045, -0.097], stitch);
+
+      const forearm = new THREE.Group();
+      forearm.name = name + '-forearm-joint';
+      forearm.position.set(0, -0.16, 0);
+      arm.add(forearm);
+      addBox(forearm, [0.115, 0.12, 0.125], [0, -0.035, -0.006], sleeve);
+      addBox(forearm, [0.105, 0.075, 0.012], [0, -0.035, -0.073], armor);
+      addBox(forearm, [0.075, 0.018, 0.009], [0, -0.035, -0.082], fabricPanel);
+      addBox(forearm, [0.13, 0.026, 0.14], [0, -0.105, -0.01], sleeveDark);
+      addBox(forearm, [0.135, 0.012, 0.145], [0, -0.119, -0.01], seam);
+
       addBox(arm, [0.12, 0.085, 0.13], [handDirection * 0.025, -0.28, 0.05], glove, [-0.08, 0, 0]);
       addBox(arm, [0.085, 0.025, 0.095], [handDirection * 0.025, -0.27, 0.015], glovePanel);
+      const hand = new THREE.Group();
+      hand.name = name + '-articulated-hand';
+      hand.position.set(handDirection * 0.025, -0.28, 0.05);
+      forearm.add(hand);
+      addBox(hand, [0.078, 0.022, 0.052], [0, 0.036, 0.005], glovePanel);
+      addBox(hand, [0.048, 0.012, 0.018], [0, 0.048, -0.02], seam);
+      addBox(hand, [0.056, 0.009, 0.012], [0, 0.025, -0.029], armor);
 
+      const fingers = [];
       for (let finger = 0; finger < 4; finger++) {
         const offset = (finger - 1.5) * 0.034;
-        addBox(arm, [0.023, 0.05 - Math.abs(finger - 1.5) * 0.004, 0.045], [
-          handDirection * 0.035 + offset,
-          -0.32,
-          -0.03,
-        ], glove, [-0.12, 0, 0]);
+        const length = 0.048 - Math.abs(finger - 1.5) * 0.004;
+        const base = new THREE.Group();
+        base.name = name + '-finger-' + (finger + 1) + '-base';
+        base.position.set(handDirection * 0.035 + offset, -0.018, 0.025);
+        hand.add(base);
+        addBox(base, [0.023, length * 0.62, 0.034], [0, -length * 0.31, 0.012], glove, [-0.12, 0, 0]);
+        addBox(base, [0.024, 0.009, 0.029], [0, -length * 0.17, 0.029], glovePanel);
+        const tip = new THREE.Group();
+        tip.name = name + '-finger-' + (finger + 1) + '-tip';
+        tip.position.set(0, -length * 0.58, 0.024);
+        base.add(tip);
+        addBox(tip, [0.021, length * 0.48, 0.027], [0, -length * 0.22, 0.006], glove);
+        addBox(tip, [0.018, 0.008, 0.018], [0, -length * 0.18, 0.021], glovePanel);
+        fingers.push({ base, tip });
       }
-      addBox(arm, [0.035, 0.055, 0.05], [handDirection * 0.085, -0.28, 0.0], glove, [0.04, 0, handDirection * -0.38]);
-      addBox(arm, [0.045, 0.065, 0.02], [-handDirection * 0.055, -0.12, -0.075], sleeveDark);
-      addBox(arm, [0.05, 0.02, 0.02], [-handDirection * 0.055, -0.12, -0.086], seam);
+
+      const thumb = new THREE.Group();
+      thumb.name = name + '-articulated-thumb';
+      thumb.position.set(handDirection * 0.073, 0.005, 0.025);
+      thumb.rotation.z = handDirection * -0.42;
+      hand.add(thumb);
+      addBox(thumb, [0.035, 0.052, 0.04], [0, -0.018, 0.012], glove, [-0.08, 0, 0]);
+      addBox(thumb, [0.027, 0.025, 0.025], [0, -0.045, 0.025], glovePanel);
+      addBox(hand, [0.052, 0.012, 0.012], [-handDirection * 0.055, 0.018, 0.025], seam);
+
+      armRigs.push({ arm, forearm, hand, fingers, thumb, role });
       return arm;
     };
 
-    createArm('operation-zero-left-support-arm', -0.05, 0.04, 0.15, -0.32, 1);
-    createArm('operation-zero-right-grip-arm', 0.1, 0.04, 0.15, 0.32, -1);
+    createArm('operation-zero-left-support-arm', -0.05, 0.04, 0.15, -0.32, 1, 'support');
+    createArm('operation-zero-right-grip-arm', 0.1, 0.04, 0.15, 0.32, -1, 'grip');
     armsGroup.userData.rigReady = true;
+    armsGroup.userData.rigVersion = 2;
     armsGroup.userData.handCount = 2;
+    armsGroup.userData.articulatedFingerCount = 8;
   }
 
   function disposeFirstPersonArms() {
@@ -232,6 +289,21 @@ export function createWeaponViewModel(camera) {
     const reload = snapshot.reloading ? Math.sin(clamp(snapshot.reloadProgress, 0, 1) * Math.PI) : 0;
     armsGroup.position.set(-0.10 + sway * 0.55, 0.16 + bob * 0.7 - reload * 0.035 - recoil * 0.012, -0.12);
     armsGroup.rotation.set(-reload * 0.11 - recoil * 0.035, sway * 0.65, -bob * 0.75 - reload * 0.045);
+    for (const rig of armRigs) {
+      const support = rig.role === 'support';
+      const handLoad = reload * (support ? 0.42 : 0.2);
+      rig.forearm.rotation.x = -handLoad * 0.34 - recoil * 0.018 + bob * 0.45;
+      rig.forearm.rotation.z = sway * (support ? 0.42 : -0.32);
+      rig.hand.rotation.x = handLoad + recoil * 0.035 + Math.sin(clock * 1.7 + (support ? 0 : 0.8)) * 0.012;
+      rig.hand.rotation.y = sway * (support ? 0.8 : -0.55);
+      rig.hand.rotation.z = (support ? 0.11 : -0.07) + bob * (support ? 0.7 : -0.5) - reload * 0.08;
+      rig.fingers.forEach((finger, index) => {
+        const curl = 0.08 + (support ? 0.08 : 0.035) + reload * (support ? 0.2 : 0.09);
+        finger.base.rotation.x = curl + Math.sin(clock * 1.25 + index * 0.45) * 0.008;
+        finger.tip.rotation.x = 0.12 + reload * (support ? 0.13 : 0.06);
+      });
+      rig.thumb.rotation.x = 0.08 + reload * (support ? 0.12 : 0.04);
+    }
     group.position.set(
       0.34 - aim * 0.13 + sway,
       -0.27 + bob - reload * 0.085 * (activeProfile?.reloadScale || 1) - recoil * 0.045 * (activeProfile?.recoilScale || 1) + switchKick * 0.025,
