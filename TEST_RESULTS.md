@@ -263,3 +263,10 @@
 - Unit tests cover forward seeking, backward seeking, exact health/stage restoration, destruction, malformed events and health bounds.
 - Viewer integration tests cover clean prop creation, visual/collider restoration, debris cleanup and navigation refresh.
 - CI and browser QA are pending; no production deployment is claimed.
+
+
+## Stages 273–282 verification — pending
+- Added deterministic weather transition, lightning and replay atmosphere reconstruction.
+- Weather tests cover transition interpolation, backward seeking, map-specific validation, malformed event rejection and recorded lightning windows.
+- Replay viewer tests cover event integration, deterministic visual timing and suppression of live weather audio/simulation.
+- Automated CI and browser QA are pending; no production deployment is claimed.
