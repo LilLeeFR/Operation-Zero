@@ -342,3 +342,16 @@
 - Browser QA evidence artifact uploaded successfully: [artifact and run](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50565185103).
 - Automated verification workflow: [run 50565185120](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50565185120).
 - No new production deployment was performed; live Worker browser QA does not prove that the latest source commit is deployed there.
+
+
+## Final acceptance — stages 343–352
+- Tested source commit: 91b46eeca1965c4a5018ce0900867bce110c4ca4.
+- Automated verification: **770 passed, 0 failed**.
+- Local browser QA: **32 checks passed**.
+- Live Cloudflare Worker browser QA: **31 checks passed**.
+- No uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **218 tracked source files**.
+- Browser QA evidence artifact: [download from workflow run](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204850/artifacts/17341322371).
+- Automated verification workflow: [run 50566204921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204921).
+- Browser QA workflow: [run 50566204850](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204850).
+- No new production deployment was performed; live Worker QA is not proof that the latest source commit is deployed there.

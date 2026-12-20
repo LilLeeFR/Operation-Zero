@@ -1260,3 +1260,19 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - **342 — Regression and integration coverage:** added tests for invalid clock deltas, speed and duration clamping, event-window boundaries, movement-speed calculations, seeking behavior, audio dispatch, and accessible slider updates.
 
 **Acceptance:** automated verification passed **760 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
+
+
+## Stages 343–352 — indexed, isolated, immutable replay subsystem state
+
+- **343 — Per-playback event indexing:** build one typed replay event index when a normal replay or match-end cinematic starts, rather than making every subsystem repeatedly scan the full event history.
+- **344 — Canonical deterministic stream ordering:** split audio, control, debris, environmental damage, lift, lighting, relay, and weather events into dedicated streams, canonicalize event type names, and preserve stable timestamp/sequence order.
+- **345 — Immutable event snapshots:** copy and freeze indexed event records and bounded payload snapshots so subsystem reconstruction cannot accidentally mutate saved replay data.
+- **346 — Map and duration isolation:** constrain each index to the replay's recorded map and duration, preventing cross-map or out-of-timeline event contamination.
+- **347 — Bounded and defensive indexing:** limit index input to the supported replay event budget and reject malformed, non-finite, negative-time, and invalid configuration inputs.
+- **348 — Map-system integration:** route dedicated control, harbor-crane, relay-terminal, lift, and environmental-damage streams to their respective reconstruction systems.
+- **349 — Atmosphere and transient integration:** route weather/lightning, lighting, debris, and audio streams to their dedicated replay reconstruction and playback paths.
+- **350 — Efficient audio cursor advancement:** use a binary-search lower bound to begin consuming at the next event after the current cursor, avoiding repeated scans over earlier audio cues.
+- **351 — Immutable index containers:** freeze each subsystem bucket and the index object itself, preventing accidental mutation of the shared event routing structure.
+- **352 — Regression and cross-system acceptance:** add coverage for stable ordering, canonical types, payload immutability, map/duration filtering, oversized/malformed input, subsystem routing, and cursor boundaries.
+
+**Acceptance:** automated verification passed **770 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
