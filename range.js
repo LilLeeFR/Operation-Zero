@@ -4029,7 +4029,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     $('match-cinematic').classList.remove('visible');
     $('replay-viewer').classList.remove('visible');
     $('ffa-result').classList.add('visible');
-    if (exitPlan?.showResults && skipped) $('match-result-announcement').textContent = 'Cinematic skipped. Final match results are ready.';
+    if (skipped) $('match-result-announcement').textContent = 'Cinematic skipped. Final match results are ready.';
     running = false;
     audioSystem.setScene('paused');
     $('ffa-rematch').focus({ preventScroll: true });

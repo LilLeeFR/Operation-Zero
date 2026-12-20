@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, getReplayTimelineBounds, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor, normalizeReplayEvents, computeReplayIntegrity, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, getReplayTimelineBounds, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, createReplayExitPlan, isReplayPlaybackValid, resolveReplayRenderDelta, getReplayPlaybackProgress, removeReplayActor, disposeReplayActors } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -765,7 +765,7 @@ test('replay audio dispatch only accepts finite positive forward intervals', () 
 test('replay playback lifecycle helpers are integrated into viewer and cinematic teardown paths', () => {
   const source = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(source, /createReplayPlaybackState\(record, \{ startTimeMs: startMs/);
-  assert.match(source, /takeReplayPlaybackActors\(playback\)/);
+  assert.match(source, /disposeReplayActors\(playback, actor =>/);
   assert.match(source, /resetReplayPlaybackState\(replayPlayback, timeMs, pause\)/);
   assert.match(source, /shouldPlayReplayAudio\(fromTimeMs, toTimeMs\)/);
   assert.match(source, /normalizeReplayCameraMode\(event\.target\.value, replayPlayback\.cameraMode\)/);

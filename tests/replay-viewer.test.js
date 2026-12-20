@@ -30,8 +30,8 @@ test('playback reconstructs recorded actor transforms and interpolates between s
   assert.match(range, /normalizeReplayRecord\(value\)/);
   assert.match(range, /function renderReplayFrame\(timeMs\)/);
   assert.match(range, /interpolateReplayActors\(replayPlayback\.record, timeMs\)/);
-  assert.match(range, /disposeZombieModel\(model\.group\).*disposeEnemyModel\(model\.group\)/s);
-  assert.match(range, /replayPlayback\.actors\.delete\(id\)/);
+  assert.match(range, /removeReplayActor\(replayPlayback, id, actor =>/);
+  assert.match(range, /disposeZombieModel\(actor\.group\).*disposeEnemyModel\(actor\.group\)/s);
   assert.match(range, /makeEnemyModel\(/);
   assert.match(range, /makeZombieModel\(/);
 });
@@ -79,9 +79,9 @@ test('replay viewer releases actor models as recorded actors leave the timeline'
   const range = read('range.js');
   const render = range.slice(range.indexOf('  function renderReplayFrame(timeMs)'), range.indexOf('  function announceReplayStatus'));
   assert.match(render, /if \(visible\.has\(id\)\) continue/);
-  assert.match(render, /disposeZombieModel\(model\.group\)/);
-  assert.match(render, /disposeEnemyModel\(model\.group\)/);
-  assert.match(render, /replayPlayback\.actors\.delete\(id\)/);
+  assert.match(render, /removeReplayActor\(replayPlayback, id, actor =>/);
+  assert.match(render, /disposeZombieModel\(actor\.group\)/);
+  assert.match(render, /disposeEnemyModel\(actor\.group\)/);
 });
 
 
