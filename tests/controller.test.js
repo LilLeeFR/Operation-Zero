@@ -385,3 +385,24 @@ test('controller stop is idempotent and emits one neutralization event', () => {
   }
 });
 
+
+test('valid controller setting updates return the normalized persisted snapshot', () => {
+  const controller = new GamepadController();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const saved = [];
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { setItem(key, value) { saved.push({ key, value: JSON.parse(value) }); } },
+  });
+  try {
+    const result = controller.setSetting('sensitivity', 99);
+    assert.equal(result.sensitivity, 2.5);
+    assert.equal(saved.length, 1);
+    assert.equal(saved[0].key, 'operation-zero-controller-settings');
+    assert.equal(saved[0].value.sensitivity, 2.5);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
+
