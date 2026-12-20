@@ -92,4 +92,5 @@ test('renderer follows live reduced-motion changes and releases owned resources 
   assert.match(source, /emberGeometry\.dispose\(\)/);
   assert.match(source, /menuScene\.clear\(\)/);
   assert.match(source, /if \(disposed\) return false/);
+  assert.match(source, /reducedMotion: Boolean\(reducedMotion\)/);
 });

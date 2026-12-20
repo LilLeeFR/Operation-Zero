@@ -149,7 +149,7 @@ export function createMenuScene(container) {
     renderer,
     getPerformanceSnapshot,
     getRuntimeStatus() {
-      return { contextLost, reducedMotion: Boolean(reducedMotion.matches), visible: globalThis.document?.visibilityState !== 'hidden' };
+      return { contextLost, reducedMotion: Boolean(reducedMotion), visible: globalThis.document?.visibilityState !== 'hidden' };
     },
     dispose() {
       if (disposed) return;

@@ -74,6 +74,15 @@ try {
   assert.equal(runtimeStatus?.reducedMotion, true, 'The renderer must detect the emulated reduced-motion preference.');
   record('Renderer reports reduced-motion preference', runtimeStatus);
 
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.waitForFunction(() => window.operationZeroDiagnostics?.getRuntimeStatus?.()?.reducedMotion === false);
+  const motionDisabled = await page.evaluate(() => window.operationZeroDiagnostics.getRuntimeStatus());
+  record('Renderer follows live reduced-motion preference removal', motionDisabled);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.waitForFunction(() => window.operationZeroDiagnostics?.getRuntimeStatus?.()?.reducedMotion === true);
+  const motionEnabled = await page.evaluate(() => window.operationZeroDiagnostics.getRuntimeStatus());
+  record('Renderer follows live reduced-motion preference activation', motionEnabled);
+
   const viewportProfiles = [
     { name: 'desktop', width: 1440, height: 900 },
     { name: 'tablet portrait', width: 768, height: 1024 },
