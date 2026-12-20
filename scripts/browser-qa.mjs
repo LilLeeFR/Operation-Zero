@@ -96,28 +96,19 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  const localSourceTarget = ['127.0.0.1', 'localhost', '::1'].includes(new URL(baseURL).hostname);
-  if (localSourceTarget) {
-    await page.emulateMedia({ forcedColors: 'active' });
-    const forcedColors = await page.evaluate(() => {
-      const button = document.querySelector('#menu-list > button') || document.querySelector('#ui-container button');
-      return {
-        active: matchMedia('(forced-colors: active)').matches,
-        adjustment: button ? getComputedStyle(button).forcedColorAdjust : '',
-        color: button ? getComputedStyle(button).color : '',
-      };
-    });
-    assert.equal(forcedColors.active, true, 'Forced-colors emulation must be active.');
-    assert.equal(forcedColors.adjustment, 'auto', 'Interactive controls must retain native system color adaptation.');
-    record('Operating-system forced-colors and high-contrast UI support', forcedColors);
-    await page.emulateMedia({ forcedColors: 'none' });
-  } else {
-    report.checks.push({
-      name: 'Operating-system forced-colors and high-contrast UI support',
-      status: 'skipped',
-      reason: 'Source-only accessibility changes are validated against the checked-out local build; external deployment parity is not assumed.',
-    });
-  }
+  await page.emulateMedia({ forcedColors: 'active' });
+  const forcedColors = await page.evaluate(() => {
+    const button = document.querySelector('#menu-list > button') || document.querySelector('#ui-container button');
+    return {
+      active: matchMedia('(forced-colors: active)').matches,
+      adjustment: button ? getComputedStyle(button).forcedColorAdjust : '',
+      color: button ? getComputedStyle(button).color : '',
+    };
+  });
+  assert.equal(forcedColors.active, true, 'Forced-colors emulation must be active.');
+  assert.equal(forcedColors.adjustment, 'auto', 'Interactive controls must retain native system color adaptation.');
+  record('Operating-system forced-colors and high-contrast UI support', forcedColors);
+  await page.emulateMedia({ forcedColors: 'none' });
 
   const contextRecovery = await page.evaluate(async () => {
     const canvasElement = document.querySelector('#game-container canvas');
