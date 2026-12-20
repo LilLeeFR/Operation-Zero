@@ -60,3 +60,14 @@ Outstanding release checks include browser-rendered pose quality, character-to-g
 - The save schema is unchanged; selection continues to use the existing persisted operator profile.
 - Stage 484 will address the larger operator/NPC model quality gap; this stage only differentiates the first-person kit.
 
+
+
+## Stage 484 — AI operator model and roster integration
+- The human AI participant model now uses a squared torso and helmet/head assembly with visor, faceplate, ear cups and helmet shell.
+- Added layered vest/armor, shoulder yoke, belt pouches, team patch, operator accent insignia, backpack/radio detail, gloves and boots.
+- Added articulated forearm and hand pivots and subtle gait/pose-driven wrist motion.
+- Each AI participant is assigned one of the six existing roster identities deterministically from its stable enemy identifier.
+- Role-based palette values control sleeve, webbing and armor materials; the selected roster entry's accent controls trim and insignia.
+- The model remains procedural stylized geometry. It is not a scanned or photorealistic human mesh, and final art review remains open.
+- Zombies continue to use their separate model system and are not covered by this human-operator stage.
+

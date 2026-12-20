@@ -1,3 +1,13 @@
+## Stage 484 acceptance — 2026-12-20
+
+- Main source commit: [e204c53430fd8cf654278c13e12cfa8abbbc642a](https://github.com/LilLeeFR/Operation-Zero/commit/e204c53430fd8cf654278c13e12cfa8abbbc642a).
+- GitHub Actions verification [50672624112](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624112): **889 passed, 0 failed, 0 skipped**.
+- Browser QA [50672624108](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108): **53 local Chromium checks and 52 live Cloudflare Worker checks passed**.
+- Browser coverage launched, paused, resumed and exited all nine planned modes. Both reports recorded zero uncaught page errors and zero failed same-origin requests.
+- Source/release evidence audit passed for **226 tracked files**; artifact [17385012317](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108/artifacts/17385012317).
+- Cloudflare Build `7a938008-890f-4f90-9f5a-538dd2f6ddee` completed successfully from the exact main commit. Deployment `d6628ddc-c6c9-46c8-bc1a-8816f16308f1` routes 100% traffic to Worker version 932.
+- Manual gates remain open: physical Xbox/vibration, screen-reader/assistive technology, representative GPU/device performance, full audio listening, complete match/balance playthrough, and final visual review of procedural operator models.
+
 ## Stage 483 acceptance — 2026-12-20
 
 - Main source commit: [53787e4423ff82213234f34b9cf179a4f80557e8](https://github.com/LilLeeFR/Operation-Zero/commit/53787e4423ff82213234f34b9cf179a4f80557e8).

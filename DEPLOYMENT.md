@@ -10,13 +10,13 @@
 - Automatic builds: enabled for pushes to `main`; preview builds are enabled.
 
 ## Latest verified deployment
-- GitHub commit: `53787e4423ff82213234f34b9cf179a4f80557e8`.
-- Cloudflare GitHub Build: `cf746459-461e-4d64-8def-9aa6f565fe62` — outcome `success`; trigger metadata identifies repository `LilLeeFR/Operation-Zero`, branch `main`, and the exact commit SHA above.
-- Latest Worker deployment: `719eef74-9309-4194-a997-628704a2dda0`.
-- Active Worker version: `930` (`07ada946-2984-4907-b2dc-ac627c51f6fd`) — **100% traffic**.
-- Browser QA: [run 50670417265](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265) passed **53 local** and **52 live Worker** checks; all nine planned modes launched, paused, resumed and exited.
-- Release evidence audit passed for **226 tracked source files**; artifact [17384101587](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265/artifacts/17384101587).
-- Build logs confirm that the deployment uploaded the updated `operator-system.js`, `weapon-viewmodel.js`, `range.js`, `checkpoint.js` and regression-test assets.
+- GitHub commit: `e204c53430fd8cf654278c13e12cfa8abbbc642a`.
+- Cloudflare GitHub Build: `7a938008-890f-4f90-9f5a-538dd2f6ddee` — outcome `success`; trigger metadata identifies repository `LilLeeFR/Operation-Zero`, branch `main`, and the exact commit SHA above.
+- Latest Worker deployment: `d6628ddc-c6c9-46c8-bc1a-8816f16308f1`.
+- Active Worker version: `932` (`900ebc18-8adb-4d5c-ba58-d98682d75a08`) — **100% traffic**.
+- Browser QA: [run 50672624108](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108) passed **53 local** and **52 live Worker** checks; all nine planned modes launched, paused, resumed and exited.
+- Release evidence audit passed for **226 tracked source files**; artifact [17385012317](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108/artifacts/17385012317).
+- Build logs confirm that the deployment uploaded the updated `visual-system.js`, `character-animation.js`, `range.js`, and regression-test assets.
 
 
 ## Architecture and resource policy

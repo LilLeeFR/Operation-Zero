@@ -1,16 +1,40 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 484 — operator/NPC character visual quality pass (next planned stage)
-- **Last fully accepted stage:** 483 — operator-specific first-person kit
-- **Last implementation commit:** [53787e4423ff82213234f34b9cf179a4f80557e8](https://github.com/LilLeeFR/Operation-Zero/commit/53787e4423ff82213234f34b9cf179a4f80557e8)
-- **Automated verification:** **886/886 passed, 0 failed, 0 skipped** — [run 50670417297](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417297)
-- **Browser QA:** **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50670417265](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265)
-- **Release evidence:** source audit passed for **226 tracked files**; artifact [17384101587](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265/artifacts/17384101587)
-- **Cloudflare:** GitHub Build `cf746459-461e-4d64-8def-9aa6f565fe62` succeeded from this exact main commit. Deployment `719eef74-9309-4194-a997-628704a2dda0` routes **100%** to Worker version **930** (`07ada946-2984-4907-b2dc-ac627c51f6fd`).
+- **Current stage:** 485 — reusable environment art pipeline and Grey Harbor visual pass (next planned stage)
+- **Last fully accepted stage:** 484 — block-forward AI operator model and six-roster integration
+- **Last implementation commit:** [e204c53430fd8cf654278c13e12cfa8abbbc642a](https://github.com/LilLeeFR/Operation-Zero/commit/e204c53430fd8cf654278c13e12cfa8abbbc642a)
+- **Automated verification:** **889/889 passed, 0 failed, 0 skipped** — [run 50672624112](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624112)
+- **Browser QA:** **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50672624108](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108)
+- **Release evidence:** source audit passed for **226 tracked files**; artifact [17385012317](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108/artifacts/17385012317)
+- **Cloudflare:** GitHub Build `7a938008-890f-4f90-9f5a-538dd2f6ddee` succeeded from this exact main commit. Deployment `d6628ddc-c6c9-46c8-bc1a-8816f16308f1` routes **100%** to Worker version **932** (`900ebc18-8adb-4d5c-ba58-d98682d75a08`).
 - **Repository:** [LilLeeFR/Operation-Zero](https://github.com/LilLeeFR/Operation-Zero), branch `main`
-- **Next unfinished task:** Stage 484 — upgrade the existing operator/NPC models to a cohesive, detailed Roblox-inspired visual standard while preserving their distinct identities, AI behavior, collision and animation.
-- **Release status:** not released. Physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance, full audio listening, and full match-completion/balance QA remain open.
+- **Next unfinished task:** Stage 485 — build a reusable environment-detail pipeline and apply it to Grey Harbor first: richer modular architecture, surface materials, props, signage, lighting, atmosphere and environmental storytelling while preserving collision, navigation, weather, destruction and performance.
+- **Release status:** not released. Full map art, physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance, full audio listening, and full match-completion/balance QA remain open.
+
+## Stage 484 — accepted
+- Rebuilt the human AI operator model around a more Roblox-inspired block-forward silhouette: squared torso and helmet/head, layered vest and armor, shoulder yoke, belt and pouches, team/identity patches, backpack/radio detail, gloves and boots.
+- Added articulated forearm and hand pivots under the existing arm rig and connected subtle forearm/wrist motion to gait and pose animation.
+- Deterministically assigned the six existing operator roster identities across AI participants; role palettes drive sleeve, webbing and armor colors, with each operator's unique accent used on insignia and trim.
+- Preserved enemy IDs, head-hit tagging, team materials, existing AI spawn paths, weapon attachment, and model/material cleanup ownership.
+- Automated verification: **889/889 tests passed**. Browser QA: **53 local / 52 live** checks passed, including launch/pause/resume/exit for all nine planned modes; no uncaught browser exceptions or failed same-origin asset requests.
+- Cloudflare GitHub Build succeeded from the exact main commit and deployed Worker version 932 to 100% traffic.
+- **Visual limitation:** the models are procedural stylized geometry, not artist-authored photorealistic meshes, scanned faces, or motion-captured characters. Final art-direction review remains open.
+
+## Project scope
+Operation Zero remains an independent solo first-person browser game built with Three.js and browser-native JavaScript modules. Roblox is a visual reference only; the project does not use Roblox Studio, Roblox services, Luau, or Roblox multiplayer. The game currently includes nine combat/survival modes plus Training, ten original multiplayer maps, Zombies systems, player progression, replay, weather, environmental destruction, controller support, accessibility preferences, source viewer, and ZIP export.
+
+## Remaining release gates
+- Complete the reusable environment-detail pipeline and apply it across all ten maps.
+- Full match-completion, progression and balance playthrough across all nine modes (automated browser QA currently launches, pauses, resumes and exits every mode).
+- Physical Xbox controller connection/reconnection, remapping and vibration.
+- Screen-reader and assistive-technology review.
+- Representative desktop/mobile GPU performance and cross-browser persistence.
+- Full audio listening / device-mix QA and any missing authored voice content.
+- Final release tag, release archive validation and sign-off.
+
+## Stage-count transparency
+There is no fixed terminal stage number. New stages are opened only for real defects, incomplete acceptance requirements, or verified quality gaps; the project is not finished until the final release checklist is satisfied.
 
 ## Stage 483 — accepted
 - Added a pure, safe visual-palette resolver for all six existing operator roster entries.
@@ -260,3 +284,11 @@ The implementation and regression tests are committed on main. Stage 462 is comp
 - Browser QA: 53 local and 52 live checks passed (run 50670417265); all nine modes launched, paused, resumed and exited.
 - Release evidence: 226 tracked source files validated (artifact 17384101587).
 - Cloudflare build cf746459-461e-4d64-8def-9aa6f565fe62 succeeded from the same commit; deployment 719eef74-9309-4194-a997-628704a2dda0 sends 100% traffic to Worker version 930.
+
+
+## Stage 484 verification record
+- Main commit: e204c53430fd8cf654278c13e12cfa8abbbc642a.
+- GitHub Actions verification: 889/889 passed (run 50672624112).
+- Browser QA: 53 local and 52 live checks passed (run 50672624108); all nine modes launched, paused, resumed and exited.
+- Release evidence: 226 tracked source files validated (artifact 17385012317).
+- Cloudflare build 7a938008-890f-4f90-9f5a-538dd2f6ddee succeeded from the same commit; deployment d6628ddc-c6c9-46c8-bc1a-8816f16308f1 sends 100% traffic to Worker version 932.

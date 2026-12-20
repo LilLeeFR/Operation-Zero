@@ -42,9 +42,17 @@ Preserve the existing restrained gunmetal/olive/sand/orange identity while incre
 - The operator NPC models still need the block-forward Roblox-inspired proportion/material pass; no finished art-quality claim is made yet.
 
 
-## Stage 484 — operator and NPC character visual quality (planned)
+## Stage 484 — operator and NPC character visual quality (complete)
 - Upgrade the existing six operator models and AI participant models to a cohesive, detailed Roblox-inspired block-forward art direction.
 - Improve silhouette, head/body/limb proportions, face readability, layered clothing, materials, accessories and lighting response.
 - Preserve each operator's identity, team/role readability, animation rig, collision, navigation and AI behavior.
 - Verify appearances in first-person/lobby previews and live matches across supported modes.
 - Do not present placeholder primitives as finished character art; document remaining asset-quality limitations.
+
+
+## Stage 485 — reusable environment art pipeline and Grey Harbor visual pass (planned)
+- Build reusable modular architecture, surface-material and prop-detail helpers for the existing Three.js map pipeline.
+- Upgrade Grey Harbor first with readable building silhouettes, layered wall/floor materials, windows, doors, trims, vents, signage, cover props, lights and environmental storytelling.
+- Improve sky/atmosphere and lighting without sacrificing HUD readability or navigation.
+- Preserve collision, objective zones, weather, destruction, spawn points and match behavior.
+- Measure draw calls and loading cost; keep a documented lower-capability fallback before applying the pipeline to the remaining maps.

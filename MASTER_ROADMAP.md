@@ -32,11 +32,23 @@
 - Release evidence audit passed for **226 tracked source files**; artifact [17384101587](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50670417265/artifacts/17384101587).
 - Cloudflare GitHub Build `cf746459-461e-4d64-8def-9aa6f565fe62` succeeded from main commit `53787e4423ff82213234f34b9cf179a4f80557e8`; deployment `719eef74-9309-4194-a997-628704a2dda0` routes 100% traffic to Worker version 930.
 
-## Stage 484 — operator and NPC character visual quality (planned)
+## Stage 484 — operator and NPC character visual quality (complete)
 
-- Upgrade the existing six operator models and AI participant models to a cohesive, detailed Roblox-inspired block-forward art direction.
-- Improve silhouette, head/body/limb proportions, face readability, layered clothing, materials, accessories and lighting response.
-- Preserve each operator's identity, team/role readability, animation rig, collision, navigation and AI behavior.
-- Verify appearances in first-person/lobby previews and in live matches across the supported modes.
-- Avoid placeholder primitives presented as finished character art; document any remaining asset-quality limitations.
+- Rebuilt the AI human-operator model with a block-forward torso and helmet/head assembly, layered vest and armor, shoulder yoke, belt pouches, team/identity patches, backpack/radio detail, gloves and boots.
+- Added articulated forearm and hand pivots under the existing animation rig and subtle gait/pose-driven wrist motion.
+- Assigned all six existing operator roster identities deterministically across AI participants; role palettes control sleeve/webbing/armor and unique accents control insignia/trim.
+- Preserved enemy IDs, head-hit tagging, team materials, weapon attachment, AI spawn paths and cleanup ownership.
+- Automated verification [50672624112](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624112): **889/889 passed**, zero failures and zero skips.
+- Browser QA [50672624108](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108): **53 local Chromium checks** and **52 live Worker checks passed**; all nine modes launched, paused, resumed and exited.
+- Release evidence audit passed for **226 tracked source files**; artifact [17385012317](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108/artifacts/17385012317).
+- Cloudflare GitHub Build `7a938008-890f-4f90-9f5a-538dd2f6ddee` succeeded from main commit `e204c53430fd8cf654278c13e12cfa8abbbc642a`; deployment `d6628ddc-c6c9-46c8-bc1a-8816f16308f1` routes 100% traffic to Worker version 932.
+- Limitation: this is procedural stylized geometry, not a photorealistic artist-authored character asset or motion-captured rig.
+
+## Stage 485 — reusable environment art pipeline and Grey Harbor visual pass (planned)
+
+- Build reusable modular architecture, surface-material and prop-detail helpers that work with the existing Three.js map pipeline.
+- Upgrade Grey Harbor first with readable building silhouettes, layered wall/floor materials, windows, doors, trims, vents, signage, cover props, lights and environmental storytelling.
+- Improve sky/atmosphere and lighting without sacrificing HUD readability or map navigation.
+- Preserve collision, objective zones, weather, destruction, spawn points and existing match behavior.
+- Measure draw calls and loading cost; keep a documented fallback for lower-capability devices before applying the pipeline to the remaining maps.
 

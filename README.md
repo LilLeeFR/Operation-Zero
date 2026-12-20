@@ -4,10 +4,10 @@ A solo first-person browser game built with Three.js and browser-native JavaScri
 
 ## Current build
 - Source version: 2.1.0; development checkpoint: **Stage 482 accepted**; Stage 483 is the next planned operator-identity visual integration.
-- GitHub Actions verification: **886/886 tests passed** — [run 50670417297](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101).
-- Browser QA: **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50670417265](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128).
+- GitHub Actions verification: **889/889 tests passed** — [run 50672624112](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101).
+- Browser QA: **53 local Chromium checks** and **52 live Cloudflare Worker checks passed** — [run 50672624108](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128).
 - Release evidence audit passed for 226 tracked source files.
-- Cloudflare Build integration is connected to this GitHub repository's `main` branch. Build from commit `53787e4423ff82213234f34b9cf179a4f80557e8` succeeded; Worker version 930 receives 100% traffic.
+- Cloudflare Build integration is connected to this GitHub repository's `main` branch. Build from commit `e204c53430fd8cf654278c13e12cfa8abbbc642a` succeeded; Worker version 932 receives 100% traffic.
 - Three.js is loaded through the import map in `index.html`; the repository remains a static browser app hosted by the `operation-zero` Worker.
 - Stage 23 release candidates are gated by browser QA and checksummed source packaging; no final release has been published.
 - Not a final release: physical controller/vibration, screen-reader, representative-device/GPU performance, full match-completion and progression-balance playthrough across all nine modes and final audio listening QA remain open.

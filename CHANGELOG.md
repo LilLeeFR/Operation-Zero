@@ -1,3 +1,15 @@
+## Stage 484 — block-forward AI operator models and six-roster integration
+
+- Rebuilt the human AI operator model with a squared torso and helmet/head assembly, layered vest and armor, shoulder yoke, belt pouches, team/identity patches, backpack/radio detail, gloves and boots.
+- Added articulated forearm and hand pivots under the existing arm rig; extended the shared animator with subtle gait/pose-driven wrist and forearm motion.
+- Assigned the six existing operator roster identities deterministically across AI participants; role palettes drive sleeve/webbing/armor and each operator's accent drives insignia/trim.
+- Preserved enemy IDs, head-hit tagging, team materials, existing AI spawn calls, weapon attachment and material/geometry disposal.
+- Main implementation commit: [e204c53430fd8cf654278c13e12cfa8abbbc642a](https://github.com/LilLeeFR/Operation-Zero/commit/e204c53430fd8cf654278c13e12cfa8abbbc642a).
+- Automated verification [50672624112](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624112): **889/889 tests passed**.
+- Browser QA [50672624108](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50672624108): **53 local / 52 live checks passed**, including all nine planned modes; zero uncaught page errors and zero failed same-origin requests.
+- Cloudflare Build `7a938008-890f-4f90-9f5a-538dd2f6ddee` succeeded from the same main commit; Worker version 932 now receives 100% traffic.
+- Remaining art gap: procedural geometry still needs a final character-art review and does not replace authored high-resolution character assets.
+
 ## Stage 483 — operator-specific first-person kit
 
 - Added a pure, safe visual-palette resolver for all six existing operator roster entries.
