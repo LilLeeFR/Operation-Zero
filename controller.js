@@ -216,6 +216,7 @@ export class GamepadController {
     if (name === 'vibration') this.settings.vibration = Boolean(value);
     if (name === 'invertY') this.settings.invertY = Boolean(value);
     this.saveSettings();
+    return this.getSettings();
   }
 
   beginRemap(action) {
