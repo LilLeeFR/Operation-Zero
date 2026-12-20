@@ -596,3 +596,16 @@ test('replay event index keeps same-time events in normalized sequence order and
   assert.deepEqual(index.environment.map(event => event.data.id), ['early', 'late']);
   assert.deepEqual(events, original);
 });
+
+
+test('replay event cursor seeks to the next event boundary without rescanning earlier sorted events', () => {
+  const cursor = new ReplayEventCursor('audio-cue');
+  const events = Array.from({ length: 500 }, (_, index) => ({
+    timeMs: index * 10 + 1, sequence: index, type: 'audio-cue', data: { cue: 'rain-ambience' },
+  }));
+  cursor.seek(2490);
+  const selected = cursor.consume(events, 2525);
+  assert.deepEqual(selected.map(event => event.timeMs), [2491, 2501, 2511, 2521]);
+  assert.deepEqual(cursor.consume(events, 2540).map(event => event.timeMs), [2531]);
+  assert.deepEqual(cursor.consume(events, 2540), []);
+});

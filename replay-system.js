@@ -123,10 +123,18 @@ export class ReplayEventCursor {
         typeof event.type === 'string' && event.type.trim().toLowerCase() === this.type && Number.isFinite(event.timeMs) && event.timeMs >= 0)
         .slice().sort((a, b) => a.timeMs - b.timeMs || (a.sequence ?? 0) - (b.sequence ?? 0));
     }
+    let low = 0;
+    let high = this.sortedEvents.length;
+    while (low < high) {
+      const middle = Math.floor((low + high) / 2);
+      if (this.sortedEvents[middle].timeMs <= from) low = middle + 1;
+      else high = middle;
+    }
     const selected = [];
-    for (const event of this.sortedEvents) {
+    for (let index = low; index < this.sortedEvents.length; index++) {
+      const event = this.sortedEvents[index];
       if (event.timeMs > timeMs) break;
-      if (event.timeMs > from) selected.push(event);
+      selected.push(event);
     }
     this.timeMs = timeMs;
     return selected;
