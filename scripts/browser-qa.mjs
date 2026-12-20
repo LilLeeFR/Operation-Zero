@@ -347,7 +347,7 @@ try {
     assert.ok(contextText.includes(expectedContext), 'Expected mode context ' + expectedContext + ', got ' + contextText);
     record('Gameplay launch: ' + mode, { context: contextText });
     if (mode === 'ffa') {
-      await page.waitForTimeout(2200);
+      await page.waitForTimeout(4200);
       const screenshotPath = reportPath.replace(/-report\.json$/i, '-ffa-gameplay.png');
       await page.screenshot({ path: screenshotPath, fullPage: false });
       report.gameplayScreenshot = screenshotPath;
