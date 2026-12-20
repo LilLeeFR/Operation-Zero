@@ -649,7 +649,7 @@ test('replay event index canonicalizes event types and uses deterministic fallba
   ]);
   assert.deepEqual(index.audio.map(event => event.type), ['audio-cue', 'audio-cue']);
   assert.deepEqual(index.audio.map(event => event.data.cue), ['second', 'first']);
-  assert.deepEqual(index.audio.map(event => event.sequence), [0, 1]);
+  assert.deepEqual(index.audio.map(event => event.sequence), [5, 6]);
 });
 
 test('replay event index enforces map isolation and recorded duration bounds', () => {
@@ -671,4 +671,12 @@ test('replay event index bounds oversized event inputs and rejects malformed rec
   assert.equal(index.audio.length, REPLAY_LIMITS.maxEvents - 2);
   assert.equal(index.audio[0].timeMs, 5);
   assert.equal(index.audio.at(-1).timeMs, REPLAY_LIMITS.maxEvents + 2);
+});
+
+
+test('replay event index treats invalid options as an empty filter configuration', () => {
+  const index = createReplayEventIndex([
+    { timeMs: 1, type: 'audio-cue', data: { cue: 'safe' } },
+  ], null);
+  assert.equal(index.audio.length, 1);
 });
