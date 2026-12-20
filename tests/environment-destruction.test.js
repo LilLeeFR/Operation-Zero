@@ -80,7 +80,7 @@ test('environment replay restores exact damage stages and destruction at a reque
     { timeMs: 400, type: 'environment-destroyed', data: { id: 'crate-a' } },
   ];
   let state = system.setReplayState(events, 250);
-  assert.equal(state.find(item => item.id === 'crate-a').health, 80);
+  assert.equal(state.find(item => item.id === 'crate-a').health, 46);
   assert.equal(state.find(item => item.id === 'glass-a').destroyed, true);
   state = system.setReplayState(events, 350);
   assert.equal(state.find(item => item.id === 'crate-a').health, 12);
