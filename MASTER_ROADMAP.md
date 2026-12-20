@@ -431,3 +431,17 @@ Current checkpoint: **Stage 262 — replay scene/map lifecycle implementation co
 - Stage 270: wired every replay render/seek to restore prop visibility, material damage, and collider presence from recorded events.
 - Stage 271: cleared transient debris during timeline reconstruction and refreshed AI navigation only when collision membership changes.
 - Stage 272: added unit and viewer integration regression coverage for damage, destruction, rewind, malformed events, clamping, and collision restoration. Automated CI/browser verification pending.
+
+
+## Stages 273–282 — deterministic replay weather and atmosphere
+
+- Stage 273: audited the live weather lifecycle, map-specific profiles, recorder timing, and replay frame update path.
+- Stage 274: added validated weather replay snapshots containing the active map, current/target weather, transition origin/duration, elapsed time, intensity, and enabled state.
+- Stage 275: recorded initial match weather state and subsequent weather transitions in the existing replay event stream.
+- Stage 276: reconstructed weather transitions from the latest valid map-matched event at the requested replay timestamp, including backward seeks.
+- Stage 277: recorded lightning occurrences and reproduced their short visual flash window without replaying thunder audio.
+- Stage 278: validated replay weather types against each map's allowed weather profile and ignored malformed or cross-map events.
+- Stage 279: made precipitation particle positions derive from replay time so seeking produces stable rain/snow placement.
+- Stage 280: made cloud drift derive from replay time rather than accumulating frame delta during playback.
+- Stage 281: suppressed live weather scheduling, live ambience, and user graphics-setting overrides while replaying recorded weather.
+- Stage 282: added weather-system and replay-viewer regression tests for transition timing, rewind, invalid events, map isolation, lightning, and replay audio isolation. CI/browser verification pending.
