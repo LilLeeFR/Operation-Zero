@@ -120,6 +120,7 @@ test('storage-budget preview never deletes pinned records even when they exceed 
 test('replay storage report uses UTF-8 byte estimates and the same KiB budget as cleanup', () => {
   const replay = makeReplay('utf8');
   replay.mapId = 'café-東京';
+  for (const event of replay.events) if (event.data?.mapId) event.data.mapId = replay.mapId;
   replay.integrity = computeReplayIntegrity(replay);
   const save = { replaySettings: { retentionCount: 4, maxStorageKB: 256, autoCleanup: true }, replayHistory: [replay] };
   const report = getReplayStorageReport(save);
