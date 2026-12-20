@@ -6,6 +6,7 @@ import {
   normalizeFrameDelta,
   normalizePixelRatio,
   shouldRenderFrame,
+  shouldAnimateMenu,
   watchReducedMotionPreference,
 } from '../renderer-runtime.js';
 
@@ -28,6 +29,13 @@ test('renderer pixel ratio is bounded for high-DPI and malformed device values',
   assert.equal(normalizePixelRatio(1.25), 1.25);
   assert.equal(normalizePixelRatio(0), 1);
   assert.equal(normalizePixelRatio(Number.NaN), 1);
+});
+
+test('menu animation is disabled by the live reduced-motion boolean preference', () => {
+  assert.equal(shouldAnimateMenu(true), false);
+  assert.equal(shouldAnimateMenu(false), true);
+  assert.equal(shouldAnimateMenu(undefined), true);
+  assert.equal(shouldAnimateMenu(null), true);
 });
 
 test('renderer skips drawing when hidden or WebGL context is lost', () => {
@@ -93,4 +101,6 @@ test('renderer follows live reduced-motion changes and releases owned resources 
   assert.match(source, /menuScene\.clear\(\)/);
   assert.match(source, /if \(disposed\) return false/);
   assert.match(source, /reducedMotion: Boolean\(reducedMotion\)/);
+  assert.match(source, /shouldAnimateMenu\(reducedMotion\)/);
+  assert.doesNotMatch(source, /reducedMotion\.matches/);
 });
