@@ -80,25 +80,25 @@ export function createWeaponViewModel(camera) {
       addBox(arm, [0.12, 0.26, 0.13], [0, -0.09, 0], sleeve, [0.02, 0, 0]);
       addBox(arm, [0.13, 0.05, 0.14], [0, -0.21, -0.005], sleeveDark);
       addBox(arm, [0.135, 0.015, 0.145], [0, -0.215, -0.005], seam);
-      addBox(arm, [0.12, 0.085, 0.13], [handDirection * 0.025, -0.28, -0.045], glove, [-0.08, 0, 0]);
-      addBox(arm, [0.085, 0.025, 0.095], [handDirection * 0.025, -0.27, -0.085], glovePanel);
+      addBox(arm, [0.12, 0.085, 0.13], [handDirection * 0.025, -0.28, 0.05], glove, [-0.08, 0, 0]);
+      addBox(arm, [0.085, 0.025, 0.095], [handDirection * 0.025, -0.27, 0.015], glovePanel);
 
       for (let finger = 0; finger < 4; finger++) {
         const offset = (finger - 1.5) * 0.034;
         addBox(arm, [0.023, 0.05 - Math.abs(finger - 1.5) * 0.004, 0.045], [
           handDirection * 0.035 + offset,
           -0.32,
-          -0.12,
+          -0.03,
         ], glove, [-0.12, 0, 0]);
       }
-      addBox(arm, [0.035, 0.055, 0.05], [handDirection * 0.085, -0.28, -0.07], glove, [0.04, 0, handDirection * -0.38]);
+      addBox(arm, [0.035, 0.055, 0.05], [handDirection * 0.085, -0.28, 0.0], glove, [0.04, 0, handDirection * -0.38]);
       addBox(arm, [0.045, 0.065, 0.02], [-handDirection * 0.055, -0.12, -0.075], sleeveDark);
       addBox(arm, [0.05, 0.02, 0.02], [-handDirection * 0.055, -0.12, -0.086], seam);
       return arm;
     };
 
-    createArm('operation-zero-left-support-arm', -0.12, 0.04, 0.08, -0.32, 1);
-    createArm('operation-zero-right-grip-arm', 0.14, 0.04, 0.08, 0.32, -1);
+    createArm('operation-zero-left-support-arm', -0.05, 0.04, 0.15, -0.32, 1);
+    createArm('operation-zero-right-grip-arm', 0.1, 0.04, 0.15, 0.32, -1);
     armsGroup.userData.rigReady = true;
     armsGroup.userData.handCount = 2;
   }
