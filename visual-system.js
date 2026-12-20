@@ -26,14 +26,14 @@ function makePivot(group, x, y, z) {
   return pivot;
 }
 
-export function createOperatorModel({ id, team, palette, steel, accent }) {
+export function createOperatorModel({ id, team, palette, steel, accent, operator = null, visualPalette = null }) {
   const group = new THREE.Group();
   const animation = { legs: [], arms: [], forearms: [], hands: [], torso: null, head: null };
   const dark = new THREE.MeshStandardMaterial({ color: 0x182126, roughness: 0.82, metalness: 0.18 });
-  const fabric = new THREE.MeshStandardMaterial({ color: 0x343d3a, roughness: 0.96, metalness: 0.02 });
-  const webbing = new THREE.MeshStandardMaterial({ color: 0x242f2d, roughness: 0.9, metalness: 0.08 });
+  const fabric = new THREE.MeshStandardMaterial({ color: visualPalette?.sleeve ?? '#343d3a', roughness: 0.96, metalness: 0.02 });
+  const webbing = new THREE.MeshStandardMaterial({ color: visualPalette?.panel ?? '#242f2d', roughness: 0.9, metalness: 0.08 });
   const glove = new THREE.MeshStandardMaterial({ color: 0x111819, roughness: 0.94, metalness: 0.02 });
-  const armor = new THREE.MeshStandardMaterial({ color: 0x59635e, roughness: 0.72, metalness: 0.28 });
+  const armor = new THREE.MeshStandardMaterial({ color: visualPalette?.armor ?? '#59635e', roughness: 0.72, metalness: 0.28 });
   const visor = new THREE.MeshStandardMaterial({
     color: team === 'blue' ? 0x4d9ec0 : 0xb66b4f,
     roughness: 0.25,
@@ -44,12 +44,14 @@ export function createOperatorModel({ id, team, palette, steel, accent }) {
   const teamMaterial = team === 'blue'
     ? new THREE.MeshStandardMaterial({ color: 0x4b9bd0, roughness: 0.42, metalness: 0.35, emissive: 0x123e78, emissiveIntensity: 0.45 })
     : new THREE.MeshStandardMaterial({ color: 0xd65c48, roughness: 0.42, metalness: 0.35, emissive: 0x641a16, emissiveIntensity: 0.45 });
-  const accentColor = accent?.color?.isColor ? accent.color : accent;
-  const accentMaterial = new THREE.MeshStandardMaterial({ color: accentColor ?? 0xd17632, roughness: 0.58, metalness: 0.3 });
+  const accentColor = visualPalette?.accent ?? (accent?.color?.isColor ? accent.color : accent) ?? 0xd17632;
+  const accentMaterial = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.58, metalness: 0.3 });
 
   group.userData.characterStyle = 'block-forward-premium-operator-v2';
   group.userData.characterModelVersion = 2;
-  group.userData.operatorId = id;
+  group.userData.operatorId = operator?.id || visualPalette?.id || id;
+  group.userData.operatorRole = operator?.role || visualPalette?.role || null;
+  group.userData.operatorAccent = accentColor;
   group.userData.team = team;
 
   // Squared-off torso and helmet establish a readable Roblox-inspired silhouette.

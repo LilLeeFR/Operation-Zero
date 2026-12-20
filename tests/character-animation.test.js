@@ -125,3 +125,17 @@ test('operator models use block-forward helmets, layered armor, pouches, gloves 
   assert.match(source, /ownedMaterials: \[dark, fabric, webbing, glove, armor, visor, teamMaterial, accentMaterial\]/);
   assert.match(source, /object\.userData\.enemyId = id/);
 });
+
+
+test('AI operator spawns cycle through the six saved roster identities and visual palettes', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const visual = fs.readFileSync(new URL('../visual-system.js', import.meta.url), 'utf8');
+  assert.match(range, /const operatorIndex = Math\.max\(0, \(Number\(id\.match\(\/\\d\+\$\//);
+  assert.match(range, /const operator = OPERATORS\[operatorIndex\] \|\| OPERATORS\[0\]/);
+  assert.match(range, /getOperatorVisualPalette\(operator\)/);
+  assert.match(range, /createOperatorModel\(\{ id, team, palette, steel, accent: enemyAccent, operator, visualPalette \}\)/);
+  assert.match(visual, /color: visualPalette\?\.sleeve/);
+  assert.match(visual, /color: visualPalette\?\.panel/);
+  assert.match(visual, /color: visualPalette\?\.armor/);
+  assert.match(visual, /group\.userData\.operatorId = operator\?\.id \|\| visualPalette\?\.id/);
+});
