@@ -319,3 +319,14 @@
 - Release evidence audit passed for **218 tracked source files**.
 - Browser QA evidence artifact uploaded successfully.
 - No new production deployment was performed; live Worker browser QA does not prove the new source commit is deployed there.
+
+
+## Final acceptance — stages 323–332
+- Tested source commit: 40e27b210afe49bcace3dbe334a16c66bfd33d90.
+- Automated verification: **755 passed, 0 failed**.
+- Local browser QA: **32 checks passed**.
+- Live Cloudflare Worker browser QA: **31 checks passed**.
+- No uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **218 tracked source files**.
+- Browser QA evidence artifact uploaded successfully.
+- No new production deployment was performed; live Worker browser QA does not prove that the new source commit is deployed there.

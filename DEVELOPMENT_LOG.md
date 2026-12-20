@@ -1228,3 +1228,19 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - **322 — Regression coverage:** added coverage for checksum creation and mismatch rejection, legacy compatibility, metadata exclusion, deterministic event IDs, repeated normalization, negative timestamps, cross-map contamination, invalid actor coordinates, and timeline bounds.
 
 **Acceptance:** automated verification passed **745 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. No new production deployment was performed.
+
+
+## Stages 323–332 — replay timeline and lifecycle hardening
+
+- **323 — Strict replay frame timestamps:** replay frames with negative or non-finite timestamps are rejected instead of silently being clamped to time zero.
+- **324 — Bounded recorder sampling at match-duration limits:** recorder updates no longer append duplicate samples after the configured maximum duration has been reached.
+- **325 — Short-match finalization:** a match that ends before its first sampling interval still produces a valid terminal replay record, including an explicit empty actor frame when no final actor snapshot is supplied.
+- **326 — Unique stable event identities:** duplicate caller-supplied event IDs are resolved deterministically, preserving distinct same-time events.
+- **327 — In-place cursor cache invalidation:** the replay event cursor detects mutations to cached event timestamps, types, and sequence fields even when the event array and event objects retain their identities.
+- **328 — Canonical cursor event types:** cursor type names are trimmed and lowercased, matching normalized replay event naming.
+- **329 — Replay-history duplicate-ID reconciliation:** when duplicate replay IDs occur in a saved history, the latest valid normalized record wins instead of leaving ambiguous duplicates.
+- **330 — Centralized replay time resolution:** added a single bounded time resolver that handles missing records, invalid seek values, timeline offsets, and duration limits.
+- **331 — Playback integration:** replay seeking and frame rendering now share the validated time resolver; the event announcement key includes stable event identity so separate events at the same timestamp/type remain distinguishable.
+- **332 — Regression coverage:** added automated tests for invalid sample times, capped recorder sampling, short-match finalization, duplicate event IDs, in-place cursor mutations, cursor type normalization, duplicate history IDs, time clamping, same-time sequence ordering, and viewer integration.
+
+**Acceptance:** automated verification passed **755 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. No new production deployment was performed.
