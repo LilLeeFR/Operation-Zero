@@ -133,3 +133,19 @@ GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/acti
 - Stage 280: made cloud drift derive from replay time rather than accumulating frame delta during playback.
 - Stage 281: suppressed live weather scheduling, live ambience, and user graphics-setting overrides while replaying recorded weather.
 - Stage 282: added weather-system and replay-viewer regression tests for transition timing, rewind, invalid events, map isolation, lightning, and replay audio isolation. CI/browser verification pending.
+
+
+## Stages 283–292 — deterministic replay lighting and map atmosphere
+
+- Stage 283: audited the scene-lighting lifecycle, map-specific environment setup, weather baselines, and replay frame/seek path; identified and corrected the missing replay-frame weather update integration.
+- Stage 284: added validated lighting snapshots for scene background, fog color/density, directional sun color/intensity/position, ambient lighting, and hemisphere sky/ground lighting.
+- Stage 285: recorded the complete map-specific lighting baseline into the existing match replay event stream at match start.
+- Stage 286: added timestamp-aware, map-isolated replay lighting resolution that selects the latest valid lighting snapshot at the requested replay time.
+- Stage 287: restored the captured background, fog baseline, sun, ambient light, and hemisphere light before applying the replay's weather modifiers.
+- Stage 288: connected weather and atmosphere reconstruction directly to every replay render/seek frame, rather than relying on the live gameplay update loop.
+- Stage 289: synchronized short lightning flashes with their recorded weather-lightning events while keeping replay free of thunder playback.
+- Stage 290: made lighting and weather reconstruction seek-safe by deriving state from recorded timestamps rather than accumulating live frame deltas.
+- Stage 291: reset stale weather fog and restore default sun/ambient/hemisphere baselines between map builds, preventing previous-map lighting from leaking into the next scene.
+- Stage 292: added regression coverage for lighting validation, map isolation, lightning windows, full light restoration, replay-frame integration, and map-transition baseline resets.
+
+**Acceptance:** 719 automated tests passed; browser QA passed 32 local checks and 31 live Worker checks; no uncaught browser exceptions or failed local asset requests; release evidence audit passed for 216 tracked source files. No new production deployment was performed.

@@ -278,3 +278,12 @@
 - No uncaught browser exceptions or failed local asset requests.
 - Release evidence audit passed for 214 tracked source files.
 - No new production deployment was performed or claimed.
+
+
+## Final acceptance — stages 283–292
+- Automated verification: 719 tests passed, 0 failed.
+- Browser QA: 32 local checks passed; 31 live Cloudflare Worker checks passed.
+- No uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for 216 tracked source files.
+- Replay lighting validation, map-specific snapshots, full scene-light restoration, replay-frame weather integration, lightning timing, and map transition reset regression tests passed.
+- No new production deployment was performed or claimed.
