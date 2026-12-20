@@ -249,3 +249,10 @@
 - Automated tests: **695 passed, 0 failed, 0 skipped**.
 - Browser QA [50561648145](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561648145) — pending at the time of this checkpoint; no local or live Worker browser result is claimed yet.
 - No Cloudflare production deployment was performed. Worker source-to-deployment provenance remains unverified.
+
+
+## Stages 253–262 verification — pending
+- Replay scene resolver and map lifecycle integration committed for automated verification.
+- Tests cover Zombies routing, registered map validation, malformed descriptors, validation before view teardown and canonical map registry integration.
+- Automated CI and browser QA results are pending for this batch.
+- No Cloudflare production deployment was performed.
