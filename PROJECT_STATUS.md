@@ -1,13 +1,13 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 412
-- **Last completed stage:** 412 — accessible modal focus, replay-viewer visibility and final browser acceptance
-- **Next stage:** 413 — continue representative-device, accessibility and remaining project-wide release acceptance work
+- **Current stage:** 422
+- **Last completed stage:** 422 — background controller safety, operating-system motion preferences, mobile safe areas and forced-colors acceptance
+- **Next stage:** 423 — continue representative-device, gameplay and remaining project-wide release acceptance work
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest verified source commit:** 7dc6067b8969ed53e541b8f9369e3069da492f62
-- **Documentation checkpoint:** Stages 403–412 accessibility implementation and acceptance synchronized in the latest main-branch documentation commit
+- **Latest verified source commit:** 12392f924608dc2d667e69b608bb6a756fa896ac
+- **Documentation checkpoint:** Stages 413–422 device and accessibility implementation and acceptance synchronized in the latest main-branch documentation commit
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -25,15 +25,17 @@
 - Stages 383–392: split weather, lighting and lightning replay streams; used binary-search timeline lookups for weather and lighting state and bounded lightning windows; froze resolved lighting frames; added large-timeline regression tests; fixed Escape navigation from focused menu controls; exposed explicit boot readiness; and fixed a startup temporal-dead-zone bug in lighting baseline capture.
 - Stages 393–402: added immutable per-entity indexes for control, environment, lift and relay replay events; routed lift, destructible props, Relay terminal, Harbor crane and map controls through indexed streams; added binary-search event bounds; cached lift and crane motion checkpoints for repeatable reverse seeks; resolved per-prop and terminal state from the latest relevant event; and completed automated and browser acceptance.
 - Stages 403–412: hardened accessible modal focus management, expanded native focusable element coverage, excluded hidden/inert/aria-hidden/disabled and negative-tabindex controls, validated preferred initial focus, contained programmatic focus, restored focus through nested modal transitions, fixed the replay viewer's missing hidden-by-default overlay styling, and completed automated and local/live browser acceptance.
+- Stages 413–422: neutralized gamepad input across page visibility transitions, prevented background input processing and duplicate reset events, restored clean button edges on resume, integrated live operating-system reduced-motion preferences with camera sensitivity, added iPad/mobile safe-area and dynamic viewport support, raised coarse-pointer targets to 44px, added Windows forced-colors UI/HUD/focus styling, and passed expanded automated and browser acceptance.
 
 ## Latest verification
-- Latest verified source commit: [7dc6067b8969ed53e541b8f9369e3069da492f62](https://github.com/LilLeeFR/Operation-Zero/commit/7dc6067b8969ed53e541b8f9369e3069da492f62).
-- Automated verification: **823 passed, 0 failed, 0 skipped** — [run 50570500586](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500586).
-- Browser QA: **33 local checks passed** and **32 live Cloudflare Worker checks passed** — [run 50570500566](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566).
-- Browser checks covered Chromium/WebGL startup and restoration, desktop/tablet/phone viewport sizes, keyboard menu navigation, simulated Xbox controller connect/disconnect, all menu sections, settings persistence, and gameplay launch/pause/resume/exit for Training, FFA and Zombies.
+- Latest verified source implementation: [12392f924608dc2d667e69b608bb6a756fa896ac](https://github.com/LilLeeFR/Operation-Zero/commit/12392f924608dc2d667e69b608bb6a756fa896ac).
+- Latest verified main-branch commit: [b6645c6c3e1ef838d640b05a6e9f298289477882](https://github.com/LilLeeFR/Operation-Zero/commit/b6645c6c3e1ef838d640b05a6e9f298289477882).
+- Automated verification: **834 passed, 0 failed, 0 skipped** — [run 50571441694](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441694).
+- Browser QA: **34 local checks passed** and **33 live Cloudflare Worker checks passed** — [run 50571441666](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666).
+- Browser checks covered Chromium/WebGL startup and restoration, desktop/tablet/phone viewport sizes, keyboard menu navigation, simulated Xbox controller connect/disconnect, all menu sections, settings persistence, forced-colors mode, and gameplay launch/pause/resume/exit for Training, FFA and Zombies.
 - No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**.
-- Browser QA evidence artifact: [17343167741](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566/artifacts/17343167741).
-- No production deployment was performed. Live Worker compatibility checks do not prove that this source commit is deployed there.
+- Browser QA evidence artifact: [17343218470](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666/artifacts/17343218470).
+- No production deployment was performed as part of this stage batch; live Worker browser checks are compatibility evidence and do not independently prove deployment provenance.
 
 ## Remaining project-wide release gates
 - Representative-device performance and compatibility coverage.
@@ -43,10 +45,10 @@
 - Complete remaining end-to-end acceptance and release checks.
 
 ## Stage-count transparency
-The roadmap is milestone-driven and has no fixed terminal stage. Additional work is added when release gates or verified defects require it, so an exact remaining-stage count cannot currently be calculated. The next tracked stage is **413**.
+The roadmap is milestone-driven and has no fixed terminal stage. Additional work is added when release gates or verified defects require it, so an exact remaining-stage count cannot currently be calculated. The next tracked stage is **423**.
 
 ## Deployment status
-No new production deployment was performed for stages 403–412. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
+No new production deployment was performed for stages 413–422. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
 
 ## Release status
-**Not released.** Stages 403–412 are implemented and passed automated and browser acceptance. The project-wide release gates above remain open, and the latest source commit has not been confirmed as deployed to production.
+**Not released.** Stages 413–422 are implemented and passed automated and browser acceptance. The project-wide release gates above remain open, and the latest source commit has not been confirmed as deployed to production.

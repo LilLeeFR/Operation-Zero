@@ -668,3 +668,19 @@ Source implementation and regression commits culminate in [9ce548b9e46b29cfe4d1b
 Source implementation culminates in [7dc6067b8969ed53e541b8f9369e3069da492f62](https://github.com/LilLeeFR/Operation-Zero/commit/7dc6067b8969ed53e541b8f9369e3069da492f62).
 
 **Acceptance:** automated verification [50570500586](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500586) passed **823 tests, 0 failures, 0 skipped**. Browser QA [50570500566](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566) passed **33 local checks** and **32 live Worker checks**. No uncaught browser exceptions or failed local asset requests; release evidence audit passed for **218 tracked source files**. Browser artifact: [17343167741](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566/artifacts/17343167741).
+
+## Stages 413–422 — device lifecycle, motion preferences and platform accessibility (completed and verified)
+- **413:** gamepad input is neutralized immediately when the browser document becomes hidden; held movement, look and action state cannot remain active in the background.
+- **414:** the controller poll loop does not process gameplay input while the page is hidden; physical connection status remains available for correct UI state.
+- **415:** visibility resume clears button-edge and directional-navigation history so a button held during backgrounding cannot generate a synthetic fresh press.
+- **416:** visibility listener setup/teardown is symmetric and idempotent; controller stop also returns gameplay input to a neutral state; regression coverage checks duplicate starts/stops and repeated background polling.
+- **417:** the game reads the operating-system prefers-reduced-motion setting and applies reduced first-person camera look sensitivity when either the user preference or system preference requests it; live system changes update the running player.
+- **418:** enabled viewport-fit=cover and added safe-area-aware menu, footer, toast and HUD spacing; supported dynamic viewport height; coarse-pointer menu, pause, confirm and remap controls receive a 44px minimum target.
+- **419:** added forced-colors support for controls, HUD overlays, replay and match panels, reticle and visible keyboard focus using native system color tokens.
+- **420:** added automated regression coverage for controller visibility safety, reduced-motion preference resolution and live listener cleanup, safe-area viewport support, touch targets and forced-colors styling.
+- **421:** extended Playwright browser acceptance to emulate Windows forced-colors mode and verify native color adaptation; exercised desktop, tablet and phone viewports, controller simulation and gameplay flows.
+- **422:** completed full automated/browser verification and synchronized project, roadmap, accessibility, development, test and changelog records.
+
+Source implementation: [12392f924608dc2d667e69b608bb6a756fa896ac](https://github.com/LilLeeFR/Operation-Zero/commit/12392f924608dc2d667e69b608bb6a756fa896ac). Release-evidence audit follow-up: [b6645c6c3e1ef838d640b05a6e9f298289477882](https://github.com/LilLeeFR/Operation-Zero/commit/b6645c6c3e1ef838d640b05a6e9f298289477882).
+
+**Acceptance:** automated verification [50571441694](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441694) passed **834 tests, 0 failures, 0 skipped**. Browser QA [50571441666](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666) passed **34 local checks** and **33 live Worker checks**. No uncaught browser exceptions or failed local asset requests; release evidence audit passed for **218 tracked source files**. Browser artifact: [17343218470](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666/artifacts/17343218470).

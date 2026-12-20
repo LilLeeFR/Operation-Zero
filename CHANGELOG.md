@@ -532,3 +532,16 @@
 - Source commit: [7dc6067b8969ed53e541b8f9369e3069da492f62](https://github.com/LilLeeFR/Operation-Zero/commit/7dc6067b8969ed53e541b8f9369e3069da492f62).
 - Automated run: [50570500586](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500586). Browser run: [50570500566](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50570500566).
 - No production deployment was performed.
+
+
+## Stages 413–422 — device lifecycle, motion preferences and platform accessibility
+- Neutralized gamepad inputs across page visibility transitions and prevented hidden-page polling from processing or repeatedly emitting input resets.
+- Reset gamepad button-edge/navigation history on resume and made visibility listener lifecycle idempotent.
+- Integrated operating-system reduced-motion preference into live first-person camera sensitivity.
+- Added viewport-fit=cover, safe-area-aware UI/HUD spacing, dynamic viewport height and 44px coarse-pointer controls.
+- Added forced-colors support for UI controls, HUDs, reticle and keyboard focus.
+- Added controller, motion preference, mobile layout and forced-colors regression coverage plus Playwright forced-colors acceptance.
+- Verification: **834 automated tests passed**, **34 local browser checks** and **33 live Worker checks** passed; no uncaught browser exceptions or failed local asset requests; evidence audit passed for **218 tracked source files**.
+- Source implementation: [12392f924608dc2d667e69b608bb6a756fa896ac](https://github.com/LilLeeFR/Operation-Zero/commit/12392f924608dc2d667e69b608bb6a756fa896ac). Main-branch evidence audit: [b6645c6c3e1ef838d640b05a6e9f298289477882](https://github.com/LilLeeFR/Operation-Zero/commit/b6645c6c3e1ef838d640b05a6e9f298289477882).
+- Automated run: [50571441694](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441694). Browser run: [50571441666](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666). Browser artifact: [17343218470](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571441666/artifacts/17343218470).
+- No production deployment was performed as part of this batch.
