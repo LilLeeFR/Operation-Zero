@@ -1474,6 +1474,14 @@ export function initMenu(controller, options = {}) {
   });
   render();
 
+  // Capture Escape before native select controls or embedded widgets can consume it.
+  addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !inPanel) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    back();
+  }, true);
+
   addEventListener('keydown', event => {
     if (confirmOpen) {
       const buttons = [$('confirm-yes'), $('confirm-no')];

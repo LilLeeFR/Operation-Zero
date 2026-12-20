@@ -60,3 +60,8 @@ test('menu keyboard navigation prevents arrow and Enter defaults while selecting
   assert.match(menu, /if \(\['ArrowUp', 'w', 'W'\]\.includes\(event\.key\)\) \{\s*event\.preventDefault\(\)/);
   assert.match(menu, /if \(event\.key === 'Enter'\) \{\s*event\.preventDefault\(\);\s*select\(index\);/);
 });
+
+test('Escape leaves a menu panel even when a native select or embedded control has focus', () => {
+  const menu = read('menu.js');
+  assert.match(menu, /if \(event\.key !== 'Escape' \|\| !inPanel\) return;[\s\S]*?event\.preventDefault\(\);[\s\S]*?event\.stopImmediatePropagation\(\);[\s\S]*?back\(\);[\s\S]*?\}, true\)/);
+});
