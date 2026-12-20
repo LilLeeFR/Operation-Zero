@@ -79,10 +79,10 @@ test('controller replacement clears stale held buttons and navigation edges befo
     const controller = new GamepadController();
     controller.running = true;
     controller.poll();
-    assert.equal(controller.getGameplayInput().pressed.fire, true);
+    assert.equal(controller.getGameplayInput().pressed.jump, true);
     currentPad = { index: 0, id: 'New Pad', connected: true, axes: [], buttons: [{ pressed: true, value: 1 }] };
     controller.poll();
-    assert.equal(controller.getGameplayInput().pressed.fire, true);
+    assert.equal(controller.getGameplayInput().pressed.jump, true);
     assert.equal(controller.getStatus().includes('New Pad'), true);
     controller.running = false;
   } finally {
