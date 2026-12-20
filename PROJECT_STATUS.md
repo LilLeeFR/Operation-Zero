@@ -70,11 +70,11 @@
 
 ## Current mandatory checkpoint
 
-CURRENT_STAGE: 272 — replay environmental reconstruction implemented; CI/browser QA pending
-LAST_COMPLETED_STAGE: 272 — deterministic replay environmental reconstruction (verification pending)
-LAST_COMPLETED_TASK: Added event-driven environmental damage and destruction replay, reversible seeking, prop material/visibility/collider restoration and navigation synchronization.
-NEXT_UNFINISHED_TASK: Run automated CI and browser QA for replay environmental reconstruction, repair failures, then continue replay weather and map-state determinism.
-NEXT_STAGE: 273 — deterministic replay weather and environmental atmosphere reconstruction
+CURRENT_STAGE: 282 — replay weather reconstruction implemented; CI/browser QA pending
+LAST_COMPLETED_STAGE: 282 — deterministic replay weather and atmosphere implementation (verification pending)
+LAST_COMPLETED_TASK: Recorded and reconstructed map-validated weather transitions, lightning, deterministic precipitation/cloud movement and replay audio isolation.
+NEXT_UNFINISHED_TASK: Verify replay weather CI/browser QA, repair any failures, then continue deterministic lighting and map atmosphere restoration.
+NEXT_STAGE: 283 — deterministic replay lighting and map atmosphere restoration
 COMPLETED_FEATURES: Replay camera fallback resolver; player-priority selection; playerless fallback; empty/malformed snapshot handling; safe orientation defaults; unit and viewer regression tests.
 INCOMPLETE_FEATURES: Browser QA for stages 243–252; remaining project-wide release acceptance gates.
 KNOWN_BUGS: Manual GPU, physical Xbox/controller vibration, screen-reader and representative-device performance checks remain open. Cloudflare source-to-deployment provenance remains unverified.
@@ -139,5 +139,34 @@ KNOWN_BUGS: Physical GPU/controller vibration, screen-reader, representative-dev
 LAST_VERIFIED_BUILD: Previous commit 61fcbb6ac7e8ec3da9e10daf3c82d33c73820e49; new batch pending CI.
 LAST_TEST_RESULTS: Previous automated verification passed; new tests pending.
 UNVERIFIED_FEATURES: Replay environmental reconstruction until CI/browser QA completes.
+DEPLOYMENT_STATUS: No production deployment; source provenance unverified.
+FINAL_RELEASE_STATUS: Not released; mandatory acceptance gates remain open.
+
+
+## Stages 273–282 — deterministic replay weather and atmosphere
+
+- Stage 273: audited the live weather lifecycle, map-specific profiles, recorder timing, and replay frame update path.
+- Stage 274: added validated weather replay snapshots containing the active map, current/target weather, transition origin/duration, elapsed time, intensity, and enabled state.
+- Stage 275: recorded initial match weather state and subsequent weather transitions in the existing replay event stream.
+- Stage 276: reconstructed weather transitions from the latest valid map-matched event at the requested replay timestamp, including backward seeks.
+- Stage 277: recorded lightning occurrences and reproduced their short visual flash window without replaying thunder audio.
+- Stage 278: validated replay weather types against each map's allowed weather profile and ignored malformed or cross-map events.
+- Stage 279: made precipitation particle positions derive from replay time so seeking produces stable rain/snow placement.
+- Stage 280: made cloud drift derive from replay time rather than accumulating frame delta during playback.
+- Stage 281: suppressed live weather scheduling, live ambience, and user graphics-setting overrides while replaying recorded weather.
+- Stage 282: added weather-system and replay-viewer regression tests for transition timing, rewind, invalid events, map isolation, lightning, and replay audio isolation. CI/browser verification pending.
+
+
+CURRENT_STAGE: 282 — implementation committed; verification pending
+LAST_COMPLETED_STAGE: 282 — implementation complete; verification pending
+LAST_COMPLETED_TASK: Deterministic weather and atmosphere replay reconstruction.
+NEXT_UNFINISHED_TASK: Verify CI/browser QA and repair any failures.
+NEXT_STAGE: 283 — deterministic replay lighting and map atmosphere restoration
+COMPLETED_FEATURES: Replay scene routing; environmental destruction rewind; weather state recording; map-specific weather validation; transition reconstruction; lightning; deterministic particles and cloud drift; replay audio isolation.
+INCOMPLETE_FEATURES: New CI/browser verification; remaining project-wide release gates.
+KNOWN_BUGS: Representative-device performance, screen-reader coverage, physical controller vibration and Cloudflare source provenance remain open.
+LAST_VERIFIED_BUILD: 6e912c5a4ab0a2dd0720ae80ac28f0a893aa8f38 — automated verification and browser QA passed before this batch.
+LAST_TEST_RESULTS: Previous stages 263–272 passed automated verification and browser QA; stages 273–282 pending.
+UNVERIFIED_FEATURES: Replay weather and atmosphere reconstruction until current CI/browser QA completes.
 DEPLOYMENT_STATUS: No production deployment; source provenance unverified.
 FINAL_RELEASE_STATUS: Not released; mandatory acceptance gates remain open.
