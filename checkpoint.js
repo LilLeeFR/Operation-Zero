@@ -387,7 +387,7 @@ export const CHECKPOINT = {
     'Stage 449: validated controller subscription callbacks and made unsubscribe idempotent while pruning empty listener sets.',
     'Stage 450: restricted controller button remapping to the supported standard Gamepad button range of indexes 0–31.',
     'Stage 451: ignored malformed Gamepad connection events and duplicate or stale disconnect notifications.',
-    'Stage 452: rejected unknown controller setting keys without writing storage or emitting false settings updates.'
+    'Stage 452: rejected unknown controller setting keys without writing storage or emitting false settings updates.',
     "Stage 482: added layered operator sleeves and armor, articulated glove hands, joint animation and lifecycle cleanup; verified 881 automated tests, 53 local and 52 live browser checks, 225-file evidence audit and Cloudflare Worker version 926 deployment."
   ],
   knownIssues: [
