@@ -70,11 +70,11 @@
 
 ## Current mandatory checkpoint
 
-CURRENT_STAGE: 262 — replay scene/map lifecycle implementation committed; CI pending
-LAST_COMPLETED_STAGE: 262 — replay scene and map lifecycle isolation implementation (verification pending)
-LAST_COMPLETED_TASK: Added validated replay scene routing, preflight map validation, dedicated Zombies routing, stable scene identity, and regression coverage.
-NEXT_UNFINISHED_TASK: Run syntax and automated tests, inspect browser QA, repair any failures, then continue replay map-state reset and deterministic environmental reconstruction.
-NEXT_STAGE: 263 — replay map-state reset and deterministic environmental reconstruction
+CURRENT_STAGE: 272 — replay environmental reconstruction implemented; CI/browser QA pending
+LAST_COMPLETED_STAGE: 272 — deterministic replay environmental reconstruction (verification pending)
+LAST_COMPLETED_TASK: Added event-driven environmental damage and destruction replay, reversible seeking, prop material/visibility/collider restoration and navigation synchronization.
+NEXT_UNFINISHED_TASK: Run automated CI and browser QA for replay environmental reconstruction, repair failures, then continue replay weather and map-state determinism.
+NEXT_STAGE: 273 — deterministic replay weather and environmental atmosphere reconstruction
 COMPLETED_FEATURES: Replay camera fallback resolver; player-priority selection; playerless fallback; empty/malformed snapshot handling; safe orientation defaults; unit and viewer regression tests.
 INCOMPLETE_FEATURES: Browser QA for stages 243–252; remaining project-wide release acceptance gates.
 KNOWN_BUGS: Manual GPU, physical Xbox/controller vibration, screen-reader and representative-device performance checks remain open. Cloudflare source-to-deployment provenance remains unverified.
@@ -110,5 +110,34 @@ KNOWN_BUGS: Physical GPU/controller vibration, screen-reader, representative-dev
 LAST_VERIFIED_BUILD: Previous commit 56f2435424142c61101f31256785472b1de8d137.
 LAST_TEST_RESULTS: Previous 695/695 passed; new tests pending.
 UNVERIFIED_FEATURES: New scene lifecycle behavior until CI/browser QA completes.
+DEPLOYMENT_STATUS: No production deployment; source provenance unverified.
+FINAL_RELEASE_STATUS: Not released; mandatory acceptance gates remain open.
+
+
+## Stages 263–272 — deterministic replay environmental reconstruction
+
+- Stage 263: audited the replay event timeline against environmental destruction and existing map-control reconstruction.
+- Stage 264: added timestamp-based environmental damage restoration to the environmental damage system.
+- Stage 265: added bounded health and damage-stage validation while rebuilding state from the beginning of the event timeline.
+- Stage 266: made backward seeking restore the correct earlier damage state instead of retaining future destruction.
+- Stage 267: recorded non-terminal environmental damage events with exact health and damage-stage values.
+- Stage 268: retained explicit destruction events for compatibility with older replay records.
+- Stage 269: rebuilt destructible props when a replay scene is loaded so playback starts from a clean map baseline.
+- Stage 270: wired every replay render/seek to restore prop visibility, material damage, and collider presence from recorded events.
+- Stage 271: cleared transient debris during timeline reconstruction and refreshed AI navigation only when collision membership changes.
+- Stage 272: added unit and viewer integration regression coverage for damage, destruction, rewind, malformed events, clamping, and collision restoration. Automated CI/browser verification pending.
+
+
+CURRENT_STAGE: 272 — implementation committed; verification pending
+LAST_COMPLETED_STAGE: 272 — implementation complete; verification pending
+LAST_COMPLETED_TASK: Deterministic environmental damage/destruction replay and rewind restoration.
+NEXT_UNFINISHED_TASK: Verify CI/browser QA and repair any failures.
+NEXT_STAGE: 273 — deterministic replay weather and environmental atmosphere reconstruction
+COMPLETED_FEATURES: Replay scene routing; replay event-based damage state; destruction/rewind; material and collider restoration; debris cleanup; navigation sync; tests.
+INCOMPLETE_FEATURES: New CI/browser verification; remaining project-wide release gates.
+KNOWN_BUGS: Physical GPU/controller vibration, screen-reader, representative-device performance and Cloudflare source provenance checks remain open.
+LAST_VERIFIED_BUILD: Previous commit 61fcbb6ac7e8ec3da9e10daf3c82d33c73820e49; new batch pending CI.
+LAST_TEST_RESULTS: Previous automated verification passed; new tests pending.
+UNVERIFIED_FEATURES: Replay environmental reconstruction until CI/browser QA completes.
 DEPLOYMENT_STATUS: No production deployment; source provenance unverified.
 FINAL_RELEASE_STATUS: Not released; mandatory acceptance gates remain open.
