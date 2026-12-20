@@ -154,8 +154,9 @@ export class MapLiftSystem {
     const end = indexed ? getReplayEventUpperBound(orderedEvents, timeMs) : orderedEvents.length;
     for (let index = 0; index < end; index++) {
       const event = orderedEvents[index];
-      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0 ||
-          (event.type === 'map-lift' && !Number.isFinite(event.data?.targetY)) ||
+      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0) continue;
+      if (event.timeMs > timeMs) break;
+      if ((event.type === 'map-lift' && !Number.isFinite(event.data?.targetY)) ||
           (event.type === 'map-lift-block' && typeof event.data?.blocked !== 'boolean')) continue;
       advanceTo(Math.max(cursor, event.timeMs));
       if (event.type === 'map-lift') targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);

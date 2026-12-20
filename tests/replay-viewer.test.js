@@ -118,7 +118,7 @@ test('replay scene resolution is wired to the canonical map registry', () => {
 test('replay timeline reconstructs destructible prop damage, destruction and collision changes from recorded events', () => {
   const range = read('range.js'); const damage = read('environment-destruction.js');
   assert.match(range, /applyReplayEnvironmentalState\(timeMs\)/);
-  assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
+  assert.match(range, /environmentDamageSystem\\.setReplayState\\(replayPlayback\\.eventIndex\\.environmentById, timeMs, true\\)/);
   assert.match(range, /replayRecorder\.event\('environment-damage'/);
   assert.match(range, /createDestructibleProps\(\);[\s\S]*replayPlayback = createReplayPlaybackState/);
   assert.match(damage, /setReplayState\(events, timeMs\)/);
@@ -255,8 +255,8 @@ test('replay lifecycle builds typed event indexes once and routes subsystem reco
   const range = read('range.js');
   assert.match(range, /createReplayPlaybackState\(record, \{ startTimeMs:/);
   assert.match(read('replay-system.js'), /eventIndex: createReplayEventIndex\(record\.events, \{ mapId: record\.mapId, durationMs: record\.durationMs \}\)/);
-  assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
-  assert.match(range, /mapLiftSystem\.setReplayState\(replayPlayback\.eventIndex\.lift, timeMs\)/);
+  assert.match(range, /environmentDamageSystem\\.setReplayState\\(replayPlayback\\.eventIndex\\.environmentById, timeMs, true\\)/);
+  assert.match(range, /mapLiftSystem\\.setReplayState\\(getReplayEventStream\\(replayPlayback\\.eventIndex, 'lift', mapLiftSystem\\.lift\\.id\\), timeMs, true\\)/);
   assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs, replayPlayback\.eventIndex\.lightning\)/);
   assert.match(range, /replayAudioCursor\.consume\(replayPlayback\.eventIndex\.audio, toTimeMs\)/);
   assert.match(range, /resolveReplayLighting\(replayPlayback\.eventIndex\.lighting, timeMs, mapId, replayPlayback\.eventIndex\.lightning\)/);
