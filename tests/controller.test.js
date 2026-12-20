@@ -171,27 +171,35 @@ test('controller start and stop install and remove exactly one visibility listen
   const previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
   const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
   const previousCancel = Object.getOwnPropertyDescriptor(globalThis, 'cancelAnimationFrame');
+  const previousAdd = Object.getOwnPropertyDescriptor(globalThis, 'addEventListener');
+  const previousRemove = Object.getOwnPropertyDescriptor(globalThis, 'removeEventListener');
   const listeners = new Map();
+  const documentListeners = new Map();
   const documentRef = {
     hidden: false,
-    addEventListener(name, callback) { listeners.set(name, callback); },
-    removeEventListener(name, callback) { if (listeners.get(name) === callback) listeners.delete(name); },
+    addEventListener(name, callback) { documentListeners.set(name, callback); },
+    removeEventListener(name, callback) { if (documentListeners.get(name) === callback) documentListeners.delete(name); },
   };
   Object.defineProperty(globalThis, 'document', { configurable: true, value: documentRef });
+  Object.defineProperty(globalThis, 'addEventListener', { configurable: true, value: (name, callback) => listeners.set(name, callback) });
+  Object.defineProperty(globalThis, 'removeEventListener', { configurable: true, value: (name, callback) => { if (listeners.get(name) === callback) listeners.delete(name); } });
   Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 1 });
   Object.defineProperty(globalThis, 'cancelAnimationFrame', { configurable: true, value: () => {} });
   try {
     const controller = new GamepadController();
     controller.start();
     controller.start();
-    assert.equal(listeners.get('visibilitychange'), controller._onVisibilityChange);
+    assert.equal(documentListeners.get('visibilitychange'), controller._onVisibilityChange);
     controller.stop();
     controller.stop();
-    assert.equal(listeners.has('visibilitychange'), false);
+    assert.equal(documentListeners.has('visibilitychange'), false);
+    assert.equal(listeners.size, 0);
   } finally {
     if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete globalThis.document;
     if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf); else delete globalThis.requestAnimationFrame;
     if (previousCancel) Object.defineProperty(globalThis, 'cancelAnimationFrame', previousCancel); else delete globalThis.cancelAnimationFrame;
+    if (previousAdd) Object.defineProperty(globalThis, 'addEventListener', previousAdd); else delete globalThis.addEventListener;
+    if (previousRemove) Object.defineProperty(globalThis, 'removeEventListener', previousRemove); else delete globalThis.removeEventListener;
   }
 });
 
