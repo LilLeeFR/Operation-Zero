@@ -233,7 +233,22 @@ export function normalizeReplayRecord(value) {
   return { ...normalized, integrity };
 }
 
-export function createReplayEventIndex(events) {
+function freezeReplayPayload(value, depth = 0) {
+  if (value == null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
+  if (depth >= 4 || typeof value !== 'object') return undefined;
+  if (Array.isArray(value)) {
+    return Object.freeze(value.slice(0, 8).map(item => freezeReplayPayload(item, depth + 1)).filter(item => item !== undefined));
+  }
+  const snapshot = {};
+  for (const [key, item] of Object.entries(value).slice(0, 8)) {
+    const clean = freezeReplayPayload(item, depth + 1);
+    if (clean !== undefined) snapshot[String(key).slice(0, 32)] = clean;
+  }
+  return Object.freeze(snapshot);
+}
+
+export function createReplayEventIndex(events, options = {}) {
   const buckets = {
     audio: [], control: [], debris: [], environment: [],
     lift: [], lighting: [], relay: [], weather: [],
@@ -242,37 +257,47 @@ export function createReplayEventIndex(events) {
     for (const bucket of Object.values(buckets)) Object.freeze(bucket);
     return Object.freeze(buckets);
   }
-  const append = (bucket, event, index) => buckets[bucket].push({ event, index });
-  for (let index = 0; index < events.length; index++) {
-    const event = events[index];
-    if (!event || typeof event !== 'object' || !Number.isFinite(event.timeMs) || event.timeMs < 0) continue;
-    switch (event.type) {
-      case 'audio-cue': append('audio', event, index); break;
-      case 'environment-control': append('control', event, index); break;
+  const expectedMapId = typeof options.mapId === 'string' ? options.mapId : '';
+  const durationMs = Number.isFinite(options.durationMs) && options.durationMs >= 0
+    ? options.durationMs : Infinity;
+  const startIndex = Math.max(0, events.length - REPLAY_LIMITS.maxEvents);
+  const append = (bucket, event) => buckets[bucket].push(event);
+  for (let index = startIndex; index < events.length; index++) {
+    const candidate = events[index];
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate) ||
+        !Number.isFinite(candidate.timeMs) || candidate.timeMs < 0 || candidate.timeMs > durationMs ||
+        typeof candidate.type !== 'string') continue;
+    const type = candidate.type.trim().toLowerCase();
+    if (expectedMapId && typeof candidate.data?.mapId === 'string' && candidate.data.mapId !== expectedMapId) continue;
+    const event = Object.freeze({
+      timeMs: candidate.timeMs,
+      type,
+      sequence: Number.isSafeInteger(candidate.sequence) && candidate.sequence >= 0 ? candidate.sequence : index,
+      ...(typeof candidate.eventId === 'string' ? { eventId: candidate.eventId } : {}),
+      data: freezeReplayPayload(candidate.data) ?? Object.freeze({}),
+    });
+    switch (type) {
+      case 'audio-cue': append('audio', event); break;
+      case 'environment-control': append('control', event); break;
       case 'environment-destroyed':
-        append('debris', event, index);
-        append('environment', event, index);
+        append('debris', event);
+        append('environment', event);
         break;
-      case 'environment-damage': append('environment', event, index); break;
+      case 'environment-damage': append('environment', event); break;
       case 'map-lift':
-      case 'map-lift-block': append('lift', event, index); break;
-      case 'lighting-state':
-        append('lighting', event, index);
-        break;
+      case 'map-lift-block': append('lift', event); break;
+      case 'lighting-state': append('lighting', event); break;
       case 'weather-lightning':
-        append('lighting', event, index);
-        append('weather', event, index);
+        append('lighting', event);
+        append('weather', event);
         break;
-      case 'weather-state': append('weather', event, index); break;
-      case 'relay-terminal': append('relay', event, index); break;
+      case 'weather-state': append('weather', event); break;
+      case 'relay-terminal': append('relay', event); break;
       default: break;
     }
   }
   for (const bucket of Object.values(buckets)) {
-    bucket.sort((a, b) => a.event.timeMs - b.event.timeMs ||
-      (Number.isSafeInteger(a.event.sequence) ? a.event.sequence : a.index) -
-      (Number.isSafeInteger(b.event.sequence) ? b.event.sequence : b.index) || a.index - b.index);
-    for (let index = 0; index < bucket.length; index++) bucket[index] = bucket[index].event;
+    bucket.sort((a, b) => a.timeMs - b.timeMs || a.sequence - b.sequence);
     Object.freeze(bucket);
   }
   return Object.freeze(buckets);
