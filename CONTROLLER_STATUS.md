@@ -62,3 +62,8 @@ Implementation is complete to the current source-review level. End-to-end browse
 - On resume, reset button-edge and navigation timing state so a button held through backgrounding cannot create a synthetic new press.
 - Hidden-page polling keeps the Gamepad API connection state but only emits one reset while input is non-neutral, avoiding a per-frame stream of redundant reset notifications.
 - Added regression tests for hidden/visible transitions, neutral hidden polling and symmetric document visibility listener installation/removal. Physical controller testing remains an external release gate.
+
+
+## Stage 431 — bounded controller vibration input
+- `rumble()` now validates finite intensity and duration values, clamps intensity to 0–1 and duration to 0–1000 ms, uses safe defaults for non-finite values, and returns without invoking the actuator for zero intensity or zero duration.
+- Added regression coverage for no-op requests, clamping, and fallback values. Physical Xbox actuator behavior remains an external device-validation gate.

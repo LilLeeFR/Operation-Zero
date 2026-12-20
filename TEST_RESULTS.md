@@ -450,3 +450,14 @@
 - Fixed stale GAME INFORMATION checkpoint metadata so the live game reports Stage 422 complete and Stage 423 next; added a regression test that cross-checks the runtime checkpoint against PROJECT_STATUS.md.
 - Verification [50571750573](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750573) passed **835 tests, 0 failures, 0 skipped**. Browser QA [50571750606](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606) passed **34 local** and **33 live Worker** checks. Evidence artifact: [17343349202](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606/artifacts/17343349202).
 - Latest observed Cloudflare Worker version 863 receives 100% traffic, but its metadata does not identify a source Git SHA. No production deployment was initiated by this development batch; provenance remains unverified.
+
+
+## Stages 423–432 verification — 2026-12-20
+- Tested source commit: [2b7de3594abb5b70210134800d39287fe5fbc079](https://github.com/LilLeeFR/Operation-Zero/commit/2b7de3594abb5b70210134800d39287fe5fbc079).
+- Automated verification [50572439080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572439080) — **842 passed, 0 failed, 0 skipped**.
+- Browser QA [50572438998](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572438998) — **35 local Chromium checks** and **34 live Cloudflare Worker checks** passed.
+- Axe region-landmark violations are now a blocking failure; the named main and game-world landmarks passed on local and live targets.
+- Live modal isolation/restoration, forced-colors, WebGL, keyboard, simulated controller, menu/settings and Training/FFA/Zombies flows passed.
+- No uncaught browser exceptions or failed same-origin asset requests.
+- Release evidence audit passed for **218 tracked source files**. Artifact: [17343099692](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572438998/artifacts/17343099692).
+- Cloudflare Worker version **870** receives 100% traffic; its metadata does not expose the source Git SHA, so exact provenance remains unverified.

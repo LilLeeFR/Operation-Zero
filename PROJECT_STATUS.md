@@ -1,13 +1,13 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 422
-- **Last completed stage:** 422 — background controller safety, operating-system motion preferences, mobile safe areas and forced-colors acceptance
-- **Next stage:** 423 — continue representative-device, gameplay and remaining project-wide release acceptance work
+- **Current stage:** 432
+- **Last completed stage:** 432 — game landmarks, modal isolation, accessible announcements, reduced motion and controller vibration hardening
+- **Next stage:** 433 — continue remaining external accessibility, physical-device and release-provenance acceptance
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest verified source commit:** [c53a4dd06ae2563e901d47bb512dad6ca16f9e39](https://github.com/LilLeeFR/Operation-Zero/commit/c53a4dd06ae2563e901d47bb512dad6ca16f9e39) (live GAME INFORMATION checkpoint synchronization and regression coverage).
-- **Documentation checkpoint:** Stages 413–422 device and accessibility implementation and acceptance synchronized in the latest main-branch documentation commit
+- **Latest verified source commit:** [2b7de3594abb5b70210134800d39287fe5fbc079](https://github.com/LilLeeFR/Operation-Zero/commit/2b7de3594abb5b70210134800d39287fe5fbc079).
+- **Documentation checkpoint:** Stages 423–432 implementation and verified local/live acceptance synchronized in the latest main-branch documentation commit
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -45,16 +45,38 @@
 - Complete remaining end-to-end acceptance and release checks.
 
 ## Stage-count transparency
-The roadmap is milestone-driven and has no fixed terminal stage. Additional work is added when release gates or verified defects require it, so an exact remaining-stage count cannot currently be calculated. The next tracked stage is **423**.
+The roadmap is milestone-driven and has no fixed terminal stage. Additional work is added when release gates or verified defects require it, so an exact remaining-stage count cannot currently be calculated. The next tracked stage is **433**.
 
 ## Deployment status
 No production deployment was initiated for stages 413–422. Latest observed Worker version 863 receives 100% traffic, but its metadata does not expose a source Git SHA; live Worker QA is compatibility evidence, not proof of source-to-deployment provenance.
 
 ## Release status
-**Not released.** Stages 413–422 are implemented and passed automated and browser acceptance. The project-wide release gates above remain open, and the latest source commit has not been confirmed as deployed to production.
+**Not released.** Stages 423–432 are implemented and passed automated and local/live browser acceptance. Full screen-reader review, physical Xbox/vibration validation, representative-device/GPU performance and exact Cloudflare source provenance remain open release gates.
 
 
 ## Stage 422 follow-up — live checkpoint synchronization
 - Corrected the in-game GAME INFORMATION checkpoint, which had retained stale Stage 243 metadata despite the project roadmap reaching Stage 422. The live checkpoint now reports Stage 422 as completed and Stage 423 as next.
 - Added a regression test that checks the uppercase/lowercase checkpoint fields and verifies they agree with PROJECT_STATUS.md.
 - Verification [50571750573](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750573) passed **835/835 tests**. Browser QA [50571750606](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606) passed **34 local** and **33 live Worker** checks; evidence audit passed for 218 tracked files.
+
+
+## Stages 423–432 — game landmarks, modal isolation and accessible input feedback
+
+- Stage 423: added a single named main landmark for the Operation Zero menu, HUD, gameplay and overlays.
+- Stage 424: exposed the WebGL game world as a separately named 3D game-world region.
+- Stage 425: made content outside the active modal inert and aria-hidden along the ancestor path so keyboard and assistive-technology navigation stays inside the active dialog.
+- Stage 426: preserved pre-existing inert and aria-hidden attributes instead of overwriting the page's original accessibility state.
+- Stage 427: restored exact background isolation state when a dialog closes or the dialog focus manager is disposed; added regression tests.
+- Stage 428: ordered queued combat announcements by urgency while preserving arrival order within each priority and retaining bounded queue behavior.
+- Stage 429: applied prefers-reduced-motion across the game interface to suppress motion-heavy animations, transitions and smooth scrolling.
+- Stage 430: added consistent high-visibility focus rings to keyboard-operable controls, including dynamically rendered settings and menu controls.
+- Stage 431: normalized controller rumble intensity and duration, clamped supported ranges and skipped zero-intensity or zero-duration no-op requests.
+- Stage 432: made Axe's region-landmark audit a blocking browser acceptance check and verified main/game-world landmarks and live modal isolation on both local Chromium and the live Cloudflare Worker.
+
+**Automated acceptance:** [GitHub Actions verification 50572439080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572439080) passed **842/842 tests**, zero failures and zero skips.
+
+**Browser acceptance:** [Browser QA 50572438998](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572438998) passed **35 local Chromium checks** and **34 live Cloudflare Worker checks**. The Axe audit now explicitly rejects region-landmark violations; main menu and settings accessibility audits passed. Browser checks covered desktop/tablet/phone layouts, forced-colors, WebGL restoration, keyboard navigation, simulated Xbox input, menu/settings persistence and Training/FFA/Zombies launch, pause, resume and exit. No uncaught browser exceptions or failed same-origin asset requests were recorded.
+
+**Release evidence:** source manifest audit passed for **218 tracked files**. Evidence artifact: [17343099692](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572438998/artifacts/17343099692).
+
+**Cloudflare:** Worker version **870** is receiving **100%** of traffic. The deployed version metadata still does not expose a verifiable source Git SHA; live browser QA confirms runtime compatibility but does not establish exact source-to-deployment provenance.

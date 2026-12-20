@@ -1410,3 +1410,20 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - Fixed stale GAME INFORMATION checkpoint metadata so the live game reports Stage 422 complete and Stage 423 next; added a regression test that cross-checks the runtime checkpoint against PROJECT_STATUS.md.
 - Verification [50571750573](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750573) passed **835 tests, 0 failures, 0 skipped**. Browser QA [50571750606](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606) passed **34 local** and **33 live Worker** checks. Evidence artifact: [17343349202](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50571750606/artifacts/17343349202).
 - Latest observed Cloudflare Worker version 863 receives 100% traffic, but its metadata does not identify a source Git SHA. No production deployment was initiated by this development batch; provenance remains unverified.
+
+
+## 2026-12-20 — Stages 423–432 game landmarks and accessible input feedback
+- Stage 423: added a single named main landmark for the Operation Zero menu, HUD, gameplay and overlays.
+- Stage 424: exposed the WebGL game world as a separately named 3D game-world region.
+- Stage 425: made content outside the active modal inert and aria-hidden along the ancestor path so keyboard and assistive-technology navigation stays inside the active dialog.
+- Stage 426: preserved pre-existing inert and aria-hidden attributes instead of overwriting the page's original accessibility state.
+- Stage 427: restored exact background isolation state when a dialog closes or the dialog focus manager is disposed; added regression tests.
+- Stage 428: ordered queued combat announcements by urgency while preserving arrival order within each priority and retaining bounded queue behavior.
+- Stage 429: applied prefers-reduced-motion across the game interface to suppress motion-heavy animations, transitions and smooth scrolling.
+- Stage 430: added consistent high-visibility focus rings to keyboard-operable controls, including dynamically rendered settings and menu controls.
+- Stage 431: normalized controller rumble intensity and duration, clamped supported ranges and skipped zero-intensity or zero-duration no-op requests.
+- Stage 432: made Axe's region-landmark audit a blocking browser acceptance check and verified main/game-world landmarks and live modal isolation on both local Chromium and the live Cloudflare Worker.
+- Automated verification [50572439080](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572439080): **842/842 passed**, no failures or skips.
+- Browser QA [50572438998](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572438998): **35 local and 34 live Worker checks passed**; strict Axe region-landmark check passed.
+- Release evidence audit passed for 218 tracked source files. Artifact [17343099692](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50572438998/artifacts/17343099692).
+- Cloudflare Worker version 870 receives 100% traffic; version metadata has no source Git SHA.
