@@ -114,7 +114,7 @@ test('operator models use block-forward helmets, layered armor, pouches, gloves 
   const source = fs.readFileSync(new URL('../visual-system.js', import.meta.url), 'utf8');
   assert.match(source, /characterStyle = 'block-forward-premium-operator-v2'/);
   assert.match(source, /characterModelVersion = 2/);
-  assert.match(source, /const accentColor = accent\?\.color\?\.isColor \? accent\.color : accent/);
+  assert.ok(source.includes('const accentColor = visualPalette?.accent ?? (accent?.color?.isColor ? accent.color : accent) ?? 0xd17632;'));
   assert.match(source, /color: accentColor \?\? 0xd17632/);
   assert.match(source, /new THREE\.BoxGeometry\(0\.4, 0\.42, 0\.32\)/);
   assert.match(source, /new THREE\.BoxGeometry\(0\.54, 0\.52, 0\.12\)/);

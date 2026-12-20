@@ -41,7 +41,7 @@ test('operator selection is connected to menu, profile and combat identity', () 
   assert.ok(menu.includes('data-operator-id'));
   assert.ok(menu.includes('aria-pressed'));
   assert.ok(menu.includes('operator-profile-summary'));
-  assert.ok(range.includes('getSelectedOperator }'));
+  assert.ok(range.includes('getSelectedOperator, getOperatorVisualPalette'));
   assert.ok(range.includes('operator-system.js'));
   assert.ok(range.includes("selectedOperator.name"));
   assert.ok(checkpoint.includes("'operator-system.js'"));
