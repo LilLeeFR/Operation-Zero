@@ -85,10 +85,18 @@ const systemMotionQuery = typeof globalThis.matchMedia === 'function'
   : null;
 let systemReducedMotion = Boolean(systemMotionQuery?.matches);
 export function watchSystemMotionPreference(mediaQuery, onChange) {
-  if (!mediaQuery?.addEventListener || typeof onChange !== 'function') return () => {};
-  const handleChange = event => onChange(Boolean(event.matches));
-  mediaQuery.addEventListener('change', handleChange);
-  return () => mediaQuery.removeEventListener?.('change', handleChange);
+  if (!mediaQuery || typeof onChange !== 'function') return () => {};
+  const handleChange = event => onChange(Boolean(event?.matches));
+  if (typeof mediaQuery.addEventListener === 'function') {
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener?.('change', handleChange);
+  }
+  // Safari versions with the legacy MediaQueryList interface expose addListener.
+  if (typeof mediaQuery.addListener === 'function') {
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener?.(handleChange);
+  }
+  return () => {};
 }
 watchSystemMotionPreference(systemMotionQuery, matches => {
   systemReducedMotion = matches;
