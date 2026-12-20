@@ -86,7 +86,15 @@ test('first-person arm rig follows weapon presentation and is disposed without l
 
 
 test('first-person arm rig is positioned inside the camera view around the weapon', () => {
-  assert.match(source, /armsGroup\.position\.set\(-0\.14 \+ sway \* 0\.55, 0\.24 \+ bob/);
+  assert.match(source, /armsGroup\.position\.set\(-0\.10 \+ sway \* 0\.55, 0\.16 \+ bob/);
   assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.08, 0\.06/);
   assert.match(source, /createArm\('operation-zero-right-grip-arm', 0\.16, 0\.06/);
+});
+
+
+test('first-person arm rig uses compact forearms and keeps the gloves close to the weapon', () => {
+  assert.match(source, /new THREE\.BoxGeometry\(0\.12, 0\.26, 0\.13\)/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.12, 0\.085, 0\.13\)/);
+  assert.match(source, /armsGroup\.position\.set\(-0\.10 \+ sway \* 0\.55, 0\.16 \+ bob/);
+  assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.12, 0\.04, 0\.08/);
 });
