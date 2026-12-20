@@ -43,6 +43,16 @@ test('browser QA requires all checks passed and no runtime or request errors', (
   assert.equal(inspectBrowserQaReport(report, 'https://local.test').status, 'passed');
   assert.equal(inspectBrowserQaReport(report, 'https://wrong.test').status, 'attention');
   assert.equal(inspectBrowserQaReport({ ...report, checks: [...report.checks, { status: 'skipped' }] }).status, 'attention');
+  const approvedSkip = {
+    status: 'skipped',
+    name: 'Operating-system forced-colors and high-contrast UI support',
+    reason: 'Source-only accessibility changes are validated against the checked-out local build; external deployment parity is not assumed.',
+  };
+  const allowed = inspectBrowserQaReport({ ...report, checks: [...report.checks, approvedSkip] }, 'https://local.test', { allowedSkips: [approvedSkip] });
+  assert.equal(allowed.status, 'passed');
+  assert.equal(allowed.toleratedSkipped, 1);
+  assert.equal(inspectBrowserQaReport({ ...report, checks: [...report.checks, { ...approvedSkip, reason: 'different reason' }] }, 'https://local.test', { allowedSkips: [approvedSkip] }).status, 'attention');
+  assert.equal(inspectBrowserQaReport({ ...report, checks: [...report.checks, approvedSkip, { status: 'skipped', name: 'another check' }] }, 'https://local.test', { allowedSkips: [approvedSkip] }).status, 'attention');
   assert.equal(inspectBrowserQaReport({ ...report, pageErrors: ['ReferenceError'] }).status, 'attention');
   assert.equal(inspectBrowserQaReport({ ...report, failedSameOriginRequests: [{ url: '/missing' }] }).status, 'attention');
   assert.equal(inspectBrowserQaReport({ checks: [] }).status, 'attention');

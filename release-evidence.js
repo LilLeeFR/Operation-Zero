@@ -67,29 +67,39 @@ export function compareDeploymentProvenance(sourceCommit, deployment) {
   return { status: match ? 'passed' : 'blocked', expected, actual, detail: match ? 'Worker deployment metadata matches the requested source commit.' : 'Worker deployment metadata points to a different source commit.' };
 }
 
-export function inspectBrowserQaReport(report, expectedUrl) {
+export function inspectBrowserQaReport(report, expectedUrl, options = {}) {
   if (!report || typeof report !== 'object' || !Array.isArray(report.checks) || report.checks.length === 0) {
-    return { status: 'attention', passed: 0, skipped: 0, failed: 0, detail: 'Browser QA report is missing or has no checks.' };
+    return { status: 'attention', passed: 0, skipped: 0, toleratedSkipped: 0, failed: 0, detail: 'Browser QA report is missing or has no checks.' };
   }
   const passed = report.checks.filter(item => item?.status === 'passed').length;
-  const skipped = report.checks.filter(item => item?.status === 'skipped').length;
+  const skippedChecks = report.checks.filter(item => item?.status === 'skipped');
+  const skipped = skippedChecks.length;
+  const allowedSkips = Array.isArray(options.allowedSkips) ? options.allowedSkips : [];
+  const isAllowedSkip = item => allowedSkips.some(allowed =>
+    allowed && item?.name === allowed.name && item?.reason === allowed.reason
+  );
+  const toleratedSkipped = skippedChecks.filter(isAllowedSkip).length;
+  const unapprovedSkipped = skipped - toleratedSkipped;
   const failed = report.checks.length - passed - skipped;
   const hasErrorArrays = Array.isArray(report.pageErrors) && Array.isArray(report.failedSameOriginRequests);
   const pageErrors = Array.isArray(report.pageErrors) ? report.pageErrors.length : 0;
   const failedRequests = Array.isArray(report.failedSameOriginRequests) ? report.failedSameOriginRequests.length : 0;
   const urlMatches = !expectedUrl || report.url === expectedUrl;
-  const valid = failed === 0 && skipped === 0 && pageErrors === 0 && failedRequests === 0 && hasErrorArrays && urlMatches;
+  const valid = failed === 0 && unapprovedSkipped === 0 && pageErrors === 0 && failedRequests === 0 && hasErrorArrays && urlMatches;
   const reasons = [];
   if (failed) reasons.push(failed + ' failed check(s)');
-  if (skipped) reasons.push(skipped + ' skipped check(s)');
+  if (unapprovedSkipped) reasons.push(unapprovedSkipped + ' unapproved skipped check(s)');
   if (pageErrors) reasons.push(pageErrors + ' page error(s)');
   if (failedRequests) reasons.push(failedRequests + ' failed same-origin request(s)');
   if (!hasErrorArrays) reasons.push('runtime error/request evidence arrays are missing');
   if (!urlMatches) reasons.push('report URL does not match expected target');
   return {
     status: valid ? 'passed' : 'attention',
-    passed, skipped, failed, pageErrors, failedRequests, urlMatches,
-    detail: valid ? passed + ' browser checks passed with no recorded page errors or failed same-origin requests.' : reasons.join('; '),
+    passed, skipped, toleratedSkipped, failed, pageErrors, failedRequests, urlMatches,
+    detail: valid
+      ? passed + ' browser checks passed with no recorded page errors or failed same-origin requests' +
+        (toleratedSkipped ? '; ' + toleratedSkipped + ' explicitly approved environment-specific check(s) skipped.' : '.')
+      : reasons.join('; '),
   };
 }
 
