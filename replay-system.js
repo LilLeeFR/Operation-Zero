@@ -66,7 +66,8 @@ function cleanActor(actor) {
 
 function cleanFrame(frame) {
   if (!Array.isArray(frame) || frame.length < 2) return null;
-  const timeMs = Math.max(0, Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(finite(frame[0]))));
+  if (!Number.isFinite(frame[0]) || frame[0] < 0) return null;
+  const timeMs = Math.min(REPLAY_LIMITS.maxDurationMs, Math.floor(frame[0]));
   const actors = new Map();
   if (Array.isArray(frame[1])) {
     for (const candidate of frame[1].slice(0, REPLAY_LIMITS.maxActorsPerFrame * 4)) {
@@ -90,7 +91,7 @@ export function normalizeReplayAudioCue(value) {
 
 export class ReplayEventCursor {
   constructor(type) {
-    this.type = typeof type === 'string' ? type.slice(0, 32) : '';
+    this.type = typeof type === 'string' ? type.trim().toLowerCase().slice(0, 32) : '';
     this.timeMs = 0;
     this.cachedEvents = null;
     this.cachedLength = -1;
@@ -108,12 +109,18 @@ export class ReplayEventCursor {
     if (timeMs < this.timeMs) { this.timeMs = timeMs; return []; }
     const from = this.timeMs;
     const lastEvent = events.length ? events[events.length - 1] : null;
-    if (this.cachedEvents !== events || this.cachedLength !== events.length || this.cachedLastEvent !== lastEvent) {
+    const cacheChanged = this.cachedEvents !== events || this.cachedLength !== events.length || this.cachedLastEvent !== lastEvent ||
+      !this.cachedEntries || events.some((event, index) => {
+        const cached = this.cachedEntries[index];
+        return !cached || cached[0] !== event || cached[1] !== event?.timeMs || cached[2] !== event?.type || cached[3] !== event?.sequence;
+      });
+    if (cacheChanged) {
       this.cachedEvents = events;
       this.cachedLength = events.length;
       this.cachedLastEvent = lastEvent;
+      this.cachedEntries = events.map(event => [event, event?.timeMs, event?.type, event?.sequence]);
       this.sortedEvents = events.filter(event => event && typeof event === 'object' &&
-        event.type === this.type && Number.isFinite(event.timeMs) && event.timeMs >= 0)
+        typeof event.type === 'string' && event.type.trim().toLowerCase() === this.type && Number.isFinite(event.timeMs) && event.timeMs >= 0)
         .slice().sort((a, b) => a.timeMs - b.timeMs || (a.sequence ?? 0) - (b.sequence ?? 0));
     }
     const selected = [];
@@ -430,7 +437,7 @@ export class MatchReplayRecorder {
     if (!this.active) return false;
     const delta = Math.max(0, Math.min(.5, finite(deltaSeconds)));
     this.elapsedMs = Math.min(this.maxDurationMs, this.elapsedMs + delta * 1000);
-    if (this.elapsedMs - this.lastSampleMs + 1 < this.sampleIntervalMs) return false;
+    if (this.elapsedMs <= this.lastSampleMs || this.elapsedMs - this.lastSampleMs + 1 < this.sampleIntervalMs) return false;
     const frame = [Math.floor(this.elapsedMs), (Array.isArray(actors) ? actors : []).slice(0, this.maxActorsPerFrame).map(cleanActor).filter(Boolean)];
     this.samples.push(frame);
     this.lastSampleMs = this.elapsedMs;
@@ -476,6 +483,7 @@ export class MatchReplayRecorder {
       }
       this.lastSampleMs = this.elapsedMs;
     }
+    if (!this.samples.length) this.samples.push([Math.floor(this.elapsedMs), []]);
     this.event('match-end', result);
     this.active = false;
     replaySequence++;
