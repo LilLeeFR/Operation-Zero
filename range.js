@@ -21,7 +21,8 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
+import { getReplayDebrisParticles } from './replay-effects.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
 import { createLightingSnapshot, resolveReplayLighting, applyLightingSnapshot } from './lighting-system.js';
@@ -871,7 +872,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     applyMapMachineryVisualState(result.active, mapMachinerySystem?.angle || 0);
     $('aim-status').textContent = result.title + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY');
     combatFeed.announce(result.title, result.effect + ' · ' + (result.active ? 'ACTIVE' : 'STANDBY'), result.active ? 'success' : 'neutral', 4);
-    audioSystem.play('ui-select', { intensity: .7 });
+    recordReplayAudioCue('ui-select', { intensity: .7 }); audioSystem.play('ui-select', { intensity: .7 });
     if (matchActive) replayRecorder.event('environment-control', { id: result.id, active: result.active });
     nearestMapControl = null;
     updateMapDiscoveryPrompt();
@@ -1001,9 +1002,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       prop.mesh.visible = false; const index = world.colliders.indexOf(prop.collider); if (index >= 0) world.colliders.splice(index, 1);
       if (aiSystem) aiSystem.navigation = new AINavigationGrid(world.colliders);
       const debrisCount = ({ crate: 9, glass: 14, light: 7, barrier: 12 })[prop.type] || 8; spawnEnvironmentalDebris(prop, debrisCount);
-      audioSystem.play(prop.type === 'glass' ? 'glass-break' : prop.type === 'light' ? 'metal-break' : 'prop-break', { intensity: .9 });
+      const debrisCue = prop.type === 'glass' ? 'glass-break' : prop.type === 'light' ? 'metal-break' : 'prop-break'; recordReplayAudioCue(debrisCue, { intensity: .9 }); audioSystem.play(debrisCue, { intensity: .9 });
       replayRecorder.event('environment-damage', { id, type: prop.type, health: state.health, damageStage: state.damageStage, destroyed: true });
-      replayRecorder.event('environment-destroyed', { id, type: prop.type });
+      replayRecorder.event('environment-destroyed', { id, type: prop.type, position: { x: prop.mesh.position.x, y: prop.mesh.position.y, z: prop.mesh.position.z } });
       combatFeed.announce('ENVIRONMENTAL PROP DESTROYED', prop.type.toUpperCase().replaceAll('-', ' '), 'info', 2.5);
     } else {
       const tint = state.damageStage === 2 ? 0x4c3530 : state.damageStage === 1 ? 0x77624a : 0x9a9a8a;
@@ -1011,7 +1012,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       prop.material.color.copy(prop.originalColor).lerp(new THREE.Color(tint), Math.min(.58, .12 + damageRatio * .46));
       if (prop.material.emissive) { prop.material.emissive.setHex(0x351c15); prop.material.emissiveIntensity = damageRatio * .22; }
       if (prop.type === 'glass') prop.material.opacity = Math.max(.12, .62 - damageRatio * .35);
-      audioSystem.play('prop-damaged', { intensity: .45 });
+      recordReplayAudioCue('prop-damaged', { intensity: .45 }); audioSystem.play('prop-damaged', { intensity: .45 });
     }
     return true;
   }
@@ -1045,15 +1046,59 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
         if (prop.type === 'glass') prop.material.opacity = Math.max(.12, .62 - damageRatio * .35);
       }
     }
-    for (const debris of environmentalDebris) {
-      scene.remove(debris.mesh); debris.mesh.geometry.dispose(); debris.mesh.material.dispose();
-    }
-    environmentalDebris.length = 0;
     if (collisionChanged && aiSystem) aiSystem.navigation = new AINavigationGrid(world.colliders);
     return true;
   }
 
+  function clearEnvironmentalDebris() {
+    for (const debris of environmentalDebris) {
+      scene.remove(debris.mesh);
+      debris.mesh.geometry?.dispose?.();
+      debris.mesh.material?.dispose?.();
+    }
+    environmentalDebris.length = 0;
+  }
+
+  function applyReplayEnvironmentalDebris(timeMs) {
+    if (!replayPlayback) return false;
+    const existing = new Map();
+    for (const debris of environmentalDebris) {
+      if (debris.replay && debris.replayId) existing.set(debris.replayId, debris);
+      else {
+        scene.remove(debris.mesh); debris.mesh.geometry?.dispose?.(); debris.mesh.material?.dispose?.();
+      }
+    }
+    environmentalDebris.length = 0;
+    const particles = getReplayDebrisParticles(replayPlayback.record.events || [], timeMs,
+      id => destructibleProps.get(id)?.mesh?.position || null);
+    for (const particle of particles) {
+      let debris = existing.get(particle.id);
+      if (debris) existing.delete(particle.id);
+      else {
+        const size = particle.size;
+        const material = new THREE.MeshStandardMaterial({
+          color: particle.type === 'glass' ? 0x9dcbd1 : particle.type === 'light' ? 0x7c8582 : 0x756a59,
+          roughness: .8, metalness: .15, transparent: particle.type === 'glass',
+          opacity: particle.type === 'glass' ? .75 : 1,
+        });
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), material);
+        scene.add(mesh);
+        debris = { mesh, life: particle.life, replay: true, replayId: particle.id };
+      }
+      debris.life = particle.life;
+      debris.mesh.position.set(particle.x, particle.y, particle.z);
+      debris.mesh.rotation.set(particle.rotationX, particle.rotationY, particle.rotationZ);
+      if (debris.mesh.material.transparent) debris.mesh.material.opacity = Math.max(.2, Math.min(.75, particle.life / 2));
+      environmentalDebris.push(debris);
+    }
+    for (const debris of existing.values()) {
+      scene.remove(debris.mesh); debris.mesh.geometry?.dispose?.(); debris.mesh.material?.dispose?.();
+    }
+    return true;
+  }
+
   function updateEnvironmentalDebris(dt) {
+    if (replayPlayback) return;
     for (let i = environmentalDebris.length - 1; i >= 0; i--) {
       const debris = environmentalDebris[i]; debris.life -= dt; debris.velocity.y -= 7.5 * dt; debris.mesh.position.addScaledVector(debris.velocity, dt); debris.mesh.rotation.x += dt * 3; debris.mesh.rotation.z += dt * 2.4;
       if (debris.life <= 0) { scene.remove(debris.mesh); debris.mesh.geometry.dispose(); debris.mesh.material.dispose(); environmentalDebris.splice(i, 1); }
@@ -1174,9 +1219,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (weather.fog > 0) { if (!weatherFog) weatherFog = new THREE.FogExp2(0x8999a1, weather.fog); weatherFog.density = weather.fog; scene.fog = weatherFog; } else scene.fog = weatherBaseFog;
     for (const baseline of weatherMaterialBaselines.values()) { baseline.material.roughness = Math.max(.08, baseline.roughness - weather.wetness * .55); baseline.material.metalness = Math.min(1, baseline.metalness + weather.wetness * .18); }
     weatherAudioClock += dt;
-    if (!replayPlayback && weather.enabled && weather.intensity > 0 && rain && weatherAudioClock >= 4.5) { audioSystem.play('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); weatherAudioClock = 0; }
-    else if (!replayPlayback && weather.enabled && weather.intensity > 0 && (weather.type === 'clouds' || weather.type === 'fog' || snow)) { if (weatherAudioClock >= 8) { audioSystem.play('wind-ambience', { intensity: .12 + weather.intensity * .08 }); weatherAudioClock = 0; } }
-    if (weather.lightning) { sun.intensity = 4.2; if (!replayPlayback) audioSystem.play('thunder-roll', { intensity: .9 }); }
+    if (!replayPlayback && weather.enabled && weather.intensity > 0 && rain && weatherAudioClock >= 4.5) { recordReplayAudioCue('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); audioSystem.play('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); weatherAudioClock = 0; }
+    else if (!replayPlayback && weather.enabled && weather.intensity > 0 && (weather.type === 'clouds' || weather.type === 'fog' || snow)) { if (weatherAudioClock >= 8) { recordReplayAudioCue('wind-ambience', { intensity: .12 + weather.intensity * .08 }); audioSystem.play('wind-ambience', { intensity: .12 + weather.intensity * .08 }); weatherAudioClock = 0; } }
+    if (weather.lightning) { sun.intensity = 4.2; if (!replayPlayback) { recordReplayAudioCue('thunder-roll', { intensity: .9 }); audioSystem.play('thunder-roll', { intensity: .9 }); } }
   }
 
   function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
@@ -1486,6 +1531,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const basePlayerRunSpeed = player.runSpeed;
   const replayRecorder = new MatchReplayRecorder();
   let replayPlayback = null;
+  const replayAudioCursor = new ReplayEventCursor('audio-cue');
 
 
   // Free-For-All runtime state. AI is instantiated only for an FFA deployment.
@@ -3749,6 +3795,22 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     canvas.focus();
   }
 
+  function recordReplayAudioCue(name, options = {}) {
+    if (!matchActive || !replayRecorder.active || replayPlayback) return false;
+    const cue = normalizeReplayAudioCue({ cue: name, intensity: options.intensity, pan: options.pan });
+    return cue ? replayRecorder.event('audio-cue', cue) : false;
+  }
+
+  function playReplayAudioEvents(fromTimeMs, toTimeMs) {
+    if (!replayPlayback || toTimeMs <= fromTimeMs) return 0;
+    const events = replayAudioCursor.consume(replayPlayback.record.events || [], toTimeMs);
+    for (const event of events) {
+      const cue = normalizeReplayAudioCue(event.data);
+      if (cue) audioSystem.play(cue.cue, { intensity: cue.intensity, pan: cue.pan });
+    }
+    return events.length;
+  }
+
   function collectReplayActors() {
     const actors = [{ id: 'player', team: 'blue', position: player.position, yaw: player.yaw, pitch: camera.rotation.x, state: playerAlive ? 'active' : 'downed' }];
     if (activeMode === 'zombies') {
@@ -3762,6 +3824,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function clearReplayActors() {
     if (!replayPlayback) return;
+    clearEnvironmentalDebris();
     for (const actor of replayPlayback.actors.values()) {
       if (actor.kind === 'zombie') disposeZombieModel(actor.group); else disposeEnemyModel(actor.group);
     }
@@ -3823,6 +3886,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     applyReplayMapControlState(timeMs);
     applyReplayMapLiftState(timeMs);
     applyReplayEnvironmentalState(timeMs);
+    applyReplayEnvironmentalDebris(timeMs);
     applyReplayLightingState(timeMs);
     updateWeatherVisuals(0);
     const actors = interpolateReplayActors(replayPlayback.record, timeMs);
@@ -3880,6 +3944,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!replayPlayback) return;
     const record = replayPlayback.record;
     replayPlayback.elapsedMs = Math.max(record.timelineOffsetMs || 0, Math.min(record.durationMs, Number(timeMs) || 0));
+    replayAudioCursor.seek(replayPlayback.elapsedMs);
     if (pause) replayPlayback.paused = true;
     renderReplayFrame(replayPlayback.elapsedMs);
     if (announce) announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + ' of ' + replayTimeLabel(record.durationMs) + '.');
@@ -3895,7 +3960,9 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function updateReplayPlayback(dt) {
     if (!replayPlayback) return;
     if (!replayPlayback.paused) {
+      const previousReplayTime = replayPlayback.elapsedMs;
       replayPlayback.elapsedMs += Math.max(0, Math.min(.1, dt)) * 1000 * replayPlayback.speed;
+      playReplayAudioEvents(previousReplayTime, replayPlayback.elapsedMs);
       if (replayPlayback.elapsedMs >= replayPlayback.record.durationMs) {
         replayPlayback.elapsedMs = replayPlayback.record.durationMs;
         if (replayPlayback.cinematic) { finishMatchEndCinematic(); return; }
@@ -3913,6 +3980,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const startMs = Math.max(record.timelineOffsetMs || 0, record.durationMs - 8000);
     const cinematicCamera = record.mode === 'zombies' ? { distance: 8.2, height: 3.8, direction: -1 } : record.mode === 'search-destroy' ? { distance: 7.1, height: 3.2, direction: 1 } : { distance: 6.2, height: 2.8, direction: 1 };
     replayPlayback = { record, elapsedMs: startMs, speed: 1, cameraMode: 'cinematic', paused: false, actors: new Map(), cinematic: true, cinematicStartMs: startMs, cinematicDurationMs: Math.max(1, record.durationMs - startMs), cinematicCameraDistance: cinematicCamera.distance, cinematicCameraHeight: cinematicCamera.height, cinematicOrbitDirection: cinematicCamera.direction };
+    replayAudioCursor.seek(startMs);
     player.enabled = false; player.active = false; pauseShown = false; matchActive = false; matchOver = true; running = true;
     $('replay-viewer').classList.remove('visible'); $('match-cinematic-title').textContent = title; $('match-cinematic-subtitle').textContent = subtitle;
     $('ffa-result').classList.remove('visible'); $('match-cinematic').classList.add('visible');
@@ -3954,6 +4022,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
     replayPlayback = { record, sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };
+    replayAudioCursor.seek(replayPlayback.elapsedMs);
     $('menu').classList.remove('active'); $('panel').classList.remove('active');
     $('game-hud').classList.add('visible'); $('ffa-hud').classList.remove('visible'); $('zombies-hud').classList.remove('visible'); $('objective-hud').classList.remove('visible');
     $('match-cinematic').classList.remove('visible');
@@ -4295,7 +4364,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   $('training-complete-return').onclick = returnToMenu;
   $('match-cinematic-skip').onclick = () => finishMatchEndCinematic(true);
   $('replay-toggle').onclick = toggleReplayPlayback;
-  $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay restarted from the beginning.'); };
+  $('replay-restart').onclick = () => { if (!replayPlayback) return; replayPlayback.elapsedMs = replayPlayback.record.timelineOffsetMs || 0; replayAudioCursor.seek(replayPlayback.elapsedMs); replayPlayback.paused = false; renderReplayFrame(replayPlayback.elapsedMs); announceReplayStatus('Replay restarted from the beginning.'); };
   $('replay-exit').onclick = returnToMenu;
   $('replay-timeline').addEventListener('focus', () => { if (replayPlayback && !replayPlayback.paused) { replayPlayback.paused = true; updateReplayViewerUi(); announceReplayStatus('Replay paused at ' + replayTimeLabel(replayPlayback.elapsedMs) + ' for timeline navigation.'); } });
   $('replay-timeline').addEventListener('input', event => seekReplay(Number(event.target.value), true, false));

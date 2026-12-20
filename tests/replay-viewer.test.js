@@ -172,3 +172,23 @@ test('map changes clear stale weather fog and restore baseline sun, ambient and 
   assert.match(range, /clearWeatherVisuals\(\);\s*sun\.intensity = 2\.4; ambientLight\.intensity = \.35; hemisphereLight\.intensity = 1\.5;/);
   assert.match(range, /weatherBaseSunIntensity = sun\.intensity; weatherBaseAmbientIntensity = ambientLight\.intensity/);
 });
+
+
+test('replay environmental debris is reconstructed from destruction timestamps and is not frame-integrated', () => {
+  const range = read('range.js'); const effects = read('replay-effects.js');
+  assert.match(range, /getReplayDebrisParticles\(replayPlayback\.record\.events/);
+  assert.match(range, /applyReplayEnvironmentalDebris\(timeMs\)/);
+  assert.match(range, /if \(replayPlayback\) return/);
+  assert.match(range, /position: \{ x: prop\.mesh\.position\.x, y: prop\.mesh\.position\.y, z: prop\.mesh\.position\.z \}/);
+  assert.match(effects, /export function getReplayDebrisParticles/);
+});
+
+test('replay audio cues are recorded and played only during forward playback, never during seeking', () => {
+  const range = read('range.js'); const replay = read('replay-system.js');
+  assert.match(range, /recordReplayAudioCue\('rain-ambience'/);
+  assert.match(range, /recordReplayAudioCue\('wind-ambience'/);
+  assert.match(range, /playReplayAudioEvents\(previousReplayTime, replayPlayback\.elapsedMs\)/);
+  assert.match(range, /replayAudioCursor\.seek\(replayPlayback\.elapsedMs\)/);
+  assert.match(replay, /export class ReplayEventCursor/);
+  assert.match(replay, /normalizeReplayAudioCue/);
+});

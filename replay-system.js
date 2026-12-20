@@ -76,6 +76,49 @@ function cleanFrame(frame) {
   return [timeMs, [...actors.values()]];
 }
 
+
+export function normalizeReplayAudioCue(value) {
+  if (!value || typeof value !== 'object' || typeof value.cue !== 'string' ||
+      !/^[a-z0-9-]{1,40}$/i.test(value.cue)) return null;
+  const intensity = value.intensity == null ? 1 : Number(value.intensity);
+  const pan = value.pan == null ? 0 : Number(value.pan);
+  if (!Number.isFinite(intensity) || !Number.isFinite(pan)) return null;
+  return { cue: value.cue, intensity: Math.max(.15, Math.min(1.5, intensity)), pan: Math.max(-1, Math.min(1, pan)) };
+}
+
+export class ReplayEventCursor {
+  constructor(type) {
+    this.type = typeof type === 'string' ? type.slice(0, 32) : '';
+    this.timeMs = 0;
+    this.cachedEvents = null;
+    this.sortedEvents = [];
+  }
+
+  seek(timeMs) {
+    this.timeMs = Number.isFinite(timeMs) ? Math.max(0, timeMs) : 0;
+    return this.timeMs;
+  }
+
+  consume(events, timeMs) {
+    if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0 || !this.type) return [];
+    if (timeMs < this.timeMs) { this.timeMs = timeMs; return []; }
+    const from = this.timeMs;
+    if (this.cachedEvents !== events) {
+      this.cachedEvents = events;
+      this.sortedEvents = events.filter(event => event && typeof event === 'object' &&
+        event.type === this.type && Number.isFinite(event.timeMs) && event.timeMs >= 0)
+        .slice().sort((a, b) => a.timeMs - b.timeMs);
+    }
+    const selected = [];
+    for (const event of this.sortedEvents) {
+      if (event.timeMs > timeMs) break;
+      if (event.timeMs > from) selected.push(event);
+    }
+    this.timeMs = timeMs;
+    return selected;
+  }
+}
+
 export function normalizeReplayRecord(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || value.version !== 1) return null;
   const rawSamples = Array.isArray(value.samples) ? value.samples.slice(-REPLAY_LIMITS.maxFrames * 4) : [];

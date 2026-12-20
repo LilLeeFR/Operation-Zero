@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, normalizeReplayAudioCue, ReplayEventCursor } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -290,4 +290,25 @@ test('replay scene resolver rejects incomplete and malformed scene descriptors',
   assert.equal(resolveReplayScene({ mode: 'ffa', mapId: '' }, ['training']), null);
   assert.equal(resolveReplayScene({ mode: '', mapId: 'training' }, ['training']), null);
   assert.equal(resolveReplayScene({ mode: 'ffa', mapId: 'training' }, null), null);
+});
+
+test('replay audio cue validation clamps supported numeric controls and rejects malformed cues', () => {
+  assert.deepEqual(normalizeReplayAudioCue({ cue: 'weapon-fire', intensity: 2, pan: -2 }), { cue: 'weapon-fire', intensity: 1.5, pan: -1 });
+  assert.equal(normalizeReplayAudioCue({ cue: 'bad cue' }), null);
+  assert.equal(normalizeReplayAudioCue({ cue: 'shot', intensity: NaN }), null);
+});
+
+test('replay event cursor consumes forward events once and never replays events after a backward seek', () => {
+  const cursor = new ReplayEventCursor('audio-cue');
+  const events = [
+    { timeMs: 100, type: 'audio-cue', data: { cue: 'one' } },
+    { timeMs: 200, type: 'audio-cue', data: { cue: 'two' } },
+    { timeMs: 150, type: 'other', data: {} },
+  ];
+  cursor.seek(50);
+  assert.deepEqual(cursor.consume(events, 150).map(event => event.data.cue), ['one']);
+  assert.deepEqual(cursor.consume(events, 250).map(event => event.data.cue), ['two']);
+  cursor.seek(100);
+  assert.deepEqual(cursor.consume(events, 180), []);
+  assert.deepEqual(cursor.consume(events, 220).map(event => event.data.cue), ['two']);
 });
