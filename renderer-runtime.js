@@ -92,8 +92,12 @@ export function summarizePerformanceSamples(values, count = values?.length ?? 0)
   const requested = Number.isFinite(count) ? Math.max(0, Math.min(source.length, Math.floor(count))) : source.length;
   const samples = Array.from(source).slice(0, requested).map(normalizePerformanceSample).sort((a, b) => a - b);
   if (!samples.length) return { sampleCount: 0, average: 0, minimum: 0, p50: 0, p95: 0, maximum: 0 };
-  // Incremental averaging avoids overflowing a finite sum for very large samples.
-  const average = samples.reduce((mean, value, index) => mean + (value - mean) / (index + 1), 0);
+  // Scale samples before summing: this avoids overflow while preserving the
+  // conventional sum/count result for ordinary values and large finite samples.
+  const scale = samples[samples.length - 1];
+  const average = scale > 0
+    ? (samples.reduce((sum, value) => sum + value / scale, 0) / samples.length) * scale
+    : 0;
   const middle = Math.floor(samples.length / 2);
   const p50 = samples.length % 2
     ? samples[middle]
