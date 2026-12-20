@@ -780,3 +780,19 @@ Implementation and regression-test changes are committed on `main`; latest commi
 - Automated verification [50661488357](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488357) passed **858/858 tests, 0 failed, 0 skipped** on the latest implementation commit. Browser QA [50661488506](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488506) is queued for rerun after an initial cancellation caused by concurrent commits.
 - Physical Xbox controller/vibration, screen-reader, representative-device performance and exact Cloudflare source provenance remain external release gates.
 - **Stage 462 is not complete.** Current next action: run the verification and browser QA workflows for commit `fcdfa75cb019c2e2279bd632931e44e4cf324113`, repair any failures, then update the verified test totals and checkpoint.
+
+
+## Stages 462–471 — renderer diagnostics and controller input hardening
+
+- **462:** completed acceptance for stages 453–461. GitHub Actions verification [50661488357](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488357) passed 858/858 tests; browser QA [50661488506](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488506) passed 37 local and 36 live checks; the 219-file release evidence audit passed.
+- **463:** normalize renderer frame-time samples to finite, non-negative durations before storing diagnostics.
+- **464:** add deterministic average, minimum, median, p95 and maximum timing summaries without mutating the bounded sample buffer.
+- **465:** normalize renderer draw-call, triangle, geometry and texture counters to finite non-negative integers.
+- **466:** connect normalized summaries and counters to the live renderer performance snapshot.
+- **467:** centralize finite, clamped Gamepad axis normalization.
+- **468:** centralize analog Gamepad button normalization, including malformed values and pressed-state fallback.
+- **469:** centralize connected-controller selection while preserving current device identity and safe fallback behavior.
+- **470:** clear stale button-edge and navigation state when a replacement controller takes over an existing Gamepad index.
+- **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; this stage remains in progress until both workflows pass.
+
+The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 is the active acceptance gate. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
