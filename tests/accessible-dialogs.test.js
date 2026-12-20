@@ -337,3 +337,10 @@ test('global reduced-motion and keyboard focus rules cover dynamically rendered 
   assert.ok(css.includes('outline: 3px solid #9ae6d3'));
 });
 
+
+
+test('browser accessibility acceptance explicitly rejects content outside named landmark regions', () => {
+  const browserQa = read('scripts/browser-qa.mjs');
+  assert.match(browserQa, /violations\\.filter\\(item => item\\.id === 'region'\\)/);
+  assert.match(browserQa, /contains content outside a named landmark region/);
+});

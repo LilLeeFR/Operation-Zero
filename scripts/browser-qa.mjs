@@ -244,6 +244,8 @@ try {
       nodes: item.nodes.map(node => ({ target: node.target, summary: node.failureSummary })),
     }));
     report.accessibility.push({ label, passes: result.passes.length, incomplete: result.incomplete.length, violations });
+    const regionViolations = violations.filter(item => item.id === 'region');
+    assert.deepEqual(regionViolations, [], label + ' contains content outside a named landmark region.');
     const blocking = violations.filter(item => item.impact === 'critical' || item.impact === 'serious');
     assert.deepEqual(blocking, [], label + ' has serious or critical axe accessibility violations.');
     record('Axe accessibility audit: ' + label, { passes: result.passes.length, violations: violations.length });
