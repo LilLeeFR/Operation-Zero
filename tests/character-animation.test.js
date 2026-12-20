@@ -8,6 +8,8 @@ function makeRig() {
   return {
     legs: [pivot(), pivot()],
     arms: [pivot(), pivot()],
+    forearms: [pivot(), pivot()],
+    hands: [pivot(), pivot()],
     torso: pivot(),
     head: pivot(),
   };
@@ -97,4 +99,27 @@ test('operator and zombie model builders attach their head to the shared animati
   assert.match(source, /export \{ animateCharacter \}/);
   assert.match(animation, /state\.gait \+= \(targetGait - state\.gait\) \* blend/);
   assert.match(animation, /Math\.exp\(-delta \* 10\)/);
+});
+
+
+test('operator forearms and glove hands animate with the shared gait and pose state', () => {
+  const rig = makeRig();
+  animateCharacter(rig, 0, 0, 1, 'idle');
+  animateCharacter(rig, 0.4, 3.2, 1, 'engage');
+  assert.ok(rig.forearms.some(pivot => Math.abs(pivot.rotation.x) > 0));
+  assert.ok(rig.hands.some(pivot => Math.abs(pivot.rotation.z) > 0));
+});
+
+test('operator models use block-forward helmets, layered armor, pouches, gloves and wrist pivots', () => {
+  const source = fs.readFileSync(new URL('../visual-system.js', import.meta.url), 'utf8');
+  assert.match(source, /characterStyle = 'block-forward-premium-operator-v2'/);
+  assert.match(source, /characterModelVersion = 2/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.4, 0\.42, 0\.32\)/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.54, 0\.52, 0\.12\)/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.18, 0\.19, 0\.09\)/);
+  assert.match(source, /animation\.forearms\.push\(forearm\)/);
+  assert.match(source, /animation\.hands\.push\(hand\)/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.15, 0\.14, 0\.11\)/);
+  assert.match(source, /ownedMaterials: \[dark, fabric, webbing, glove, armor, visor, teamMaterial, accentMaterial\]/);
+  assert.match(source, /object\.userData\.enemyId = id/);
 });

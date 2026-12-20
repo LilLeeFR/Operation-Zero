@@ -31,6 +31,16 @@ export function animateCharacter(animation, elapsed, speed = 1, stride = 1, pose
       pivot.rotation.z = (index % 2 === 0 ? -1 : 1) * state.armRaise * 0.32;
     }
   });
+  animation.forearms?.forEach((pivot, index) => {
+    if (!pivot?.rotation) return;
+    pivot.rotation.x = (index % 2 === 0 ? swing : -swing) * 0.12 - state.armRaise * 0.16 - breathing;
+    pivot.rotation.z = (index % 2 === 0 ? -1 : 1) * (0.025 + state.armRaise * 0.08);
+  });
+  animation.hands?.forEach((pivot, index) => {
+    if (!pivot?.rotation) return;
+    pivot.rotation.x = -state.armRaise * 0.1 + Math.sin(phase + index * 0.7) * 0.018 * gait;
+    pivot.rotation.z = (index % 2 === 0 ? 1 : -1) * (0.018 + state.armRaise * 0.06);
+  });
   if (animation.torso?.rotation) {
     animation.torso.rotation.z = Math.sin(phase * 0.5) * 0.025 * gait;
     animation.torso.rotation.x = breathing * 0.55 - state.lean;
