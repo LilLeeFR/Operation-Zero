@@ -32,8 +32,10 @@ test('training lesson progress exposes live numeric and text values without repe
   const html = read('index.html');
   const range = read('range.js');
   assert.match(html, /role="progressbar" aria-label="Training lesson progress"[^>]*aria-valuemin="0" aria-valuemax="100"/);
-  assert.ok(range.includes("parentElement?.setAttribute('aria-valuenow', String(trainingProgress))"));
-  assert.ok(range.includes("parentElement?.setAttribute('aria-valuetext', trainingProgress + ' percent lesson progress')"));
+  assert.ok(range.includes("setProgressBarValue($('training-progress-fill'), lesson ? state.progress * 100 : 0, 'lesson progress')"));
+  const hud = read('hud-accessibility.js');
+  assert.ok(hud.includes("progress.setAttribute('aria-valuenow', String(percent))"));
+  assert.ok(hud.includes("percent + ' percent ' + String(description || 'progress')"));
   assert.ok(range.includes('if (element && element.textContent !== value) element.textContent = value'));
 });
 
@@ -51,7 +53,7 @@ test('training lesson heading, instruction and progress bar provide atomic descr
   assert.ok(html.includes('id="training-lesson-instruction" aria-live="polite" aria-atomic="true"'));
   assert.ok(html.includes('aria-describedby="training-lesson-title training-lesson-instruction"'));
   assert.ok(html.includes('aria-valuetext="0 percent lesson progress"'));
-  assert.ok(range.includes("parentElement?.setAttribute('aria-valuetext', trainingProgress + ' percent lesson progress')"));
+  assert.ok(range.includes("setProgressBarValue($('training-progress-fill'), lesson ? state.progress * 100 : 0, 'lesson progress')"));
 });
 
 test('training control guidance announces keyboard/controller source changes without frame-by-frame narration', () => {

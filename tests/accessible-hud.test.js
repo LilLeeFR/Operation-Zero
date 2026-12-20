@@ -18,10 +18,10 @@ test('FFA, Zombies, boss and training progress bars expose accessible progress s
 
 test('live HUD progress values are updated from actual player, boss and lesson state', () => {
   const range = read('range.js');
-  assert.match(range, /healthFill\.parentElement\?\.setAttribute\('aria-valuenow'/);
-  assert.match(range, /zombies-health-fill'\)\.parentElement\?\.setAttribute\('aria-valuenow'/);
-  assert.match(range, /zombies-boss-health-fill'\)\.parentElement\?\.setAttribute\('aria-valuenow'/);
-  assert.match(range, /training-progress-fill'\)\.parentElement\?\.setAttribute\('aria-valuenow'/);
+  assert.match(range, /setProgressBarValue\(healthFill, playerHealth, 'player condition'\)/);
+  assert.match(range, /setProgressBarValue\(\$\('zombies-health-fill'\), playerHealth, 'operator condition'\)/);
+  assert.match(range, /setProgressBarValue\(\$\('zombies-boss-health-fill'\), bossHealthPercent, 'boss condition'\)/);
+  assert.match(range, /setProgressBarValue\(\$\('training-progress-fill'\), lesson \? state\.progress \* 100 : 0, 'lesson progress'\)/);
 });
 
 test('team and objective HUDs expose explicit textual team identity instead of color alone', () => {
@@ -46,11 +46,13 @@ test('training and match status areas expose named interface regions and status 
 
 test('progress semantics are bounded and use readable percentage text', () => {
   const range = read('range.js');
-  assert.match(range, /Math\.max\(0, Math\.min\(100, playerHealth\)\)/);
-  assert.match(range, /percent condition/);
-  assert.match(range, /percent operator condition/);
-  assert.match(range, /percent boss condition/);
-  assert.match(range, /percent lesson progress/);
+  const hud = read('hud-accessibility.js');
+  assert.match(hud, /Math\.max\(0, Math\.min\(100, numeric\)\)/);
+  assert.match(hud, /aria-valuetext', percent \+ ' percent ' \+ String\(description/);
+  assert.match(range, /'player condition'/);
+  assert.match(range, /'operator condition'/);
+  assert.match(range, /'boss condition'/);
+  assert.match(range, /'lesson progress'/);
 });
 
 
@@ -98,7 +100,7 @@ test('live gameplay HUD uses shared finite-safe progress, clock and ammunition f
   assert.match(range, /setProgressBarValue\(\$\('zombies-boss-health-fill'\), bossHealthPercent, 'boss condition'\)/);
   assert.match(range, /setProgressBarValue\(\$\('training-progress-fill'\), lesson \? state\.progress \* 100 : 0, 'lesson progress'\)/);
   assert.match(range, /formatHudClock\(matchRemaining\)/);
-  assert.match(range, /formatHudClock\(zombieElapsed\)/);
+  assert.match(range, /formatHudClock\(zombieElapsed, 'floor'\)/);
   assert.match(range, /formatAmmoReadout\(snapshot\.magazine, snapshot\.reserve\)/);
   assert.match(html, /id="ammo-readout" aria-label="Magazine: 24 rounds\. Reserve ammunition: 96 rounds\." aria-live="off"/);
 });
