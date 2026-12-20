@@ -165,3 +165,14 @@ test('renderer follows live reduced-motion changes and releases owned resources 
   assert.match(source, /setGraphicsQuality\(quality\)[\s\S]*?resize\(\);\s*return true;/);
   assert.doesNotMatch(source, /reducedMotion\.matches/);
 });
+ 
+test('performance summaries keep stable mean and median semantics for sparse extreme samples', () => {
+  const samples = [Number.MAX_VALUE, , Number.MAX_VALUE, 0];
+  const summary = summarizePerformanceSamples(samples);
+  assert.equal(summary.sampleCount, 4);
+  assert.equal(summary.average, Number.MAX_VALUE / 2);
+  assert.equal(summary.minimum, 0);
+  assert.equal(summary.p50, Number.MAX_VALUE / 2);
+  assert.equal(summary.p95, Number.MAX_VALUE);
+  assert.equal(summary.maximum, Number.MAX_VALUE);
+});
