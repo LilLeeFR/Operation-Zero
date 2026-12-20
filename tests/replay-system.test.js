@@ -323,7 +323,7 @@ test('replay event normalization rejects malformed timestamps and names while pr
     { timeMs: 10, type: 'objective', data: { id: 'earlier' } },
   ], 40);
   assert.deepEqual(normalized.events.map(event => [event.timeMs, event.type, event.data.id]), [
-    [0, 'objective', undefined], [10, 'objective', 'earlier'], [30, 'objective', 'first'], [30, 'objective', 'second'],
+    [10, 'objective', 'earlier'], [30, 'objective', 'first'], [30, 'objective', 'second'],
   ]);
   assert.equal(normalized.truncated, false);
 });
