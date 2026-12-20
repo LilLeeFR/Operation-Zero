@@ -119,9 +119,12 @@ const MAP_DESCRIPTIONS = Object.freeze({
   observatory: 'A high-altitude sensor station with research structures, perimeter equipment and exposed terrain.',
 });
 
+const toMapOption = map => ({ id:map.id, name:map.name, type:map.theme, description:MAP_DESCRIPTIONS[map.id] || map.theme });
+
 export const MAP_SELECT_OPTIONS = Object.freeze([
+  ...Object.values(MAPS).filter(map => map.id === 'harbor').map(toMapOption),
   { id:'training', name:MAPS.training.name, type:'TRAINING ONLY', description:MAP_DESCRIPTIONS.training },
-  ...Object.values(MAPS).filter(map => map.id !== 'training').map(map => ({ id:map.id, name:map.name, type:map.theme, description:MAP_DESCRIPTIONS[map.id] || map.theme })),
+  ...Object.values(MAPS).filter(map => map.id !== 'training' && map.id !== 'harbor').map(toMapOption),
 ]);
 
 function findOpenPoint(map, point, clearance = 2.1) {
