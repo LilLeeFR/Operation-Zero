@@ -76,7 +76,7 @@ test('first-person view model includes persistent stylized operator arms and han
 });
 
 test('first-person arm rig follows weapon presentation and is disposed without leaking resources', () => {
-  assert.match(source, /armsGroup\.position\.set\(-0\.14 \+ sway/);
+  assert.match(source, /armsGroup\.position\.set\(-0\.10 \+ sway/);
   assert.match(source, /armsGroup\.rotation\.set\(-reload/);
   assert.match(source, /function disposeFirstPersonArms\(\)/);
   assert.match(source, /geometries\.add\(object\.geometry\)/);
@@ -87,8 +87,8 @@ test('first-person arm rig follows weapon presentation and is disposed without l
 
 test('first-person arm rig is positioned inside the camera view around the weapon', () => {
   assert.match(source, /armsGroup\.position\.set\(-0\.10 \+ sway \* 0\.55, 0\.16 \+ bob/);
-  assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.08, 0\.06/);
-  assert.match(source, /createArm\('operation-zero-right-grip-arm', 0\.16, 0\.06/);
+  assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.12, 0\.04, 0\.08/);
+  assert.match(source, /createArm\('operation-zero-right-grip-arm', 0\.14, 0\.04, 0\.08/);
 });
 
 
