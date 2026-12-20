@@ -149,3 +149,19 @@ GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/acti
 - Stage 292: added regression coverage for lighting validation, map isolation, lightning windows, full light restoration, replay-frame integration, and map-transition baseline resets.
 
 **Acceptance:** 719 automated tests passed; browser QA passed 32 local checks and 31 live Worker checks; no uncaught browser exceptions or failed local asset requests; release evidence audit passed for 216 tracked source files. No new production deployment was performed.
+
+
+## Stages 293–302 — deterministic replay environmental effects and ambient audio
+
+- Stage 293: added a seek-aware replay event cursor with validated audio cue payloads and cached, time-ordered event indexing.
+- Stage 294: extended destruction events to preserve the exact world-space origin of each destroyed prop, while retaining a fallback for older replay records.
+- Stage 295: implemented deterministic debris trajectories from absolute event time, including velocity, gravity, rotation, type-specific particle counts, and per-particle lifetime.
+- Stage 296: reconstructed transient environmental debris directly from replay timestamps during playback and timeline seeking.
+- Stage 297: pooled/reused active replay debris meshes between frames and disposed expired or removed effects to avoid repeated geometry/material allocation.
+- Stage 298: recorded environmental audio cues for weather ambience, wind, thunder, prop damage/breakage, and map-control interactions in the existing replay event stream.
+- Stage 299: replayed recorded environmental cues during forward playback at their original timeline positions.
+- Stage 300: reset the audio event cursor on seek and restart so scrubbing is silent, skipped cues are not burst-played, and previously consumed cues are not duplicated.
+- Stage 301: prevented live debris integration and live weather ambience from competing with replay reconstruction; replay scene exit clears transient debris resources.
+- Stage 302: added regression tests for cue validation, event cursor ordering/rewind, debris determinism, lifetime boundaries, legacy-record fallback, particle caps, mesh lifecycle integration, and replay viewer audio wiring.
+
+**Acceptance:** 727 automated tests passed; browser QA passed 32 local checks and 31 live Worker checks; no uncaught browser exceptions or failed local asset requests; release evidence audit passed for 218 tracked source files. No new production deployment was performed.

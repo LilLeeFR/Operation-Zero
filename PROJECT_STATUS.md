@@ -1,27 +1,29 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 292
-- **Last completed stage:** 292 — deterministic replay lighting and map atmosphere restoration
-- **Next stage:** 293 — deterministic replay environment and ambient-effects synchronization
+- **Current stage:** 302
+- **Last completed stage:** 302 — deterministic replay environmental effects and ambient audio
+- **Next stage:** 303 — replay event integrity and cross-system synchronization hardening
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest implementation checkpoint:** 750ff7280f4839696af4e127f36377fdaa038c62
+- **Latest verified source commit:** 01dbd4b6971f8a85a4eadf79529ebd088f6f6bf2
+- **Documentation checkpoint:** pending
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
 - Stages 263–272: environmental destruction state reconstruction, prop/collider restoration, debris cleanup, and navigation synchronization.
 - Stages 273–282: recorded and reconstructed map-specific weather transitions, lightning, deterministic precipitation/cloud motion, and replay audio isolation.
 - Stages 283–292: recorded and restored map lighting, fog, sunlight, ambient and hemisphere lighting; synchronized weather and lightning with replay timestamps; fixed map lighting baseline reset and replay render integration.
+- Stages 293–302: recorded environmental destruction origins and ambient sound cues; reconstructed debris with deterministic physics; replayed environmental audio only during forward playback; made seeking silent and duplicate-safe; pooled and cleaned transient replay effects.
 
 ## Latest verification
-- Automated verification: **719 passed, 0 failed**.
+- Automated verification: **727 passed, 0 failed**.
 - Local browser QA: **32 checks passed**.
 - Live Cloudflare Worker browser QA: **31 checks passed**.
 - Browser errors: no uncaught exceptions or failed local asset requests.
-- Release evidence audit: passed for **216 tracked source files**.
-- Browser QA workflow: [run 50562782916](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50562782916).
-- Automated verification workflow: [run 50562782876](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50562782876).
+- Release evidence audit: passed for **218 tracked source files**.
+- Automated verification workflow: [run 50563304735](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50563304735).
+- Browser QA workflow: [run 50563304809](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50563304809).
 
 ## Remaining project-wide release gates
 - Representative-device performance and compatibility coverage.
@@ -31,7 +33,7 @@
 - Complete remaining end-to-end acceptance and release checks.
 
 ## Deployment status
-No new production deployment was performed for stages 283–292. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
+No new production deployment was performed for stages 293–302. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
 
 ## Release status
-**Not released.** The replay lighting/weather batch is implemented and verified, but the project-wide release gates above remain open.
+**Not released.** The replay environmental-effects/audio batch is implemented and verified, but the project-wide release gates above remain open.

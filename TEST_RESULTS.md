@@ -287,3 +287,13 @@
 - Release evidence audit passed for 216 tracked source files.
 - Replay lighting validation, map-specific snapshots, full scene-light restoration, replay-frame weather integration, lightning timing, and map transition reset regression tests passed.
 - No new production deployment was performed or claimed.
+
+
+## Final acceptance — stages 293–302
+- Tested source commit: 01dbd4b6971f8a85a4eadf79529ebd088f6f6bf2.
+- Automated verification: 727 tests passed, 0 failed.
+- Browser QA: 32 local checks passed; 31 live Cloudflare Worker checks passed.
+- No uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for 218 tracked source files.
+- Added regression coverage for deterministic debris reconstruction, particle lifetime and cap, backward seeking, legacy replay fallback, environmental audio cue validation and forward-only playback.
+- No new production deployment was performed or claimed.
