@@ -835,3 +835,38 @@ html.oz-high-contrast .audio-cue-caption { color:#fff; background:#000; outline:
 @media (max-width:600px) {
   .map-intel-collection > header { align-items:flex-start; flex-direction:column; gap:4px; }
 }
+
+
+/* Stage 418 — respect notched screens, iPad safe areas and dynamic browser chrome. */
+.screen {
+  padding-top: max(6vh, env(safe-area-inset-top));
+  padding-right: max(7vw, env(safe-area-inset-right));
+  padding-bottom: max(6vh, env(safe-area-inset-bottom));
+  padding-left: max(7vw, env(safe-area-inset-left));
+}
+#foot {
+  bottom: max(3vh, calc(env(safe-area-inset-bottom) + 12px));
+}
+#toast {
+  top: max(3vh, calc(env(safe-area-inset-top) + 12px));
+}
+.hud-top {
+  padding-top: max(26px, calc(env(safe-area-inset-top) + 14px));
+  padding-left: max(32px, calc(env(safe-area-inset-left) + 16px));
+  padding-right: max(32px, calc(env(safe-area-inset-right) + 16px));
+}
+.hud-bottom {
+  padding-bottom: max(22px, calc(env(safe-area-inset-bottom) + 12px));
+}
+@supports (height: 100dvh) {
+  html, body, #game-container { height: 100dvh; }
+}
+@media (pointer: coarse) {
+  #menu-list > .btn,
+  #panel-body button,
+  .pause-card .btn,
+  #confirm-overlay .btn,
+  .controller-settings .remap-btn {
+    min-height: 44px;
+  }
+}

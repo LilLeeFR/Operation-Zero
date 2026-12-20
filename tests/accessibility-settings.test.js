@@ -140,3 +140,14 @@ test('system motion preference watcher forwards live changes and removes its lis
   unsubscribe();
   assert.equal(listeners.size, 0);
 });
+
+test('mobile layout accounts for safe-area insets and dynamic viewport height', () => {
+  const css = read('styles.css');
+  const html = read('index.html');
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(css, /env\(safe-area-inset-top\)/);
+  assert.match(css, /env\(safe-area-inset-bottom\)/);
+  assert.match(css, /@supports\s*\(height:\s*100dvh\)/);
+  assert.match(css, /@media\s*\(pointer:\s*coarse\)/);
+  assert.match(css, /min-height:\s*44px/);
+});
