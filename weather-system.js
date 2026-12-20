@@ -131,7 +131,7 @@ export class DynamicWeatherSystem {
     const to = WEATHER_METRICS[this.target] || WEATHER_METRICS.clear;
     const mix = key => ((from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * blend) * (this.enabled ? this.intensity : 0);
     return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity,
-      wetness: mix('wetness'), precipitation: mix('precipitation), fog: mix('fog'), cloudiness: mix('cloudiness'),
+      wetness: mix('wetness'), precipitation: mix('precipitation'), fog: mix('fog'), cloudiness: mix('cloudiness'),
       lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
   }
 
