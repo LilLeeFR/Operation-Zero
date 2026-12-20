@@ -74,11 +74,14 @@ export class GamepadController {
     this._onKeyboardInput = () => this.setInputSource('keyboard');
     this._onPointerInput = () => this.setInputSource('keyboard');
     this._onConnected = event => {
-      this.gamepad = event.gamepad;
-      this.emit('connection', { connected: true, id: event.gamepad.id });
+      const connected = event?.gamepad;
+      if (!connected || !Number.isInteger(connected.index) || connected.index < 0) return;
+      this.gamepad = connected;
+      this.emit('connection', { connected: true, id: connected.id || '' });
     };
     this._onDisconnected = event => {
       const disconnected = event?.gamepad;
+      if (!this.gamepad || !disconnected || !Number.isInteger(disconnected.index) || disconnected.index < 0) return;
       const matchesCurrent = !this.gamepad || (
         disconnected?.index === this.gamepad.index &&
         (!disconnected?.id || !this.gamepad.id || disconnected.id === this.gamepad.id)
@@ -159,13 +162,26 @@ export class GamepadController {
   }
 
   on(name, callback) {
+    if (typeof name !== 'string' || !name || typeof callback !== 'function') return () => {};
     if (!this.listeners.has(name)) this.listeners.set(name, new Set());
-    this.listeners.get(name).add(callback);
-    return () => this.listeners.get(name)?.delete(callback);
+    const callbacks = this.listeners.get(name);
+    callbacks.add(callback);
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      callbacks.delete(callback);
+      if (!callbacks.size && this.listeners.get(name) === callbacks) this.listeners.delete(name);
+    };
   }
 
   emit(name, detail) {
-    for (const callback of this.listeners.get(name) || []) callback(detail);
+    const callbacks = this.listeners.get(name);
+    if (!callbacks?.size) return;
+    for (const callback of [...callbacks]) {
+      try { callback(detail); }
+      catch (error) { console.error('Operation Zero controller listener failed:', error); }
+    }
   }
 
   getStatus() {
@@ -192,6 +208,7 @@ export class GamepadController {
   }
 
   setSetting(name, value) {
+    if (!['deadZone', 'sensitivity', 'vibration', 'invertY'].includes(name)) return this.getSettings();
     if (name === 'deadZone') this.settings.deadZone = clamp(Number(value) || 0.16, 0.05, 0.4);
     if (name === 'sensitivity') this.settings.sensitivity = clamp(Number(value) || 1, 0.35, 2.5);
     if (name === 'vibration') this.settings.vibration = Boolean(value);
@@ -279,7 +296,7 @@ export class GamepadController {
     this.previousButtons = rawPressed;
 
     if (this.remappingAction) {
-      const index = rising.findIndex(Boolean);
+      const index = rising.findIndex((pressed, buttonIndex) => pressed && buttonIndex <= 31);
       if (index >= 0) {
         const action = this.remappingAction;
         this.settings.mapping[action] = index;

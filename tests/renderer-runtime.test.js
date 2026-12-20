@@ -6,6 +6,7 @@ import {
   normalizeFrameDelta,
   normalizePixelRatio,
   shouldRenderFrame,
+  watchReducedMotionPreference,
 } from '../renderer-runtime.js';
 
 test('renderer viewport dimensions stay positive through zero-sized and invalid layout transitions', () => {
@@ -44,4 +45,51 @@ test('Three.js renderer wires resize, context restoration, cleanup and reduced m
   assert.match(source, /shouldRenderFrame\(/);
   assert.match(source, /prefers-reduced-motion: reduce/);
   assert.match(source, /resizeObserver\?\.disconnect\(\)/);
+});
+
+
+test('reduced-motion preference watcher follows changes and removes modern listeners once', () => {
+  let listener;
+  let removed = 0;
+  const media = {
+    matches: false,
+    addEventListener(type, callback) { assert.equal(type, 'change'); listener = callback; },
+    removeEventListener(type, callback) { assert.equal(type, 'change'); assert.equal(callback, listener); removed++; },
+  };
+  const values = [];
+  const stop = watchReducedMotionPreference(media, value => values.push(value));
+  listener({ matches: true });
+  listener({ matches: false });
+  assert.deepEqual(values, [true, false]);
+  stop();
+  stop();
+  assert.equal(removed, 1);
+});
+
+test('reduced-motion preference watcher supports legacy Safari listeners and safe no-op inputs', () => {
+  let listener;
+  let removed = 0;
+  const media = {
+    addListener(callback) { listener = callback; },
+    removeListener(callback) { assert.equal(callback, listener); removed++; },
+  };
+  const values = [];
+  const stop = watchReducedMotionPreference(media, value => values.push(value));
+  listener({ matches: true });
+  stop();
+  assert.deepEqual(values, [true]);
+  assert.equal(removed, 1);
+  assert.doesNotThrow(() => watchReducedMotionPreference(null, null)());
+});
+
+test('renderer follows live reduced-motion changes and releases owned resources exactly once', () => {
+  const source = fs.readFileSync(new URL('../scene.js', import.meta.url), 'utf8');
+  assert.match(source, /watchReducedMotionPreference\(reducedMotionQuery/);
+  assert.match(source, /if \(!disposed\) reducedMotion = matches/);
+  assert.match(source, /if \(disposed\) return;/);
+  assert.match(source, /stopWatchingReducedMotion\(\)/);
+  assert.match(source, /grid\.geometry\?\.dispose/);
+  assert.match(source, /emberGeometry\.dispose\(\)/);
+  assert.match(source, /menuScene\.clear\(\)/);
+  assert.match(source, /if \(disposed\) return false/);
 });

@@ -28,3 +28,31 @@ export function normalizePixelRatio(deviceRatio, maximum = 1.75) {
 export function shouldRenderFrame({ visible = true, contextLost = false } = {}) {
   return visible !== false && contextLost !== true;
 }
+
+
+/**
+ * Subscribe to live reduced-motion preference changes.
+ * Returns an idempotent cleanup function and supports older Safari listeners.
+ */
+export function watchReducedMotionPreference(mediaQuery, onChange) {
+  if (!mediaQuery || typeof onChange !== 'function') return () => {};
+  const handleChange = event => onChange(Boolean(event?.matches));
+  let remove = null;
+  try {
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleChange);
+      remove = () => mediaQuery.removeEventListener?.('change', handleChange);
+    } else if (typeof mediaQuery.addListener === 'function') {
+      mediaQuery.addListener(handleChange);
+      remove = () => mediaQuery.removeListener?.(handleChange);
+    }
+  } catch {
+    return () => {};
+  }
+  let active = true;
+  return () => {
+    if (!active) return;
+    active = false;
+    try { remove?.(); } catch {}
+  };
+}

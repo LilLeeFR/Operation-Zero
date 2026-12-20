@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame } from './renderer-runtime.js';
+import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame, watchReducedMotionPreference } from './renderer-runtime.js';
 
 // One reusable renderer serves the cinematic menu and playable range.
 export function createMenuScene(container) {
@@ -99,11 +99,17 @@ export function createMenuScene(container) {
   };
   renderer.domElement.addEventListener('webglcontextlost', onContextLost, false);
   renderer.domElement.addEventListener('webglcontextrestored', onContextRestored, false);
-  const reducedMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') || { matches: false };
+  let disposed = false;
+  const reducedMotionQuery = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') || null;
+  let reducedMotion = Boolean(reducedMotionQuery?.matches);
+  const stopWatchingReducedMotion = watchReducedMotionPreference(reducedMotionQuery, matches => {
+    if (!disposed) reducedMotion = matches;
+  });
   resize();
 
   const timer = new THREE.Timer();
   renderer.setAnimationLoop(time => {
+    if (disposed) return;
     timer.update(time);
     if (!shouldRenderFrame({ visible: globalThis.document?.visibilityState !== 'hidden', contextLost })) return;
     const dt = normalizeFrameDelta(timer.getDelta(), 0.1);
@@ -146,14 +152,23 @@ export function createMenuScene(container) {
       return { contextLost, reducedMotion: Boolean(reducedMotion.matches), visible: globalThis.document?.visibilityState !== 'hidden' };
     },
     dispose() {
+      if (disposed) return;
+      disposed = true;
+      stopWatchingReducedMotion();
       renderer.setAnimationLoop(null);
       removeEventListener('resize', resize);
       resizeObserver?.disconnect();
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost, false);
       renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored, false);
+      const ownedMaterials = [grid.material, embers.material].flat();
+      for (const material of ownedMaterials) material?.dispose?.();
+      grid.geometry?.dispose?.();
+      emberGeometry.dispose();
+      menuScene.clear();
       renderer.dispose();
     },
     setGraphicsQuality(quality) {
+      if (disposed) return false;
       const presets = { low: { pixelRatio: 1, shadows: false }, balanced: { pixelRatio: 1.35, shadows: true }, high: { pixelRatio: 1.75, shadows: true } };
       const preset = presets[quality] || presets.high;
       renderer.setPixelRatio(normalizePixelRatio(globalThis.devicePixelRatio, preset.pixelRatio));
@@ -161,16 +176,20 @@ export function createMenuScene(container) {
       resize();
     },
     setGameView(scene, camera, update) {
+      if (disposed || !scene || !camera) return false;
       activeScene = scene;
       activeCamera = camera;
-      activeUpdate = update;
+      activeUpdate = typeof update === 'function' ? update : null;
       resize();
+      return true;
     },
     showMenu() {
+      if (disposed) return false;
       activeScene = menuScene;
       activeCamera = menuCamera;
       activeUpdate = null;
       resize();
+      return true;
     },
   };
 }

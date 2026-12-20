@@ -250,3 +250,83 @@ test('controller rumble normalizes intensity and duration and skips no-op reques
   assert.equal(calls[1].options.duration, 120);
   assert.equal(calls[1].options.strongMagnitude, 0.5);
 });
+
+
+test('controller listener failures do not prevent later subscribers or stop polling flow', () => {
+  const controller = new GamepadController();
+  const calls = [];
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    controller.on('sample', () => { calls.push('first'); throw new Error('listener failure'); });
+    controller.on('sample', () => calls.push('second'));
+    assert.doesNotThrow(() => controller.emit('sample', { value: 1 }));
+    assert.deepEqual(calls, ['first', 'second']);
+  } finally {
+    console.error = originalError;
+  }
+});
+
+test('controller subscriptions reject invalid callbacks and remove empty listener sets idempotently', () => {
+  const controller = new GamepadController();
+  assert.doesNotThrow(() => controller.on('invalid', null)());
+  let calls = 0;
+  const unsubscribe = controller.on('sample', () => { calls++; });
+  controller.emit('sample');
+  unsubscribe();
+  unsubscribe();
+  controller.emit('sample');
+  assert.equal(calls, 1);
+  assert.equal(controller.listeners.has('sample'), false);
+});
+
+test('controller remapping ignores unsupported button indexes above the standard range', () => {
+  const controller = new GamepadController();
+  controller.beginRemap('fire');
+  const buttons = Array.from({ length: 34 }, () => ({ pressed: false, value: 0 }));
+  buttons[33] = { pressed: true, value: 1 };
+  controller.readPad({ id: 'Extended Controller', buttons, axes: [] });
+  assert.equal(controller.remappingAction, 'fire');
+  assert.equal(controller.settings.mapping.fire, 7);
+  buttons[33] = { pressed: false, value: 0 };
+  buttons[4] = { pressed: true, value: 1 };
+  controller.readPad({ id: 'Extended Controller', buttons, axes: [] });
+  assert.equal(controller.remappingAction, null);
+  assert.equal(controller.settings.mapping.fire, 4);
+});
+
+test('controller ignores malformed connection events and duplicate disconnects', () => {
+  const controller = new GamepadController();
+  const events = [];
+  controller.on('connection', event => events.push(event));
+  assert.doesNotThrow(() => controller._onConnected({ gamepad: null }));
+  assert.doesNotThrow(() => controller._onConnected({ gamepad: { index: -1, id: 'Invalid' } }));
+  assert.doesNotThrow(() => controller._onDisconnected({ gamepad: { index: 0, id: 'Unknown' } }));
+  assert.equal(controller.connected, false);
+  controller._onConnected({ gamepad: { index: 0, id: 'Valid Pad', connected: true } });
+  controller._onDisconnected({ gamepad: { index: 0, id: 'Valid Pad' } });
+  controller._onDisconnected({ gamepad: { index: 0, id: 'Valid Pad' } });
+  assert.deepEqual(events, [
+    { connected: true, id: 'Valid Pad' },
+    { connected: false, id: 'Valid Pad' },
+  ]);
+});
+
+test('unknown controller settings are ignored without persistence or notifications', () => {
+  const controller = new GamepadController();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  const calls = [];
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { setItem(...args) { calls.push(args); } } });
+  let notifications = 0;
+  controller.on('settings', () => { notifications++; });
+  try {
+    const before = controller.getSettings();
+    const after = controller.setSetting('unsupportedSetting', true);
+    assert.deepEqual(after, before);
+    assert.deepEqual(calls, []);
+    assert.equal(notifications, 0);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
