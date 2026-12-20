@@ -12,6 +12,11 @@ export function createWeaponViewModel(camera) {
   group.frustumCulled = false;
   camera.add(group);
 
+  const armsGroup = new THREE.Group();
+  armsGroup.name = 'operation-zero-first-person-arms';
+  armsGroup.userData.visualStyle = 'original-premium-block-proportions';
+  group.add(armsGroup);
+
   const flashMaterial = new THREE.MeshBasicMaterial({ color: 0xffd48a, transparent: true, opacity: 0.95 });
   const muzzleFlash = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), flashMaterial);
   muzzleFlash.position.set(0, 0.025, -0.95);
@@ -29,7 +34,7 @@ export function createWeaponViewModel(camera) {
 
   function clearWeapon() {
     for (const child of [...group.children]) {
-      if (child === muzzleFlash) continue;
+      if (child === muzzleFlash || child === armsGroup) continue;
       group.remove(child);
       child.traverse(object => {
         object.geometry?.dispose();
@@ -56,6 +61,61 @@ export function createWeaponViewModel(camera) {
     parent.add(mesh);
     return mesh;
   }
+
+  function buildFirstPersonArms() {
+    const sleeve = new THREE.MeshStandardMaterial({ color: 0x46543a, roughness: 0.92, metalness: 0.04 });
+    const sleeveDark = new THREE.MeshStandardMaterial({ color: 0x303a2e, roughness: 0.88, metalness: 0.08 });
+    const glove = new THREE.MeshStandardMaterial({ color: 0x171d1c, roughness: 0.94, metalness: 0.02 });
+    const glovePanel = new THREE.MeshStandardMaterial({ color: 0x2a3430, roughness: 0.82, metalness: 0.08 });
+    const seam = new THREE.MeshStandardMaterial({ color: 0x78805a, roughness: 0.9, metalness: 0.04 });
+
+    const createArm = (name, x, y, z, angle, handDirection) => {
+      const arm = new THREE.Group();
+      arm.name = name;
+      arm.position.set(x, y, z);
+      arm.rotation.z = angle;
+      armsGroup.add(arm);
+
+      addBox(arm, [0.17, 0.39, 0.18], [0, -0.16, 0], sleeve, [0.02, 0, 0]);
+      addBox(arm, [0.185, 0.065, 0.19], [0, -0.335, -0.005], sleeveDark);
+      addBox(arm, [0.19, 0.018, 0.195], [0, -0.34, -0.005], seam);
+      addBox(arm, [0.16, 0.115, 0.17], [handDirection * 0.035, -0.405, -0.055], glove, [-0.08, 0, 0]);
+      addBox(arm, [0.115, 0.035, 0.12], [handDirection * 0.035, -0.39, -0.105], glovePanel);
+
+      for (let finger = 0; finger < 4; finger++) {
+        const offset = (finger - 1.5) * 0.034;
+        addBox(arm, [0.027, 0.072 - Math.abs(finger - 1.5) * 0.006, 0.055], [
+          handDirection * 0.035 + offset,
+          -0.455,
+          -0.135,
+        ], glove, [-0.12, 0, 0]);
+      }
+      addBox(arm, [0.045, 0.07, 0.065], [handDirection * 0.11, -0.405, -0.085], glove, [0.04, 0, handDirection * -0.38]);
+      addBox(arm, [0.052, 0.07, 0.018], [-handDirection * 0.075, -0.18, -0.095], sleeveDark);
+      addBox(arm, [0.056, 0.025, 0.02], [-handDirection * 0.075, -0.18, -0.106], seam);
+      return arm;
+    };
+
+    createArm('operation-zero-left-support-arm', -0.22, -0.23, 0.16, -0.58, 1);
+    createArm('operation-zero-right-grip-arm', 0.27, -0.24, 0.2, 0.58, -1);
+    armsGroup.userData.rigReady = true;
+    armsGroup.userData.handCount = 2;
+  }
+
+  function disposeFirstPersonArms() {
+    const geometries = new Set();
+    const materials = new Set();
+    armsGroup.traverse(object => {
+      if (object.geometry) geometries.add(object.geometry);
+      const owned = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of owned) if (material) materials.add(material);
+    });
+    for (const geometry of geometries) geometry.dispose();
+    for (const material of materials) material.dispose();
+    armsGroup.clear();
+  }
+
+  buildFirstPersonArms();
 
   function build(definition) {
     clearWeapon();
@@ -169,6 +229,8 @@ export function createWeaponViewModel(camera) {
     const sway = Math.sin(clock * 2.4) * 0.004 * (activeProfile?.swayScale || 1);
     const aim = snapshot.aiming ? 1 : 0;
     const reload = snapshot.reloading ? Math.sin(clamp(snapshot.reloadProgress, 0, 1) * Math.PI) : 0;
+    armsGroup.position.set(sway * 0.55, bob * 0.7 - reload * 0.035 - recoil * 0.012, 0);
+    armsGroup.rotation.set(-reload * 0.11 - recoil * 0.035, sway * 0.65, -bob * 0.75 - reload * 0.045);
     group.position.set(
       0.34 - aim * 0.13 + sway,
       -0.27 + bob - reload * 0.085 * (activeProfile?.reloadScale || 1) - recoil * 0.045 * (activeProfile?.recoilScale || 1) + switchKick * 0.025,
@@ -187,6 +249,7 @@ export function createWeaponViewModel(camera) {
     if (disposed) return;
     disposed = true;
     clearWeapon();
+    disposeFirstPersonArms();
     camera.remove(group);
     muzzleFlash.geometry.dispose();
     flashMaterial.dispose();
