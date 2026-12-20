@@ -131,10 +131,10 @@ test('weather replay rejects malformed state events without mutating the current
 
 test('weather replay snapshots preserve transition origin and duration', () => {
   const weather = new DynamicWeatherSystem({ mapId: 'coastline', seed: 4 });
-  weather.update(2); weather.setWeather('heavy-rain', 12);
+  weather.update(.1); weather.setWeather('heavy-rain', 12);
   const snapshot = weather.replaySnapshot();
   assert.equal(snapshot.current, 'clear'); assert.equal(snapshot.target, 'heavy-rain');
-  assert.equal(snapshot.transitionStartElapsed, 2); assert.equal(snapshot.transitionDuration, 12);
+  assert.equal(snapshot.transitionStartElapsed, .1); assert.equal(snapshot.transitionDuration, 12);
 });
 
 test('live weather is recorded as replay state events and replay avoids live simulation and ambience', () => {
