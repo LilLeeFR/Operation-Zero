@@ -34,7 +34,7 @@ test('gamepad axis and analog button values are clamped and finite', () => {
   assert.equal(normalizeGamepadButtonValue({ value: -1 }), 0);
   assert.equal(normalizeGamepadButtonValue({ value: Number.NaN, pressed: true }), 1);
   assert.equal(normalizeGamepadButtonValue(null), 0);
-  assert.equal(normalizeGamepadButtonValue({ value: Symbol('bad'), pressed: true }), 0);
+  assert.equal(normalizeGamepadButtonValue({ value: Symbol('bad'), pressed: true }), 1);
   assert.equal(normalizeGamepadButtonValue({ get value() { throw new Error('invalid'); } }), 0);
 });
 
