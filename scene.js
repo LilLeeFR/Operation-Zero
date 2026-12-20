@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame, shouldAnimateMenu, watchReducedMotionPreference } from './renderer-runtime.js';
+import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame, shouldAnimateMenu, runFrameUpdate, watchReducedMotionPreference } from './renderer-runtime.js';
 
 // One reusable renderer serves the cinematic menu and playable range.
 export function createMenuScene(container) {
@@ -39,6 +39,7 @@ export function createMenuScene(container) {
   let activeScene = menuScene;
   let activeCamera = menuCamera;
   let activeUpdate = null;
+  let updateErrorLogged = false;
   const metricCapacity = 180;
   const frameSamples = [];
   const updateSamples = [];
@@ -117,7 +118,13 @@ export function createMenuScene(container) {
     let updateDuration = 0;
     if (activeUpdate) {
       const updateStart = performance.now();
-      activeUpdate(dt);
+      const updated = runFrameUpdate(activeUpdate, dt, error => {
+        if (!updateErrorLogged) {
+          updateErrorLogged = true;
+          console.error('Operation Zero frame update failed:', error);
+        }
+      });
+      if (updated) updateErrorLogged = false;
       updateDuration = performance.now() - updateStart;
     } else if (shouldAnimateMenu(reducedMotion)) {
       const elapsed = timer.getElapsed();
