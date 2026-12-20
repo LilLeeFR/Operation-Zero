@@ -21,6 +21,8 @@
 - Stages 333–342: guarded playback clock advancement against invalid deltas; normalized playback speed; clamped playback to duration; dispatched audio only for positive forward steps; reconstructed actor movement from actual render elapsed time; reset movement history after seeks; used binary-search event-feed windows; exposed accessible slider bounds and current value; kept timeline status text synchronized; added regression and integration tests.
 - Stages 343–352: made replay indexes immutable snapshots; deeply froze bounded payload copies; isolated source mutations; canonicalized event types; stabilized fallback ordering; enforced map and duration scope; capped index input; rejected malformed records; protected invalid options; integrated both playback and match cinematics; added regression coverage.
 - Stages 353–362: centralized playback-session creation for viewer and cinematic flows; validated camera modes and speed; resolved timeline bounds; reset seek/restart interpolation state; made actor cleanup ownership-safe and repeatable; reset the replay audio cursor during teardown; gated audio to valid forward intervals; bounded cinematic camera parameters; and added lifecycle integration tests.\n- Stages 363–372: centralized exit reasons and cleanup plans; guarded invalid playback sessions; validated render deltas; exposed bounded immutable timeline progress; made single and batch actor disposal ownership-safe; completed cinematic weather/destruction cleanup; integrated lifecycle guards into rendering and update loops; and added regression coverage.
+- Stages 373–382: restored deterministic weather and lighting baselines on backward seeks; stabilized equal-time environment event ordering; isolated and validated map-specific lightning; removed live weather simulation fallback from replay; froze replay weather snapshots; and added regression coverage.
+- Stages 383–392: split weather, lighting and lightning replay streams; used binary-search timeline lookups for weather and lighting state and bounded lightning windows; froze resolved lighting frames; added large-timeline regression tests; fixed Escape navigation from focused menu controls; exposed explicit boot readiness; and fixed a startup temporal-dead-zone bug in lighting baseline capture.
 
 ## Latest verification
 - Latest verified source commit: [687021ff54d01960b4c2048b262dc960d75316bb](https://github.com/LilLeeFR/Operation-Zero/commit/687021ff54d01960b4c2048b262dc960d75316bb).
@@ -39,7 +41,7 @@
 - Complete remaining end-to-end acceptance and release checks.
 
 ## Stage-count transparency
-The current roadmap does not define a fixed terminal stage number. It is milestone-driven, and additional work is added when release gates or verified defects require it. Therefore, an exact remaining-stage count cannot currently be calculated. The next tracked stage is **393**. The roadmap is milestone-driven and has no fixed terminal stage, so an exact remaining-stage count cannot currently be calculated.
+The roadmap is milestone-driven and has no fixed terminal stage. Additional work is added when release gates or verified defects require it, so an exact remaining-stage count cannot currently be calculated. The next tracked stage is **393**.
 
 ## Deployment status
 No new production deployment was performed for stages 373–392. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
