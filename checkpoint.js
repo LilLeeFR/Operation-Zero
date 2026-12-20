@@ -348,7 +348,6 @@ export const CHECKPOINT = {
     'Stage 23: release and deployment verification remains open. The release-candidate workflow now gates packaging on npm verification and browser QA, validates the ZIP, generates SHA-256 checksums and records source metadata; it does not deploy or publish a public release.',
     'Settings follow-up: keyboard remapping for 13 gameplay actions, Easy/Normal/Hard match AI difficulty, and 80–120% HUD scaling are implemented and persisted; display resolution remains browser/OS controlled.',
     'The 45-profile catalog uses shared weapon action/rendering behavior; bespoke first-person weapon meshes, per-platform animations and additional weapon-specific effects remain future polish.',
-  ],
     'Stage 433: introduced shared finite-safe gameplay HUD formatters for progress, time and ammunition.',
     'Stage 434: normalized progress percentages and synchronized visual widths with bounded ARIA progress values.',
     'Stage 435: connected the FFA player-condition bar to shared accessible progress rendering.',
@@ -359,6 +358,7 @@ export const CHECKPOINT = {
     'Stage 440: centralized Zombies elapsed-time formatting while preserving round-down semantics.',
     'Stage 441: added safe ammunition formatting and explicit accessible weapon, ammo and reload labels.',
     'Stage 442: added unit and integration regression coverage for all shared HUD formatting and accessibility behavior.',
+  ],
   knownIssues: [
     'Current combat modes are local solo play with computer-controlled participants, not online multiplayer.',
     'Ten multiplayer maps retain procedural geometry; Stage 17 adds materials, trim, lighting and model detail. Further LOD, occlusion and draw-call optimization may be evaluated after Stage 21 source optimizations; real frame-time and GPU measurements remain deferred to Stage 22. AI difficulty selection is implemented for match opponents. Equipment/perk balance and rendered effects still need extended live gameplay review.',
