@@ -137,25 +137,47 @@ export class DynamicWeatherSystem {
       lightning, enabled: this.enabled, indoor: this.profile.length === 1 });
   }
 
-  setReplayState(events, timeMs) {
+  setReplayState(events, timeMs, lightningEvents = null) {
     if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     let selected = null;
     let malformedForMap = false;
-    for (let index = 0; index < events.length; index++) {
-      const event = events[index];
-      if (event?.type !== 'weather-state' || !Number.isFinite(event.timeMs) ||
-          event.timeMs < 0 || event.timeMs > timeMs || event.data?.mapId !== this.mapId) continue;
-      const data = event.data;
-      if (!this.profile.includes(data.current) || !this.profile.includes(data.target) ||
-          !Number.isFinite(data.transitionDuration) || !Number.isFinite(data.transitionStartElapsed) ||
-          !Number.isFinite(data.elapsed) || !Number.isFinite(data.intensity) || typeof data.enabled !== 'boolean') {
-        malformedForMap = true;
-        continue;
+    if (Array.isArray(lightningEvents)) {
+      let low = 0, high = events.length;
+      while (low < high) {
+        const middle = (low + high) >>> 1;
+        if (events[middle].timeMs <= timeMs) low = middle + 1;
+        else high = middle;
       }
-      const sequence = Number.isSafeInteger(event.sequence) && event.sequence >= 0 ? event.sequence : index;
-      const selectedSequence = selected ? (Number.isSafeInteger(selected.event.sequence) && selected.event.sequence >= 0 ? selected.event.sequence : selected.index) : -1;
-      if (!selected || event.timeMs > selected.event.timeMs ||
-          (event.timeMs === selected.event.timeMs && sequence >= selectedSequence)) selected = { event, data, index };
+      for (let index = low - 1; index >= 0; index--) {
+        const event = events[index];
+        if (event?.data?.mapId !== this.mapId) continue;
+        const data = event.data;
+        if (!this.profile.includes(data.current) || !this.profile.includes(data.target) ||
+            !Number.isFinite(data.transitionDuration) || !Number.isFinite(data.transitionStartElapsed) ||
+            !Number.isFinite(data.elapsed) || !Number.isFinite(data.intensity) || typeof data.enabled !== 'boolean') {
+          malformedForMap = true;
+          continue;
+        }
+        selected = { event, data, index };
+        break;
+      }
+    } else {
+      for (let index = 0; index < events.length; index++) {
+        const event = events[index];
+        if (event?.type !== 'weather-state' || !Number.isFinite(event.timeMs) ||
+            event.timeMs < 0 || event.timeMs > timeMs || event.data?.mapId !== this.mapId) continue;
+        const data = event.data;
+        if (!this.profile.includes(data.current) || !this.profile.includes(data.target) ||
+            !Number.isFinite(data.transitionDuration) || !Number.isFinite(data.transitionStartElapsed) ||
+            !Number.isFinite(data.elapsed) || !Number.isFinite(data.intensity) || typeof data.enabled !== 'boolean') {
+          malformedForMap = true;
+          continue;
+        }
+        const sequence = Number.isSafeInteger(event.sequence) && event.sequence >= 0 ? event.sequence : index;
+        const selectedSequence = selected ? (Number.isSafeInteger(selected.event.sequence) && selected.event.sequence >= 0 ? selected.event.sequence : selected.index) : -1;
+        if (!selected || event.timeMs > selected.event.timeMs ||
+            (event.timeMs === selected.event.timeMs && sequence >= selectedSequence)) selected = { event, data, index };
+      }
     }
     if (!selected) {
       if (malformedForMap) return false;
@@ -169,12 +191,24 @@ export class DynamicWeatherSystem {
     this.elapsed = Math.max(0, data.elapsed + (timeMs - selected.event.timeMs) / 1000);
     this.transition = clamp((this.elapsed - this.transitionStartElapsed) / this.transitionDuration, 0, 1);
     this.intensity = clamp(data.intensity, 0, 1.5); this.enabled = data.enabled;
-    const lightning = events.some(event => event?.type === 'weather-lightning' &&
-      event.data?.mapId === this.mapId && Number.isFinite(event.timeMs) &&
-      event.timeMs >= 0 && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
+    let lightning = false;
+    if (Array.isArray(lightningEvents)) {
+      let low = 0, high = lightningEvents.length;
+      while (low < high) {
+        const middle = (low + high) >>> 1;
+        if (lightningEvents[middle].timeMs <= timeMs) low = middle + 1;
+        else high = middle;
+      }
+      for (let index = low - 1; index >= 0 && timeMs - lightningEvents[index].timeMs < 120; index--) {
+        if (lightningEvents[index].data?.mapId === this.mapId) { lightning = true; break; }
+      }
+    } else {
+      lightning = events.some(event => event?.type === 'weather-lightning' &&
+        event.data?.mapId === this.mapId && Number.isFinite(event.timeMs) &&
+        event.timeMs >= 0 && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
+    }
     return this.getReplayFrame(lightning);
   }
-
   snapshot() {
     const blend = this.transition;
     return { type: blend >= 1 ? this.target : blend < .5 ? this.current : this.target, current: this.current, target: this.target, blend, intensity: this.intensity, enabled: this.enabled };

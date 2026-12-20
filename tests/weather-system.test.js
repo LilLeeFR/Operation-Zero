@@ -207,3 +207,29 @@ test('weather replay frame snapshots are immutable and baseline resets transitio
   assert.equal(weather.nextChangeAt, 48);
   assert.equal(frame.target, 'clear');
 });
+
+test('indexed replay weather resolves a large sorted event stream at or before the requested time', () => {
+  const states = Array.from({ length: 12000 }, (_, index) => ({
+    timeMs: index * 10, sequence: index, type: 'weather-state',
+    data: { mapId: 'quarry', current: 'clear', target: index < 6000 ? 'rain' : 'fog',
+      transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true },
+  }));
+  const lightning = Array.from({ length: 3000 }, (_, index) => ({
+    timeMs: index * 40, sequence: index, type: 'weather-lightning', data: { mapId: 'quarry' },
+  }));
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry' });
+  const state = weather.setReplayState(states, 119990, lightning);
+  assert.equal(state.target, 'fog');
+  assert.equal(state.lightning, true);
+  assert.equal(weather.setReplayState(states, 119999, lightning).target, 'fog');
+});
+
+test('indexed weather replay skips invalid latest states and restores only validated snapshots', () => {
+  const events = [
+    { timeMs: 0, sequence: 0, data: { mapId: 'quarry', current: 'clear', target: 'rain', transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } },
+    { timeMs: 100, sequence: 1, data: { mapId: 'quarry', current: 'not-weather', target: 'rain' } },
+  ];
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry' });
+  const state = weather.setReplayState(events, 100, []);
+  assert.equal(state.target, 'rain');
+});

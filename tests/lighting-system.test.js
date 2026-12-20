@@ -81,3 +81,16 @@ test('replay lighting does not apply lightning events from another map', () => {
   ];
   assert.equal(resolveReplayLighting(events, 150, 'quarry').lightning, false);
 });
+
+test('indexed replay lighting resolves the latest snapshot and lightning without scanning unrelated future events', () => {
+  const states = Array.from({ length: 12000 }, (_, index) => ({
+    timeMs: index * 10, sequence: index, data: { ...valid, sunIntensity: 1 + (index % 5) * .1 },
+  }));
+  const lightning = Array.from({ length: 2000 }, (_, index) => ({
+    timeMs: index * 60, sequence: index, data: { mapId: 'quarry' },
+  }));
+  const state = resolveReplayLighting(states, 119990, 'quarry', lightning);
+  assert.equal(state.sunIntensity, 1.1);
+  assert.equal(state.lightning, true);
+  assert.equal(Object.isFrozen(state), true);
+});

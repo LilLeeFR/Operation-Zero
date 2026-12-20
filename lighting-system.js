@@ -21,28 +21,55 @@ export function createLightingSnapshot(state) {
   return Object.freeze({ ...snapshot, sunPosition: Object.freeze({ ...snapshot.sunPosition }) });
 }
 
-export function resolveReplayLighting(events, timeMs, mapId) {
+export function resolveReplayLighting(events, timeMs, mapId, lightningEvents = null) {
   if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0 || typeof mapId !== 'string' || !mapId) return null;
   let selected = null;
-  for (let index = 0; index < events.length; index++) {
-    const event = events[index];
-    if (event?.type !== 'lighting-state' || !Number.isFinite(event.timeMs) ||
-        event.timeMs < 0 || event.timeMs > timeMs || event.data?.mapId !== mapId) continue;
-    const state = createLightingSnapshot(event.data);
-    if (!state) continue;
-    const sequence = Number.isSafeInteger(event.sequence) && event.sequence >= 0 ? event.sequence : index;
-    if (!selected || event.timeMs > selected.timeMs ||
-        (event.timeMs === selected.timeMs && sequence >= selected.sequence)) {
-      selected = { timeMs: event.timeMs, sequence, state };
+  if (Array.isArray(lightningEvents)) {
+    let low = 0, high = events.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (events[middle].timeMs <= timeMs) low = middle + 1;
+      else high = middle;
+    }
+    for (let index = low - 1; index >= 0; index--) {
+      const event = events[index];
+      if (event?.data?.mapId !== mapId) continue;
+      const state = createLightingSnapshot(event.data);
+      if (state) { selected = { state }; break; }
+    }
+  } else {
+    for (let index = 0; index < events.length; index++) {
+      const event = events[index];
+      if (event?.type !== 'lighting-state' || !Number.isFinite(event.timeMs) ||
+          event.timeMs < 0 || event.timeMs > timeMs || event.data?.mapId !== mapId) continue;
+      const state = createLightingSnapshot(event.data);
+      if (!state) continue;
+      const sequence = Number.isSafeInteger(event.sequence) && event.sequence >= 0 ? event.sequence : index;
+      if (!selected || event.timeMs > selected.timeMs ||
+          (event.timeMs === selected.timeMs && sequence >= selected.sequence)) {
+        selected = { timeMs: event.timeMs, sequence, state };
+      }
     }
   }
   if (!selected) return null;
-  const lightning = events.some(event => event?.type === 'weather-lightning' &&
-    event.data?.mapId === mapId && Number.isFinite(event.timeMs) &&
-    event.timeMs >= 0 && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
-  return { ...selected.state, lightning };
+  let lightning = false;
+  if (Array.isArray(lightningEvents)) {
+    let low = 0, high = lightningEvents.length;
+    while (low < high) {
+      const middle = (low + high) >>> 1;
+      if (lightningEvents[middle].timeMs <= timeMs) low = middle + 1;
+      else high = middle;
+    }
+    for (let index = low - 1; index >= 0 && timeMs - lightningEvents[index].timeMs < 120; index--) {
+      if (lightningEvents[index].data?.mapId === mapId) { lightning = true; break; }
+    }
+  } else {
+    lightning = events.some(event => event?.type === 'weather-lightning' &&
+      event.data?.mapId === mapId && Number.isFinite(event.timeMs) &&
+      event.timeMs >= 0 && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
+  }
+  return Object.freeze({ ...selected.state, lightning });
 }
-
 export function applyLightingSnapshot(snapshot, targets) {
   if (!snapshot || !targets?.scene?.background || !targets?.sun?.color || !targets?.ambient?.color ||
       !targets?.hemisphere?.color || !targets?.hemisphere?.groundColor) return false;

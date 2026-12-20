@@ -251,7 +251,7 @@ function freezeReplayPayload(value, depth = 0) {
 export function createReplayEventIndex(events, options = {}) {
   const buckets = {
     audio: [], control: [], debris: [], environment: [],
-    lift: [], lighting: [], relay: [], weather: [],
+    lift: [], lighting: [], lightning: [], relay: [], weather: [],
   };
   if (!Array.isArray(events)) {
     for (const bucket of Object.values(buckets)) Object.freeze(bucket);
@@ -288,10 +288,7 @@ export function createReplayEventIndex(events, options = {}) {
       case 'map-lift':
       case 'map-lift-block': append('lift', event); break;
       case 'lighting-state': append('lighting', event); break;
-      case 'weather-lightning':
-        append('lighting', event);
-        append('weather', event);
-        break;
+      case 'weather-lightning': append('lightning', event); break;
       case 'weather-state': append('weather', event); break;
       case 'relay-terminal': append('relay', event); break;
       default: break;

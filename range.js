@@ -1153,7 +1153,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function applyReplayLightingState(timeMs) {
     if (!replayPlayback) return false;
     const mapId = replayPlayback.sceneKey === 'zombies' ? 'blacksite' : replayPlayback.record.mapId;
-    const recordedState = resolveReplayLighting(replayPlayback.eventIndex.lighting, timeMs, mapId);
+    const recordedState = resolveReplayLighting(replayPlayback.eventIndex.lighting, timeMs, mapId, replayPlayback.eventIndex.lightning);
     const state = recordedState || (mapLightingBaseline?.mapId === mapId ? mapLightingBaseline : null);
     if (!state || !applyLightingSnapshot(state, { scene, sun, ambient: ambientLight, hemisphere: hemisphereLight })) return false;
     weatherBaseFog = new THREE.FogExp2(state.fogColor, state.fogDensity);
@@ -1177,7 +1177,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const settings = getGraphicsSettings();
     let weather;
     if (replayPlayback) {
-      weather = weatherSystem.setReplayState(replayPlayback.eventIndex.weather, replayPlayback.elapsedMs) || weatherSystem.setReplayState([], replayPlayback.elapsedMs);
+      weather = weatherSystem.setReplayState(replayPlayback.eventIndex.weather, replayPlayback.elapsedMs, replayPlayback.eventIndex.lightning) || weatherSystem.setReplayState([], replayPlayback.elapsedMs, replayPlayback.eventIndex.lightning);
     } else {
       weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
       weather = weatherSystem.update(dt); recordWeatherReplayState();

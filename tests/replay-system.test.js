@@ -580,8 +580,9 @@ test('replay event index separates system streams while preserving chronological
   assert.deepEqual(index.control.map(event => event.timeMs), [18]);
   assert.deepEqual(index.relay.map(event => event.timeMs), [19]);
   assert.deepEqual(index.audio.map(event => event.timeMs), [20]);
-  assert.deepEqual(index.weather.map(event => event.type), ['weather-state', 'weather-lightning']);
-  assert.deepEqual(index.lighting.map(event => event.type), ['weather-lightning']);
+  assert.deepEqual(index.weather.map(event => event.type), ['weather-state']);
+  assert.deepEqual(index.lighting, []);
+  assert.deepEqual(index.lightning.map(event => event.type), ['weather-lightning']);
   assert.deepEqual(index.debris.map(event => event.type), ['environment-destroyed']);
   assert.deepEqual(createReplayEventIndex(null).environment, []);
 });
@@ -831,4 +832,18 @@ test('replay lifecycle cleanup and frame guards are integrated in the game runti
   assert.match(source, /disposeReplayActors\(playback, actor =>/);
   assert.match(source, /removeReplayActor\(replayPlayback, id, actor =>/);
   assert.match(source, /resolveReplayRenderDelta\(replayPlayback\.lastRenderTimeMs, timeMs\)/);
+});
+
+test('replay event index keeps weather and lightning streams independently time ordered', () => {
+  const index = createReplayEventIndex([
+    { timeMs: 90, sequence: 1, type: 'weather-lightning', data: { mapId: 'arena' } },
+    { timeMs: 30, sequence: 2, type: 'weather-state', data: { mapId: 'arena' } },
+    { timeMs: 10, sequence: 1, type: 'weather-lightning', data: { mapId: 'arena' } },
+    { timeMs: 20, sequence: 1, type: 'lighting-state', data: { mapId: 'arena' } },
+  ], { mapId: 'arena', durationMs: 100 });
+  assert.deepEqual(index.weather.map(event => event.timeMs), [30]);
+  assert.deepEqual(index.lighting.map(event => event.timeMs), [20]);
+  assert.deepEqual(index.lightning.map(event => event.timeMs), [10, 90]);
+  assert.ok(Object.isFrozen(index.weather));
+  assert.ok(Object.isFrozen(index.lightning));
 });
