@@ -2,17 +2,20 @@
 
 ## Current checkpoint
 - **Current stage:** 481 — final acceptance for stages 472–480 pending
-- **Last fully completed stage:** 480 — renderer and controller malformed-input hardening (implementation complete; acceptance pending)
+- **Last implementation stage:** 480 — renderer and controller malformed-input hardening
+- **Last fully accepted stage:** 471 — 864/864 tests and 37 local / 36 live browser checks
 - **Implementation advanced through:** Stage 480
 - **Next unfinished task:** Stage 481 — run automated verification and local/live browser QA for stages 472–480; repair any failures before accepting the batch
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
 - **Latest implementation commit:** [f5dbcc9f1918f6bd7096663ccd66eb3189d065eb](https://github.com/LilLeeFR/Operation-Zero/commit/f5dbcc9f1918f6bd7096663ccd66eb3189d065eb)
-- **Latest checkpoint/test synchronization:** [bd3ef1051eeb2336b04b3b3daa0f1b25ca8a8a78](https://github.com/LilLeeFR/Operation-Zero/commit/bd3ef1051eeb2336b04b3b3daa0f1b25ca8a8a78)
+- **Latest checkpoint synchronization:** [84b6b2e2ca92a4eab27a13ed3902026d7b9f7532](https://github.com/LilLeeFR/Operation-Zero/commit/84b6b2e2ca92a4eab27a13ed3902026d7b9f7532)
 - **Last accepted baseline:** Stage 471 passed 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks; Stage 472–480 acceptance has not yet run.
 - **Previous browser QA artifact:** [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383)
 - **Deployment:** no deployment performed for stages 463–471; production source provenance remains unverified.
-- **Checkpoint fields:** CURRENT_STAGE=481; LAST_COMPLETED_STAGE=480 (implementation; acceptance pending); LAST_COMPLETED_TASK=Stages 472–480 renderer/controller hardening; NEXT_UNFINISHED_TASK=Stage 481 automated and browser acceptance; NEXT_STAGE=481; INCOMPLETE_FEATURES=external physical Xbox/vibration, screen-reader, representative-device/GPU performance and exact Cloudflare source provenance; KNOWN_BUGS=no newly confirmed automated/browser regressions; LAST_VERIFIED_BUILD=864 tests and 37 local / 36 live browser checks; LAST_TEST_RESULTS=864/864; UNVERIFIED_FEATURES=external hardware and provenance gates; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
+- **Checkpoint fields:** CURRENT_STAGE=481; LAST_COMPLETED_STAGE=480 (implementation; acceptance pending); LAST_COMPLETED_TASK=Stages 472–480 renderer/controller hardening; NEXT_UNFINISHED_TASK=Stage 481 automated and browser acceptance; NEXT_STAGE=481; INCOMPLETE_FEATURES=external physical Xbox/vibration, screen-reader, representative-device/GPU performance and exact Cloudflare source provenance; KNOWN_BUGS=no confirmed issues from static review; runtime verification pending; LAST_VERIFIED_BUILD=Stage 471 baseline only (864 tests, 37 local / 36 live); LAST_TEST_RESULTS=Stage 472–480 not yet run; UNVERIFIED_FEATURES=external hardware and provenance gates; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
+
+- **Acceptance blocker:** GitHub Actions has not created a verification or browser QA run for the new commits. The available repository connection can read and rerun existing jobs but does not expose workflow dispatch. PR [#1](https://github.com/LilLeeFR/Operation-Zero/pull/1) is open for the acceptance regression; no green CI result is claimed.
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
