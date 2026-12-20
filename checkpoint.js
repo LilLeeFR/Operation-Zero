@@ -1,11 +1,11 @@
 // Live development checkpoint; distinguish source-reviewed implementation from deferred runtime QA.
 export const CHECKPOINT = {
   version: '2.1.0',
-  CURRENT_STAGE: "471 — final automated and local/live browser acceptance for stages 463–470",
-  LAST_COMPLETED_STAGE: "462 — accepted stages 453–461 after 858 automated tests and 37 local / 36 live browser checks passed",
-  LAST_COMPLETED_TASK: "Stages 453–461 renderer and controller fixes passed 858/858 automated tests; stage 462 acceptance passed 37 local Chromium checks and 36 live Cloudflare Worker checks, with a 219-file release evidence audit.",
-  NEXT_UNFINISHED_TASK: "Stage 471 — finish automated verification and local/live browser QA for the performance diagnostics and controller normalization updates, repair any regression, then synchronize all checkpoint documents.",
-  NEXT_STAGE: "471 — final automated and local/live browser acceptance for stages 463–470",
+  CURRENT_STAGE: "472 — continue development after stages 462–471 acceptance",
+  LAST_COMPLETED_STAGE: "471 — renderer diagnostics and controller input hardening; 864 automated tests and 37 local / 36 live browser checks passed",
+  LAST_COMPLETED_TASK: "Stages 463–470 hardened renderer timing/counters and Gamepad normalization/identity; Stage 471 passed 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks and the 219-file release evidence audit.",
+  NEXT_UNFINISHED_TASK: "Stage 472 — continue the next ten development stages from the accepted renderer/controller diagnostics checkpoint; retain all existing game systems and require regression verification.",
+  NEXT_STAGE: "472 — continue development after stages 462–471 acceptance",
   COMPLETED_FEATURES: ['AI-only objective processing across four objective modes', 'Immutable player and AI coordinate snapshots', '64 unique participant cap with bounded scanning', 'Duplicate participant filtering', 'Hostile state and proxy containment', 'Independent player/AI state accessor failure isolation', 'Single-read immutable AI team snapshots', 'Bounded elapsed-time catch-up with 100 ms objective substeps', 'Hardpoint rotation overshoot preservation', 'Hardened objective AI constructor and accessor normalization', 'Deduplicated objective participants and targets with bounded deterministic scans', 'Eligible-target retention and friendly-tag exclusion', 'Finite objective target coordinates and stale path reset', 'Role-aware objective support flank positioning', 'Shared live objective target snapshots across objective modes', 'Reusable safe objective-tag mesh disposal', 'Terminal match cleanup cancels pending respawns and queued shots', 'Guarded bounded enemy respawn scheduling', 'Duplicate respawn timer rejection', 'Gun Game progression registration only after accepted respawn', 'Terminal objective marker visibility cleanup', 'Reusable objective marker disposal with single/array material handling', 'Shared combat actor teardown across startup, finish and incomplete exit', 'Zombies startup reuses shared combat actor teardown', 'Incomplete exits preserve incomplete-match records while releasing live actors', 'Terminal replay actor snapshots for combat and Zombies', 'Bounded and sanitized replay terminal frames', 'Short-match replay final frame capture', 'Same-timestamp replay frame replacement', 'Replay sample timestamp sorting and duplicate-time resolution', 'Chronological and duration-bounded replay events', 'Bounded actor scan and per-frame actor ID deduplication', 'Binary-search replay frame lookup', 'Shortest-angle actor interpolation and frame-boundary spawn/despawn', 'Replay-only actor model disposal when actors leave the current frame',
     "Stage 413: reset held Gamepad axes/actions and navigation edges on page hide and resume; prevent synthetic button presses.",
     "Stage 414: keep hidden-page controller state neutral without repeatedly emitting reset events.",
@@ -50,17 +50,17 @@ export const CHECKPOINT = {
 ],
   INCOMPLETE_FEATURES: ['Physical-device/GPU certification', 'Screen-reader and assistive-technology review', 'Cloudflare source-to-deployment provenance'],
   KNOWN_BUGS: [],
-  LAST_VERIFIED_BUILD: "Stage 462 acceptance passed on commit f3a448a4854eef0150d65824962d98115074a7c0: 858/858 automated tests, 37 local Chromium checks, 36 live Worker checks and 219-file release evidence audit. Stages 463–470 are awaiting Stage 471 acceptance.",
-  LAST_TEST_RESULTS: "Stage 462: 858/858 automated tests passed; 37/37 local Chromium checks and 36/36 live Worker checks passed; no uncaught browser exceptions or failed same-origin asset requests; 219 tracked source files passed release evidence audit. Stage 463–470 tests are pending.",
+  LAST_VERIFIED_BUILD: "Stage 471 passed on commit 222e3bd1ac52d285ff2c2fb47dc9c6d6b29b1c45: 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks and 219-file release evidence audit. Browser artifact 17380707383.",
+  LAST_TEST_RESULTS: "Stage 471: 864/864 automated tests passed, 0 failed, 0 skipped; 37/37 local Chromium checks and 36/36 live Worker checks passed; no uncaught browser exceptions or failed same-origin asset requests; 219 tracked source files passed release evidence audit.",
   UNVERIFIED_FEATURES: ['Physical GPU performance', 'Xbox hardware and vibration', 'Screen-reader behavior', 'Representative-device performance', 'Exact source SHA of the active Worker deployment'],
   DEPLOYMENT_STATUS: "Cloudflare Worker version 882 receives 100% traffic and passed the live 36-check browser suite. Its version metadata does not expose a source Git SHA, so exact source-to-deployment provenance remains unverified.",
   FINAL_RELEASE_STATUS: "Not released. Automated and local/live browser QA passed, but full screen-reader/assistive-technology review, physical Xbox controller/vibration, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance remain open release gates.",
 
-  currentStage: "471 — final automated and local/live browser acceptance for stages 463–470",
-  lastCompletedStage: "462 — accepted stages 453–461 after 858 automated tests and 37 local / 36 live browser checks passed",
-  nextStage: "471 — final automated and local/live browser acceptance for stages 463–470",
+  currentStage: "472 — continue development after stages 462–471 acceptance",
+  lastCompletedStage: "471 — renderer diagnostics and controller input hardening; 864 automated tests and 37 local / 36 live browser checks passed",
+  nextStage: "472 — continue development after stages 462–471 acceptance",
   lastCompletedTask: "Stages 443–452 made reduced-motion preference changes live; added modern and legacy Safari listener cleanup; hardened renderer disposal, late-call guards and GPU resource release; isolated controller listener failures; validated subscription lifecycle, remapping range, connection events and settings keys. GitHub Actions verification 50580499942 passed 853/853 tests; browser QA 50580499887 passed 37 local and 36 live Worker checks.",
-  nextRequiredTask: "Stage 471 — finish automated and local/live browser acceptance for stages 463–470 and synchronize verified checkpoint evidence.",
+  nextRequiredTask: "Stage 472 — begin the next development batch from the verified stage 471 checkpoint.",
   completed: [
     "Stage 193: changed Domination HUD ownership labels to use the active map's normalized objective-zone definitions instead of the built-in default zone list.",
     "Stage 194: centralized objective score and timer formatting in reusable, finite-safe HUD helpers.",
@@ -506,7 +506,8 @@ export const CHECKPOINT = {
     "Stage 467: centralized finite, clamped Gamepad axis normalization.",
     "Stage 468: centralized analog Gamepad button normalization, including malformed values and pressed-state fallback.",
     "Stage 469: centralized connected-controller selection while preserving current device identity and safe fallback behavior.",
-    "Stage 470: reset stale button-edge and navigation state when a replacement controller takes over an existing Gamepad index."
+    "Stage 470: reset stale button-edge and navigation state when a replacement controller takes over an existing Gamepad index.",
+    "Stage 471: passed syntax and 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks and the 219-file release evidence audit; synchronized verified checkpoint evidence."
   ],
   knownBugs: [
     'AI ground navigation remains flat and four-directional on maps without authored vertical connectors. The reusable sequencer supports multi-hop physical adapters, but only the Blacksite lift currently has a physical AI traversal adapter; additional maps still require authored connector geometry and systems.',
