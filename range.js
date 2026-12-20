@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
 import { getReplayDebrisParticles } from './replay-effects.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
@@ -3875,7 +3875,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const eventFeedText = recent.length ? recent.map(item => replayTimeLabel(item.timeMs) + '  ' + item.type.replaceAll('-', ' ').toUpperCase()).join('   ·   ') : 'REPLAY READY · NO RECORDED EVENTS YET';
     if ($('replay-event-feed').textContent !== eventFeedText) $('replay-event-feed').textContent = eventFeedText;
     const latestEvent = recent[recent.length - 1];
-    const eventKey = latestEvent ? String(latestEvent.timeMs) + '|' + latestEvent.type : '';
+    const eventKey = latestEvent ? String(latestEvent.eventId || latestEvent.sequence || latestEvent.timeMs) + '|' + latestEvent.type : '';
     if (eventKey && replayPlayback.lastAnnouncedEventKey !== eventKey) {
       replayPlayback.lastAnnouncedEventKey = eventKey;
       $('replay-event-announcement').textContent = replayTimeLabel(latestEvent.timeMs) + ' · ' + latestEvent.type.replaceAll('-', ' ').toUpperCase();
@@ -3887,6 +3887,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function renderReplayFrame(timeMs) {
     if (!replayPlayback || !replayPlayback.record.samples.length) return;
+    timeMs = resolveReplayTime(replayPlayback.record, timeMs, replayPlayback.elapsedMs);
+    if (timeMs == null) return;
     applyReplayMapControlState(timeMs);
     applyReplayMapLiftState(timeMs);
     applyReplayEnvironmentalState(timeMs);
@@ -3947,7 +3949,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function seekReplay(timeMs, pause = false, announce = true) {
     if (!replayPlayback) return;
     const record = replayPlayback.record;
-    replayPlayback.elapsedMs = Math.max(record.timelineOffsetMs || 0, Math.min(record.durationMs, Number(timeMs) || 0));
+    replayPlayback.elapsedMs = resolveReplayTime(record, timeMs, replayPlayback.elapsedMs);
+    if (replayPlayback.elapsedMs == null) return;
     replayAudioCursor.seek(replayPlayback.elapsedMs);
     if (pause) replayPlayback.paused = true;
     renderReplayFrame(replayPlayback.elapsedMs);
