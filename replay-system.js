@@ -83,7 +83,7 @@ export function normalizeReplayAudioCue(value) {
   const intensity = value.intensity == null ? 1 : Number(value.intensity);
   const pan = value.pan == null ? 0 : Number(value.pan);
   if (!Number.isFinite(intensity) || !Number.isFinite(pan)) return null;
-  return { cue: value.cue, intensity: Math.max(.15, Math.min(1.5, intensity)), pan: Math.max(-1, Math.min(1, pan)) };
+  return { cue: value.cue.trim().toLowerCase(), intensity: Math.max(.15, Math.min(1.5, intensity)), pan: Math.max(-1, Math.min(1, pan)) };
 }
 
 export class ReplayEventCursor {

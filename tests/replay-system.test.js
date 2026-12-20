@@ -361,3 +361,10 @@ test('replay event cursor invalidates its sorted cache when the event array grow
   events.push({ timeMs: 30, type: 'audio-cue', data: { cue: 'second' } });
   assert.equal(cursor.consume(events, 40).length, 1);
 });
+
+test('replay audio cue names are canonicalized without changing bounded intensity or pan', () => {
+  assert.deepEqual(normalizeReplayAudioCue({ cue: 'WEAPON-FIRE', intensity: .5, pan: .25 }), {
+    cue: 'weapon-fire', intensity: .5, pan: .25,
+  });
+  assert.equal(normalizeReplayAudioCue({ cue: '   ' }), null);
+});

@@ -201,3 +201,12 @@ test('replay event normalization preserves event truncation metadata and bounds 
   assert.match(replay, /Number\.isFinite\(item\.timeMs\)/);
   assert.match(replay, /this\.cachedLength !== events\.length/);
 });
+
+
+test('replay audio playback respects the forward frame interval and reports only valid played cues', () => {
+  const range = read('range.js');
+  assert.match(range, /Math\.abs\(replayAudioCursor\.timeMs - fromTimeMs\) > 1/);
+  assert.match(range, /event\.timeMs <= fromTimeMs \|\| event\.timeMs > toTimeMs/);
+  assert.match(range, /let played = 0/);
+  assert.match(range, /return played/);
+});

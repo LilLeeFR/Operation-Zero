@@ -36,3 +36,25 @@ test('replay debris ignores malformed events and caps active particles', () => {
   assert.equal(getReplayDebrisParticles(events, 200).length, 40);
   assert.deepEqual(getReplayDebrisParticles(null, 200), []);
 });
+
+test('replay debris ignores duplicate destruction events for the same object and normalizes unknown types', () => {
+  const events = [
+    { timeMs: 100, type: 'environment-destroyed', data: { id: 'crate-a', type: 'crate', position: { x: 1, y: 2, z: 3 } } },
+    { timeMs: 200, type: 'environment-destroyed', data: { id: 'crate-a', type: 'glass', position: { x: 9, y: 9, z: 9 } } },
+    { timeMs: 100, type: 'environment-destroyed', data: { id: 'unknown', type: 'untrusted-type', position: { x: 0, y: 0, z: 0 } } },
+  ];
+  const particles = getReplayDebrisParticles(events, 500);
+  assert.equal(particles.filter(particle => particle.id.startsWith('crate-a:')).length, 9);
+  assert.equal(particles.find(particle => particle.id === 'crate-a:0').x, 1);
+  assert.equal(particles.find(particle => particle.id === 'unknown:0').type, 'crate');
+});
+
+test('replay debris rejects empty IDs and bounds event identifiers before creating particles', () => {
+  const events = [
+    { timeMs: 0, type: 'environment-destroyed', data: { id: '   ', position: { x: 0, y: 0, z: 0 } } },
+    { timeMs: 0, type: 'environment-destroyed', data: { id: 'x'.repeat(100), position: { x: 0, y: 0, z: 0 } } },
+  ];
+  const particles = getReplayDebrisParticles(events, 100);
+  assert.equal(particles.length, 9);
+  assert.equal(particles[0].id.length, 50);
+});

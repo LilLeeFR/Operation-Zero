@@ -3802,13 +3802,17 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function playReplayAudioEvents(fromTimeMs, toTimeMs) {
-    if (!replayPlayback || toTimeMs <= fromTimeMs) return 0;
+    if (!replayPlayback || !Number.isFinite(fromTimeMs) || !Number.isFinite(toTimeMs) || toTimeMs <= fromTimeMs) return 0;
+    if (Math.abs(replayAudioCursor.timeMs - fromTimeMs) > 1) replayAudioCursor.seek(fromTimeMs);
     const events = replayAudioCursor.consume(replayPlayback.record.events || [], toTimeMs);
+    let played = 0;
     for (const event of events) {
       const cue = normalizeReplayAudioCue(event.data);
-      if (cue) audioSystem.play(cue.cue, { intensity: cue.intensity, pan: cue.pan });
+      if (!cue || event.timeMs <= fromTimeMs || event.timeMs > toTimeMs) continue;
+      audioSystem.play(cue.cue, { intensity: cue.intensity, pan: cue.pan });
+      played++;
     }
-    return events.length;
+    return played;
   }
 
   function collectReplayActors() {
