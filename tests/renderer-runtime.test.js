@@ -18,6 +18,7 @@ test('renderer viewport dimensions stay positive through zero-sized and invalid 
   assert.deepEqual(normalizeViewportSize(1280, 720), { width: 1280, height: 720 });
   assert.deepEqual(normalizeViewportSize(0, 0, 900, 600), { width: 900, height: 600 });
   assert.deepEqual(normalizeViewportSize(Number.NaN, -1, 0, Infinity), { width: 1, height: 1 });
+  assert.deepEqual(normalizeViewportSize(Symbol('bad'), 720), { width: 1, height: 720 });
 });
 
 test('renderer frame deltas reject invalid values and cap long background stalls', () => {
@@ -26,6 +27,7 @@ test('renderer frame deltas reject invalid values and cap long background stalls
   assert.equal(normalizeFrameDelta(-1), 0);
   assert.equal(normalizeFrameDelta(Number.NaN), 0);
   assert.equal(normalizeFrameDelta(Infinity), 0);
+  assert.equal(normalizeFrameDelta(Symbol('bad')), 0);
 });
 
 test('renderer pixel ratio is bounded for high-DPI and malformed device values', () => {
@@ -33,6 +35,7 @@ test('renderer pixel ratio is bounded for high-DPI and malformed device values',
   assert.equal(normalizePixelRatio(1.25), 1.25);
   assert.equal(normalizePixelRatio(0), 1);
   assert.equal(normalizePixelRatio(Number.NaN), 1);
+  assert.equal(normalizePixelRatio(Symbol('bad')), 1);
 });
 
 test('frame update failures are isolated and successful updates clear the failure state', () => {
@@ -52,6 +55,7 @@ test('performance samples reject negative and non-finite durations', () => {
   assert.equal(normalizePerformanceSample(Number.NaN), 0);
   assert.equal(normalizePerformanceSample(Infinity), 0);
   assert.equal(normalizePerformanceSample('3'), 3);
+  assert.equal(normalizePerformanceSample(Symbol('bad')), 0);
 });
 
 test('performance summaries report stable percentiles without mutating the ring buffer', () => {
@@ -65,6 +69,11 @@ test('performance summaries report stable percentiles without mutating the ring 
     sampleCount: 0, average: 0, minimum: 0, p50: 0, p95: 0, maximum: 0,
   });
   assert.equal(summarizePerformanceSamples([1, 2, 3], 99).sampleCount, 3);
+  assert.deepEqual(summarizePerformanceSamples([1, , 3]), {
+    sampleCount: 3, average: 4 / 3, minimum: 0, p50: 1, p95: 3, maximum: 3,
+  });
+  assert.equal(summarizePerformanceSamples([Number.MAX_VALUE, Number.MAX_VALUE]).average, Number.MAX_VALUE);
+  assert.equal(summarizePerformanceSamples([1, 3]).p50, 2);
 });
 
 test('renderer counters are finite non-negative integers', () => {
@@ -72,6 +81,7 @@ test('renderer counters are finite non-negative integers', () => {
   assert.equal(normalizeRendererCounter(-1), 0);
   assert.equal(normalizeRendererCounter(Number.NaN), 0);
   assert.equal(normalizeRendererCounter(Infinity), 0);
+  assert.equal(normalizeRendererCounter(Symbol('bad')), 0);
 });
 
 test('menu animation is disabled by the live reduced-motion boolean preference', () => {
