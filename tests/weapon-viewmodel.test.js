@@ -83,3 +83,10 @@ test('first-person arm rig follows weapon presentation and is disposed without l
   assert.match(source, /materials\.add\(material\)/);
   assert.match(source, /disposeFirstPersonArms\(\);\n    camera\.remove\(group\)/);
 });
+
+
+test('first-person arm rig is positioned inside the camera view around the weapon', () => {
+  assert.match(source, /armsGroup\.position\.set\(-0\.14 \+ sway \* 0\.55, 0\.24 \+ bob/);
+  assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.08, 0\.06/);
+  assert.match(source, /createArm\('operation-zero-right-grip-arm', 0\.16, 0\.06/);
+});
