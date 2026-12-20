@@ -11,7 +11,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = fs.readFileSync(path.join(root, 'weapon-viewmodel.js'), 'utf8');
 
 test('weapon view model attaches a camera-following first-person group', () => {
-  assert.match(source, /export function createWeaponViewModel\(camera\)/);
+  assert.match(source, /export function createWeaponViewModel\(camera, selectedOperator = null\)/);
   assert.match(source, /camera\.add\(group\)/);
   assert.match(source, /group\.name = 'operation-zero-first-person-weapon'/);
 });
