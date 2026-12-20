@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { HarborCraneSystem } from '../harbor-crane-system.js';
+import { createReplayEventIndex, getReplayEventStream } from '../replay-system.js';
 
 test('only Harbor creates the interactive crane machinery system', () => {
   assert.equal(new HarborCraneSystem('harbor').snapshot().available, true);
@@ -108,4 +109,25 @@ test('indexed crane replay stream reconstructs control transitions and rejects n
   assert.equal(state.active, true);
   assert.ok(state.angle > 0);
   assert.equal(crane.setReplayState(events, -1, 'harbor-crane-markers', true), false);
+});
+
+test('immutable indexed crane replay timelines reuse transition checkpoints across reverse seeks', () => {
+  const events = [
+    { timeMs: 100, sequence: 1, type: 'environment-control', data: { id: 'harbor-crane-markers', active: true, mapId: 'harbor' } },
+    { timeMs: 900, sequence: 2, type: 'environment-control', data: { id: 'harbor-crane-markers', active: false, mapId: 'harbor' } },
+    { timeMs: 1500, sequence: 3, type: 'environment-control', data: { id: 'harbor-crane-markers', active: true, mapId: 'harbor' } },
+  ];
+  const index = createReplayEventIndex(events, { mapId: 'harbor', durationMs: 2000 });
+  const stream = getReplayEventStream(index, 'control', 'harbor-crane-markers');
+  const indexed = new HarborCraneSystem('harbor');
+  const reference = new HarborCraneSystem('harbor');
+  assert.deepEqual(indexed.setReplayState(stream, 1200, 'harbor-crane-markers', true),
+    reference.setReplayState(events, 1200));
+  const cache = indexed.replayCache;
+  assert.equal(Object.isFrozen(cache.checkpoints), true);
+  indexed.setReplayState(stream, 1800, 'harbor-crane-markers', true);
+  assert.equal(indexed.replayCache, cache);
+  assert.deepEqual(indexed.setReplayState(stream, 500, 'harbor-crane-markers', true),
+    reference.setReplayState(events, 500));
+  assert.equal(indexed.replayCache, cache);
 });
