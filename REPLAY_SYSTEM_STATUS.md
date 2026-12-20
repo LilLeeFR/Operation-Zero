@@ -165,3 +165,19 @@ GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/acti
 - Stage 302: added regression tests for cue validation, event cursor ordering/rewind, debris determinism, lifetime boundaries, legacy-record fallback, particle caps, mesh lifecycle integration, and replay viewer audio wiring.
 
 **Acceptance:** 727 automated tests passed; browser QA passed 32 local checks and 31 live Worker checks; no uncaught browser exceptions or failed local asset requests; release evidence audit passed for 218 tracked source files. No new production deployment was performed.
+
+
+## Stages 303–312 — replay event integrity and cross-system synchronization
+
+- **303 — Event normalization:** added a dedicated replay-event normalizer that canonicalizes event names, sorts events by timestamp with stable ordering for same-time events, and clamps timestamps to the replay duration.
+- **304 — Malformed event rejection:** rejects non-finite event timestamps, malformed event objects, and event names outside the safe lowercase alphanumeric/hyphen format.
+- **305 — Bounded event retention:** caps normalized event history at the configured replay event limit and marks the replay as truncated when event data is dropped.
+- **306 — Recorder truncation reporting:** tracks event-history truncation separately from frame truncation and exposes it in recorder snapshots and replay metadata.
+- **307 — Cursor cache invalidation:** refreshes the replay event cursor's sorted cache when the source event list grows in place.
+- **308 — Canonical audio cues:** normalizes recorded audio cue identifiers to lowercase while retaining bounded intensity and stereo pan values.
+- **309 — Playback interval synchronization:** aligns the replay audio cursor with the current forward playback interval and plays only valid cues within that interval.
+- **310 — Destruction-event de-duplication:** prevents duplicate destruction records for one object from creating repeated debris fields; the first recorded destruction remains authoritative.
+- **311 — Debris input validation:** rejects empty object IDs, bounds identifiers, validates saved/fallback positions, and safely maps unknown debris types to the standard crate effect.
+- **312 — Regression coverage:** added tests for event ordering and validation, retention and truncation metadata, in-place cursor updates, canonical audio cue names, forward interval playback, duplicate destruction, and malformed debris identifiers/types.
+
+**Acceptance:** automated verification passed **736 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. No new production deployment was performed.

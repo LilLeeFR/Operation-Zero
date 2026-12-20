@@ -297,3 +297,14 @@
 - Release evidence audit passed for 218 tracked source files.
 - Added regression coverage for deterministic debris reconstruction, particle lifetime and cap, backward seeking, legacy replay fallback, environmental audio cue validation and forward-only playback.
 - No new production deployment was performed or claimed.
+
+
+## Final acceptance — stages 303–312
+- Tested implementation commit: `525733a1479eccf1e19c92fe767a19320152db4c`.
+- Automated verification: **736 passed, 0 failed**.
+- Local browser QA: **32 checks passed**.
+- Live Cloudflare Worker browser QA: **31 checks passed**.
+- No uncaught browser exceptions or failed local asset requests.
+- Release evidence audit passed for **218 tracked source files**.
+- New regression tests cover malformed and out-of-range event data, event ordering, retention/truncation, cursor cache invalidation, audio cue canonicalization and playback interval bounds, duplicate destruction records, and debris identifier/type validation.
+- No new production deployment was performed.
