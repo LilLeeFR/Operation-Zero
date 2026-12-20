@@ -1711,7 +1711,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function makeEnemyModel(id, spawn, team = 'red') {
     const palette = enemyMaterials[Number(id.slice(-2)) % enemyMaterials.length];
-    const operatorIndex = Math.max(0, (Number(id.match(/\\d+$/)?.[0]) || 1) - 1) % OPERATORS.length;
+    const operatorIndex = Math.max(0, (Number(id.match(/\d+$/)?.[0]) || 1) - 1) % OPERATORS.length;
     const operator = OPERATORS[operatorIndex] || OPERATORS[0];
     const visualPalette = getOperatorVisualPalette(operator);
     const visual = createOperatorModel({ id, team, palette, steel, accent: enemyAccent, operator, visualPalette });
