@@ -7,6 +7,7 @@ import {
   normalizePixelRatio,
   shouldRenderFrame,
   shouldAnimateMenu,
+  runFrameUpdate,
   watchReducedMotionPreference,
 } from '../renderer-runtime.js';
 
@@ -29,6 +30,17 @@ test('renderer pixel ratio is bounded for high-DPI and malformed device values',
   assert.equal(normalizePixelRatio(1.25), 1.25);
   assert.equal(normalizePixelRatio(0), 1);
   assert.equal(normalizePixelRatio(Number.NaN), 1);
+});
+
+test('frame update failures are isolated and successful updates clear the failure state', () => {
+  const errors = [];
+  let called = false;
+  assert.equal(runFrameUpdate(() => { throw new Error('update failure'); }, 0.016, error => errors.push(error.message)), false);
+  assert.deepEqual(errors, ['update failure']);
+  assert.equal(runFrameUpdate(delta => { called = delta === 0.02; }, 0.02), true);
+  assert.equal(called, true);
+  assert.equal(runFrameUpdate(null, 0.02), false);
+  assert.equal(runFrameUpdate(() => { throw new Error('ignored logger'); }, 0.02, () => { throw new Error('logger failure'); }), false);
 });
 
 test('menu animation is disabled by the live reduced-motion boolean preference', () => {
@@ -102,5 +114,6 @@ test('renderer follows live reduced-motion changes and releases owned resources 
   assert.match(source, /if \(disposed\) return false/);
   assert.match(source, /reducedMotion: Boolean\(reducedMotion\)/);
   assert.match(source, /shouldAnimateMenu\(reducedMotion\)/);
+  assert.match(source, /runFrameUpdate\(activeUpdate, dt/);
   assert.doesNotMatch(source, /reducedMotion\.matches/);
 });
