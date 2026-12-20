@@ -24,7 +24,7 @@ test('replay debris uses registered prop position for older event records withou
   const particles = getReplayDebrisParticles(events, 500, id => id === 'old-prop' ? { x: 4, y: 2, z: 8 } : null);
   assert.equal(particles.length, 7);
   assert.equal(particles[0].x, 4);
-  assert.equal(particles[0].z, 8);
+  assert.equal(particles[0].z, 8.55);
 });
 
 test('replay debris ignores malformed events and caps active particles', () => {

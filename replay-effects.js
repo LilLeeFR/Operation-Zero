@@ -15,7 +15,7 @@ export function getReplayDebrisParticles(events, timeMs, resolvePosition = null)
     if (!origin || ![origin.x, origin.y, origin.z].every(Number.isFinite)) continue;
     for (let index = 0; index < count; index++) {
       const lifetime = 1.8 + (index % 4) * .2;
-      if (age < 0 || age >= lifetime) continue;
+      if (age < 0 || age >= lifetime - 1e-9) continue;
       const size = .09 + (index % 4) * .035;
       const vx = Math.sin(index * 7.1) * (1.2 + index % 3);
       const vy = 1.5 + (index % 5) * .35;
