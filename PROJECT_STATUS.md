@@ -1,17 +1,18 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 471 — final automated and local/live browser acceptance for stages 463–470
-- **Last fully completed stage:** 462 — stages 453–461 accepted after full automated and browser verification
-- **Implementation advanced through:** Stage 470
-- **Next unfinished task:** complete Stage 471 automated verification and local/live browser QA; repair any regressions before marking stages 463–471 complete
+- **Current stage:** 472 — continue development after stages 462–471 acceptance
+- **Last fully completed stage:** 471 — renderer diagnostics and controller input hardening
+- **Implementation advanced through:** Stage 471
+- **Next unfinished task:** begin stages 472–481, preserving existing game systems and verifying each batch before advancing
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest implementation/test-source commit:** [e5a03efffd51cd66b890daa584d8396b3024affe](https://github.com/LilLeeFR/Operation-Zero/commit/e5a03efffd51cd66b890daa584d8396b3024affe); checkpoint/test contract subsequently synchronized in [788d6f13df85c874d83fe7a3ed56c2ed972185ad](https://github.com/LilLeeFR/Operation-Zero/commit/788d6f13df85c874d83fe7a3ed56c2ed972185ad)
-- **Stage 462 acceptance:** 858/858 automated tests, 37 local Chromium checks, 36 live Worker checks; release evidence audit passed for 219 tracked files.
-- **Stages 463–470:** implementation and regression tests committed; Stage 471 verification pending.
-- **Deployment:** no deployment performed for stages 453–470; production source provenance remains unverified.
-- **Checkpoint fields:** CURRENT_STAGE=471; LAST_COMPLETED_STAGE=462; LAST_COMPLETED_TASK=Stage 462 acceptance; NEXT_UNFINISHED_TASK=verify latest stage 463–470 implementation and repair any regression; NEXT_STAGE=471; INCOMPLETE_FEATURES=Stage 471 acceptance; KNOWN_BUGS=one stale checkpoint assertion discovered and updated; LAST_VERIFIED_BUILD=stage 462 baseline; LAST_TEST_RESULTS=858/858 at stage 462; UNVERIFIED_FEATURES=stages 463–470; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
+- **Latest implementation commit:** [e5a03efffd51cd66b890daa584d8396b3024affe](https://github.com/LilLeeFR/Operation-Zero/commit/e5a03efffd51cd66b890daa584d8396b3024affe)
+- **Latest checkpoint/test synchronization:** [bd3ef1051eeb2336b04b3b3daa0f1b25ca8a8a78](https://github.com/LilLeeFR/Operation-Zero/commit/bd3ef1051eeb2336b04b3b3daa0f1b25ca8a8a78)
+- **Stage 471 acceptance:** 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks; release evidence audit passed for 219 tracked files.
+- **Browser QA artifact:** [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383)
+- **Deployment:** no deployment performed for stages 463–471; production source provenance remains unverified.
+- **Checkpoint fields:** CURRENT_STAGE=472; LAST_COMPLETED_STAGE=471; LAST_COMPLETED_TASK=Stage 471 acceptance; NEXT_UNFINISHED_TASK=begin next ten development stages; NEXT_STAGE=472; INCOMPLETE_FEATURES=external physical Xbox/vibration, screen-reader, representative-device/GPU performance and exact Cloudflare source provenance; KNOWN_BUGS=no newly confirmed automated/browser regressions; LAST_VERIFIED_BUILD=864 tests and 37 local / 36 live browser checks; LAST_TEST_RESULTS=864/864; UNVERIFIED_FEATURES=external hardware and provenance gates; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -174,6 +175,6 @@ Implementation and regression-test changes are committed on `main`; latest commi
 - **468:** centralize analog Gamepad button normalization, including malformed values and pressed-state fallback.
 - **469:** centralize connected-controller selection while preserving current device identity and safe fallback behavior.
 - **470:** clear stale button-edge and navigation state when a replacement controller takes over an existing Gamepad index.
-- **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; this stage remains in progress until both workflows pass.
+- **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; both workflows passed: 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks, and the 219-file release evidence audit. Browser QA artifact: [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383).
 
-The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 is the active acceptance gate. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
+The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 passed automated and local/live browser acceptance. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
