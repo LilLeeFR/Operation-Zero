@@ -84,3 +84,63 @@ test('range integrates precipitation, fog, wet-surface response and weather ambi
   assert.match(audio, /'wind-ambience'/);
   assert.match(audio, /'thunder-roll'/);
 });
+
+
+test('weather replay reconstructs a transition at an exact timestamp from recorded state events', () => {
+  const events = [{ timeMs: 0, type: 'weather-state', data: { mapId: 'quarry', current: 'clear', target: 'rain', transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } }];
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry', seed: 'unrelated-seed' });
+  const state = weather.setReplayState(events, 5000);
+  assert.equal(state.type, 'rain'); assert.equal(state.blend, .5);
+  assert.ok(Math.abs(state.wetness - .275) < .000001);
+});
+
+test('weather replay seeking backwards restores earlier transitions and ignores events from other maps', () => {
+  const events = [
+    { timeMs: 0, type: 'weather-state', data: { mapId: 'dustline', current: 'clear', target: 'rain', transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } },
+    { timeMs: 8000, type: 'weather-state', data: { mapId: 'dustline', current: 'rain', target: 'fog', transitionDuration: 8, transitionStartElapsed: 8, elapsed: 8, intensity: .8, enabled: true } },
+    { timeMs: 9000, type: 'weather-state', data: { mapId: 'quarry', current: 'clear', target: 'snow', transitionDuration: 10, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } },
+  ];
+  const weather = new DynamicWeatherSystem({ mapId: 'dustline' });
+  let state = weather.setReplayState(events, 10000);
+  assert.equal(state.current, 'rain'); assert.equal(state.target, 'fog');
+  state = weather.setReplayState(events, 4000);
+  assert.equal(state.target, 'rain'); assert.equal(state.blend, .4);
+  assert.equal(weather.setReplayState(events, -1), false);
+});
+
+test('weather replay restores disabled state and lightning only at its recorded instant', () => {
+  const events = [
+    { timeMs: 0, type: 'weather-state', data: { mapId: 'quarry', current: 'clear', target: 'clear', transitionDuration: 12, transitionStartElapsed: 0, elapsed: 0, intensity: .7, enabled: false } },
+    { timeMs: 2500, type: 'weather-lightning', data: { mapId: 'quarry' } },
+  ];
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry' });
+  assert.equal(weather.setReplayState(events, 2550).lightning, true);
+  const state = weather.setReplayState(events, 3000);
+  assert.equal(state.lightning, false); assert.equal(state.enabled, false); assert.equal(state.precipitation, 0);
+});
+
+test('weather replay rejects malformed state events without mutating the current system', () => {
+  const weather = new DynamicWeatherSystem({ mapId: 'quarry', intensity: .65 });
+  const before = weather.replaySnapshot();
+  assert.equal(weather.setReplayState([
+    { timeMs: 0, type: 'weather-state', data: { mapId: 'quarry', current: 'lava', target: 'rain', transitionDuration: 8, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } },
+    { timeMs: 1, type: 'weather-state', data: { mapId: 'dustline', current: 'clear', target: 'rain', transitionDuration: 8, transitionStartElapsed: 0, elapsed: 0, intensity: 1, enabled: true } },
+  ], 1000), false);
+  assert.deepEqual(weather.replaySnapshot(), before);
+});
+
+test('weather replay snapshots preserve transition origin and duration', () => {
+  const weather = new DynamicWeatherSystem({ mapId: 'coastline', seed: 4 });
+  weather.update(2); weather.setWeather('heavy-rain', 12);
+  const snapshot = weather.replaySnapshot();
+  assert.equal(snapshot.current, 'clear'); assert.equal(snapshot.target, 'heavy-rain');
+  assert.equal(snapshot.transitionStartElapsed, 2); assert.equal(snapshot.transitionDuration, 12);
+});
+
+test('live weather is recorded as replay state events and replay avoids live simulation and ambience', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /replayRecorder\.event\('weather-state', state\)/);
+  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.record\.events \|\| \[\], replayPlayback\.elapsedMs\)/);
+  assert.match(range, /if \(!replayPlayback && weather\.enabled/);
+  assert.match(range, /buildWeatherVisuals\(activeMode === 'zombies' \? 'blacksite' : activeMap\.id\)/);
+});

@@ -39,6 +39,7 @@ export class DynamicWeatherSystem {
     this.transition = 1;
     this.transitionDuration = 1;
     this.elapsed = 0;
+    this.transitionStartElapsed = 0;
     this.nextChangeAt = this.profile.length > 1 ? 48 : Infinity;
     this.sequence = 0;
     this.lightningClock = 0;
@@ -62,6 +63,7 @@ export class DynamicWeatherSystem {
     this.target = type;
     this.transition = 0;
     this.transitionDuration = clamp(duration, 4, 90);
+    this.transitionStartElapsed = this.elapsed;
     return true;
   }
 
@@ -99,6 +101,45 @@ export class DynamicWeatherSystem {
     const lightning = this.enabled && type === 'thunderstorm' && this.lightningClock >= 7.5;
     if (lightning) this.lightningClock = 0;
     return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity, wetness, precipitation, fog, cloudiness, lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
+  }
+
+  replaySnapshot() {
+    return { mapId: this.mapId, current: this.current, target: this.target, transition: this.transition,
+      transitionDuration: this.transitionDuration, transitionStartElapsed: this.transitionStartElapsed,
+      elapsed: this.elapsed, intensity: this.intensity, enabled: this.enabled };
+  }
+
+  setReplayState(events, timeMs) {
+    if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
+    let selected = null;
+    for (let index = 0; index < events.length; index++) {
+      const event = events[index];
+      if (event?.type !== 'weather-state' || !Number.isFinite(event.timeMs) ||
+          event.timeMs < 0 || event.timeMs > timeMs || event.data?.mapId !== this.mapId) continue;
+      const data = event.data;
+      if (!this.profile.includes(data.current) || !this.profile.includes(data.target) ||
+          !Number.isFinite(data.transitionDuration) || !Number.isFinite(data.transitionStartElapsed) ||
+          !Number.isFinite(data.elapsed) || !Number.isFinite(data.intensity) || typeof data.enabled !== 'boolean') continue;
+      if (!selected || event.timeMs >= selected.event.timeMs) selected = { event, data, index };
+    }
+    if (!selected) return false;
+    const data = selected.data;
+    this.current = data.current; this.target = data.target;
+    this.transitionDuration = clamp(data.transitionDuration, 4, 90);
+    this.transitionStartElapsed = Math.max(0, data.transitionStartElapsed);
+    this.elapsed = Math.max(0, data.elapsed + (timeMs - selected.event.timeMs) / 1000);
+    this.transition = clamp((this.elapsed - this.transitionStartElapsed) / this.transitionDuration, 0, 1);
+    this.intensity = clamp(data.intensity, 0, 1.5); this.enabled = data.enabled;
+    const blend = this.transition;
+    const type = blend >= 1 ? this.target : blend < .5 ? this.current : this.target;
+    const from = WEATHER_METRICS[this.current] || WEATHER_METRICS.clear;
+    const to = WEATHER_METRICS[this.target] || WEATHER_METRICS.clear;
+    const mix = key => ((from[key] || 0) + ((to[key] || 0) - (from[key] || 0)) * blend) * (this.enabled ? this.intensity : 0);
+    const lightning = events.some(event => event?.type === 'weather-lightning' &&
+      Number.isFinite(event.timeMs) && event.timeMs <= timeMs && timeMs - event.timeMs < 120);
+    return { mapId: this.mapId, current: this.current, target: this.target, type, blend, intensity: this.intensity,
+      wetness: mix('wetness'), precipitation: mix('precipitation'), fog: mix('fog'), cloudiness: mix('cloudiness'),
+      lightning, enabled: this.enabled, indoor: this.profile.length === 1 };
   }
 
   snapshot() {

@@ -114,6 +114,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   let weatherPuddles = [];
   let weatherPuddleMaterial = null;
   let weatherAudioClock = 0;
+  let lastRecordedWeatherKey = '';
   const weatherMaterialBaselines = new Map();
   const camera = new THREE.PerspectiveCamera(76, innerWidth / innerHeight, 0.08, 120);
   scene.add(camera);
@@ -1062,7 +1063,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (weatherParticles) { scene.remove(weatherParticles); weatherParticles.geometry.dispose(); weatherParticles.material.dispose(); weatherParticles = null; weatherParticlePositions = null; }
     for (const cloud of weatherClouds) { scene.remove(cloud); cloud.geometry.dispose(); } weatherClouds = []; weatherCloudMaterial?.dispose(); weatherCloudMaterial = null;
     for (const puddle of weatherPuddles) { scene.remove(puddle); puddle.geometry.dispose(); } weatherPuddles = []; weatherPuddleMaterial?.dispose(); weatherPuddleMaterial = null;
-    weatherSystem = null; weatherMaterialBaselines.clear(); weatherAudioClock = 0; scene.fog = weatherBaseFog; sun.intensity = weatherBaseSunIntensity; ambientLight.intensity = weatherBaseAmbientIntensity;
+    weatherSystem = null; weatherMaterialBaselines.clear(); weatherAudioClock = 0; lastRecordedWeatherKey = ''; scene.fog = weatherBaseFog; sun.intensity = weatherBaseSunIntensity; ambientLight.intensity = weatherBaseAmbientIntensity;
   }
 
   function buildWeatherVisuals(mapId = activeMap.id) {
@@ -1082,10 +1083,26 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     for (const item of mapOwnedMaterials) if (item?.isMaterial && !weatherMaterialBaselines.has(item.uuid)) weatherMaterialBaselines.set(item.uuid, { material: item, roughness: item.roughness, metalness: item.metalness });
   }
 
+  function recordWeatherReplayState() {
+    if (!replayRecorder.active || !weatherSystem) return false;
+    const state = weatherSystem.replaySnapshot();
+    const key = [state.mapId, state.current, state.target, state.transitionDuration, state.transitionStartElapsed, state.intensity, state.enabled].join('|');
+    if (key === lastRecordedWeatherKey) return false;
+    lastRecordedWeatherKey = key;
+    return replayRecorder.event('weather-state', state);
+  }
+
   function updateWeatherVisuals(dt) {
     if (!weatherSystem) return;
-    const settings = getGraphicsSettings(); weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
-    const weather = weatherSystem.update(dt);
+    const settings = getGraphicsSettings();
+    let weather;
+    if (replayPlayback) {
+      weather = weatherSystem.setReplayState(replayPlayback.record.events || [], replayPlayback.elapsedMs) || weatherSystem.update(0);
+    } else {
+      weatherSystem.setEnabled(settings.weatherEffects); weatherSystem.setIntensity(settings.weatherIntensity);
+      weather = weatherSystem.update(dt); recordWeatherReplayState();
+      if (weather.lightning && replayRecorder.active) replayRecorder.event('weather-lightning', { mapId: weather.mapId });
+    }
     const waveState = activeMode === 'zombies' ? zombieWaves.snapshot() : null;
     const nearbyThreats = activeMode === 'zombies' ? Math.min(1, ((waveState?.active || 0) + (waveState?.pending || 0)) / 12) : 0;
     const weatherThreat = weather.type === 'thunderstorm' ? .28 : weather.type === 'heavy-rain' ? .18 : weather.type === 'rain' ? .1 : 0;
@@ -1096,28 +1113,37 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const rain = hasRain && (!hasSnow || weather.blend < .5) && weather.precipitation > .02;
     const snow = hasSnow && (!hasRain || weather.blend >= .5) && weather.precipitation > .02;
     if (weatherParticles) {
-      weatherParticles.visible = weather.enabled && settings.weatherEffects && weather.intensity > 0 && (rain || snow);
+      weatherParticles.visible = weather.enabled && (replayPlayback || settings.weatherEffects) && weather.intensity > 0 && (rain || snow);
       weatherParticles.material.color.setHex(snow ? 0xf2f5ff : 0xa8c9dc); weatherParticles.material.size = snow ? .11 : .055; weatherParticles.material.opacity = Math.min(.75, weather.precipitation * .65);
       if (weatherParticles.visible) {
         const fall = snow ? 2.2 : weather.type === 'heavy-rain' || weather.type === 'thunderstorm' ? 22 : 14;
         for (let i = 0; i < weatherParticlePositions.length; i += 3) {
-          weatherParticlePositions[i + 1] -= fall * dt;
-          if (snow) weatherParticlePositions[i] += Math.sin(weatherSystem.elapsed + i) * .35 * dt;
-          if (weatherParticlePositions[i + 1] < .15) { weatherParticlePositions[i] = player.position.x + Math.sin(i * .017) * 20; weatherParticlePositions[i + 1] = 16 + (i % 9); weatherParticlePositions[i + 2] = player.position.z + Math.cos(i * .013) * 20; }
+          if (replayPlayback) {
+            const phase = replayPlayback.elapsedMs / 1000;
+            const span = snow ? 18 : 16;
+            const height = ((3 + (i / 3 % 31) * .72 - phase * fall) % span + span) % span;
+            weatherParticlePositions[i + 1] = .15 + height;
+            weatherParticlePositions[i] = player.position.x + Math.sin(i * .017 + (snow ? phase * .35 : 0)) * 20;
+            weatherParticlePositions[i + 2] = player.position.z + Math.cos(i * .013) * 20;
+          } else {
+            weatherParticlePositions[i + 1] -= fall * dt;
+            if (snow) weatherParticlePositions[i] += Math.sin(weatherSystem.elapsed + i) * .35 * dt;
+            if (weatherParticlePositions[i + 1] < .15) { weatherParticlePositions[i] = player.position.x + Math.sin(i * .017) * 20; weatherParticlePositions[i + 1] = 16 + (i % 9); weatherParticlePositions[i + 2] = player.position.z + Math.cos(i * .013) * 20; }
+          }
         }
         weatherParticles.geometry.attributes.position.needsUpdate = true;
       }
     }
     const cloudiness = weather.cloudiness || 0;
-    if (weatherCloudMaterial) { weatherCloudMaterial.opacity = Math.min(.62, cloudiness * .7); for (const cloud of weatherClouds) { cloud.visible = cloudiness > .04; cloud.position.x += dt * .32; if (cloud.position.x > 25) cloud.position.x = -25; } }
+    if (weatherCloudMaterial) { weatherCloudMaterial.opacity = Math.min(.62, cloudiness * .7); for (let index = 0; index < weatherClouds.length; index++) { const cloud = weatherClouds[index]; cloud.visible = cloudiness > .04; if (replayPlayback) cloud.position.x = ((-20 + index * 13 + replayPlayback.elapsedMs / 1000 * .32 + 25) % 50 + 50) % 50 - 25; else { cloud.position.x += dt * .32; if (cloud.position.x > 25) cloud.position.x = -25; } } }
     if (weatherPuddleMaterial) { weatherPuddleMaterial.opacity = Math.min(.48, weather.wetness * .48); for (const puddle of weatherPuddles) puddle.visible = weather.wetness > .06; }
     sun.intensity = weatherBaseSunIntensity * (1 - cloudiness); ambientLight.intensity = weatherBaseAmbientIntensity * (1 - cloudiness * .35);
     if (weather.fog > 0) { if (!weatherFog) weatherFog = new THREE.FogExp2(0x8999a1, weather.fog); weatherFog.density = weather.fog; scene.fog = weatherFog; } else scene.fog = weatherBaseFog;
     for (const baseline of weatherMaterialBaselines.values()) { baseline.material.roughness = Math.max(.08, baseline.roughness - weather.wetness * .55); baseline.material.metalness = Math.min(1, baseline.metalness + weather.wetness * .18); }
     weatherAudioClock += dt;
-    if (weather.enabled && weather.intensity > 0 && rain && weatherAudioClock >= 4.5) { audioSystem.play('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); weatherAudioClock = 0; }
-    else if (weather.enabled && weather.intensity > 0 && (weather.type === 'clouds' || weather.type === 'fog' || snow)) { if (weatherAudioClock >= 8) { audioSystem.play('wind-ambience', { intensity: .12 + weather.intensity * .08 }); weatherAudioClock = 0; } }
-    if (weather.lightning) { sun.intensity = 4.2; audioSystem.play('thunder-roll', { intensity: .9 }); }
+    if (!replayPlayback && weather.enabled && weather.intensity > 0 && rain && weatherAudioClock >= 4.5) { audioSystem.play('rain-ambience', { intensity: .2 + weather.precipitation * .25 }); weatherAudioClock = 0; }
+    else if (!replayPlayback && weather.enabled && weather.intensity > 0 && (weather.type === 'clouds' || weather.type === 'fog' || snow)) { if (weatherAudioClock >= 8) { audioSystem.play('wind-ambience', { intensity: .12 + weather.intensity * .08 }); weatherAudioClock = 0; } }
+    if (weather.lightning) { sun.intensity = 4.2; if (!replayPlayback) audioSystem.play('thunder-roll', { intensity: .9 }); }
   }
 
   function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
@@ -2516,6 +2542,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
     matchStartedAt = new Date().toISOString();
     replayRecorder.start({ mode: activeMode, mapId: 'quarantine-yard' });
+    lastRecordedWeatherKey = ''; recordWeatherReplayState();
     playerSpawn.set(0, .08, 18);
     player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     player.yaw = Math.PI; player.pitch = 0; camera.rotation.set(0, Math.PI, 0);
@@ -2891,6 +2918,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchRecorded = false;
     matchStartedAt = new Date().toISOString();
     replayRecorder.start({ mode: activeMode, mapId: activeMap.id });
+    lastRecordedWeatherKey = ''; recordWeatherReplayState();
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     pendingPlayerShot = null;
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
@@ -3886,6 +3914,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (zombieCampaignArchiveObject) for (const object of Object.values(zombieCampaignArchiveObject)) if (object?.isObject3D) object.visible = true;
     } else buildMapGeometry(replayScene.mapId);
     createDestructibleProps();
+    buildWeatherVisuals(activeMode === 'zombies' ? 'blacksite' : activeMap.id);
     player.enabled = false; player.active = false; player.keys?.clear?.(); player.velocity?.set?.(0, 0, 0);
     matchActive = false; matchOver = true; pauseShown = false; running = true;
     replayPlayback = { record, sceneKey: replayScene.key, elapsedMs: record.timelineOffsetMs || record.samples[0][0], speed: 1, cameraMode: 'first-person', paused: false, actors: new Map() };

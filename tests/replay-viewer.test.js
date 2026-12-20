@@ -134,3 +134,13 @@ test('replay environmental reconstruction clears transient debris and refreshes 
   assert.match(apply, /world\.addStaticMesh\(prop\.mesh\)/);
   assert.match(apply, /world\.colliders\.splice\(index, 1\)/);
 });
+
+
+test('replay playback rebuilds the recorded weather timeline without live weather simulation or ambience', () => {
+  const range = read('range.js'); const weather = read('weather-system.js');
+  assert.match(range, /recordWeatherReplayState\(\)/);
+  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.record\.events \|\| \[\], replayPlayback\.elapsedMs\)/);
+  assert.match(range, /if \(!replayPlayback && weather\.enabled/);
+  assert.match(weather, /setReplayState\(events, timeMs\)/);
+  assert.match(weather, /weather-lightning/);
+});
