@@ -7,7 +7,7 @@
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
 - **Latest verified source commit:** 8665a33fe1f35e1443310b71509ade52b0c52f66
-- **Documentation checkpoint:** pending
+- **Documentation checkpoint:** ea06a6aa9c8153252132be5d69345baf4036c77a
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
