@@ -1,3 +1,4 @@
+import { getReplayEventUpperBound } from './replay-system.js';
 export const MAP_LIFTS = Object.freeze([
   Object.freeze({
     id: 'blacksite-lab-lift',
@@ -127,7 +128,7 @@ export class MapLiftSystem {
     };
   }
 
-  setReplayState(events, timeMs) {
+  setReplayState(events, timeMs, indexed = false) {
     if (!this.lift || !Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     const previousNavigationBlocked = this.navigationBlocked;
     let currentY = this.lift.lowY;
@@ -144,18 +145,21 @@ export class MapLiftSystem {
       }
       cursor = nextTime;
     };
-    const relevantEvents = events.map((event, index) => ({ event, index }))
-      .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 && event.timeMs <= timeMs &&
+    const orderedEvents = indexed ? events : events.map((event, index) => ({ event, index }))
+      .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 &&
         ((event.type === 'map-lift' && event.data?.id === this.lift.id && Number.isFinite(event.data.targetY)) ||
           (event.type === 'map-lift-block' && event.data?.id === this.lift.id && typeof event.data.blocked === 'boolean')))
-      .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index);
-    for (const { event } of relevantEvents) {
+      .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index)
+      .map(({ event }) => event);
+    const end = indexed ? getReplayEventUpperBound(orderedEvents, timeMs) : orderedEvents.length;
+    for (let index = 0; index < end; index++) {
+      const event = orderedEvents[index];
+      if (!Number.isFinite(event?.timeMs) || event.timeMs < 0 ||
+          (event.type === 'map-lift' && !Number.isFinite(event.data?.targetY)) ||
+          (event.type === 'map-lift-block' && typeof event.data?.blocked !== 'boolean')) continue;
       advanceTo(Math.max(cursor, event.timeMs));
-      if (event.type === 'map-lift') {
-        targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
-      } else {
-        blocked = event.data.blocked;
-      }
+      if (event.type === 'map-lift') targetY = clamp(event.data.targetY, this.lift.lowY, this.lift.highY);
+      else if (event.type === 'map-lift-block') blocked = event.data.blocked;
     }
     advanceTo(Math.max(cursor, timeMs));
     this.currentY = currentY;

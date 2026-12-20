@@ -1,3 +1,4 @@
+import { getReplayEventUpperBound } from './replay-system.js';
 export const DESTRUCTIBLE_PROP_TYPES = Object.freeze({
   crate: Object.freeze({ maxHealth: 80, debrisCount: 9, sound: 'prop-break' }),
   glass: Object.freeze({ maxHealth: 35, debrisCount: 14, sound: 'glass-break' }),
@@ -34,29 +35,41 @@ export class EnvironmentalDamageSystem {
     return this.snapshot();
   }
 
-  setReplayState(events, timeMs) {
+  setReplayState(events, timeMs, indexed = false) {
     if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     this.reset();
-    const ordered = events.map((event, index) => ({ event, index }))
-      .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 && event.timeMs <= timeMs &&
-        ((event.type === 'environment-damage' && typeof event.data?.id === 'string') ||
-          (event.type === 'environment-destroyed' && typeof event.data?.id === 'string')))
-      .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index);
-    for (const { event } of ordered) {
-      const state = this.props.get(event.data.id);
-      if (!state) continue;
+    const applyEvent = (state, event) => {
       if (event.type === 'environment-destroyed') {
         state.health = 0; state.damageStage = 3; state.destroyed = true;
-        continue;
+        return;
       }
-      const health = Number(event.data.health);
-      if (!Number.isFinite(health)) continue;
+      if (event.type !== 'environment-damage') return;
+      const health = Number(event.data?.health);
+      if (!Number.isFinite(health)) return;
       state.health = Math.max(0, Math.min(state.maxHealth, health));
-      const stage = Number(event.data.damageStage);
+      const stage = Number(event.data?.damageStage);
       state.damageStage = Number.isInteger(stage) ? Math.max(0, Math.min(3, stage)) :
         state.health <= 0 ? 3 : state.health <= state.maxHealth * .33 ? 2 : state.health <= state.maxHealth * .66 ? 1 : 0;
-      state.destroyed = event.data.destroyed === true || state.health <= 0;
+      state.destroyed = event.data?.destroyed === true || state.health <= 0;
       if (state.destroyed) { state.health = 0; state.damageStage = 3; }
+    };
+    if (indexed && events && typeof events === 'object' && !Array.isArray(events)) {
+      for (const state of this.props.values()) {
+        const stream = events[state.id];
+        if (!Array.isArray(stream)) continue;
+        const end = getReplayEventUpperBound(stream, timeMs);
+        for (let index = 0; index < end; index++) applyEvent(state, stream[index]);
+      }
+    } else {
+      const ordered = events.map((event, index) => ({ event, index }))
+        .filter(({ event }) => Number.isFinite(event?.timeMs) && event.timeMs >= 0 && event.timeMs <= timeMs &&
+          ((event.type === 'environment-damage' && typeof event.data?.id === 'string') ||
+            (event.type === 'environment-destroyed' && typeof event.data?.id === 'string')))
+        .sort((a, b) => a.event.timeMs - b.event.timeMs || a.index - b.index);
+      for (const { event } of ordered) {
+        const state = this.props.get(event.data.id);
+        if (state) applyEvent(state, event);
+      }
     }
     return this.snapshot();
   }
