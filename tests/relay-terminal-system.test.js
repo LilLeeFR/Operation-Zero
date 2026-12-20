@@ -92,7 +92,7 @@ test('live Relay terminal builds a readable display and uses accessible E/X inte
   assert.match(range, /relayTerminalSystem\?\.nearest\(player\.position/);
   assert.match(range, /interactRelayTerminal\(\)/);
   assert.match(range, /replayRecorder\.event\('relay-terminal'/);
-  assert.match(range, /setReplayState\\(getReplayEventStream\\(replayPlayback\\.eventIndex, 'relay', relayTerminalSystem\\.id\\), timeMs, true\\)/);
+  assert.match(range, /setReplayState\(getReplayEventStream\(replayPlayback\.eventIndex, 'relay', relayTerminalSystem\.id\), timeMs, true\)/);
   assert.match(range, /RELAY TRANSMISSION COMPLETE/);
   assert.match(range, /RELAY TRANSMISSION STARTED/);
   const interaction = range.slice(range.indexOf('function interactRelayTerminal'), range.indexOf('function updateRelayTerminal(dt)'));

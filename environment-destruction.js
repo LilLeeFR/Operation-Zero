@@ -36,7 +36,7 @@ export class EnvironmentalDamageSystem {
   }
 
   setReplayState(events, timeMs, indexed = false) {
-    if (!Array.isArray(events) || !Number.isFinite(timeMs) || timeMs < 0) return false;
+    if ((!Array.isArray(events) && !(indexed && events && typeof events === 'object')) || !Number.isFinite(timeMs) || timeMs < 0) return false;
     this.reset();
     const applyEvent = (state, event) => {
       if (event.type === 'environment-destroyed') {
