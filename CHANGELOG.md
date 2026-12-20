@@ -484,3 +484,13 @@
 - GitHub Actions [50551732900](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551732900): syntax passed; 633/633 tests passed.
 - Browser QA [50551733001](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50551733001): 32 local checks and 31 live Worker checks passed; 211-file source evidence audit passed.
 - No Cloudflare production deployment was performed.
+
+
+## Unreleased — Stages 373–382 (implementation; browser acceptance pending)
+- Replay weather now restores deterministic initial map state before the first recorded event and after backward seeks, resolves equal-time events by stable sequence, and scopes lightning to valid events for the active map.
+- Replay rendering no longer falls back to advancing live weather simulation.
+- Map lighting baselines are captured and restored when seeking before the first recorded lighting event; equal-time lighting events resolve deterministically.
+- Replay weather frame snapshots are immutable and baseline reset clears transition scheduling state.
+- Added regression coverage for replay weather and lighting restoration, event ordering, lightning validation and range integration.
+- Automated verification: 797 passed, 0 failed, 0 skipped (run 50567560559).
+- Browser QA for the latest source commit remains pending (run 50567560500); no production deployment was performed.

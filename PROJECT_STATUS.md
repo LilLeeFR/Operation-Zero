@@ -1,13 +1,13 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 372
+- **Current stage:** 382
 - **Last completed stage:** 372 — replay exit reconciliation, safe actor disposal, and frame lifecycle guards
-- **Next stage:** 373 — replay environment state restoration and release acceptance hardening
+- **Next stage:** 382 — complete browser QA and acceptance for replay environment restoration
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest verified source commit:** 5ecabbcbe6d2571610223d217f3c90633897b877
-- **Documentation checkpoint:** Stages 363–372 synchronized in the latest main-branch documentation commit
+- **Latest automated-test-verified source commit:** 85d722951532ed5a7f129f398770ffb1c0d6025c
+- **Documentation checkpoint:** Stages 373–382 implementation and pending acceptance synchronized in the latest main-branch documentation commit
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
@@ -23,14 +23,11 @@
 - Stages 353–362: centralized playback-session creation for viewer and cinematic flows; validated camera modes and speed; resolved timeline bounds; reset seek/restart interpolation state; made actor cleanup ownership-safe and repeatable; reset the replay audio cursor during teardown; gated audio to valid forward intervals; bounded cinematic camera parameters; and added lifecycle integration tests.\n- Stages 363–372: centralized exit reasons and cleanup plans; guarded invalid playback sessions; validated render deltas; exposed bounded immutable timeline progress; made single and batch actor disposal ownership-safe; completed cinematic weather/destruction cleanup; integrated lifecycle guards into rendering and update loops; and added regression coverage.
 
 ## Latest verification
-- Automated verification: **788 passed, 0 failed, 0 skipped**.
-- Local browser QA: **32 checks passed**.
-- Live Cloudflare Worker browser QA: **31 checks passed**.
-- Browser errors: no uncaught exceptions or failed local asset requests.
-- Release evidence audit: passed for **218 tracked source files**.
-- Automated verification workflow: [run 50567123463](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204921).
-- Browser QA workflow: [run 50567123491](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204850).
-- Browser QA artifact: 17341453679.
+- Latest source commit: [85d722951532ed5a7f129f398770ffb1c0d6025c](https://github.com/LilLeeFR/Operation-Zero/commit/85d722951532ed5a7f129f398770ffb1c0d6025c).
+- Automated verification: **797 passed, 0 failed, 0 skipped** — [run 50567560559](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567560559).
+- Browser QA for this source commit: [run 50567560500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567560500) remains pending. An earlier browser run [50567547786](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567547786) is reported in progress but has not initialized job steps or exposed logs. Therefore no browser QA result is claimed for the latest source commit.
+- Previous successful browser evidence for the earlier stages 363–372 source commit remains 32 local checks and 31 live Worker checks; it does not validate stages 373–382.
+- No production deployment was performed.
 
 ## Remaining project-wide release gates
 - Representative-device performance and compatibility coverage.
@@ -40,10 +37,10 @@
 - Complete remaining end-to-end acceptance and release checks.
 
 ## Stage-count transparency
-The current roadmap does not define a fixed terminal stage number. It is milestone-driven, and additional work is added when release gates or verified defects require it. Therefore, an exact remaining-stage count cannot currently be calculated. The next tracked stage is **373**.
+The current roadmap does not define a fixed terminal stage number. It is milestone-driven, and additional work is added when release gates or verified defects require it. Therefore, an exact remaining-stage count cannot currently be calculated. The next tracked stage is **382**, whose remaining task is browser QA acceptance for the newly implemented replay environment restoration.
 
 ## Deployment status
-No new production deployment was performed for stages 363–372. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
+No new production deployment was performed for stages 373–382. Browser QA against the live Worker is a compatibility check, not proof that this source commit is deployed there. Deployment provenance remains unverified.
 
 ## Release status
-**Not released.** Stages 363–372 are implemented and verified, but the project-wide release gates above remain open.
+**Not released.** Stages 373–382 have source implementation and automated verification, but browser QA for the latest source commit is still pending. The batch cannot be marked complete until that check passes. Project-wide release gates above also remain open.

@@ -389,3 +389,11 @@
 - Automated verification workflow: [run 50566204921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204921).
 - Browser QA workflow: [run 50566204850](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204850).
 - No new production deployment was performed; live Worker QA is not proof that the latest source commit is deployed there.
+
+
+## Stages 373–382 — automated verification checkpoint
+- Tested source commit: 85d722951532ed5a7f129f398770ffb1c0d6025c.
+- Automated verification [run 50567560559](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567560559): **797 passed, 0 failed, 0 skipped**.
+- Browser QA [run 50567560500](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567560500): pending; no browser QA result is claimed for this source commit.
+- Earlier browser workflow 50567547786 remains reported in progress without initialized steps/logs; latest-source browser validation remains an open acceptance item.
+- No production deployment was performed.

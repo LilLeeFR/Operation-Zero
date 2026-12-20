@@ -1328,3 +1328,17 @@ Audited the existing Replay Library playback path and fixed replay records that 
 - **352 — Regression and cross-system acceptance:** add coverage for stable ordering, canonical types, payload immutability, map/duration filtering, oversized/malformed input, subsystem routing, and cursor boundaries.
 
 **Acceptance:** automated verification passed **770 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
+
+
+## 2026-12-19 — Stages 373–382 implementation checkpoint
+- Implemented deterministic weather baseline restoration before the first weather event and after backward seeks.
+- Made equal-timestamp weather and lighting state selection deterministic using event sequence.
+- Scoped replay lightning to the active map and rejected negative/future lightning timestamps.
+- Removed the live weather simulation fallback from replay rendering.
+- Captured map-specific lighting baselines and restored them when seeking before the first recorded lighting event.
+- Froze replay weather frame snapshots and reset baseline transition scheduling state.
+- Added weather, lighting and range integration regression coverage.
+- Source implementation commits: 8072d350b05306eb5b420139040c02392965771c; 9496910699f454196a36e9260273d9d0dc4bb9a8; cfd04e715a4bcb09176bf0558f52bad71719901e; 66aa9e7e3aced68b571862b82ef5d82d7f21af58; a6f48bbf8b5403ef36809e72308c93aa18c1c101; 85d722951532ed5a7f129f398770ffb1c0d6025c.
+- Automated verification: 797 passed, 0 failed, 0 skipped — run 50567560559.
+- Browser QA for latest source is pending on run 50567560500; older in-progress run 50567547786 has not initialized job steps or exposed logs.
+- No production deployment was performed. Stages 373–382 remain open until browser acceptance is completed.

@@ -589,3 +589,20 @@ Current checkpoint: **Stage 262 — replay scene/map lifecycle implementation co
 - **342 — Regression and integration coverage:** added tests for invalid clock deltas, speed and duration clamping, event-window boundaries, movement-speed calculations, seeking behavior, audio dispatch, and accessible slider updates.
 
 **Acceptance:** automated verification passed **760 tests with 0 failures**. Browser QA passed **32 local checks** and **31 live Cloudflare Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. Browser QA evidence artifact uploaded. No new production deployment was performed.
+
+
+## Stages 373–382 — deterministic replay environment restoration (implementation complete; browser acceptance pending)
+- **373 — Weather baseline restoration:** replay seeking before the first recorded weather event now resets to the map's deterministic initial clear state and original weather settings instead of retaining a later weather state.
+- **374 — Stable weather event ordering:** equal-timestamp weather-state events resolve by stable sequence, with input order used only as the fallback sequence.
+- **375 — Map-scoped lightning:** replay lightning is restricted to the active map and rejects negative/future timestamps; flashes remain limited to their recorded short event window.
+- **376 — No live weather fallback:** replay visuals no longer advance the live weather simulation when no earlier recorded state exists; they resolve the deterministic replay baseline instead.
+- **377 — Map lighting baseline capture:** each map captures its initial validated lighting snapshot after map-specific atmosphere and sun setup.
+- **378 — Lighting baseline seek restoration:** replay seeks before the first lighting event restore the captured map baseline, preventing later lighting from leaking backwards across the timeline.
+- **379 — Stable lighting event ordering:** equal-timestamp lighting snapshots resolve by stable event sequence.
+- **380 — Lighting lightning validation:** lighting replay rejects negative and future lightning timestamps and keeps flashes map-scoped.
+- **381 — Immutable replay weather frames:** replay weather state snapshots are frozen; baseline reset also clears transition scheduling sequence and next-change time.
+- **382 — Regression coverage:** expanded weather, lighting and range integration tests for baseline restoration, backward seeking, tie ordering, lightning isolation, invalid timestamps, immutable snapshots and the absence of live simulation fallback.
+
+Implementation commits: [8072d35](https://github.com/LilLeeFR/Operation-Zero/commit/8072d350b05306eb5b420139040c02392965771c), [9496910](https://github.com/LilLeeFR/Operation-Zero/commit/9496910699f454196a36e9260273d9d0dc4bb9a8), [cfd04e7](https://github.com/LilLeeFR/Operation-Zero/commit/cfd04e715a4bcb09176bf0558f52bad71719901e), [66aa9e7](https://github.com/LilLeeFR/Operation-Zero/commit/66aa9e7e3aced68b571862b82ef5d82d7f21af58), [a6f48bb](https://github.com/LilLeeFR/Operation-Zero/commit/a6f48bbf8b5403ef36809e72308c93aa18c1c101), [85d7229](https://github.com/LilLeeFR/Operation-Zero/commit/85d722951532ed5a7f129f398770ffb1c0d6025c).
+
+**Automated acceptance:** [GitHub Actions run 50567560559](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50567560559) passed **797 tests, 0 failures, 0 skipped**. **Browser acceptance remains pending** on run 50567560500; no browser result is claimed for this source commit. No production deployment was performed.
