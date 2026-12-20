@@ -609,3 +609,15 @@ test('replay event cursor seeks to the next event boundary without rescanning ea
   assert.deepEqual(cursor.consume(events, 2540).map(event => event.timeMs), [2531]);
   assert.deepEqual(cursor.consume(events, 2540), []);
 });
+
+
+test('replay event index exposes immutable bucket arrays and an immutable index container', () => {
+  const index = createReplayEventIndex([
+    { timeMs: 1, type: 'audio-cue', data: { cue: 'rain-ambience' } },
+  ]);
+  assert.equal(Object.isFrozen(index), true);
+  assert.equal(Object.isFrozen(index.audio), true);
+  assert.equal(Object.isFrozen(index.environment), true);
+  assert.throws(() => index.audio.push({ timeMs: 2, type: 'audio-cue' }), TypeError);
+  assert.equal(createReplayEventIndex(null).audio.length, 0);
+});

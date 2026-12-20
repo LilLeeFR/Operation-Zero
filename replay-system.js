@@ -238,7 +238,10 @@ export function createReplayEventIndex(events) {
     audio: [], control: [], debris: [], environment: [],
     lift: [], lighting: [], relay: [], weather: [],
   };
-  if (!Array.isArray(events)) return buckets;
+  if (!Array.isArray(events)) {
+    for (const bucket of Object.values(buckets)) Object.freeze(bucket);
+    return Object.freeze(buckets);
+  }
   const append = (bucket, event, index) => buckets[bucket].push({ event, index });
   for (let index = 0; index < events.length; index++) {
     const event = events[index];
@@ -270,8 +273,9 @@ export function createReplayEventIndex(events) {
       (Number.isSafeInteger(a.event.sequence) ? a.event.sequence : a.index) -
       (Number.isSafeInteger(b.event.sequence) ? b.event.sequence : b.index) || a.index - b.index);
     for (let index = 0; index < bucket.length; index++) bucket[index] = bucket[index].event;
+    Object.freeze(bucket);
   }
-  return buckets;
+  return Object.freeze(buckets);
 }
 
 export function advanceReplayTime(record, currentTimeMs, deltaSeconds, speed = 1) {
