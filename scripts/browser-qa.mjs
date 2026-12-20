@@ -346,6 +346,12 @@ try {
     const contextText = (await page.locator('#match-context').textContent()).trim();
     assert.ok(contextText.includes(expectedContext), 'Expected mode context ' + expectedContext + ', got ' + contextText);
     record('Gameplay launch: ' + mode, { context: contextText });
+    if (mode === 'ffa') {
+      const screenshotPath = reportPath.replace(/-report\\.json$/i, '-ffa-gameplay.png');
+      await page.screenshot({ path: screenshotPath, fullPage: false });
+      report.gameplayScreenshot = screenshotPath;
+      record('First-person gameplay screenshot captured', { file: screenshotPath });
+    }
     await page.evaluate(() => {
       const pause = document.getElementById('range-pause');
       if (pause.classList.contains('visible')) document.getElementById('resume-range').click();
@@ -367,8 +373,20 @@ try {
     record('Pause, resume and exit flow: ' + mode);
   };
   await launchMode('training', 'TRAINING RANGE');
-  await launchMode('ffa', 'FREE-FOR-ALL');
-  await launchMode('zombies', 'ZOMBIES SURVIVAL');
+  const plannedModes = [
+    ['ffa', 'FREE-FOR-ALL'],
+    ['tdm', 'TEAM DEATHMATCH'],
+    ['domination', 'DOMINATION'],
+    ['hardpoint', 'HARDPOINT'],
+    ['kill-confirmed', 'KILL CONFIRMED'],
+    ['king-of-hill', 'KING OF THE HILL'],
+    ['search-destroy', 'SEARCH & DESTROY'],
+    ['gun-game', 'GUN GAME'],
+    ['zombies', 'ZOMBIES SURVIVAL'],
+  ];
+  for (const [mode, expectedContext] of plannedModes) await launchMode(mode, expectedContext);
+  report.modeCoverage = plannedModes.map(([mode]) => mode);
+  record('All nine planned game modes launched, paused, resumed and exited', { modes: report.modeCoverage });
 
   report.performance = await page.evaluate(() => window.operationZeroDiagnostics?.getPerformanceSnapshot?.() || null);
   assert.deepEqual(report.pageErrors, [], 'No uncaught browser JavaScript errors are allowed.');
