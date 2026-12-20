@@ -8,6 +8,8 @@ function makeRig() {
   return {
     legs: [pivot(), pivot()],
     arms: [pivot(), pivot()],
+    forearms: [pivot(), pivot()],
+    hands: [pivot(), pivot()],
     torso: pivot(),
     head: pivot(),
   };
@@ -97,4 +99,43 @@ test('operator and zombie model builders attach their head to the shared animati
   assert.match(source, /export \{ animateCharacter \}/);
   assert.match(animation, /state\.gait \+= \(targetGait - state\.gait\) \* blend/);
   assert.match(animation, /Math\.exp\(-delta \* 10\)/);
+});
+
+
+test('operator forearms and glove hands animate with the shared gait and pose state', () => {
+  const rig = makeRig();
+  animateCharacter(rig, 0, 0, 1, 'idle');
+  animateCharacter(rig, 0.4, 3.2, 1, 'engage');
+  assert.ok(rig.forearms.some(pivot => Math.abs(pivot.rotation.x) > 0));
+  assert.ok(rig.hands.some(pivot => Math.abs(pivot.rotation.z) > 0));
+});
+
+test('operator models use block-forward helmets, layered armor, pouches, gloves and wrist pivots', () => {
+  const source = fs.readFileSync(new URL('../visual-system.js', import.meta.url), 'utf8');
+  assert.match(source, /characterStyle = 'block-forward-premium-operator-v2'/);
+  assert.match(source, /characterModelVersion = 2/);
+  assert.ok(source.includes('const accentColor = visualPalette?.accent ?? (accent?.color?.isColor ? accent.color : accent) ?? 0xd17632;'));
+  assert.ok(source.includes('color: accentColor, roughness: 0.58, metalness: 0.3'));
+  assert.match(source, /new THREE\.BoxGeometry\(0\.4, 0\.42, 0\.32\)/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.54, 0\.52, 0\.12\)/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.18, 0\.19, 0\.09\)/);
+  assert.match(source, /animation\.forearms\.push\(forearm\)/);
+  assert.match(source, /animation\.hands\.push\(hand\)/);
+  assert.match(source, /new THREE\.BoxGeometry\(0\.15, 0\.14, 0\.11\)/);
+  assert.match(source, /ownedMaterials: \[dark, fabric, webbing, glove, armor, visor, teamMaterial, accentMaterial\]/);
+  assert.match(source, /object\.userData\.enemyId = id/);
+});
+
+
+test('AI operator spawns cycle through the six saved roster identities and visual palettes', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  const visual = fs.readFileSync(new URL('../visual-system.js', import.meta.url), 'utf8');
+  assert.ok(range.includes('id.match(/\\d+$/)'));
+  assert.match(range, /const operator = OPERATORS\[operatorIndex\] \|\| OPERATORS\[0\]/);
+  assert.match(range, /getOperatorVisualPalette\(operator\)/);
+  assert.match(range, /createOperatorModel\(\{ id, team, palette, steel, accent: enemyAccent, operator, visualPalette \}\)/);
+  assert.match(visual, /color: visualPalette\?\.sleeve/);
+  assert.match(visual, /color: visualPalette\?\.panel/);
+  assert.match(visual, /color: visualPalette\?\.armor/);
+  assert.match(visual, /group\.userData\.operatorId = operator\?\.id \|\| visualPalette\?\.id/);
 });

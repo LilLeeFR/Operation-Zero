@@ -17,7 +17,7 @@ import { awardProgressionXP } from './progression-system.js';
 import { createOperatorModel, createZombieModel, animateCharacter, createSurfaceTexture } from './visual-system.js';
 import { audioSystem } from './audio-system.js';
 import { CombatFeed } from './ui-system.js';
-import { getSelectedOperator } from './operator-system.js';
+import { OPERATORS, getSelectedOperator, getOperatorVisualPalette } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
@@ -1711,7 +1711,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function makeEnemyModel(id, spawn, team = 'red') {
     const palette = enemyMaterials[Number(id.slice(-2)) % enemyMaterials.length];
-    const visual = createOperatorModel({ id, team, palette, steel, accent: enemyAccent });
+    const operatorIndex = Math.max(0, (Number(id.match(/\d+$/)?.[0]) || 1) - 1) % OPERATORS.length;
+    const operator = OPERATORS[operatorIndex] || OPERATORS[0];
+    const visualPalette = getOperatorVisualPalette(operator);
+    const visual = createOperatorModel({ id, team, palette, steel, accent: enemyAccent, operator, visualPalette });
     const group = visual.group;
     group.userData.ownedMaterials = visual.ownedMaterials;
     const healthBack = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.1), enemyHealthBack);
