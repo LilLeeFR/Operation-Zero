@@ -61,3 +61,14 @@ export function watchReducedMotionPreference(mediaQuery, onChange) {
 export function shouldAnimateMenu(reducedMotion) {
   return reducedMotion !== true;
 }
+
+export function runFrameUpdate(update, delta, onError) {
+  if (typeof update !== 'function') return false;
+  try {
+    update(delta);
+    return true;
+  } catch (error) {
+    try { onError?.(error); } catch {}
+    return false;
+  }
+}
