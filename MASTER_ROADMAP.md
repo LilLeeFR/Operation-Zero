@@ -777,6 +777,6 @@ Implementation and regression-test changes are committed on `main`; latest commi
 ## Stage 462 — acceptance and checkpoint reconciliation (blocked)
 
 - Source and test changes were reviewed through GitHub file reads and commit diffs.
-- The full `npm run verify` and browser QA workflows still need to run against the latest commit.
+- Automated verification [50661488357](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488357) passed **858/858 tests, 0 failed, 0 skipped** on the latest implementation commit. Browser QA [50661488506](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488506) is queued for rerun after an initial cancellation caused by concurrent commits.
 - Physical Xbox controller/vibration, screen-reader, representative-device performance and exact Cloudflare source provenance remain external release gates.
 - **Stage 462 is not complete.** Current next action: run the verification and browser QA workflows for commit `fcdfa75cb019c2e2279bd632931e44e4cf324113`, repair any failures, then update the verified test totals and checkpoint.
