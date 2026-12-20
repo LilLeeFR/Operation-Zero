@@ -321,3 +321,20 @@ Implementation commits: [8072d35](https://github.com/LilLeeFR/Operation-Zero/com
 Source commits: [7a7ae77](https://github.com/LilLeeFR/Operation-Zero/commit/7a7ae775c30954c83c42073b5a8d43514ae2b8ae), [eb93036](https://github.com/LilLeeFR/Operation-Zero/commit/eb930369f16dfeb9c4150235c8871d0fdfa4cb9a), [50a8bea](https://github.com/LilLeeFR/Operation-Zero/commit/50a8beabfcc65940a352ad79c4cc73c898e6ab2a), [fe08601](https://github.com/LilLeeFR/Operation-Zero/commit/fe08601b131361a368a9dc6ed0e10bcd967f8551), [687021f](https://github.com/LilLeeFR/Operation-Zero/commit/687021ff54d01960b4c2048b262dc960d75316bb).
 
 **Acceptance:** automated verification [50568584169](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50568584169) passed **804 tests, 0 failures, 0 skipped**. Browser QA [50568584096](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50568584096) passed **33 local checks** and **32 live Worker checks**. No uncaught browser exceptions or failed local asset requests. Release evidence audit passed for **218 tracked source files**. No production deployment was performed.
+
+
+## Stages 393–402 — indexed map replay and deterministic seek caching (completed and verified)
+- **393:** added immutable per-entity event streams for environment controls, destructible environment props, map lifts and Relay terminal events; exposed a shared upper-bound binary-search helper and safe stream lookup.
+- **394:** routed map-lift reconstruction through its prefiltered per-lift stream, preserving stable event order and exact motion timing while avoiding per-frame filter/map/sort allocations.
+- **395:** routed environmental damage through per-prop indexed streams and reconstructed each prop from its latest absolute state snapshot at or before the seek time; backward seeking resets to the correct earlier snapshot.
+- **396:** optimized Relay terminal reconstruction to find the latest relevant start/completion event by binary search and reverse lookup.
+- **397:** routed Harbor crane replay through the crane-specific control stream and added immutable transition checkpoints for deterministic forward/backward seeking.
+- **398:** changed map-control replay to resolve the latest per-control event with binary search rather than scanning its full history each frame.
+- **399:** added cached lift motion checkpoints built once per immutable event stream and lift speed; subsequent seeks binary-search the checkpoint timeline and integrate only the final segment.
+- **400:** added regression coverage for per-entity index immutability, map isolation, retained event bounds, same-time ordering, backward seeks and cached checkpoint reuse.
+- **401:** ran full Chromium browser acceptance locally and against the live Cloudflare Worker, including gameplay launch, menu navigation, settings, WebGL and controller checks.
+- **402:** completed final syntax, core-integrity, automated and browser verification; updated release evidence and project tracking. No production deployment was performed.
+
+Source implementation and regression commits culminate in [9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500](https://github.com/LilLeeFR/Operation-Zero/commit/9ce548b9e46b29cfe4d1bdd4cb77ab20979bd500).
+
+**Acceptance:** automated verification [50569812950](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812950) passed **813 tests, 0 failures, 0 skipped**. Browser QA [50569812851](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851) passed **33 local checks** and **32 live Worker checks**. No uncaught browser exceptions or failed local asset requests; release evidence audit passed for **218 tracked source files**. Browser artifact: [17342508833](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50569812851/artifacts/17342508833).
