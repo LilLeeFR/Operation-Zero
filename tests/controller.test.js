@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeGamepadAxis, normalizeGamepadButtonValue, selectConnectedGamepad, GamepadController, readGamepads } from '../controller.js';
+import { normalizeGamepadAxis, normalizeGamepadButtonValue, normalizeControllerDeadZone, selectConnectedGamepad, GamepadController, readGamepads } from '../controller.js';
 
 test('Gamepad API reads connected devices without exposing sparse entries', () => {
   const first = { index: 0, connected: true };
@@ -29,10 +29,21 @@ test('gamepad axis and analog button values are clamped and finite', () => {
   assert.equal(normalizeGamepadAxis(-2), -1);
   assert.equal(normalizeGamepadAxis(Number.NaN), 0);
   assert.equal(normalizeGamepadAxis(Infinity), 0);
+  assert.equal(normalizeGamepadAxis(Symbol('bad')), 0);
   assert.equal(normalizeGamepadButtonValue({ value: 2 }), 1);
   assert.equal(normalizeGamepadButtonValue({ value: -1 }), 0);
   assert.equal(normalizeGamepadButtonValue({ value: Number.NaN, pressed: true }), 1);
   assert.equal(normalizeGamepadButtonValue(null), 0);
+  assert.equal(normalizeGamepadButtonValue({ value: Symbol('bad'), pressed: true }), 0);
+  assert.equal(normalizeGamepadButtonValue({ get value() { throw new Error('invalid'); } }), 0);
+});
+
+test('controller dead-zone values stay finite and within the supported range', () => {
+  assert.equal(normalizeControllerDeadZone(0.2), 0.2);
+  assert.equal(normalizeControllerDeadZone(-1), 0.05);
+  assert.equal(normalizeControllerDeadZone(1), 0.4);
+  assert.equal(normalizeControllerDeadZone(Number.NaN), 0.16);
+  assert.equal(normalizeControllerDeadZone(Symbol('bad')), 0.16);
 });
 
 test('connected gamepad selection preserves identity and safely falls back', () => {
