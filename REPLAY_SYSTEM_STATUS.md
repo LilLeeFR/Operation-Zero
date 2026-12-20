@@ -41,13 +41,11 @@ Stage 49 adds replay capture and persistence to supported match modes and Zombie
 - Save migration and persistence: saves.js
 - Automated coverage: tests/replay-system.test.js
 
-The recorder advances from game update deltas and stops sampling while the match simulation is paused. Saved replays are not yet exposed through a playback interface.
+The recorder advances from game update deltas and stops sampling while the match simulation is paused. Saved replays are exposed through the main-menu Replay Library and 3D playback viewer, with timeline seeking, playback speed, camera perspectives, replay management and cinematic integration.
 
 ## Verification
 
-GitHub Actions run [50444399746](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50444399746) passed Node.js 20 syntax validation and 182/182 automated tests.
-
-This verification covers source behavior and automated tests only. It does not establish GPU/browser playback quality, physical-device behavior or measured frame-time impact.
+Latest verification for stages 343–352: GitHub Actions [50566204921](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204921) passed syntax validation and **770/770 automated tests**. Browser QA [50566204850](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50566204850) passed **32 local and 31 live Worker checks**; release evidence audit passed for 218 tracked source files. This does not establish physical-device controller behavior, complete assistive-technology validation or representative-device performance.
 
 ## Stage 50 playback and management
 
