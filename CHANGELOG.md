@@ -641,3 +641,10 @@ Implementation and regression-test changes are committed on `main`; latest commi
 - Automated verification [50661488357](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488357) passed **858/858 tests, 0 failed, 0 skipped**. Browser QA [50661488506](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50661488506) is queued for rerun after an initial cancellation caused by concurrent commits.
 - Physical Xbox controller/vibration, screen-reader, representative-device performance and exact Cloudflare source provenance remain external release gates.
 - **Stage 462 is not complete.** Current next action: run the verification and browser QA workflows for commit `fcdfa75cb019c2e2279bd632931e44e4cf324113`, repair any failures, then update the verified test totals and checkpoint.
+
+
+## Stage 481 — acceptance and renderer precision
+- Fixed the overflow-safe renderer average so standard finite inputs retain conventional sum/count precision.
+- Updated checkpoint regression assertions to match the current Stage 480 implementation and Stage 481 acceptance state.
+- Added sparse extreme-value regression coverage for average and even-sized median behavior.
+- Verification: 869/869 tests; browser QA: 37 local and 36 live checks; 219-file release evidence audit passed.

@@ -1,21 +1,38 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 481 — final acceptance for stages 472–480 pending
-- **Last implementation stage:** 480 — renderer and controller malformed-input hardening
-- **Last fully accepted stage:** 471 — 864/864 tests and 37 local / 36 live browser checks
-- **Implementation advanced through:** Stage 480
-- **Next unfinished task:** Stage 481 — run automated verification and local/live browser QA for stages 472–480; repair any failures before accepting the batch
-- **Repository:** LilLeeFR/Operation-Zero
-- **Branch:** main
-- **Latest implementation commit:** [f5dbcc9f1918f6bd7096663ccd66eb3189d065eb](https://github.com/LilLeeFR/Operation-Zero/commit/f5dbcc9f1918f6bd7096663ccd66eb3189d065eb)
-- **Latest checkpoint synchronization:** [84b6b2e2ca92a4eab27a13ed3902026d7b9f7532](https://github.com/LilLeeFR/Operation-Zero/commit/84b6b2e2ca92a4eab27a13ed3902026d7b9f7532)
-- **Last accepted baseline:** Stage 471 passed 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks; Stage 472–480 acceptance has not yet run.
-- **Previous browser QA artifact:** [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383)
-- **Deployment:** no deployment performed for stages 463–471; production source provenance remains unverified.
-- **Checkpoint fields:** CURRENT_STAGE=481; LAST_COMPLETED_STAGE=480 (implementation; acceptance pending); LAST_COMPLETED_TASK=Stages 472–480 renderer/controller hardening; NEXT_UNFINISHED_TASK=Stage 481 automated and browser acceptance; NEXT_STAGE=481; INCOMPLETE_FEATURES=external physical Xbox/vibration, screen-reader, representative-device/GPU performance and exact Cloudflare source provenance; KNOWN_BUGS=no confirmed issues from static review; runtime verification pending; LAST_VERIFIED_BUILD=Stage 471 baseline only (864 tests, 37 local / 36 live); LAST_TEST_RESULTS=Stage 472–480 not yet run; UNVERIFIED_FEATURES=external hardware and provenance gates; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
+- **Current stage:** 482 — first-person character presentation upgrade in progress
+- **Last fully accepted stage:** 481 — renderer/controller hardening and acceptance complete
+- **Last implementation commit:** [18ce2f4288f4ffa8e5b25a5052a193e45bf37abc](https://github.com/LilLeeFR/Operation-Zero/commit/18ce2f4288f4ffa8e5b25a5052a193e45bf37abc)
+- **Automated verification:** **869/869 passed, 0 failed, 0 skipped** — [run 50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101)
+- **Browser QA:** **37 local Chromium checks** and **36 live Cloudflare Worker checks passed** — [run 50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128)
+- **Release evidence:** source audit passed for **219 tracked files**; artifact [17381147866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128/artifacts/17381147866)
+- **Cloudflare:** GitHub-connected Worker build succeeded for commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc`; latest deployment version `bf31e423-7f8c-4f3a-8047-bf7867d88a0f` receives 100% traffic.
+- **Repository:** [LilLeeFR/Operation-Zero](https://github.com/LilLeeFR/Operation-Zero), branch `main`
+- **Next unfinished task:** Stage 482 — add a detailed, animated first-person operator arm/hand rig to the existing weapon view model, preserve weapon/build behavior, and verify cleanup and all weapon classes.
+- **Release status:** not released. Physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance, full all-mode browser runtime coverage, and final listening QA remain open.
 
-- **Acceptance blocker:** GitHub Actions has not created a verification or browser QA run for the new commits. The available repository connection can read and rerun existing jobs but does not expose workflow dispatch. PR [#1](https://github.com/LilLeeFR/Operation-Zero/pull/1) is open for the acceptance regression; no green CI result is claimed.
+## Stage 481 — accepted
+- Hardened renderer average calculation to avoid overflow while retaining conventional arithmetic for ordinary samples.
+- Updated checkpoint-integrity regression to assert the actual Stage 480 implementation / Stage 481 acceptance checkpoint.
+- Added sparse/extreme performance summary regression coverage.
+- Verified 869/869 automated tests, 37 local Chromium checks, 36 live Worker checks, and the 219-file release evidence audit.
+- Cloudflare Build integration confirms GitHub repository `LilLeeFR/Operation-Zero`, branch `main`, and successful build from the exact commit above. Current Worker deployment routes 100% traffic.
+- No physical-device, GPU benchmark, screen-reader, or full nine-mode browser completion is claimed.
+
+## Project scope
+Operation Zero remains an independent solo first-person browser game built with Three.js and browser-native JavaScript modules. Roblox is a visual reference only; the project does not use Roblox Studio, Roblox services, Luau, or Roblox multiplayer. The game currently includes nine combat/survival modes plus Training, ten original multiplayer maps, Zombies systems, player progression, replay, weather, environmental destruction, controller support, accessibility preferences, source viewer, and ZIP export.
+
+## Remaining release gates
+- Physical Xbox controller connection/reconnection, remapping and vibration.
+- Screen-reader and assistive-technology review.
+- Representative desktop/mobile GPU performance and cross-browser persistence.
+- Browser runtime coverage for all nine modes (current browser suite launches Training, FFA and Zombies).
+- Full audio listening / device-mix QA and any missing authored voice content.
+- Final release tag, release archive validation and sign-off.
+
+## Stage-count transparency
+There is no fixed terminal stage number. New stages are opened only for real defects, incomplete acceptance requirements, or verified quality gaps; the project is not finished until the final release checklist is satisfied.
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.

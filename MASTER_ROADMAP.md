@@ -1,3 +1,21 @@
+## Stage 481 — renderer/controller acceptance (complete)
+
+- Fixed overflow-safe performance averaging so ordinary values preserve expected floating-point results while extreme finite samples remain bounded.
+- Updated checkpoint integrity assertions to match the actual Stage 480 implementation and Stage 481 acceptance state.
+- Added a sparse/extreme sample regression for the even-sized median and overflow-safe average.
+- GitHub Actions verification [50664522101](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522101) passed **869/869 tests**, zero failures and zero skips.
+- Browser QA [50664522128](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128) passed **37 local Chromium** and **36 live Worker** checks; release evidence audit passed for **219 tracked files**. Artifact: [17381147866](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50664522128/artifacts/17381147866).
+- Cloudflare GitHub Build integration confirmed a successful `main` build for commit `18ce2f4288f4ffa8e5b25a5052a193e45bf37abc`; deployment version `bf31e423-7f8c-4f3a-8047-bf7867d88a0f` is receiving 100% traffic.
+- Remaining external gates: physical Xbox/vibration, screen-reader/assistive technology, representative-device/GPU performance and full audio listening QA.
+
+## Stage 482 — first-person operator presentation (in progress)
+
+- Add a first-person arm and hand rig to the existing Three.js weapon view model.
+- Use original, stylized premium-Roblox-inspired proportions and detailed materials without using Roblox assets or services.
+- Preserve all 45 weapon profiles, aiming, recoil, reload, switching, equipment, and camera behavior.
+- Ensure view-model disposal releases every owned geometry and material.
+- Add source/integration regression tests and verify the full browser suite.
+
 ## Stages 363–372 — replay exit reconciliation and actor lifecycle safety
 
 - **363:** introduced a normalized replay exit plan that distinguishes user exit, cinematic completion, cinematic skip and session replacement.
