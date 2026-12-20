@@ -39,6 +39,7 @@ import { MultiLevelNavigationGraph } from './multi-level-navigation.js';
 import { AIConnectorTraversalSequencer } from './ai-connector-traversal.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
 import { getGraphicsSettings, getAccessibilitySettings, getEffectiveReducedCameraMotion, onAccessibilitySettingsChange, onSystemMotionPreferenceChange } from './settings-system.js';
+import { setProgressBarValue, formatHudClock, formatAmmoReadout } from './hud-accessibility.js';
 
 const $ = id => document.getElementById(id);
 
@@ -2308,21 +2309,18 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     const boss = [...zombies.values()].find(item => item.archetype === 'boss');
     $('zombies-boss-panel').classList.toggle('visible', Boolean(boss));
     if (boss) {
-      const bossHealthPercent = Math.max(0, Math.min(100, boss.health / boss.maxHealth * 100));
-      $('zombies-boss-health-fill').style.width = bossHealthPercent + '%';
-      $('zombies-boss-health-fill').parentElement?.setAttribute('aria-valuenow', String(Math.round(bossHealthPercent)));
-      $('zombies-boss-health-fill').parentElement?.setAttribute('aria-valuetext', Math.ceil(bossHealthPercent) + ' percent boss condition');
+      const bossHealthPercent = Number.isFinite(boss.maxHealth) && boss.maxHealth > 0 && Number.isFinite(boss.health)
+        ? boss.health / boss.maxHealth * 100 : 0;
+      setProgressBarValue($('zombies-boss-health-fill'), bossHealthPercent, 'boss condition');
       $('zombies-boss-phase').textContent = boss.bossController?.snapshot().label || 'WARDEN';
     }
     $('zombies-warning').textContent = zombieBossWarning;
-    $('zombies-health').textContent = Math.ceil(playerHealth) + '%';
-    $('zombies-health-fill').style.width = playerHealth + '%';
-    $('zombies-health-fill').parentElement?.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(100, playerHealth)))));
-    $('zombies-health-fill').parentElement?.setAttribute('aria-valuetext', Math.ceil(playerHealth) + ' percent operator condition');
+    const operatorCondition = setProgressBarValue($('zombies-health-fill'), playerHealth, 'operator condition');
+    $('zombies-health').textContent = operatorCondition + '%';
     $('zombies-phase').textContent = state.phase === 'intermission'
       ? 'AREA SECURE · NEXT WAVE IN ' + Math.ceil(state.intermissionRemaining)
       : state.phase === 'spawning' ? 'HOSTILE SIGNALS DETECTED' : 'CONTAINMENT ACTIVE';
-    $('zombies-time').textContent = Math.floor(zombieElapsed / 60) + ':' + String(Math.floor(zombieElapsed % 60)).padStart(2, '0');
+    $('zombies-time').textContent = formatHudClock(zombieElapsed);
     renderZombieChallengeList();
   }
 
@@ -3022,16 +3020,13 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function renderFfaHud() {
     const healthFill = $('ffa-health-fill');
     if (!healthFill) return;
-    healthFill.style.width = playerHealth + '%';
-    healthFill.parentElement?.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(100, playerHealth)))));
-    healthFill.parentElement?.setAttribute('aria-valuetext', Math.ceil(playerHealth) + ' percent condition');
-    $('ffa-health-value').textContent = Math.ceil(playerHealth) + '%';
+    const condition = setProgressBarValue(healthFill, playerHealth, 'player condition');
+    $('ffa-health-value').textContent = condition + '%';
     $('ffa-kills').textContent = String(activeMode === 'tdm' || objectiveSystem || searchDestroy ? (searchDestroy?.roundWins.blue ?? objectiveSystem?.scores.blue ?? blueTeamScore) : playerKills).padStart(2, '0');
     $('ffa-deaths').textContent = String(playerDeaths).padStart(2, '0');
     const leader = activeMode === 'tdm' || objectiveSystem || searchDestroy ? (searchDestroy?.roundWins.red ?? objectiveSystem?.scores.red ?? redTeamScore) : Math.max(0, ...[...botRecords.values()].map(record => record.kills));
     $('ffa-leader').textContent = String(leader).padStart(2, '0');
-    const seconds = Math.ceil(matchRemaining);
-    $('ffa-time').textContent = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+    $('ffa-time').textContent = formatHudClock(matchRemaining);
   }
 
   function getReplayResultLabel(replay, replayStored, saveSucceeded) {
@@ -3728,9 +3723,16 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   }
 
   function renderWeaponHud(snapshot = weaponSystem.snapshot()) {
-    weaponReadout.textContent = snapshot.name;
-    ammoReadout.textContent = String(snapshot.magazine).padStart(2, '0') + ' / ' + String(snapshot.reserve).padStart(3, '0');
-    reloadReadout.textContent = snapshot.reloading ? 'RELOADING ' + Math.round(snapshot.reloadProgress * 100) + '%' : snapshot.className;
+    const weaponName = String(snapshot.name || 'UNKNOWN WEAPON');
+    weaponReadout.textContent = weaponName;
+    weaponReadout.setAttribute('aria-label', 'Equipped weapon: ' + weaponName);
+    const ammunition = formatAmmoReadout(snapshot.magazine, snapshot.reserve);
+    ammoReadout.textContent = ammunition.text;
+    ammoReadout.setAttribute('aria-label', ammunition.label);
+    const reloadProgress = Number.isFinite(snapshot.reloadProgress) ? Math.max(0, Math.min(1, snapshot.reloadProgress)) : 0;
+    const weaponStatus = snapshot.reloading ? 'RELOADING ' + Math.round(reloadProgress * 100) + '%' : String(snapshot.className || 'READY');
+    reloadReadout.textContent = weaponStatus;
+    reloadReadout.setAttribute('aria-label', 'Weapon status: ' + weaponStatus);
     const targetFov = snapshot.aiming ? snapshot.aimFov : 76;
     if (camera.fov !== targetFov) {
       camera.fov = targetFov;
@@ -4090,10 +4092,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     setTrainingStatusText('training-progress-label', state.completedCount + ' / ' + state.totalLessons + ' COMPLETE');
     setTrainingStatusText('training-lesson-title', lesson ? lesson.name : 'SELECT A TRAINING STATION');
     setTrainingStatusText('training-lesson-instruction', lesson ? lesson.instruction : 'Approach a marked station and press E or X to begin. Completed lessons can be replayed at any time.');
-    const trainingProgress = Math.round((lesson ? state.progress : 0) * 100);
-    $('training-progress-fill').style.width = trainingProgress + '%';
-    $('training-progress-fill').parentElement?.setAttribute('aria-valuenow', String(trainingProgress));
-    $('training-progress-fill').parentElement?.setAttribute('aria-valuetext', trainingProgress + ' percent lesson progress');
+    const trainingProgress = setProgressBarValue($('training-progress-fill'), lesson ? state.progress * 100 : 0, 'lesson progress');
     setTrainingStatusText('training-station-prompt', lesson ? 'LESSON ACTIVE · FOLLOW THE GUIDANCE ABOVE' : nearest ? 'E / X · ' + (state.completed.includes(nearest.id) ? 'REPLAY ' : 'START ') + nearest.name : 'APPROACH A MARKED STATION TO BEGIN');
   }
 
