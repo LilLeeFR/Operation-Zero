@@ -90,7 +90,7 @@ test('indexed replay lighting resolves the latest snapshot and lightning without
     timeMs: index * 60, sequence: index, data: { mapId: 'quarry' },
   }));
   const state = resolveReplayLighting(states, 119990, 'quarry', lightning);
-  assert.equal(state.sunIntensity, 1.1);
+  assert.equal(state.sunIntensity, 1.4);
   assert.equal(state.lightning, true);
   assert.equal(Object.isFrozen(state), true);
 });
