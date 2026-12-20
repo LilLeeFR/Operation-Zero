@@ -121,7 +121,7 @@ test('replay timeline reconstructs destructible prop damage, destruction and col
   assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environmentById, timeMs, true\)/);
   assert.match(range, /replayRecorder\.event\('environment-damage'/);
   assert.match(range, /createDestructibleProps\(\);[\s\S]*replayPlayback = createReplayPlaybackState/);
-  assert.match(damage, /setReplayState\(events, timeMs\)/);
+  assert.match(damage, /setReplayState\(events, timeMs, indexed = false\)/);
 });
 
 test('replay environmental reconstruction clears transient debris and refreshes AI collision navigation only on changes', () => {
