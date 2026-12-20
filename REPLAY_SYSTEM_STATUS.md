@@ -91,3 +91,17 @@ GitHub Actions run [50445981228](https://github.com/LilLeeFR/Operation-Zero/acti
 - Stage 240: actor spawn/despawn visibility changes now occur at recorded frame boundaries rather than appearing early or lingering through an entire interpolation interval.
 - Stage 241: playback disposes and removes replay-only 3D models as soon as those actors leave the current recorded frame, bounding live model resources to actors visible in the current frame.
 - Stage 242: added regression coverage for timeline ordering, duplicate timestamps and actor IDs, duration consistency, position/rotation interpolation, spawn/despawn boundaries, and playback model disposal. Verification: [GitHub Actions 50561042197](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042197) passed syntax validation and 690/690 automated tests. Browser QA [50561042167](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167) passed 32 local and 31 live Worker checks; 214 tracked source files audited. Artifact [17338439924](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50561042167/artifacts/17338439924). No production deployment was performed.
+
+
+## Stages 253–262 — replay scene and map lifecycle isolation
+
+- Stage 253: audited replay scene selection against the canonical map registry.
+- Stage 254: added a pure replay scene resolver that distinguishes Zombies from standard multiplayer map playback.
+- Stage 255: restricted standard replay playback to registered map IDs instead of silently allowing unknown IDs to fall through to the training map.
+- Stage 256: preserved the dedicated Zombies arena route independently of standard map selection.
+- Stage 257: moved replay scene validation ahead of menu teardown so invalid records cannot disrupt the current view.
+- Stage 258: connected replay playback to the canonical `MAPS` registry.
+- Stage 259: routed validated standard replays to their exact recorded map ID.
+- Stage 260: recorded a stable scene key in replay playback state for lifecycle identity and diagnostics.
+- Stage 261: added unit coverage for Zombies routing, valid/unknown map IDs, and malformed scene descriptors.
+- Stage 262: added viewer integration regression coverage for preflight validation, map routing, Zombies routing, and canonical registry wiring. CI/browser QA for this batch is pending; no deployment is claimed.
