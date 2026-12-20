@@ -8,6 +8,9 @@ import {
   shouldRenderFrame,
   shouldAnimateMenu,
   runFrameUpdate,
+  normalizePerformanceSample,
+  summarizePerformanceSamples,
+  normalizeRendererCounter,
   watchReducedMotionPreference,
 } from '../renderer-runtime.js';
 
@@ -41,6 +44,34 @@ test('frame update failures are isolated and successful updates clear the failur
   assert.equal(called, true);
   assert.equal(runFrameUpdate(null, 0.02), false);
   assert.equal(runFrameUpdate(() => { throw new Error('ignored logger'); }, 0.02, () => { throw new Error('logger failure'); }), false);
+});
+
+test('performance samples reject negative and non-finite durations', () => {
+  assert.equal(normalizePerformanceSample(2.5), 2.5);
+  assert.equal(normalizePerformanceSample(-1), 0);
+  assert.equal(normalizePerformanceSample(Number.NaN), 0);
+  assert.equal(normalizePerformanceSample(Infinity), 0);
+  assert.equal(normalizePerformanceSample('3'), 3);
+});
+
+test('performance summaries report stable percentiles without mutating the ring buffer', () => {
+  const values = [9, 1, 5, 3, 7, Number.NaN];
+  const before = [...values];
+  assert.deepEqual(summarizePerformanceSamples(values, 5), {
+    sampleCount: 5, average: 5, minimum: 1, p50: 5, p95: 9, maximum: 9,
+  });
+  assert.deepEqual(values, before);
+  assert.deepEqual(summarizePerformanceSamples([], 4), {
+    sampleCount: 0, average: 0, minimum: 0, p50: 0, p95: 0, maximum: 0,
+  });
+  assert.equal(summarizePerformanceSamples([1, 2, 3], 99).sampleCount, 3);
+});
+
+test('renderer counters are finite non-negative integers', () => {
+  assert.equal(normalizeRendererCounter(3.9), 3);
+  assert.equal(normalizeRendererCounter(-1), 0);
+  assert.equal(normalizeRendererCounter(Number.NaN), 0);
+  assert.equal(normalizeRendererCounter(Infinity), 0);
 });
 
 test('menu animation is disabled by the live reduced-motion boolean preference', () => {
@@ -119,6 +150,8 @@ test('renderer follows live reduced-motion changes and releases owned resources 
   assert.match(source, /reducedMotion: Boolean\(reducedMotion\)/);
   assert.match(source, /shouldAnimateMenu\(reducedMotion\)/);
   assert.match(source, /runFrameUpdate\(activeUpdate, dt/);
+  assert.match(source, /summarizePerformanceSamples\(frameSamples, metricCount\)/);
+  assert.match(source, /normalizeRendererCounter\(renderer\.info\.render\.calls\)/);
   assert.match(source, /setGraphicsQuality\(quality\)[\s\S]*?resize\(\);\s*return true;/);
   assert.doesNotMatch(source, /reducedMotion\.matches/);
 });
