@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, getReplayEventStream, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, disposeReplayActors, removeReplayActor, getReplayPlaybackProgress, resolveReplayRenderDelta, isReplayPlaybackValid, createReplayExitPlan, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene, resolveReplayTime, advanceReplayTime, getReplayEventWindow, getReplayMovementSpeed, createReplayEventIndex, getReplayEventUpperBound, getReplayEventStream, createReplayPlaybackState, normalizeReplayCameraMode, normalizeReplayPlaybackSpeed, resetReplayPlaybackState, takeReplayPlaybackActors, shouldPlayReplayAudio, disposeReplayActors, removeReplayActor, getReplayPlaybackProgress, resolveReplayRenderDelta, isReplayPlaybackValid, createReplayExitPlan, ReplayEventCursor, normalizeReplayAudioCue } from './replay-system.js';
 import { getReplayDebrisParticles } from './replay-effects.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
@@ -885,12 +885,12 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (!control || !replayPlayback) return;
     let active = false;
     let activeSinceMs = 0;
-    for (const event of getReplayEventStream(replayPlayback.eventIndex, 'control', control.id)) {
-      if (event.timeMs > timeMs) break;
-      if (event.type === 'environment-control' && event.data?.id === control.id) {
-        active = Boolean(event.data.active);
-        activeSinceMs = active ? event.timeMs : 0;
-      }
+    const controlEvents = getReplayEventStream(replayPlayback.eventIndex, 'control', control.id);
+    const controlEventIndex = getReplayEventUpperBound(controlEvents, timeMs) - 1;
+    const controlEvent = controlEventIndex >= 0 ? controlEvents[controlEventIndex] : null;
+    if (controlEvent?.type === 'environment-control' && controlEvent.data?.id === control.id) {
+      active = Boolean(controlEvent.data.active);
+      activeSinceMs = active ? controlEvent.timeMs : 0;
     }
     if (mapControlSystem.active !== active) {
       mapControlSystem.reset();
