@@ -298,7 +298,26 @@ export function createReplayEventIndex(events, options = {}) {
     bucket.sort((a, b) => a.timeMs - b.timeMs || a.sequence - b.sequence);
     Object.freeze(bucket);
   }
-  return Object.freeze(buckets);
+  const byId = {
+    control: Object.create(null), environment: Object.create(null),
+    lift: Object.create(null), relay: Object.create(null),
+  };
+  for (const bucket of Object.keys(byId)) {
+    for (const event of buckets[bucket]) {
+      const id = event.data?.id;
+      if (typeof id !== 'string' || !id || id.length > 96) continue;
+      (byId[bucket][id] ||= []).push(event);
+    }
+    for (const eventsForId of Object.values(byId[bucket])) Object.freeze(eventsForId);
+    Object.freeze(byId[bucket]);
+  }
+  return Object.freeze({
+    ...buckets,
+    controlById: byId.control,
+    environmentById: byId.environment,
+    liftById: byId.lift,
+    relayById: byId.relay,
+  });
 }
 
 export const REPLAY_CAMERA_MODES = Object.freeze(['first-person', 'chase', 'tactical', 'cinematic']);
@@ -428,6 +447,28 @@ export function advanceReplayTime(record, currentTimeMs, deltaSeconds, speed = 1
   const end = Math.max(current, Number.isFinite(record.durationMs) ? record.durationMs : current);
   const timeMs = Math.min(end, current + deltaMs);
   return { timeMs, deltaMs: timeMs - current, finished: timeMs >= end };
+}
+
+export function getReplayEventUpperBound(events, requestedTimeMs) {
+  if (!Array.isArray(events) || !Number.isFinite(requestedTimeMs)) return 0;
+  let low = 0;
+  let high = events.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (events[middle]?.timeMs <= requestedTimeMs) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+export function getReplayEventStream(index, bucket, id) {
+  if (!index || typeof index !== 'object' || typeof bucket !== 'string' || typeof id !== 'string' || !id) return [];
+  const key = bucket === 'control' ? 'controlById'
+    : bucket === 'environment' ? 'environmentById'
+    : bucket === 'lift' ? 'liftById'
+    : bucket === 'relay' ? 'relayById' : '';
+  const stream = key ? index[key]?.[id] : null;
+  return Array.isArray(stream) ? stream : [];
 }
 
 export function getReplayEventWindow(events, requestedTimeMs, limit = 4) {
