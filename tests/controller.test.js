@@ -23,6 +23,33 @@ test('Gamepad API access failures return an empty poll result and remain recover
   assert.deepEqual(readGamepads(null), []);
 });
 
+
+test('controller polling matches sparse Gamepad indexes instead of filtered-array positions', () => {
+  const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
+  const first = { index: 0, id: 'First Controller', connected: true, axes: [], buttons: [] };
+  const selected = { index: 2, id: 'Selected Controller', connected: true, axes: [], buttons: [] };
+  Object.defineProperty(globalThis, 'navigator', {
+    configurable: true,
+    value: { getGamepads: () => [first, null, selected] },
+  });
+  Object.defineProperty(globalThis, 'requestAnimationFrame', { configurable: true, value: () => 1 });
+  try {
+    const controller = new GamepadController();
+    controller.running = true;
+    controller.gamepad = selected;
+    controller.poll();
+    assert.equal(controller.gamepad, selected);
+    assert.match(controller.getStatus(), /Selected Controller/);
+    controller.running = false;
+  } finally {
+    if (previousNavigator) Object.defineProperty(globalThis, 'navigator', previousNavigator);
+    else delete globalThis.navigator;
+    if (previousRaf) Object.defineProperty(globalThis, 'requestAnimationFrame', previousRaf);
+    else delete globalThis.requestAnimationFrame;
+  }
+});
+
 test('controller polling refreshes a replacement device that reuses the same index', () => {
   const previousNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   const previousRaf = Object.getOwnPropertyDescriptor(globalThis, 'requestAnimationFrame');
