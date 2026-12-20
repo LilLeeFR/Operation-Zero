@@ -621,3 +621,54 @@ test('replay event index exposes immutable bucket arrays and an immutable index 
   assert.throws(() => index.audio.push({ timeMs: 2, type: 'audio-cue' }), TypeError);
   assert.equal(createReplayEventIndex(null).audio.length, 0);
 });
+
+
+test('replay event index snapshots event records and nested payloads against later source mutation', () => {
+  const source = { timeMs: 12, type: 'AUDIO-CUE', sequence: 4, data: { cue: 'rain', tags: ['storm'], detail: { intensity: 2 } } };
+  const index = createReplayEventIndex([source]);
+  source.timeMs = 99;
+  source.type = 'weather-state';
+  source.data.cue = 'changed';
+  source.data.tags.push('mutated');
+  source.data.detail.intensity = 9;
+  assert.equal(index.audio[0].timeMs, 12);
+  assert.equal(index.audio[0].type, 'audio-cue');
+  assert.equal(index.audio[0].data.cue, 'rain');
+  assert.deepEqual(index.audio[0].data.tags, ['storm']);
+  assert.equal(index.audio[0].data.detail.intensity, 2);
+  assert.equal(Object.isFrozen(index.audio[0]), true);
+  assert.equal(Object.isFrozen(index.audio[0].data), true);
+  assert.equal(Object.isFrozen(index.audio[0].data.tags), true);
+  assert.equal(Object.isFrozen(index.audio[0].data.detail), true);
+});
+
+test('replay event index canonicalizes event types and uses deterministic fallback sequence ordering', () => {
+  const index = createReplayEventIndex([
+    { timeMs: 8, type: ' AUDIO-CUE ', data: { cue: 'second' } },
+    { timeMs: 8, type: 'audio-cue', data: { cue: 'first' } },
+  ]);
+  assert.deepEqual(index.audio.map(event => event.type), ['audio-cue', 'audio-cue']);
+  assert.deepEqual(index.audio.map(event => event.data.cue), ['second', 'first']);
+  assert.deepEqual(index.audio.map(event => event.sequence), [0, 1]);
+});
+
+test('replay event index enforces map isolation and recorded duration bounds', () => {
+  const index = createReplayEventIndex([
+    { timeMs: 10, type: 'weather-state', data: { mapId: 'arena-a' } },
+    { timeMs: 20, type: 'weather-state', data: { mapId: 'arena-b' } },
+    { timeMs: 101, type: 'weather-state', data: { mapId: 'arena-a' } },
+  ], { mapId: 'arena-a', durationMs: 100 });
+  assert.deepEqual(index.weather.map(event => event.timeMs), [10]);
+});
+
+test('replay event index bounds oversized event inputs and rejects malformed records', () => {
+  const events = Array.from({ length: REPLAY_LIMITS.maxEvents + 5 }, (_, index) => ({
+    timeMs: index, type: 'audio-cue', data: { cue: 'bounded' },
+  }));
+  events[events.length - 1] = { timeMs: NaN, type: 'audio-cue' };
+  events[events.length - 2] = null;
+  const index = createReplayEventIndex(events);
+  assert.equal(index.audio.length, REPLAY_LIMITS.maxEvents - 2);
+  assert.equal(index.audio[0].timeMs, 5);
+  assert.equal(index.audio.at(-1).timeMs, REPLAY_LIMITS.maxEvents + 2);
+});
