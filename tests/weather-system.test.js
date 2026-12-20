@@ -140,7 +140,7 @@ test('weather replay snapshots preserve transition origin and duration', () => {
 test('live weather is recorded as replay state events and replay avoids live simulation and ambience', () => {
   const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
   assert.match(range, /replayRecorder\.event\('weather-state', state\)/);
-  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.record\.events \|\| \[\], replayPlayback\.elapsedMs\)/);
+  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\)/);
   assert.match(range, /if \(!replayPlayback && weather\.enabled/);
   assert.match(range, /buildWeatherVisuals\(activeMode === 'zombies' \? 'blacksite' : activeMap\.id\)/);
 });

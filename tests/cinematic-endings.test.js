@@ -16,7 +16,7 @@ test('match-ending cinematic overlay has mode title, subtitle and an accessible 
 test('cinematic uses the final eight seconds of actual saved replay samples', () => {
   assert.match(range, /function startMatchEndCinematic\(replay, title, subtitle\)/);
   assert.match(range, /const startMs = Math\.max\(record\.timelineOffsetMs \|\| 0, record\.durationMs - 8000\)/);
-  assert.match(range, /replayPlayback = \{ record, elapsedMs: startMs/);
+  assert.match(range, /replayPlayback = \{ record, eventIndex: createReplayEventIndex\(record\.events\), elapsedMs: startMs/);
   assert.match(range, /normalizeReplayRecord\(replay\)/);
 });
 

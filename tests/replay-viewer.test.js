@@ -118,7 +118,7 @@ test('replay scene resolution is wired to the canonical map registry', () => {
 test('replay timeline reconstructs destructible prop damage, destruction and collision changes from recorded events', () => {
   const range = read('range.js'); const damage = read('environment-destruction.js');
   assert.match(range, /applyReplayEnvironmentalState\(timeMs\)/);
-  assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.record\.events \|\| \[\], timeMs\)/);
+  assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environment, timeMs\)/);
   assert.match(range, /replayRecorder\.event\('environment-damage'/);
   assert.match(range, /createDestructibleProps\(\);[\s\S]*replayPlayback = \{/);
   assert.match(damage, /setReplayState\(events, timeMs\)/);
@@ -139,7 +139,7 @@ test('replay environmental reconstruction clears transient debris and refreshes 
 test('replay playback rebuilds the recorded weather timeline without live weather simulation or ambience', () => {
   const range = read('range.js'); const weather = read('weather-system.js');
   assert.match(range, /recordWeatherReplayState\(\)/);
-  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.record\.events \|\| \[\], replayPlayback\.elapsedMs\)/);
+  assert.match(range, /weatherSystem\.setReplayState\(replayPlayback\.eventIndex\.weather, replayPlayback\.elapsedMs\)/);
   assert.match(range, /if \(!replayPlayback && weather\.enabled/);
   assert.match(weather, /setReplayState\(events, timeMs\)/);
   assert.match(weather, /weather-lightning/);
@@ -176,7 +176,7 @@ test('map changes clear stale weather fog and restore baseline sun, ambient and 
 
 test('replay environmental debris is reconstructed from destruction timestamps and is not frame-integrated', () => {
   const range = read('range.js'); const effects = read('replay-effects.js');
-  assert.match(range, /getReplayDebrisParticles\(replayPlayback\.record\.events/);
+  assert.match(range, /getReplayDebrisParticles\(replayPlayback\.eventIndex\.debris/);
   assert.match(range, /applyReplayEnvironmentalDebris\(timeMs\)/);
   assert.match(range, /if \(replayPlayback\) return/);
   assert.match(range, /position: \{ x: prop\.mesh\.position\.x, y: prop\.mesh\.position\.y, z: prop\.mesh\.position\.z \}/);
