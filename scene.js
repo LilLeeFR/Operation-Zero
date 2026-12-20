@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame, watchReducedMotionPreference } from './renderer-runtime.js';
+import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame, shouldAnimateMenu, watchReducedMotionPreference } from './renderer-runtime.js';
 
 // One reusable renderer serves the cinematic menu and playable range.
 export function createMenuScene(container) {
@@ -119,7 +119,7 @@ export function createMenuScene(container) {
       const updateStart = performance.now();
       activeUpdate(dt);
       updateDuration = performance.now() - updateStart;
-    } else if (!reducedMotion.matches) {
+    } else if (shouldAnimateMenu(reducedMotion)) {
       const elapsed = timer.getElapsed();
       const array = emberGeometry.attributes.position.array;
       for (let i = 0; i < emberCount; i++) {
