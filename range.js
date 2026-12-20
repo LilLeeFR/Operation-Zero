@@ -1064,7 +1064,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     if (weatherParticles) { scene.remove(weatherParticles); weatherParticles.geometry.dispose(); weatherParticles.material.dispose(); weatherParticles = null; weatherParticlePositions = null; }
     for (const cloud of weatherClouds) { scene.remove(cloud); cloud.geometry.dispose(); } weatherClouds = []; weatherCloudMaterial?.dispose(); weatherCloudMaterial = null;
     for (const puddle of weatherPuddles) { scene.remove(puddle); puddle.geometry.dispose(); } weatherPuddles = []; weatherPuddleMaterial?.dispose(); weatherPuddleMaterial = null;
-    weatherSystem = null; weatherMaterialBaselines.clear(); weatherAudioClock = 0; lastRecordedWeatherKey = ''; scene.fog = weatherBaseFog; sun.intensity = weatherBaseSunIntensity; ambientLight.intensity = weatherBaseAmbientIntensity;
+    weatherSystem = null; weatherFog = null; weatherMaterialBaselines.clear(); weatherAudioClock = 0; lastRecordedWeatherKey = ''; scene.fog = weatherBaseFog; sun.intensity = weatherBaseSunIntensity; ambientLight.intensity = weatherBaseAmbientIntensity;
   }
 
   function buildWeatherVisuals(mapId = activeMap.id) {
@@ -1182,6 +1182,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function buildMapGeometry(mapId = 'training', { includeMapIntel = true } = {}) {
     resetMapLiftTraversal();
     clearWeatherVisuals();
+    sun.intensity = 2.4; ambientLight.intensity = .35; hemisphereLight.intensity = 1.5;
     for (const object of mapObjects) { scene.remove(object); object.traverse?.(child => child.geometry?.dispose()); }
     for (const texture of mapOwnedTextures) texture.dispose?.();
     mapOwnedTextures.length = 0;
