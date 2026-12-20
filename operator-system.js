@@ -24,3 +24,24 @@ export function setSelectedOperator(operatorId) {
   writeSave(save);
   return true;
 }
+
+const OPERATOR_VISUAL_PALETTES = Object.freeze({
+  COMMAND: Object.freeze({ sleeve: '#46543a', panel: '#566347', armor: '#252e2c' }),
+  RECON: Object.freeze({ sleeve: '#314a55', panel: '#4a6873', armor: '#24343a' }),
+  SUPPORT: Object.freeze({ sleeve: '#5b4d35', panel: '#786648', armor: '#373126' }),
+  STEALTH: Object.freeze({ sleeve: '#3a3545', panel: '#554b67', armor: '#2a2534' }),
+  MOBILITY: Object.freeze({ sleeve: '#58404a', panel: '#775466', armor: '#342832' }),
+});
+
+export function getOperatorVisualPalette(operator) {
+  const selected = OPERATORS.find(entry => entry.id === operator?.id) || OPERATORS[0];
+  const rolePalette = OPERATOR_VISUAL_PALETTES[selected.role] || OPERATOR_VISUAL_PALETTES.COMMAND;
+  return Object.freeze({
+    id: selected.id,
+    role: selected.role,
+    accent: selected.accent,
+    sleeve: rolePalette.sleeve,
+    panel: rolePalette.panel,
+    armor: rolePalette.armor,
+  });
+}

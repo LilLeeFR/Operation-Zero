@@ -170,7 +170,7 @@ test('replay lighting is captured after map-specific and Zombies lighting is bui
 test('map changes clear stale weather fog and restore baseline sun, ambient and hemisphere lighting', () => {
   const range = read('range.js');
   assert.match(range, /weatherSystem = null; weatherFog = null/);
-  assert.match(range, /clearWeatherVisuals\(\);\s*sun\.intensity = 2\.4; ambientLight\.intensity = \.35; hemisphereLight\.intensity = 1\.5;/);
+  assert.match(range, /clearWeatherVisuals\(\);\s*sun\.intensity = 2\.4; ambientLight\.intensity = \.48; hemisphereLight\.intensity = 1\.75;/);
   assert.match(range, /weatherBaseSunIntensity = sun\.intensity; weatherBaseAmbientIntensity = ambientLight\.intensity/);
 });
 
