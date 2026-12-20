@@ -54,3 +54,10 @@ test('applying a lighting snapshot restores background and every scene light wit
   assert.ok(calls.some(([name]) => name === 'position'));
   assert.equal(applyLightingSnapshot(null, { scene, sun, ambient, hemisphere }), false);
 });
+
+test('replay lighting restores the map baseline when seeking before its first lighting event', () => {
+  const range = fs.readFileSync(new URL('../range.js', import.meta.url), 'utf8');
+  assert.match(range, /let mapLightingBaseline = null/);
+  assert.match(range, /mapLightingBaseline = captureLightingReplayState\(\)/);
+  assert.match(range, /recordedState \|\| \(mapLightingBaseline\?\.mapId === mapId \? mapLightingBaseline : null\)/);
+});

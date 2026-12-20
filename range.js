@@ -107,6 +107,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   scene.background = new THREE.Color(0x111719);
   scene.fog = new THREE.FogExp2(0x111719, 0.012);
   let weatherBaseFog = scene.fog;
+  let mapLightingBaseline = null;
   let weatherFog = null;
   let weatherSystem = null;
   let weatherParticles = null;
@@ -1152,7 +1153,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   function applyReplayLightingState(timeMs) {
     if (!replayPlayback) return false;
     const mapId = replayPlayback.sceneKey === 'zombies' ? 'blacksite' : replayPlayback.record.mapId;
-    const state = resolveReplayLighting(replayPlayback.eventIndex.lighting, timeMs, mapId);
+    const recordedState = resolveReplayLighting(replayPlayback.eventIndex.lighting, timeMs, mapId);
+    const state = recordedState || (mapLightingBaseline?.mapId === mapId ? mapLightingBaseline : null);
     if (!state || !applyLightingSnapshot(state, { scene, sun, ambient: ambientLight, hemisphere: hemisphereLight })) return false;
     weatherBaseFog = new THREE.FogExp2(state.fogColor, state.fogDensity);
     scene.fog = weatherBaseFog;
@@ -1358,6 +1360,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     scene.fog=new THREE.FogExp2(activeMap.fogColor,activeMap.fogDensity); weatherBaseFog = scene.fog;
     sun.position.set(-18,28,activeMap.id==='dustline'?4:14);
     sun.color.setHex(['dustline','quarry'].includes(activeMap.id)?0xffd2a0:activeMap.id==='blacksite'?0x9cb5d8:0xffdfb0);
+    mapLightingBaseline = captureLightingReplayState();
     if (activeMap.id === 'training') buildTrainingStations();
     else if (includeMapIntel) { buildMapDiscoveryConsole(); buildMapControlConsole(); buildRelayTerminal(); buildMapLift(); }
   }
