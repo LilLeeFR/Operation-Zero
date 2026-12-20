@@ -38,7 +38,7 @@ import { AILiftCoordinator, AI_LIFT_STATES } from './ai-lift-coordinator.js';
 import { MultiLevelNavigationGraph } from './multi-level-navigation.js';
 import { AIConnectorTraversalSequencer } from './ai-connector-traversal.js';
 import { DamageAttributionLedger } from './combat-attribution.js';
-import { getGraphicsSettings, getAccessibilitySettings, onAccessibilitySettingsChange } from './settings-system.js';
+import { getGraphicsSettings, getAccessibilitySettings, getEffectiveReducedCameraMotion, onAccessibilitySettingsChange, onSystemMotionPreferenceChange } from './settings-system.js';
 
 const $ = id => document.getElementById(id);
 
@@ -1528,8 +1528,10 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     view: 'first', speed: 5.2, runSpeed: 8, jumpSpeed: 6.25,
     sensitivity: 0.0022, touch: false, lockPointer: true, keyboardBindings: getKeyboardBindings(),
   });
-  player.lookSensitivityMultiplier = getAccessibilitySettings().reducedCameraMotion ? 0.65 : 1;
-  const unsubscribeAccessibility = onAccessibilitySettingsChange(settings => { player.lookSensitivityMultiplier = settings.reducedCameraMotion ? 0.65 : 1; });
+  const applyReducedCameraMotion = () => { player.lookSensitivityMultiplier = getEffectiveReducedCameraMotion() ? 0.65 : 1; };
+  applyReducedCameraMotion();
+  const unsubscribeAccessibility = onAccessibilitySettingsChange(applyReducedCameraMotion);
+  const unsubscribeSystemMotion = onSystemMotionPreferenceChange(applyReducedCameraMotion);
   const basePlayerSpeed = player.walkSpeed;
   const basePlayerRunSpeed = player.runSpeed;
   const replayRecorder = new MatchReplayRecorder();

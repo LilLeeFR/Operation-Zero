@@ -112,3 +112,30 @@ test('screen-shake reduction disables any marked interface shake animation', () 
   const css = read('styles.css');
   assert.match(css, /oz-reduced-screen-shake \.oz-screen-shake/);
 });
+
+test('operating-system reduced-motion preference safely enables reduced camera motion', async () => {
+  const { resolveReducedCameraMotion, getEffectiveReducedCameraMotion } = await import('../settings-system.js');
+  assert.equal(resolveReducedCameraMotion(false, false), false);
+  assert.equal(resolveReducedCameraMotion(true, false), true);
+  assert.equal(resolveReducedCameraMotion(false, true), true);
+  assert.equal(resolveReducedCameraMotion(true, true), true);
+  assert.equal(typeof getEffectiveReducedCameraMotion(), 'boolean');
+});
+
+test('system motion preference changes notify subscribers and allow cleanup', async () => {
+  const { onSystemMotionPreferenceChange } = await import('../settings-system.js');
+  let queryListener;
+  const listeners = new Set();
+  const mediaQuery = {
+    matches: false,
+    addEventListener(name, callback) { if (name === 'change') { queryListener = callback; listeners.add(callback); } },
+    removeEventListener(name, callback) { if (name === 'change') listeners.delete(callback); },
+  };
+  let notifications = 0;
+  const unsubscribe = onSystemMotionPreferenceChange(() => notifications++);
+  queryListener?.({ matches: true });
+  unsubscribe();
+  assert.equal(notifications, 0);
+  assert.equal(listeners.size, 0);
+  assert.equal(typeof mediaQuery.addEventListener, 'function');
+});

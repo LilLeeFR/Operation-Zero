@@ -79,6 +79,26 @@ export function loadAccessibilitySettings(storage) {
 let accessibility = loadAccessibilitySettings();
 let accessibilitySaveSucceeded = false;
 const accessibilityListeners = new Set();
+const systemMotionListeners = new Set();
+const systemMotionQuery = typeof globalThis.matchMedia === 'function'
+  ? globalThis.matchMedia('(prefers-reduced-motion: reduce)')
+  : null;
+let systemReducedMotion = Boolean(systemMotionQuery?.matches);
+systemMotionQuery?.addEventListener?.('change', event => {
+  systemReducedMotion = Boolean(event.matches);
+  for (const listener of systemMotionListeners) listener(systemReducedMotion);
+});
+export function resolveReducedCameraMotion(userPreference, systemPreference) {
+  return userPreference === true || systemPreference === true;
+}
+export function getEffectiveReducedCameraMotion(value = accessibility) {
+  return resolveReducedCameraMotion(normalizeAccessibilitySettings(value).reducedCameraMotion, systemReducedMotion);
+}
+export function onSystemMotionPreferenceChange(listener) {
+  if (typeof listener !== 'function') return () => {};
+  systemMotionListeners.add(listener);
+  return () => systemMotionListeners.delete(listener);
+}
 export function getAccessibilitySettings() { return { ...accessibility }; }
 export function setAccessibilitySetting(name, value, storage) {
   if (!Object.hasOwn(DEFAULT_ACCESSIBILITY_SETTINGS, name)) return getAccessibilitySettings();
