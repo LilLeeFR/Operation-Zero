@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame, shouldAnimateMenu, runFrameUpdate, watchReducedMotionPreference } from './renderer-runtime.js';
+import { normalizeFrameDelta, normalizePixelRatio, normalizeViewportSize, shouldRenderFrame, shouldAnimateMenu, runFrameUpdate, summarizePerformanceSamples, normalizePerformanceSample, normalizeRendererCounter, watchReducedMotionPreference } from './renderer-runtime.js';
 
 // One reusable renderer serves the cinematic menu and playable range.
 export function createMenuScene(container) {
@@ -48,24 +48,14 @@ export function createMenuScene(container) {
   let metricCount = 0;
   const metrics = { calls: 0, triangles: 0, geometries: 0, textures: 0 };
   function recordSample(target, value) {
-    target[metricCursor] = Number.isFinite(value) ? value : 0;
+    target[metricCursor] = normalizePerformanceSample(value);
   }
   function getPerformanceSnapshot() {
-    const summarize = values => {
-      const samples = values.slice(0, metricCount).sort((a, b) => a - b);
-      if (!samples.length) return { average: 0, p95: 0, maximum: 0 };
-      const total = samples.reduce((sum, value) => sum + value, 0);
-      return {
-        average: total / samples.length,
-        p95: samples[Math.min(samples.length - 1, Math.ceil(samples.length * 0.95) - 1)],
-        maximum: samples[samples.length - 1],
-      };
-    };
     return {
       sampleCount: metricCount,
-      frameMs: summarize(frameSamples),
-      updateMs: summarize(updateSamples),
-      renderSubmissionMs: summarize(renderSamples),
+      frameMs: summarizePerformanceSamples(frameSamples, metricCount),
+      updateMs: summarizePerformanceSamples(updateSamples, metricCount),
+      renderSubmissionMs: summarizePerformanceSamples(renderSamples, metricCount),
       drawCalls: metrics.calls,
       triangles: metrics.triangles,
       geometries: metrics.geometries,
@@ -147,10 +137,10 @@ export function createMenuScene(container) {
     recordSample(frameSamples, performance.now() - frameStart);
     recordSample(updateSamples, updateDuration);
     recordSample(renderSamples, renderDuration);
-    metrics.calls = renderer.info.render.calls;
-    metrics.triangles = renderer.info.render.triangles;
-    metrics.geometries = renderer.info.memory.geometries;
-    metrics.textures = renderer.info.memory.textures;
+    metrics.calls = normalizeRendererCounter(renderer.info.render.calls);
+    metrics.triangles = normalizeRendererCounter(renderer.info.render.triangles);
+    metrics.geometries = normalizeRendererCounter(renderer.info.memory.geometries);
+    metrics.textures = normalizeRendererCounter(renderer.info.memory.textures);
     metricCursor = (metricCursor + 1) % metricCapacity;
     metricCount = Math.min(metricCapacity, metricCount + 1);
   });
