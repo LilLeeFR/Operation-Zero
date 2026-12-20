@@ -77,6 +77,7 @@ export function createMenuScene(container) {
     return normalizeViewportSize(container?.clientWidth, container?.clientHeight, globalThis.innerWidth, globalThis.innerHeight);
   }
   function resize() {
+    if (disposed) return;
     const { width, height } = viewportSize();
     renderer.setSize(width, height, false);
     menuCamera.aspect = width / height;
