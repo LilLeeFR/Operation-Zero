@@ -796,3 +796,18 @@ Implementation and regression-test changes are committed on `main`; latest commi
 - **471:** final automated syntax/test verification and local/live Chromium browser QA for stages 463–470; both workflows passed: 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks, and the 219-file release evidence audit. Browser QA artifact: [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383).
 
 The implementation and regression tests are committed on main. Stage 462 is complete. Stage 471 passed automated and local/live browser acceptance. External physical Xbox/vibration, screen-reader/assistive-technology, representative-device/GPU performance and exact Cloudflare source-to-deployment provenance gates remain open; no Cloudflare deployment is claimed.
+
+
+## Stages 472–480 — renderer and controller malformed-input hardening
+
+- **472:** made renderer numeric conversion safe for values that cannot be coerced to numbers, including Symbols, without allowing malformed layout/timing inputs to throw.
+- **473:** made performance summaries materialize sparse sample buffers so holes are counted as invalid zero-duration samples rather than silently corrupting the mean.
+- **474:** replaced overflow-prone total-then-divide averaging with incremental averaging for very large finite frame-time samples.
+- **475:** corrected p50 to use the conventional median, averaging the two middle values for even-sized sample sets.
+- **476:** applied safe finite-number conversion to Gamepad axes and analog button values, including throwing accessors.
+- **477:** centralized finite, bounded controller dead-zone normalization and used it for persisted settings and live setting changes.
+- **478:** isolated controller subscriber failures even when the console error reporter itself throws.
+- **479:** moved vibration actuator access and request normalization inside the guarded rumble operation so unsupported/hostile accessors fail safely.
+- **480:** added regression tests for sparse and extreme renderer samples, hostile numeric coercion, dead-zone bounds, event error-reporting failures and vibration failures.
+
+**Acceptance:** pending Stage 481. The previous accepted baseline remains 864/864 automated tests and 37 local / 36 live browser checks from Stage 471; those figures do not yet verify stages 472–480. No Cloudflare deployment was performed.
