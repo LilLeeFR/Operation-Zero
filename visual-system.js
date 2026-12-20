@@ -44,7 +44,8 @@ export function createOperatorModel({ id, team, palette, steel, accent }) {
   const teamMaterial = team === 'blue'
     ? new THREE.MeshStandardMaterial({ color: 0x4b9bd0, roughness: 0.42, metalness: 0.35, emissive: 0x123e78, emissiveIntensity: 0.45 })
     : new THREE.MeshStandardMaterial({ color: 0xd65c48, roughness: 0.42, metalness: 0.35, emissive: 0x641a16, emissiveIntensity: 0.45 });
-  const accentMaterial = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.58, metalness: 0.3 });
+  const accentColor = accent?.color?.isColor ? accent.color : accent;
+  const accentMaterial = new THREE.MeshStandardMaterial({ color: accentColor ?? 0xd17632, roughness: 0.58, metalness: 0.3 });
 
   group.userData.characterStyle = 'block-forward-premium-operator-v2';
   group.userData.characterModelVersion = 2;
