@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -272,4 +272,22 @@ test('replay camera target returns null for empty, malformed or non-finite actor
 
 test('replay camera target defaults missing orientation values without corrupting position', () => {
   assert.deepEqual(getReplayCameraTarget([['rival', 'red', 1, 2, 3]]), { x: 1, y: 2, z: 3, yaw: 0, pitch: 0 });
+});
+
+
+test('replay scene resolver routes Zombies records to the dedicated Zombies environment', () => {
+  assert.deepEqual(resolveReplayScene({ mode: 'zombies', mapId: 'blacksite' }, ['training', 'blacksite']), { kind: 'zombies', mapId: null, key: 'zombies' });
+});
+
+test('replay scene resolver accepts only known multiplayer maps', () => {
+  assert.deepEqual(resolveReplayScene({ mode: 'ffa', mapId: 'harbor' }, ['training', 'harbor']), { kind: 'multiplayer', mapId: 'harbor', key: 'map:harbor' });
+  assert.equal(resolveReplayScene({ mode: 'ffa', mapId: 'removed-map' }, ['training', 'harbor']), null);
+});
+
+test('replay scene resolver rejects incomplete and malformed scene descriptors', () => {
+  assert.equal(resolveReplayScene(null, ['training']), null);
+  assert.equal(resolveReplayScene([], ['training']), null);
+  assert.equal(resolveReplayScene({ mode: 'ffa', mapId: '' }, ['training']), null);
+  assert.equal(resolveReplayScene({ mode: '', mapId: 'training' }, ['training']), null);
+  assert.equal(resolveReplayScene({ mode: 'ffa', mapId: 'training' }, null), null);
 });
