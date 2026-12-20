@@ -166,6 +166,21 @@ export function interpolateReplayActors(record, requestedTimeMs) {
   }
   return actors;
 }
+export function getReplayCameraTarget(actors) {
+  if (!Array.isArray(actors) || !actors.length) return null;
+  const player = actors.find(actor => Array.isArray(actor) && actor[0] === 'player');
+  const candidate = player || actors.find(actor => Array.isArray(actor));
+  if (!candidate || ![candidate[2], candidate[3], candidate[4]].every(Number.isFinite)) return null;
+  return {
+    x: candidate[2],
+    y: candidate[3],
+    z: candidate[4],
+    yaw: Number.isFinite(candidate[5]) ? candidate[5] : 0,
+    pitch: Number.isFinite(candidate[7]) ? candidate[7] : 0,
+  };
+}
+
+
 export function normalizeReplaySettings(value = {}) {
   const retention = Math.floor(finite(value?.retentionCount, DEFAULT_REPLAY_SETTINGS.retentionCount));
   const budget = Math.floor(finite(value?.maxStorageKB, DEFAULT_REPLAY_SETTINGS.maxStorageKB));

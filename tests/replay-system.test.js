@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors } from '../replay-system.js';
+import { MatchReplayRecorder, REPLAY_LIMITS, normalizeReplayRecord, normalizeReplayHistory, storeMatchReplay, interpolateReplayActors, getReplayCameraTarget } from '../replay-system.js';
 
 function makeReplay(id = 'test-replay') {
   const recorder = new MatchReplayRecorder({ sampleIntervalMs: 100 });
@@ -251,4 +251,25 @@ test('replay frame actor normalization deduplicates IDs before applying actor ca
   const replay = normalizeReplayRecord({ version: 1, id: 'dedupe', mode: 'ffa', mapId: 'arena', samples: [[0, actors]] });
   assert.deepEqual(replay.samples[0][1].map(actor => actor[0]), ['player', 'rival']);
   assert.equal(replay.samples[0][1][0][2], 2);
+});
+
+
+test('replay camera target prefers the recorded player regardless of actor ordering', () => {
+  const actors = [['rival', 'red', 8, 1, 4, 1.2, 'active', .2], ['player', 'blue', 2, 3, 6, -.4, 'active', -.1]];
+  assert.deepEqual(getReplayCameraTarget(actors), { x: 2, y: 3, z: 6, yaw: -.4, pitch: -.1 });
+});
+
+test('replay camera target safely falls back to the first available actor when player is absent', () => {
+  assert.deepEqual(getReplayCameraTarget([['rival', 'red', 8, 1, 4, 1.2, 'active', .2]]), { x: 8, y: 1, z: 4, yaw: 1.2, pitch: .2 });
+});
+
+test('replay camera target returns null for empty, malformed or non-finite actor snapshots', () => {
+  assert.equal(getReplayCameraTarget(null), null);
+  assert.equal(getReplayCameraTarget([]), null);
+  assert.equal(getReplayCameraTarget([null, { id: 'rival' }]), null);
+  assert.equal(getReplayCameraTarget([['rival', 'red', NaN, 1, 4, 0]]), null);
+});
+
+test('replay camera target defaults missing orientation values without corrupting position', () => {
+  assert.deepEqual(getReplayCameraTarget([['rival', 'red', 1, 2, 3]]), { x: 1, y: 2, z: 3, yaw: 0, pitch: 0 });
 });

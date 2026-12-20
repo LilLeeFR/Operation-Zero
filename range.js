@@ -21,7 +21,7 @@ import { getSelectedOperator } from './operator-system.js';
 import { getAIDifficultySettings } from './ai-settings.js';
 import { getKeyboardBindings } from './keyboard-settings.js';
 import { createWeaponViewModel } from './weapon-viewmodel.js';
-import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors } from './replay-system.js';
+import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget } from './replay-system.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
@@ -3745,7 +3745,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
       if (model.kind === 'zombie') disposeZombieModel(model.group); else disposeEnemyModel(model.group);
       replayPlayback.actors.delete(id);
     }
-    const target = playerActor || (() => { const actorId = [...ids][0]; const value = actorId ? (leftActors.get(actorId) || rightActors.get(actorId)) : null; return value ? { x: value[2], y: value[3], z: value[4], yaw: value[5] } : null; })();
+    const target = playerActor || getReplayCameraTarget(actors);
     if (target) {
       player.position.set(target.x, target.y, target.z);
       player.yaw = target.yaw;

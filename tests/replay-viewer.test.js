@@ -83,3 +83,13 @@ test('replay viewer releases actor models as recorded actors leave the timeline'
   assert.match(render, /disposeEnemyModel\(model\.group\)/);
   assert.match(render, /replayPlayback\.actors\.delete\(id\)/);
 });
+
+
+test('replay camera fallback uses a validated actor target when the player is absent', () => {
+  const range = read('range.js');
+  const replay = read('replay-system.js');
+  assert.match(range, /getReplayCameraTarget\(actors\)/);
+  assert.match(replay, /export function getReplayCameraTarget\(actors\)/);
+  assert.doesNotMatch(range, /\[\.\.\.ids\]\[0\]/);
+  assert.doesNotMatch(range, /leftActors\.get\(actorId\) \|\| rightActors\.get\(actorId\)/);
+});
