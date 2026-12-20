@@ -756,3 +756,27 @@ Source implementation: [12392f924608dc2d667e69b608bb6a756fa896ac](https://github
 **Release evidence:** audit passed for **219 tracked source files**. Browser QA artifact: [17347014523](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50580499887/artifacts/17347014523).
 
 **Cloudflare:** Worker version **882** receives **100%** traffic and passed the live browser suite. Its metadata does not expose a source Git SHA; exact source-to-deployment provenance remains unverified.
+
+
+## Stages 453–461 — renderer preference, controller identity and lifecycle fixes (implementation only; acceptance pending)
+
+- **453:** fixed a reduced-motion regression: the live preference is stored as a Boolean, so menu animation now evaluates that Boolean directly instead of incorrectly reading a nonexistent `.matches` property. Added a pure policy helper and regression coverage for both preference states.
+- **454:** fixed sparse Gamepad index selection by matching the current device's stable `index` and compatible ID against actual Gamepad records rather than indexing a filtered array by the original browser index. Added a sparse-array regression test.
+- **455:** made controller `stop()` idempotent; repeated stop calls no longer cancel/remove listeners repeatedly or emit duplicate neutralization events. Added regression coverage.
+- **456:** isolated gameplay frame-update callback exceptions so a faulty update does not abort the renderer callback; the first consecutive failure is logged and successful updates clear the warning latch. Added helper tests for throwing callbacks and throwing error reporters.
+- **457:** made valid controller setting updates return the normalized settings snapshot after persistence; added a test for clamping and the saved payload.
+- **458:** made graphics-quality updates return an explicit success value while retaining the existing disposed-renderer rejection.
+- **459:** remove the renderer canvas from its parent during teardown after disposing renderer-owned resources, preventing orphaned canvases on scene recreation. Added source regression coverage.
+- **460:** ignore queued resize callbacks after renderer disposal, avoiding calls into a disposed WebGL renderer.
+- **461:** ignore queued WebGL context-loss/restoration callbacks after disposal. Added regression assertions for both callback guards.
+
+Implementation and regression-test changes are committed on `main`; latest commit: [fcdfa75cb019c2e2279bd632931e44e4cf324113](https://github.com/LilLeeFR/Operation-Zero/commit/fcdfa75cb019c2e2279bd632931e44e4cf324113).
+
+**Verification limitation:** GitHub Actions runs have not appeared for the new commits. The local environment cannot resolve GitHub to clone the repository, and the available GitHub connection exposes workflow-run reads but no workflow-dispatch action. Therefore the newly added tests and syntax checks have not been executed in this session. The prior 853-test / 37-local / 36-live baseline belongs to the previous commit and must not be presented as verification of these changes. No Cloudflare deployment was performed.
+
+## Stage 462 — acceptance and checkpoint reconciliation (blocked)
+
+- Source and test changes were reviewed through GitHub file reads and commit diffs.
+- The full `npm run verify` and browser QA workflows still need to run against the latest commit.
+- Physical Xbox controller/vibration, screen-reader, representative-device performance and exact Cloudflare source provenance remain external release gates.
+- **Stage 462 is not complete.** Current next action: run the verification and browser QA workflows for commit `fcdfa75cb019c2e2279bd632931e44e4cf324113`, repair any failures, then update the verified test totals and checkpoint.
