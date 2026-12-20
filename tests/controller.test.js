@@ -458,3 +458,39 @@ test('valid controller setting updates return the normalized persisted snapshot'
   }
 });
 
+
+test('controller event logging failures cannot interrupt later subscribers', () => {
+  const controller = new GamepadController();
+  const originalError = console.error;
+  const calls = [];
+  console.error = () => { throw new Error('logger unavailable'); };
+  try {
+    controller.on('guarded', () => { throw new Error('listener unavailable'); });
+    controller.on('guarded', () => calls.push('continued'));
+    assert.doesNotThrow(() => controller.emit('guarded'));
+    assert.deepEqual(calls, ['continued']);
+  } finally {
+    console.error = originalError;
+  }
+});
+
+test('controller setting updates safely normalize hostile numeric values', () => {
+  const controller = new GamepadController();
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { setItem() {} } });
+  try {
+    assert.equal(controller.setSetting('deadZone', Symbol('bad')).deadZone, 0.16);
+    assert.equal(controller.setSetting('sensitivity', Symbol('bad')).sensitivity, 1);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
+
+test('controller rumble safely rejects hostile values and throwing actuator accessors', async () => {
+  const controller = new GamepadController();
+  controller.gamepad = { get vibrationActuator() { throw new Error('actuator unavailable'); } };
+  assert.equal(await controller.rumble(), false);
+  controller.gamepad = { vibrationActuator: { async playEffect() { throw new Error('not supported'); } } };
+  assert.equal(await controller.rumble(Symbol('bad'), Symbol('bad')), false);
+});
