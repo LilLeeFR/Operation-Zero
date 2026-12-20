@@ -24,6 +24,7 @@ import { createWeaponViewModel } from './weapon-viewmodel.js';
 import { MatchReplayRecorder, storeMatchReplay, normalizeReplayRecord, interpolateReplayActors, getReplayCameraTarget, resolveReplayScene } from './replay-system.js';
 import { TrainingFacilitySystem, TRAINING_LESSONS } from './training-system.js';
 import { DynamicWeatherSystem } from './weather-system.js';
+import { createLightingSnapshot, resolveReplayLighting, applyLightingSnapshot } from './lighting-system.js';
 import { EnvironmentalDamageSystem } from './environment-destruction.js';
 import { MapDiscoverySystem, normalizeMapDiscoveries } from './map-discovery-system.js';
 import { MapControlSystem } from './map-control-system.js';
@@ -121,11 +122,11 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
   const weaponViewModel = createWeaponViewModel(camera);
   weaponViewModel.setVisible(false);
 
-  scene.add(new THREE.HemisphereLight(0xcbd9d2, 0x34372e, 1.5));
+  const hemisphereLight = new THREE.HemisphereLight(0xcbd9d2, 0x34372e, 1.5); scene.add(hemisphereLight);
   const ambientLight = new THREE.AmbientLight(0x859080, 0.35); scene.add(ambientLight);
   const sun = new THREE.DirectionalLight(0xffdfb0, 2.4);
-  const weatherBaseSunIntensity = sun.intensity;
-  const weatherBaseAmbientIntensity = ambientLight.intensity;
+  let weatherBaseSunIntensity = sun.intensity;
+  let weatherBaseAmbientIntensity = ambientLight.intensity;
   sun.position.set(-18, 28, 14);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -1068,6 +1069,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
 
   function buildWeatherVisuals(mapId = activeMap.id) {
     const settings = getGraphicsSettings();
+    weatherBaseSunIntensity = sun.intensity; weatherBaseAmbientIntensity = ambientLight.intensity;
     weatherSystem = new DynamicWeatherSystem({ mapId, seed: String(mapId) + '-' + (loadSave().profile.matchesPlayed || 0), enabled: settings.weatherEffects, intensity: settings.weatherIntensity });
     weatherMaterialBaselines.clear();
     if (weatherSystem.profile.length < 2) return;
@@ -1081,6 +1083,37 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     weatherPuddleMaterial = new THREE.MeshStandardMaterial({ color: 0x2c424a, roughness: .1, metalness: .58, transparent: true, opacity: 0, depthWrite: false });
     for (const [x, z, scale] of [[-15, -7, 1.1], [-5, 13, .8], [9, -13, 1.25], [17, 8, .95], [1, 4, .75]]) { const puddle = new THREE.Mesh(new THREE.CircleGeometry(1.45, 20), weatherPuddleMaterial); puddle.rotation.x = -Math.PI / 2; puddle.position.set(x, .045, z); puddle.scale.set(scale, scale * .72, 1); weatherPuddles.push(puddle); scene.add(puddle); }
     for (const item of mapOwnedMaterials) if (item?.isMaterial && !weatherMaterialBaselines.has(item.uuid)) weatherMaterialBaselines.set(item.uuid, { material: item, roughness: item.roughness, metalness: item.metalness });
+  }
+
+  function captureLightingReplayState() {
+    return createLightingSnapshot({
+      mapId: activeMode === 'zombies' ? 'blacksite' : activeMap.id,
+      backgroundColor: scene.background.getHex(),
+      fogColor: weatherBaseFog.color.getHex(), fogDensity: weatherBaseFog.density,
+      sunColor: sun.color.getHex(), sunIntensity: weatherBaseSunIntensity,
+      sunPosition: { x: sun.position.x, y: sun.position.y, z: sun.position.z },
+      ambientColor: ambientLight.color.getHex(), ambientIntensity: weatherBaseAmbientIntensity,
+      hemisphereSkyColor: hemisphereLight.color.getHex(), hemisphereGroundColor: hemisphereLight.groundColor.getHex(),
+      hemisphereIntensity: hemisphereLight.intensity,
+    });
+  }
+
+  function recordLightingReplayState() {
+    if (!replayRecorder.active) return false;
+    const state = captureLightingReplayState();
+    return state ? replayRecorder.event('lighting-state', state) : false;
+  }
+
+  function applyReplayLightingState(timeMs) {
+    if (!replayPlayback) return false;
+    const mapId = replayPlayback.sceneKey === 'zombies' ? 'blacksite' : replayPlayback.record.mapId;
+    const state = resolveReplayLighting(replayPlayback.record.events || [], timeMs, mapId);
+    if (!state || !applyLightingSnapshot(state, { scene, sun, ambient: ambientLight, hemisphere: hemisphereLight })) return false;
+    weatherBaseFog = new THREE.FogExp2(state.fogColor, state.fogDensity);
+    scene.fog = weatherBaseFog;
+    weatherBaseSunIntensity = state.sunIntensity;
+    weatherBaseAmbientIntensity = state.ambientIntensity;
+    return true;
   }
 
   function recordWeatherReplayState() {
@@ -2542,7 +2575,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     playerInvulnerable = 0; matchActive = true; matchOver = false; matchRecorded = false;
     matchStartedAt = new Date().toISOString();
     replayRecorder.start({ mode: activeMode, mapId: 'quarantine-yard' });
-    lastRecordedWeatherKey = ''; recordWeatherReplayState();
+    lastRecordedWeatherKey = ''; recordWeatherReplayState(); recordLightingReplayState();
     playerSpawn.set(0, .08, 18);
     player.position.copy(playerSpawn); player.velocity.set(0, 0, 0); player.grounded = true;
     player.yaw = Math.PI; player.pitch = 0; camera.rotation.set(0, Math.PI, 0);
@@ -2918,7 +2951,7 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     matchRecorded = false;
     matchStartedAt = new Date().toISOString();
     replayRecorder.start({ mode: activeMode, mapId: activeMap.id });
-    lastRecordedWeatherKey = ''; recordWeatherReplayState();
+    lastRecordedWeatherKey = ''; recordWeatherReplayState(); recordLightingReplayState();
     mouseFire = false; mouseAim = false; keyboardReload = false; keyboardSwitch = false; keyboardTactical = false; keyboardLethal = false; keyboardInteract = false;
     pendingPlayerShot = null;
     for (const definition of (activeMode === 'ffa' ? enemySpawns.slice(0, 4) : enemySpawns)) spawnEnemy(definition);
@@ -3789,6 +3822,8 @@ export async function createTestRange({ canvas, viewport, controller, onReturn }
     applyReplayMapControlState(timeMs);
     applyReplayMapLiftState(timeMs);
     applyReplayEnvironmentalState(timeMs);
+    applyReplayLightingState(timeMs);
+    updateWeatherVisuals(0);
     const actors = interpolateReplayActors(replayPlayback.record, timeMs);
     const visible = new Set();
     let playerActor = null;

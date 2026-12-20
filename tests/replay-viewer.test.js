@@ -144,3 +144,23 @@ test('replay playback rebuilds the recorded weather timeline without live weathe
   assert.match(weather, /setReplayState\(events, timeMs\)/);
   assert.match(weather, /weather-lightning/);
 });
+
+
+test('replay rendering applies recorded map lighting and weather on every frame and seek', () => {
+  const range = read('range.js'); const lighting = read('lighting-system.js');
+  const start = range.indexOf('  function renderReplayFrame(timeMs)');
+  const end = range.indexOf('  function announceReplayStatus', start);
+  const render = range.slice(start, end);
+  assert.ok(render.indexOf('applyReplayLightingState(timeMs)') < render.indexOf('updateWeatherVisuals(0)'));
+  assert.match(range, /recordLightingReplayState/);
+  assert.match(range, /replayRecorder\.event\('lighting-state', state\)/);
+  assert.match(lighting, /resolveReplayLighting\(events, timeMs, mapId\)/);
+  assert.match(lighting, /applyLightingSnapshot\(snapshot, targets\)/);
+});
+
+test('replay lighting is captured after map-specific and Zombies lighting is built', () => {
+  const range = read('range.js');
+  assert.match(range, /recordWeatherReplayState\(\); recordLightingReplayState\(\)/);
+  assert.match(range, /weatherBaseSunIntensity = sun\.intensity; weatherBaseAmbientIntensity = ambientLight\.intensity/);
+  assert.match(range, /const hemisphereLight = new THREE\.HemisphereLight/);
+});
