@@ -69,16 +69,17 @@ export class AccessibleDialogFocus {
       const returnTarget = this.dialogReturnFocus.get(previous);
       this.activeDialog = next;
       if (returnTarget?.isConnected && next.contains(returnTarget) && isVisible(returnTarget, this.document)) {
+        this.dialogReturnFocus.delete(previous);
         focusElement(returnTarget);
-      } else this.focusInitial(next);
+      } else {
+        this.dialogReturnFocus.set(next, this.document.activeElement);
+        this.focusInitial(next);
+      }
       return;
     }
-    if (previous && next && previous !== next) this.dialogReturnFocus.set(next, this.document.activeElement);
     this.activeDialog = next;
-    if (next) {
-      if (previous) this.dialogReturnFocus.set(next, this.document.activeElement);
-      this.focusInitial(next);
-    } else {
+    if (next) this.focusInitial(next);
+    else {
       const target = this.returnFocus;
       this.returnFocus = null;
       if (target?.isConnected && isVisible(target, this.document)) focusElement(target);
