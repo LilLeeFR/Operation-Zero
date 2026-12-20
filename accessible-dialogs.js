@@ -91,7 +91,8 @@ export class AccessibleDialogFocus {
 
   handleFocusIn(event) {
     const dialog = this.activeDialog;
-    if (!dialog || !isVisible(dialog, this.document) || dialog.contains(event.target)) return;
+    if (!dialog || !isVisible(dialog, this.document) ||
+        (dialog.contains(event.target) && isVisible(event.target, this.document))) return;
     const target = this.getFocusable(dialog)[0] || dialog;
     focusElement(target);
   }

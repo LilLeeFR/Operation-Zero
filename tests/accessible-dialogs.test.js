@@ -234,3 +234,19 @@ test('a preferred initial-focus target with negative tabindex is rejected', () =
   assert.equal(env.documentRef.activeElement, env.first);
   manager.dispose();
 });
+
+test('programmatic focus inside an inert or aria-hidden modal descendant is redirected', () => {
+  const env = makeDialogDocument();
+  const hiddenChild = makeElement(env.documentRef);
+  hiddenChild.ariaHiddenAncestor = true;
+  env.dialog.contains = element => element === env.first || element === env.last ||
+    element === env.escape || element === hiddenChild;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  env.documentRef.activeElement = hiddenChild;
+  manager.handleFocusIn({ target: hiddenChild });
+  assert.equal(env.documentRef.activeElement, env.first);
+  manager.dispose();
+});
