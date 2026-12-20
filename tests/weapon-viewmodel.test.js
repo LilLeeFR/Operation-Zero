@@ -65,3 +65,21 @@ test('weapon view model hides safely and disposes generated geometry and materia
   assert.match(source, /object\.geometry\?\.dispose\(\)/);
   assert.match(source, /camera\.remove\(group\)/);
 });
+
+
+test('first-person view model includes persistent stylized operator arms and hands', () => {
+  assert.match(source, /operation-zero-first-person-arms/);
+  assert.match(source, /operation-zero-left-support-arm/);
+  assert.match(source, /operation-zero-right-grip-arm/);
+  assert.match(source, /userData\.handCount = 2/);
+  assert.match(source, /child === muzzleFlash \|\| child === armsGroup/);
+});
+
+test('first-person arm rig follows weapon presentation and is disposed without leaking resources', () => {
+  assert.match(source, /armsGroup\.position\.set\(sway/);
+  assert.match(source, /armsGroup\.rotation\.set\(-reload/);
+  assert.match(source, /function disposeFirstPersonArms\(\)/);
+  assert.match(source, /geometries\.add\(object\.geometry\)/);
+  assert.match(source, /materials\.add\(material\)/);
+  assert.match(source, /disposeFirstPersonArms\(\);\n    camera\.remove\(group\)/);
+});
