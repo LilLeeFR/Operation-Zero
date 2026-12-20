@@ -105,7 +105,9 @@ test('reduced camera motion changes the live first-person mouse and controller l
   assert.match(player, /this\.lookSensitivityMultiplier = clamp/);
   assert.match(player, /this\.mouseSensitivity \* this\.lookSensitivityMultiplier/);
   assert.match(player, /2\.25 \* step \* this\.lookSensitivityMultiplier/);
-  assert.match(range, /onAccessibilitySettingsChange\(settings => \{ player\.lookSensitivityMultiplier = settings\.reducedCameraMotion \? 0\.65 : 1; \}\)/);
+  assert.match(range, /getEffectiveReducedCameraMotion\(\)/);
+  assert.match(range, /onAccessibilitySettingsChange\(applyReducedCameraMotion\)/);
+  assert.match(range, /onSystemMotionPreferenceChange\(applyReducedCameraMotion\)/);
 });
 
 test('screen-shake reduction disables any marked interface shake animation', () => {
