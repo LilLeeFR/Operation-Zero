@@ -7,7 +7,7 @@ const read = path => fs.readFileSync(new URL('../' + path, import.meta.url), 'ut
 
 function makeElement(documentRef, { visible = true, disabled = false } = {}) {
   return {
-    visible, disabled, isConnected: true, focused: false, clicks: 0,
+    visible, disabled, tabIndex: 0, isConnected: true, focused: false, clicks: 0,
     getClientRects() { return this.visible ? [{}] : []; },
     closest(selector) { return (selector.includes('[hidden]') && this.hiddenAncestor) ||
       (selector.includes('[inert]') && this.inertAncestor) ||
@@ -196,4 +196,41 @@ test('focus-in listener is installed once and removed during disposal', () => {
   assert.equal(typeof env.documentRef.listeners.focusin, 'function');
   manager.dispose();
   assert.equal(env.documentRef.listeners.focusin, undefined);
+});
+
+test('negative-tabindex controls are not included in sequential dialog navigation', () => {
+  const env = makeDialogDocument();
+  env.first.tabIndex = -2;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.deepEqual(manager.getFocusable(), [env.last]);
+  manager.dispose();
+});
+
+test('aria-hidden ancestors exclude descendants even when their layout boxes remain visible', () => {
+  const env = makeDialogDocument();
+  env.first.ariaHiddenAncestor = true;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.deepEqual(manager.getFocusable(), [env.last]);
+  assert.equal(env.documentRef.activeElement, env.last);
+  manager.dispose();
+});
+
+test('a preferred initial-focus target with negative tabindex is rejected', () => {
+  const env = makeDialogDocument();
+  const preferred = makeElement(env.documentRef);
+  preferred.tabIndex = -1;
+  env.dialog.querySelector = selector => selector.includes('data-dialog-initial-focus') ? preferred :
+    selector.includes('data-dialog-escape') ? env.escape : null;
+  const manager = new AccessibleDialogFocus(env.documentRef);
+  manager.install();
+  env.dialog.visible = true;
+  manager.syncActiveDialog();
+  assert.equal(env.documentRef.activeElement, env.first);
+  manager.dispose();
 });

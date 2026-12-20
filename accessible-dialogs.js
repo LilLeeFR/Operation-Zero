@@ -49,12 +49,15 @@ export class AccessibleDialogFocus {
 
   getFocusable(dialog = this.activeDialog) {
     if (!dialog?.querySelectorAll) return [];
-    return [...dialog.querySelectorAll(FOCUSABLE)].filter(element => isVisible(element, this.document));
+    return [...dialog.querySelectorAll(FOCUSABLE)].filter(element =>
+      isVisible(element, this.document) && (!Number.isFinite(element.tabIndex) || element.tabIndex >= 0));
   }
 
   focusInitial(dialog) {
     const preferred = dialog.querySelector('[data-dialog-initial-focus], [autofocus]');
-    const target = preferred && isVisible(preferred, this.document) ? preferred : this.getFocusable(dialog)[0] || dialog;
+    const preferredTabIndex = Number.isFinite(preferred?.tabIndex) ? preferred.tabIndex : 0;
+    const target = preferred && typeof preferred.focus === 'function' && preferredTabIndex >= 0 &&
+      isVisible(preferred, this.document) ? preferred : this.getFocusable(dialog)[0] || dialog;
     focusElement(target);
   }
 
