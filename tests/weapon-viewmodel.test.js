@@ -98,3 +98,8 @@ test('first-person arm rig uses compact forearms and keeps the gloves close to t
   assert.match(source, /armsGroup\.position\.set\(-0\.10 \+ sway \* 0\.55, 0\.16 \+ bob/);
   assert.match(source, /createArm\('operation-zero-left-support-arm', -0\.12, 0\.04, 0\.08/);
 });
+
+
+test('first-person arms are scaled to a restrained screen-space size', () => {
+  assert.match(source, /armsGroup\.scale\.setScalar\(0\.62\)/);
+});
