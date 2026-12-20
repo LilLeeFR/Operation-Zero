@@ -8,8 +8,8 @@ test('Harbor is the default combat map and all ten multiplayer maps remain selec
   assert.equal(MULTIPLAYER_MAP_IDS.length, 10);
   assert.ok(MAP_SELECT_OPTIONS.some(option => option.id === 'training'));
   assert.ok(getMapDefinition('harbor').cover.length >= 10);
-  assert.ok(Math.abs(getMapDefinition('harbor').blueSpawn.x) < 25);
-  assert.ok(Math.abs(getMapDefinition('harbor').blueSpawn.z) < 20);
+  assert.deepEqual(getMapDefinition('harbor').blueSpawn, { x: -10, y: 0.08, z: 10 });
+  assert.deepEqual(getMapDefinition('harbor').redSpawn, { x: 10, y: 0.08, z: -10 });
 });
 
 test('Training deployments retain the dedicated Training Compound map', () => {
