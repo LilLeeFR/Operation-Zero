@@ -119,5 +119,6 @@ test('renderer follows live reduced-motion changes and releases owned resources 
   assert.match(source, /reducedMotion: Boolean\(reducedMotion\)/);
   assert.match(source, /shouldAnimateMenu\(reducedMotion\)/);
   assert.match(source, /runFrameUpdate\(activeUpdate, dt/);
+  assert.match(source, /setGraphicsQuality\(quality\)[\s\S]*?resize\(\);\s*return true;/);
   assert.doesNotMatch(source, /reducedMotion\.matches/);
 });
