@@ -119,6 +119,7 @@ test('replay timeline reconstructs destructible prop damage, destruction and col
   const range = read('range.js'); const damage = read('environment-destruction.js');
   assert.match(range, /applyReplayEnvironmentalState\(timeMs\)/);
   assert.match(range, /environmentDamageSystem\.setReplayState\(replayPlayback\.eventIndex\.environmentById, timeMs, true\)/);
+  assert.match(range, /getReplayEventUpperBound\(controlEvents, timeMs\)/);
   assert.match(range, /replayRecorder\.event\('environment-damage'/);
   assert.match(range, /createDestructibleProps\(\);[\s\S]*replayPlayback = createReplayPlaybackState/);
   assert.match(damage, /setReplayState\(events, timeMs, indexed = false\)/);

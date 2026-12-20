@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { MAP_LIFTS, MapLiftSystem, isInsideLiftFootprint, isOnLiftPlatform, syncLiftPlatformCollider } from '../map-lift-system.js';
+import { createReplayEventIndex, getReplayEventStream } from '../replay-system.js';
 
 test('Blacksite and Foundry expose distinct authored lifts with aligned upper landings', () => {
   const lift = new MapLiftSystem('blacksite');
@@ -408,4 +409,25 @@ test('indexed lift replay stream reconstructs state without rescanning unrelated
   assert.equal(state.blocked, true);
   assert.equal(state.targetY, lift.lift.highY);
   assert.equal(lift.setReplayState(stream, 50, true).atBottom, true);
+});
+
+test('immutable indexed lift timelines reuse cached motion checkpoints across forward and backward seeks', () => {
+  const events = [
+    { timeMs: 100, sequence: 1, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].highY, mapId: 'blacksite' } },
+    { timeMs: 500, sequence: 2, type: 'map-lift-block', data: { id: 'blacksite-lab-lift', blocked: true, mapId: 'blacksite' } },
+    { timeMs: 1000, sequence: 3, type: 'map-lift-block', data: { id: 'blacksite-lab-lift', blocked: false, mapId: 'blacksite' } },
+    { timeMs: 1500, sequence: 4, type: 'map-lift', data: { id: 'blacksite-lab-lift', targetY: MAP_LIFTS[0].lowY, mapId: 'blacksite' } },
+  ];
+  const index = createReplayEventIndex(events, { mapId: 'blacksite', durationMs: 2000 });
+  const stream = getReplayEventStream(index, 'lift', 'blacksite-lab-lift');
+  const indexedLift = new MapLiftSystem('blacksite');
+  const referenceLift = new MapLiftSystem('blacksite');
+  assert.deepEqual(indexedLift.setReplayState(stream, 750, true), referenceLift.setReplayState(events, 750));
+  const cache = indexedLift.replayCache;
+  assert.equal(Object.isFrozen(cache.checkpoints), true);
+  assert.equal(cache.checkpoints.length, stream.length);
+  indexedLift.setReplayState(stream, 1250, true);
+  assert.equal(indexedLift.replayCache, cache);
+  assert.deepEqual(indexedLift.setReplayState(stream, 250, true), referenceLift.setReplayState(events, 250));
+  assert.equal(indexedLift.replayCache, cache);
 });

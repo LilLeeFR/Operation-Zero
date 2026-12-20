@@ -877,3 +877,16 @@ test('runtime replay consumers receive per-entity indexed streams instead of reb
   assert.match(source, /getReplayEventStream\(replayPlayback\.eventIndex, 'relay', relayTerminalSystem\.id\), timeMs, true/);
   assert.match(source, /setReplayState\(replayPlayback\.eventIndex\.environmentById, timeMs, true\)/);
 });
+
+test('per-entity replay indexes isolate map IDs and enforce the global retained event cap', () => {
+  const events = Array.from({ length: REPLAY_LIMITS.maxEvents + 25 }, (_, index) => ({
+    timeMs: index + 1, sequence: index, type: 'environment-damage',
+    data: { id: index % 2 ? 'crate-b' : 'crate-a', mapId: index % 3 ? 'blacksite' : 'harbor', health: index },
+  }));
+  const index = createReplayEventIndex(events, { mapId: 'blacksite', durationMs: 10000 });
+  assert.ok(index.environment.length <= REPLAY_LIMITS.maxEvents);
+  assert.ok(index.environment.every(event => event.data.mapId === 'blacksite'));
+  assert.ok(index.environmentById['crate-a'].every(event => event.data.id === 'crate-a'));
+  assert.ok(index.environmentById['crate-b'].every(event => event.data.id === 'crate-b'));
+  assert.equal(Object.isFrozen(index.environmentById['crate-a']), true);
+});
