@@ -72,3 +72,29 @@ export function runFrameUpdate(update, delta, onError) {
     return false;
   }
 }
+
+export function normalizePerformanceSample(value) {
+  const sample = Number(value);
+  return Number.isFinite(sample) && sample >= 0 ? sample : 0;
+}
+
+export function summarizePerformanceSamples(values, count = values?.length ?? 0) {
+  const source = Array.isArray(values) ? values : [];
+  const requested = Number.isFinite(count) ? Math.max(0, Math.min(source.length, Math.floor(count))) : source.length;
+  const samples = source.slice(0, requested).map(normalizePerformanceSample).sort((a, b) => a - b);
+  if (!samples.length) return { sampleCount: 0, average: 0, minimum: 0, p50: 0, p95: 0, maximum: 0 };
+  const total = samples.reduce((sum, value) => sum + value, 0);
+  return {
+    sampleCount: samples.length,
+    average: total / samples.length,
+    minimum: samples[0],
+    p50: samples[Math.floor((samples.length - 1) * 0.5)],
+    p95: samples[Math.min(samples.length - 1, Math.ceil(samples.length * 0.95) - 1)],
+    maximum: samples[samples.length - 1],
+  };
+}
+
+export function normalizeRendererCounter(value) {
+  const counter = Number(value);
+  return Number.isFinite(counter) && counter > 0 ? Math.floor(counter) : 0;
+}
