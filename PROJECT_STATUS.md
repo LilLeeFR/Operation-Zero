@@ -1,18 +1,18 @@
 # OPERATION ZERO — Project Status
 
 ## Current checkpoint
-- **Current stage:** 472 — continue development after stages 462–471 acceptance
-- **Last fully completed stage:** 471 — renderer diagnostics and controller input hardening
-- **Implementation advanced through:** Stage 471
-- **Next unfinished task:** begin stages 472–481, preserving existing game systems and verifying each batch before advancing
+- **Current stage:** 481 — final acceptance for stages 472–480 pending
+- **Last fully completed stage:** 480 — renderer and controller malformed-input hardening (implementation complete; acceptance pending)
+- **Implementation advanced through:** Stage 480
+- **Next unfinished task:** Stage 481 — run automated verification and local/live browser QA for stages 472–480; repair any failures before accepting the batch
 - **Repository:** LilLeeFR/Operation-Zero
 - **Branch:** main
-- **Latest implementation commit:** [e5a03efffd51cd66b890daa584d8396b3024affe](https://github.com/LilLeeFR/Operation-Zero/commit/e5a03efffd51cd66b890daa584d8396b3024affe)
+- **Latest implementation commit:** [f5dbcc9f1918f6bd7096663ccd66eb3189d065eb](https://github.com/LilLeeFR/Operation-Zero/commit/f5dbcc9f1918f6bd7096663ccd66eb3189d065eb)
 - **Latest checkpoint/test synchronization:** [bd3ef1051eeb2336b04b3b3daa0f1b25ca8a8a78](https://github.com/LilLeeFR/Operation-Zero/commit/bd3ef1051eeb2336b04b3b3daa0f1b25ca8a8a78)
-- **Stage 471 acceptance:** 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks; release evidence audit passed for 219 tracked files.
-- **Browser QA artifact:** [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383)
+- **Last accepted baseline:** Stage 471 passed 864/864 automated tests, 37 local Chromium checks, 36 live Worker checks; Stage 472–480 acceptance has not yet run.
+- **Previous browser QA artifact:** [17380707383](https://github.com/LilLeeFR/Operation-Zero/actions/runs/50662120543/artifacts/17380707383)
 - **Deployment:** no deployment performed for stages 463–471; production source provenance remains unverified.
-- **Checkpoint fields:** CURRENT_STAGE=472; LAST_COMPLETED_STAGE=471; LAST_COMPLETED_TASK=Stage 471 acceptance; NEXT_UNFINISHED_TASK=begin next ten development stages; NEXT_STAGE=472; INCOMPLETE_FEATURES=external physical Xbox/vibration, screen-reader, representative-device/GPU performance and exact Cloudflare source provenance; KNOWN_BUGS=no newly confirmed automated/browser regressions; LAST_VERIFIED_BUILD=864 tests and 37 local / 36 live browser checks; LAST_TEST_RESULTS=864/864; UNVERIFIED_FEATURES=external hardware and provenance gates; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
+- **Checkpoint fields:** CURRENT_STAGE=481; LAST_COMPLETED_STAGE=480 (implementation; acceptance pending); LAST_COMPLETED_TASK=Stages 472–480 renderer/controller hardening; NEXT_UNFINISHED_TASK=Stage 481 automated and browser acceptance; NEXT_STAGE=481; INCOMPLETE_FEATURES=external physical Xbox/vibration, screen-reader, representative-device/GPU performance and exact Cloudflare source provenance; KNOWN_BUGS=no newly confirmed automated/browser regressions; LAST_VERIFIED_BUILD=864 tests and 37 local / 36 live browser checks; LAST_TEST_RESULTS=864/864; UNVERIFIED_FEATURES=external hardware and provenance gates; DEPLOYMENT_STATUS=unchanged, provenance unverified; FINAL_RELEASE_STATUS=not released
 
 ## Completed replay work
 - Stages 253–262: validated replay scene selection, canonical map routing, and Zombies scene routing.
